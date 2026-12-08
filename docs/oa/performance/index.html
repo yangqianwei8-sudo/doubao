@@ -726,81 +726,200 @@ button{font-family:inherit}
           </div>
 
           <div class="tabpane active" data-pane="list">
+            <div class="period">
+              <span class="p-y">2026 年度</span>
+              <span class="p-s"><i>规则底座</i>绩效规则 v3.2</span>
+              <span class="p-s"><i>方案</i>9 个 · 在用 2</span>
+              <span class="p-s" style="margin-left:auto;padding-right:0;border-left:0">
+                <button class="btn sm">导入模板</button>
+                <button class="btn sm" style="margin-left:8px">导出</button>
+                <button class="btn sm primary" style="margin-left:8px">新建方案</button>
+              </span>
+            </div>
+
+            <div class="kpis c4 mb12">
+              <div class="kpi"><div class="label">方案总数</div><div class="value">9<small>个</small></div><div class="sub">在用 2 · 草稿 3 · 归档 3</div></div>
+              <div class="kpi"><div class="label">覆盖考核对象</div><div class="value">46<small>人</small></div><div class="sub">全员方案 1 个 · 专项 2 个</div></div>
+              <div class="kpi"><div class="label">考核方式</div><div class="value">3<small>类</small></div><div class="sub">默认 KPI + 360 混合</div></div>
+              <div class="kpi"><div class="label">最近调整</div><div class="value">12-02</div><div class="sub">王敏 · 试用期考核方案</div></div>
+            </div>
+
             <div class="card">
-              <div class="card-hd">考核方案
-                <span class="hd-r"><span class="chip">2026 年度</span><button class="btn sm">新建方案</button></span>
+              <div class="filters">
+                <div class="fld"><label>方案名称</label><input type="text" placeholder="编号或名称关键字"></div>
+                <div class="fld"><label>考核周期</label>
+                  <select style="width:132px"><option>全部周期</option><option>2027 年度</option><option>2026 年度</option><option>2026 下半年</option><option>2026 Q4</option><option>2025 年度</option><option>2024 年度</option></select>
+                </div>
+                <div class="fld"><label>状态</label>
+                  <select style="width:104px"><option>全部状态</option><option>启用</option><option>待启用</option><option>草稿</option><option>归档</option></select>
+                </div>
+                <div class="fld"><label>考核方式</label>
+                  <select style="width:140px"><option>全部方式</option><option>KPI + 360 混合</option><option>KPI + 述职</option><option>KPI 单一考核</option><option>目标 + 能力</option></select>
+                </div>
+                <div class="fld"><label>适用对象</label>
+                  <select style="width:120px"><option>全部对象</option><option>全员</option><option>部门负责人</option><option>项目组</option><option>技术序列</option><option>试用期</option></select>
+                </div>
+                <div class="fin"><button class="btn sm">重置</button><button class="btn sm primary" style="margin-left:8px">查询</button></div>
               </div>
               <div class="card-bd tight">
                 <table class="tbl">
                   <thead>
                     <tr>
-                      <th style="width:112px">方案编号</th>
-                      <th style="width:196px">方案名称</th>
-                      <th style="width:204px">考核周期</th>
-                      <th style="width:150px">适用对象</th>
-                      <th style="width:132px">考核方式</th>
-                      <th style="width:150px">等级规则</th>
-                      <th style="width:96px">状态</th>
-                      <th style="width:156px">操作</th>
+                      <th style="width:100px">方案编号</th>
+                      <th style="width:170px">方案名称</th>
+                      <th style="width:52px">版本</th>
+                      <th style="width:162px">考核周期</th>
+                      <th style="width:124px">适用对象</th>
+                      <th style="width:122px">考核方式</th>
+                      <th style="width:104px">等级规则</th>
+                      <th style="width:72px">状态</th>
+                      <th style="width:84px">更新</th>
+                      <th style="width:132px">操作</th>
                     </tr>
                   </thead>
                   <tbody>
                     <tr>
+                      <td class="num" style="text-align:left">PA-2027-001</td>
+                      <td>2027 年度全员绩效</td>
+                      <td class="num">v0.1</td>
+                      <td class="num" style="text-align:left">2027-01-01 至 2027-12-31</td>
+                      <td>全员 46 人</td>
+                      <td>KPI + 360 混合</td>
+                      <td>S/A/B/C/D</td>
+                      <td><span class="badge wait">草稿</span></td>
+                      <td class="num">12-02</td>
+                      <td class="op"><a>配置</a><a>复制</a><a class="dis">归档</a></td>
+                    </tr>
+                    <tr>
+                      <td class="num" style="text-align:left">PA-2026-005</td>
+                      <td>2026 技术序列专项</td>
+                      <td class="num">v1.2</td>
+                      <td class="num" style="text-align:left">2026-01-01 至 2026-12-31</td>
+                      <td>技术序列 18 人</td>
+                      <td>KPI + 360 混合</td>
+                      <td>S/A/B/C/D</td>
+                      <td><span class="badge off">待启用</span></td>
+                      <td class="num">11-30</td>
+                      <td class="op"><a>配置</a><a>复制</a><a class="dis">归档</a></td>
+                    </tr>
+                    <tr>
                       <td class="num" style="text-align:left">PA-2026-001</td>
                       <td>2026 年度全员绩效</td>
+                      <td class="num">v3.2</td>
                       <td class="num" style="text-align:left">2026-01-01 至 2026-12-31</td>
                       <td>全员 46 人</td>
                       <td>KPI + 360 混合</td>
-                      <td>S/A/B/C/D 五级</td>
+                      <td>S/A/B/C/D</td>
                       <td><span class="badge run">启用</span></td>
+                      <td class="num">11-28</td>
                       <td class="op"><a>配置</a><a>复制</a><a>归档</a></td>
                     </tr>
                     <tr>
                       <td class="num" style="text-align:left">PA-2026-002</td>
                       <td>2026 下半年部门负责人</td>
+                      <td class="num">v2.1</td>
                       <td class="num" style="text-align:left">2026-07-01 至 2026-12-31</td>
                       <td>部门负责人 8 人</td>
                       <td>KPI + 述职</td>
-                      <td>S/A/B/C/D 五级</td>
+                      <td>S/A/B/C/D</td>
                       <td><span class="badge run">启用</span></td>
+                      <td class="num">08-06</td>
                       <td class="op"><a>配置</a><a>复制</a><a>归档</a></td>
                     </tr>
                     <tr>
                       <td class="num" style="text-align:left">PA-2026-003</td>
                       <td>2026 Q4 项目专项</td>
+                      <td class="num">v1.0</td>
                       <td class="num" style="text-align:left">2026-10-01 至 2026-12-31</td>
                       <td>项目组 12 人</td>
                       <td>KPI 单一考核</td>
-                      <td>A / B / C 三级</td>
+                      <td>A / B / C</td>
                       <td><span class="badge wait">草稿</span></td>
+                      <td class="num">12-01</td>
                       <td class="op"><a>配置</a><a>复制</a><a class="dis">归档</a></td>
                     </tr>
                     <tr>
                       <td class="num" style="text-align:left">PA-2026-004</td>
                       <td>2026 年度试用期考核</td>
+                      <td class="num">v1.0</td>
                       <td class="num" style="text-align:left">2026-01-01 至 2026-12-31</td>
                       <td>试用期 3 人</td>
                       <td>目标 + 能力</td>
                       <td>通过 / 不通过</td>
                       <td><span class="badge wait">草稿</span></td>
+                      <td class="num">12-02</td>
                       <td class="op"><a>配置</a><a>复制</a><a class="dis">归档</a></td>
+                    </tr>
+                    <tr>
+                      <td class="num" style="text-align:left">PA-2025-002</td>
+                      <td>2025 下半年部门负责人</td>
+                      <td class="num">v1.4</td>
+                      <td class="num" style="text-align:left">2025-07-01 至 2025-12-31</td>
+                      <td>部门负责人 8 人</td>
+                      <td>KPI + 述职</td>
+                      <td>S/A/B/C/D</td>
+                      <td><span class="badge off">归档</span></td>
+                      <td class="num">2025-12</td>
+                      <td class="op"><a>查看</a><a>复制</a><a class="dis">归档</a></td>
                     </tr>
                     <tr>
                       <td class="num" style="text-align:left">PA-2025-001</td>
                       <td>2025 年度全员绩效</td>
+                      <td class="num">v2.6</td>
                       <td class="num" style="text-align:left">2025-01-01 至 2025-12-31</td>
                       <td>全员 44 人</td>
                       <td>KPI + 360 混合</td>
-                      <td>S/A/B/C/D 五级</td>
+                      <td>S/A/B/C/D</td>
                       <td><span class="badge off">归档</span></td>
-                      <td class="op"><a>配置</a><a>复制</a><a class="dis">归档</a></td>
+                      <td class="num">2025-12</td>
+                      <td class="op"><a>查看</a><a>复制</a><a class="dis">归档</a></td>
+                    </tr>
+                    <tr>
+                      <td class="num" style="text-align:left">PA-2024-001</td>
+                      <td>2024 年度全员绩效</td>
+                      <td class="num">v2.3</td>
+                      <td class="num" style="text-align:left">2024-01-01 至 2024-12-31</td>
+                      <td>全员 41 人</td>
+                      <td>KPI + 360 混合</td>
+                      <td>S/A/B/C/D</td>
+                      <td><span class="badge off">归档</span></td>
+                      <td class="num">2024-12</td>
+                      <td class="op"><a>查看</a><a>复制</a><a class="dis">归档</a></td>
                     </tr>
                   </tbody>
                 </table>
               </div>
               <div class="tbl-foot">
-                <div class="ft-l"><span>方案合计 <b>5</b> 个</span><span>启用 <b>2</b></span><span>草稿 <b>2</b></span><span>归档 <b>1</b></span></div>
-                <div class="pager"><span>共 5 条</span><span class="pg on">1</span><span class="pg">›</span></div>
+                <div class="ft-l"><span>方案合计 <b>9</b> 个</span><span>启用 <b>2</b></span><span>草稿 <b>3</b></span><span>待启用 <b>1</b></span><span>归档 <b>3</b></span></div>
+                <div class="pager"><span>共 9 条</span><span class="pg">‹</span><span class="pg on">1</span><span class="pg">›</span></div>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;align-items:start">
+              <div class="card">
+                <div class="card-hd">方案状态分布
+                  <span class="hd-r">9 个</span>
+                </div>
+                <div class="card-bd">
+                  <div class="dist-row"><span class="dn">启用</span><div class="meter" style="flex:1"><span class="track"><i class="fill" style="width:22.2%"></i></span></div><span class="dv">2</span></div>
+                  <div class="dist-row"><span class="dn">草稿</span><div class="meter" style="flex:1"><span class="track"><i class="fill" style="width:33.3%"></i></span></div><span class="dv">3</span></div>
+                  <div class="dist-row"><span class="dn">待启用</span><div class="meter" style="flex:1"><span class="track"><i class="fill" style="width:11.1%"></i></span></div><span class="dv">1</span></div>
+                  <div class="dist-row"><span class="dn">归档</span><div class="meter" style="flex:1"><span class="track"><i class="fill" style="width:33.3%"></i></span></div><span class="dv">3</span></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd">方案变更记录
+                  <span class="hd-r"><a class="link-ref">查看全部</a></span>
+                </div>
+                <div class="card-bd">
+                  <div class="tl">
+                    <div class="tl-item cur"><div class="t">2026-12-02 10:24</div><div class="n">新建 PA-2026-004 试用期考核方案</div><div class="d">王敏 · 草稿 v1.0 · 目标 + 能力</div></div>
+                    <div class="tl-item done"><div class="t">2026-12-01 16:08</div><div class="n">新建 PA-2026-003 Q4 项目专项</div><div class="d">王敏 · 草稿 v1.0 · 项目组 12 人</div></div>
+                    <div class="tl-item done"><div class="t">2026-11-28 09:41</div><div class="n">PA-2026-001 升级至 v3.2</div><div class="d">王敏 · 调整权重校验与校准规则</div></div>
+                    <div class="tl-item done"><div class="t">2026-08-06 14:12</div><div class="n">PA-2026-002 启用</div><div class="d">杨乾维 · 部门负责人 8 人</div></div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -828,6 +947,10 @@ button{font-family:inherit}
                       </div>
                       <div class="fld"><label>适用对象</label><input type="text" value="全员（46 人）" readonly></div>
                       <div class="fld"><label>结果发布日</label><input type="text" value="2026-12-31"></div>
+                      <div class="fld"><label>方案版本</label><input type="text" value="v3.2（2026-11-28）" readonly></div>
+                      <div class="fld"><label>方案负责人</label>
+                        <div class="person" style="height:34px"><span class="avatar">王</span><span class="p-t"><span class="p-n">王敏</span><span class="p-m">行政管理部 · 绩效管理员</span></span></div>
+                      </div>
                       <div class="fld span2"><label>排除对象</label>
                         <div style="display:flex;gap:8px;align-items:center;height:34px">
                           <span class="chip">试用期<span class="x">×</span></span>
@@ -836,11 +959,11 @@ button{font-family:inherit}
                           <span class="tag soft">共 3 类</span>
                         </div>
                       </div>
-                      <div class="fld"><label>方案负责人</label>
-                        <div class="person" style="height:34px"><span class="avatar">王</span><span class="p-t"><span class="p-n">王敏</span><span class="p-m">行政管理部 · 绩效管理员</span></span></div>
-                      </div>
                       <div class="fld"><label>评价人匿名（同级 / 下级）</label>
                         <select><option>开启</option><option>关闭</option></select>
+                      </div>
+                      <div class="fld"><label>结果可见范围</label>
+                        <select><option>本人可见分数与等级</option><option>本人仅可见等级</option><option>本人不可见</option></select>
                       </div>
                     </div>
                   </div>
@@ -848,7 +971,7 @@ button{font-family:inherit}
 
                 <div class="card">
                   <div class="card-hd">考核维度
-                    <span class="hd-r"><button class="btn sm">新增维度</button></span>
+                    <span class="hd-r"><span class="chip">权重合计 100%</span><button class="btn sm">新增维度</button></span>
                   </div>
                   <div class="card-bd tight">
                     <table class="tbl mini" id="tblDim">
@@ -929,6 +1052,40 @@ button{font-family:inherit}
                     </table>
                   </div>
                 </div>
+
+                <div class="card">
+                  <div class="card-hd">等级判定规则
+                    <span class="hd-r">建议区间仅供参考</span>
+                  </div>
+                  <div class="card-bd tight">
+                    <table class="tbl mini">
+                      <thead>
+                        <tr><th style="width:120px">规则项</th><th>设定</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr><td>判定方式</td><td>强制分布 + 校准会确认（引用 校准会）</td></tr>
+                        <tr><td>建议分区间</td><td class="muted">S ≥ 90.0｜A 80.0–89.9｜B 70.0–79.9｜C 60.0–69.9｜D &lt; 60.0</td></tr>
+                        <tr><td>区间作用</td><td class="muted">仅作评分参考，最终等级以校准结果为准</td></tr>
+                        <tr><td>校准调整</td><td class="muted">单次不超过 1 档，改档须填写理由</td></tr>
+                        <tr><td>特殊情况</td><td class="muted">重大差错一票降档，需附说明并走审批（引用 审批管理）</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-hd">结果应用
+                    <span class="hd-r">输出至下游环节</span>
+                  </div>
+                  <div class="card-bd" style="padding-top:2px">
+                    <div class="chk"><span class="k">系数输出 · 薪酬核算引用</span><span class="v"><span class="sw"></span></span></div>
+                    <div class="chk"><span class="k">晋升建议单 · 连续两期 A 及以上</span><span class="v"><span class="sw"></span></span></div>
+                    <div class="chk"><span class="k">培训需求单 · 能力项低于 70 分</span><span class="v"><span class="sw"></span></span></div>
+                    <div class="chk"><span class="k">改进计划 · 等级 D / 连续两期 C</span><span class="v"><span class="sw"></span></span></div>
+                    <div class="chk"><span class="k">面谈任务 · 发布后 10 个工作日</span><span class="v"><span class="sw"></span></span></div>
+                    <div class="chk"><span class="k">结果归档 · 引用 档案管理</span><span class="v"><span class="sw off"></span></span></div>
+                  </div>
+                </div>
               </div>
 
               <div class="col-rail">
@@ -940,6 +1097,20 @@ button{font-family:inherit}
                     <div class="chk"><span class="k">分布比例</span><span class="v ok"><svg class="ic" viewBox="0 0 12 12"><path d="M2 6.4 4.6 9 10 3.2"/></svg>100%</span></div>
                     <div class="chk"><span class="k">排除对象</span><span class="v ok"><svg class="ic" viewBox="0 0 12 12"><path d="M2 6.4 4.6 9 10 3.2"/></svg>3 类</span></div>
                     <div class="chk"><span class="k">等级系数</span><span class="v ok"><svg class="ic" viewBox="0 0 12 12"><path d="M2 6.4 4.6 9 10 3.2"/></svg>5 级完整</span></div>
+                    <div class="chk"><span class="k">结果应用</span><span class="v ok"><svg class="ic" viewBox="0 0 12 12"><path d="M2 6.4 4.6 9 10 3.2"/></svg>5 项已开启</span></div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-hd">版本与变更
+                    <span class="hd-r">v3.2</span>
+                  </div>
+                  <div class="card-bd">
+                    <div class="tl">
+                      <div class="tl-item cur"><div class="t">2026-11-28</div><div class="n">v3.2 调整权重校验</div><div class="d">王敏 · 已启用</div></div>
+                      <div class="tl-item done"><div class="t">2026-07-01</div><div class="n">v3.1 增加校准规则</div><div class="d">王敏 · 已归档</div></div>
+                      <div class="tl-item done"><div class="t">2026-03-12</div><div class="n">v3.0 年度基线</div><div class="d">王敏 · 已归档</div></div>
+                    </div>
                   </div>
                 </div>
 
@@ -959,7 +1130,6 @@ button{font-family:inherit}
         </div>
       </section>
 
-      <!-- ============ 视图 03 指标库与指标模板 ============ -->
       <section class="view" id="v-03">
         <div class="tabgroup">
           <div class="tabs">
@@ -1494,7 +1664,7 @@ button{font-family:inherit}
                     <th style="width:120px">下达时间</th>
                     <th style="width:110px">确认状态</th>
                     <th style="width:120px">确认时间</th>
-                    <th style="width:120px">操作</th>
+                    <th style="width:132px">操作</th>
                   </tr>
                 </thead>
                 <tbody>
