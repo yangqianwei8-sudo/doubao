@@ -1264,7 +1264,7 @@ button{font-family:inherit}
           <div class="tabpane" data-pane="tpl">
             <div class="card">
               <div class="card-hd">指标模板
-                <span class="hd-r"><button class="btn sm">新建模板</button></span>
+                <span class="hd-r"><button class="btn sm" id="btnNewTpl">新建模板</button></span>
               </div>
               <div class="card-bd tight">
                 <table class="tbl">
@@ -4575,7 +4575,7 @@ button{font-family:inherit}
                 <tr><td><input class="cb iw-cb" type="checkbox"></td><td>KPI-005</td><td>技术方案采纳数</td><td><span class="tag ref">引用 项目管理</span></td><td>能力</td><td class="num"><input class="iw" type="number" value="0" style="width:56px;height:26px;border:1px solid var(--line);border-radius:3px;text-align:right;padding:0 6px"></td></tr>
                 <tr><td><input class="cb iw-cb" type="checkbox"></td><td>KPI-006</td><td>建筑设计优化采纳率</td><td><span class="tag ref">引用 生产管理</span></td><td>业绩</td><td class="num"><input class="iw" type="number" value="0" style="width:56px;height:26px;border:1px solid var(--line);border-radius:3px;text-align:right;padding:0 6px"></td></tr>
                 <tr><td><input class="cb iw-cb" type="checkbox" checked></td><td>KPI-007</td><td>回款完成率</td><td><span class="tag ref">引用 回款管理</span></td><td>业绩</td><td class="num"><input class="iw" type="number" value="15" style="width:56px;height:26px;border:1px solid var(--line);border-radius:3px;text-align:right;padding:0 6px"></td></tr>
-                <tr><td><input class="cb iw-cb" type="checkbox" checked></td><td>KPI-008</td><td>图纸交付准时率</td><td><span class="tag ref">引用 生产管理</span></td><td>能力</td><td class="num"><input class="iw" type="number" value="20" style="width:56px;height:26px;border:1px solid var(--line);border-radius:3px;text-align:right;padding:0 6px"></td></tr>
+                <tr><td><input class="cb iw-cb" type="checkbox" checked></td><td>KPI-008</td><td>图纸交付准时率</td><td><span class="tag ref">引用 生产管理</span></td><td>业绩</td><td class="num"><input class="iw" type="number" value="20" style="width:56px;height:26px;border:1px solid var(--line);border-radius:3px;text-align:right;padding:0 6px"></td></tr>
               </tbody>
             </table>
           </div>
@@ -4629,6 +4629,84 @@ button{font-family:inherit}
   </div>
 </div>
 <div class="toast" id="planToast"></div>
+
+<div class="mask" id="tplMask">
+  <div class="dlg" style="width:880px">
+    <div class="dlg-hd">
+      <span class="dlg-t">新建指标模板</span>
+      <span class="dlg-meta">模板编号 TPL-2026-006 · 保存后为草稿</span>
+      <span class="dlg-x" id="tplX">✕</span>
+    </div>
+    <div class="dlg-bd">
+      <div class="card">
+        <div class="card-hd">模板信息</div>
+        <div class="card-bd">
+          <div class="frow">
+            <div class="fi"><label>模板名称<span class="req">*</span></label><input value="结构审图工程师指标模板（2027 版）"><div class="sub">建议含岗位与版本，便于在方案中引用</div></div>
+            <div class="fi"><label>适用岗位<span class="req">*</span></label>
+              <select><option selected>结构审图工程师</option><option>建筑设计优化师</option><option>项目负责人</option><option>部门负责人</option><option>职能岗</option></select>
+            </div>
+            <div class="fi"><label>职级范围</label>
+              <select><option selected>P5 – P7</option><option>P3 – P5</option><option>P6 – P8</option><option>M1 – M3</option></select>
+              <div class="sub">职级仅用于匹配，不改变指标与权重</div>
+            </div>
+            <div class="fi"><label>模板来源</label><input value="新建（空白模板）" disabled></div>
+          </div>
+          <div class="frow" style="margin-bottom:0">
+            <div class="fi"><label>维度权重<span class="req">*</span><span class="muted" style="margin-left:8px">合计 <b id="tplDimSum">100</b>%</span></label>
+              <div class="ipt-u" style="gap:10px">
+                <span class="muted" style="width:34px">业绩</span><input class="tdw" type="number" value="60"><span>%</span>
+                <span class="muted" style="width:34px;margin-left:6px">能力</span><input class="tdw" type="number" value="20"><span>%</span>
+                <span class="muted" style="width:34px;margin-left:6px">态度</span><input class="tdw" type="number" value="20"><span>%</span>
+              </div>
+            </div>
+            <div class="fi"><label>模板说明</label><input value="五项指标：产值、审图质量、交付时效、配合、回款"></div>
+          </div>
+        </div>
+        <div class="tbl-foot"><div class="ft-l"><span>维度权重合计须为 100%</span><span>重大差错为扣分项，不计维度权重</span></div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">指标组合
+          <span class="hd-r"><span class="chip">已选 <b id="tplIndCnt">5</b> 项</span><span class="chip">权重合计 <b id="tplIndSum">100</b>%</span></span>
+        </div>
+        <div class="card-bd tight">
+          <table class="tbl dense">
+            <thead>
+              <tr>
+                <th style="width:34px"></th>
+                <th style="width:88px">编号</th>
+                <th>指标名称</th>
+                <th style="width:120px">数据来源</th>
+                <th style="width:70px">类别</th>
+                <th class="num" style="width:92px">权重 %</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><input class="cb tiw-cb" type="checkbox" checked></td><td>KPI-001</td><td>施工图审查产值完成率</td><td><span class="tag ref">引用 产值管理</span></td><td>业绩</td><td class="num"><input class="tiw" type="number" value="25" style="width:56px;height:26px;border:1px solid var(--line);border-radius:3px;text-align:right;padding:0 6px"></td></tr>
+              <tr><td><input class="cb tiw-cb" type="checkbox" checked></td><td>KPI-002</td><td>审图一次通过率</td><td><span class="tag ref">引用 审图系统</span></td><td>业绩</td><td class="num"><input class="tiw" type="number" value="20" style="width:56px;height:26px;border:1px solid var(--line);border-radius:3px;text-align:right;padding:0 6px"></td></tr>
+              <tr><td><input class="cb tiw-cb" type="checkbox"></td><td>KPI-003</td><td>重大差错数<span class="muted">（扣分项，每件扣 5 分）</span></td><td><span class="tag ref">引用 质量管理</span></td><td>扣分项</td><td class="num muted">—</td></tr>
+              <tr><td><input class="cb tiw-cb" type="checkbox" checked></td><td>KPI-004</td><td>项目配合及时率</td><td><span class="tag ref">引用 项目管理</span></td><td>态度</td><td class="num"><input class="tiw" type="number" value="20" style="width:56px;height:26px;border:1px solid var(--line);border-radius:3px;text-align:right;padding:0 6px"></td></tr>
+              <tr><td><input class="cb tiw-cb" type="checkbox"></td><td>KPI-005</td><td>技术方案采纳数</td><td><span class="tag ref">引用 项目管理</span></td><td>能力</td><td class="num"><input class="tiw" type="number" value="0" style="width:56px;height:26px;border:1px solid var(--line);border-radius:3px;text-align:right;padding:0 6px"></td></tr>
+              <tr><td><input class="cb tiw-cb" type="checkbox"></td><td>KPI-006</td><td>建筑设计优化采纳率</td><td><span class="tag ref">引用 生产管理</span></td><td>业绩</td><td class="num"><input class="tiw" type="number" value="0" style="width:56px;height:26px;border:1px solid var(--line);border-radius:3px;text-align:right;padding:0 6px"></td></tr>
+              <tr><td><input class="cb tiw-cb" type="checkbox" checked></td><td>KPI-007</td><td>回款完成率</td><td><span class="tag ref">引用 回款管理</span></td><td>业绩</td><td class="num"><input class="tiw" type="number" value="15" style="width:56px;height:26px;border:1px solid var(--line);border-radius:3px;text-align:right;padding:0 6px"></td></tr>
+              <tr><td><input class="cb tiw-cb" type="checkbox" checked></td><td>KPI-008</td><td>图纸交付准时率</td><td><span class="tag ref">引用 生产管理</span></td><td>业绩</td><td class="num"><input class="tiw" type="number" value="20" style="width:56px;height:26px;border:1px solid var(--line);border-radius:3px;text-align:right;padding:0 6px"></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tbl-foot"><div class="ft-l"><span>勾选即纳入模板</span><span>指标权重合计须为 100%</span><span>取数口径与评分标准随指标库继承</span></div></div>
+      </div>
+
+      <div class="notice">模板只定义指标与维度权重，不含评价人；被方案引用后，模板更新生成新版本，已启用方案不自动跟随。</div>
+    </div>
+    <div class="dlg-ft">
+      <span class="hint">保存后为草稿，可在指标模板列表启用或复制</span>
+      <button class="btn" id="tplCancel">取消</button>
+      <button class="btn" id="tplDraft">仅存草稿</button>
+      <button class="btn primary" id="tplSave">保存模板</button>
+    </div>
+  </div>
+</div>
 
 <script>
 (function(){
@@ -4846,6 +4924,42 @@ button{font-family:inherit}
   });
   document.addEventListener('keydown',function(e){
     if(e.key==='Escape'&&pMask.classList.contains('on')){pMask.classList.remove('on');}
+  });
+  var tMask=document.getElementById('tplMask');
+  function tRecalc(){
+    var ds=document.querySelectorAll('#tplMask .tdw'),dsum=0,i;
+    for(i=0;i<ds.length;i++){dsum+=(parseInt(ds[i].value,10)||0);}
+    var de=document.getElementById('tplDimSum');
+    if(de){de.textContent=dsum;de.style.color=dsum===100?'':'var(--late)';}
+    var cbs=document.querySelectorAll('#tplMask .tiw-cb'),isum=0,cnt=0;
+    for(i=0;i<cbs.length;i++){
+      var cb=cbs[i],tr=cb.closest('tr'),ipt=tr?tr.querySelector('.tiw'):null;
+      if(ipt){ipt.disabled=!cb.checked;}
+      if(cb.checked){cnt++;if(ipt){isum+=(parseInt(ipt.value,10)||0);}}
+    }
+    var ie=document.getElementById('tplIndSum'),ic=document.getElementById('tplIndCnt');
+    if(ie){ie.textContent=isum;ie.style.color=isum===100?'':'var(--late)';}
+    if(ic){ic.textContent=cnt;}
+  }
+  var tBtn=document.getElementById('btnNewTpl');
+  if(tBtn){tBtn.addEventListener('click',function(){tMask.classList.add('on');tRecalc();});}
+  if(tMask){tMask.addEventListener('click',function(e){if(e.target===tMask){tMask.classList.remove('on');}});}
+  var tX=document.getElementById('tplX'),tC=document.getElementById('tplCancel');
+  if(tX){tX.addEventListener('click',function(){tMask.classList.remove('on');});}
+  if(tC){tC.addEventListener('click',function(){tMask.classList.remove('on');});}
+  var tS=document.getElementById('tplSave'),tD=document.getElementById('tplDraft');
+  if(tS){tS.addEventListener('click',function(){tMask.classList.remove('on');pToast('模板 TPL-2026-006 已保存并启用');});}
+  if(tD){tD.addEventListener('click',function(){tMask.classList.remove('on');pToast('已保存草稿 TPL-2026-006，可在列表继续配置');});}
+  document.addEventListener('input',function(e){
+    if(!e.target.closest||!e.target.closest('#tplMask')) return;
+    if(e.target.classList.contains('tdw')||e.target.classList.contains('tiw')){tRecalc();}
+  });
+  document.addEventListener('change',function(e){
+    if(!e.target.closest||!e.target.closest('#tplMask')) return;
+    if(e.target.classList.contains('tiw-cb')){tRecalc();}
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&tMask&&tMask.classList.contains('on')){tMask.classList.remove('on');}
   });
 })();
 </script>
