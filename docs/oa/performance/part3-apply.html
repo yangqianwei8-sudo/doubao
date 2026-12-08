@@ -398,6 +398,43 @@ button{font-family:inherit}
 .radio-row{display:flex;align-items:center;gap:18px;height:34px;font-size:12px;color:var(--ink2)}
 .radio-row label{display:flex;align-items:center;gap:6px;cursor:pointer}
 .radio-row input{accent-color:var(--cu);width:13px;height:13px;margin:0}
+.mask{position:fixed;inset:0;background:rgba(34,39,43,.36);display:none;z-index:60;padding:48px 0;overflow:auto}
+.mask.on{display:block}
+.dlg{width:920px;margin:0 auto;background:var(--paper);border:1px solid var(--line);border-radius:5px;box-shadow:0 10px 30px rgba(34,39,43,.16)}
+.dlg-hd{display:flex;align-items:center;gap:10px;height:48px;padding:0 18px;background:var(--white);border-bottom:1px solid var(--line);border-radius:5px 5px 0 0}
+.dlg-t{font-size:15px;font-weight:600}
+.dlg-meta{font-size:12px;color:var(--ink3)}
+.dlg-x{margin-left:auto;width:24px;height:24px;line-height:24px;text-align:center;color:var(--ink3);cursor:pointer;border-radius:3px}
+.dlg-x:hover{background:var(--div);color:var(--ink)}
+.steps{display:flex;align-items:center;gap:26px;padding:12px 18px;background:var(--alt);border-bottom:1px solid var(--div)}
+.step{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink3)}
+.step i{width:18px;height:18px;border-radius:50%;border:1px solid var(--line);background:var(--white);color:var(--ink3);font-style:normal;font-size:11px;display:flex;align-items:center;justify-content:center}
+.step.on{color:var(--ink)}
+.step.on i{border-color:var(--cu);background:var(--cu);color:#fff}
+.step.done i{border-color:var(--cu-d);background:var(--cu-d);color:#fff}
+.dlg-bd{padding:16px 18px 4px;max-height:calc(100vh - 250px);overflow:auto}
+.dlg-ft{display:flex;align-items:center;gap:8px;padding:12px 18px;background:var(--white);border-top:1px solid var(--line);border-radius:0 0 5px 5px}
+.dlg-ft .hint{margin-right:auto;font-size:12px;color:var(--ink3)}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-bottom:14px}
+.frow.c3{grid-template-columns:1fr 1fr 1fr}
+.fi>label{display:block;font-size:12px;color:var(--ink3);margin-bottom:6px}
+.fi>label .req{color:var(--late)}
+.fi input,.fi select,.fi textarea{width:100%;height:32px;border:1px solid var(--line);border-radius:3px;background:var(--white);padding:0 8px;font-size:13px;color:var(--ink);font-family:inherit}
+.fi textarea{height:64px;padding:6px 8px;line-height:1.6;resize:vertical}
+.fi input:focus,.fi select:focus,.fi textarea:focus{outline:none;border-color:var(--cu)}
+.fi .sub{font-size:11px;color:var(--ink3);margin-top:4px}
+.fi input:disabled,.fi select:disabled{background:var(--alt);color:var(--ink3);border-color:var(--div)}
+.ipt-u{display:flex;align-items:center;gap:6px}
+.ipt-u input{width:110px}
+.ipt-u span{font-size:12px;color:var(--ink3)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding-top:2px}
+.chips .chip{cursor:pointer}
+.chips .chip.on{border-color:var(--cu);color:var(--cu-d);background:#FBF5EC}
+.dlg .card{margin-bottom:12px}
+.dlg .pane{display:none}
+.dlg .pane.on{display:block}
+.toast{position:fixed;left:50%;bottom:40px;transform:translateX(-50%) translateY(8px);background:var(--ink);color:#fff;font-size:12px;line-height:1;padding:10px 14px;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:80}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body>
@@ -677,7 +714,7 @@ button{font-family:inherit}
               <span class="p-s" style="margin-left:auto;padding-right:0;border-left:0">
                 <button class="btn sm">导入模板</button>
                 <button class="btn sm" style="margin-left:8px">导出</button>
-                <button class="btn sm primary" style="margin-left:8px">新建方案</button>
+                <button class="btn sm primary" id="btnNewPlan" style="margin-left:8px">新建方案</button>
               </span>
             </div>
 
@@ -4455,6 +4492,144 @@ button{font-family:inherit}
     </main>
   </div>
 </div>
+<div class="mask" id="planMask">
+  <div class="dlg">
+    <div class="dlg-hd">
+      <span class="dlg-t">新建考核方案</span>
+      <span class="dlg-meta">方案编号自动生成 · 创建后为草稿</span>
+      <span class="dlg-x" id="planX">✕</span>
+    </div>
+    <div class="steps">
+      <div class="step on" data-s="1"><i>1</i>基础信息</div>
+      <div class="step" data-s="2"><i>2</i>维度与指标</div>
+      <div class="step" data-s="3"><i>3</i>规则与确认</div>
+    </div>
+
+    <div class="dlg-bd">
+      <div class="pane on" data-p="1">
+        <div class="frow">
+          <div class="fi"><label>方案名称<span class="req">*</span></label><input value="2026 年度结构审图岗绩效方案"><div class="sub">建议含年度与适用岗位，避免与已有方案重名</div></div>
+          <div class="fi"><label>考核周期<span class="req">*</span></label>
+            <select><option selected>年度</option><option>半年度</option><option>季度</option></select>
+            <div class="sub">当前年度：2026-01-01 至 2026-12-31</div>
+          </div>
+          <div class="fi"><label>适用对象<span class="req">*</span></label>
+            <select><option selected>按岗位：结构审图工程师（8 人）</option><option>全员（46 人）</option><option>部门负责人（8 人）</option><option>技术序列（18 人）</option><option>项目组（12 人）</option><option>试用期（3 人）</option></select>
+            <div class="sub">对象由人事主数据实时取数，人员变动自动同步</div>
+          </div>
+          <div class="fi"><label>方案负责人<span class="req">*</span></label><input value="王敏 · 行政管理部 · 绩效管理员" disabled></div>
+        </div>
+        <div class="frow">
+          <div class="fi"><label>排除对象</label>
+            <div class="chips" id="nwExcl">
+              <span class="chip on">试用期</span><span class="chip on">当季离职</span><span class="chip on">长期休假</span><span class="chip">停薪留职</span>
+            </div>
+            <div class="sub">已排除 3 类，实际考核 8 人</div>
+          </div>
+          <div class="fi"><label>结果发布日</label><input value="2026-12-31"><div class="sub">发布后进入确认与异议期，异议期 3 个工作日</div></div>
+        </div>
+        <div class="frow">
+          <div class="fi"><label>结果可见范围</label>
+            <select><option selected>本人可见分数与等级</option><option>本人仅可见等级</option><option>本人可见分数、等级与部门排名</option></select>
+          </div>
+          <div class="fi"><label>方案说明</label><input value="结构审图岗五项指标取数考核"></div>
+        </div>
+      </div>
+
+      <div class="pane" data-p="2">
+        <div class="card">
+          <div class="card-hd">维度权重
+            <span class="hd-r"><span class="chip">合计 <b id="nwDimSum">100</b>%</span></span>
+          </div>
+          <div class="card-bd">
+            <div class="frow c3" style="margin-bottom:0">
+              <div class="fi"><label>业绩</label><div class="ipt-u"><input class="dw" type="number" value="60"><span>%</span></div></div>
+              <div class="fi"><label>能力</label><div class="ipt-u"><input class="dw" type="number" value="20"><span>%</span></div></div>
+              <div class="fi"><label>态度</label><div class="ipt-u"><input class="dw" type="number" value="20"><span>%</span></div></div>
+            </div>
+          </div>
+          <div class="tbl-foot"><div class="ft-l"><span>维度权重合计须为 100%</span><span>重大差错为扣分项，不计维度权重</span></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">指标与权重
+            <span class="hd-r"><span class="chip">已选 <b id="nwIndCnt">5</b> 项</span><span class="chip">权重合计 <b id="nwIndSum">100</b>%</span></span>
+          </div>
+          <div class="card-bd tight">
+            <table class="tbl dense">
+              <thead>
+                <tr>
+                  <th style="width:34px"></th>
+                  <th style="width:88px">编号</th>
+                  <th>指标名称</th>
+                  <th style="width:120px">数据来源</th>
+                  <th style="width:70px">类别</th>
+                  <th class="num" style="width:92px">权重 %</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><input class="cb iw-cb" type="checkbox" checked></td><td>KPI-001</td><td>施工图审查产值完成率</td><td><span class="tag ref">引用 产值管理</span></td><td>业绩</td><td class="num"><input class="iw" type="number" value="25" style="width:56px;height:26px;border:1px solid var(--line);border-radius:3px;text-align:right;padding:0 6px"></td></tr>
+                <tr><td><input class="cb iw-cb" type="checkbox" checked></td><td>KPI-002</td><td>审图一次通过率</td><td><span class="tag ref">引用 审图系统</span></td><td>业绩</td><td class="num"><input class="iw" type="number" value="20" style="width:56px;height:26px;border:1px solid var(--line);border-radius:3px;text-align:right;padding:0 6px"></td></tr>
+                <tr><td><input class="cb iw-cb" type="checkbox"></td><td>KPI-003</td><td>重大差错数<span class="muted">（扣分项，每件扣 5 分）</span></td><td><span class="tag ref">引用 质量管理</span></td><td>扣分项</td><td class="num muted">—</td></tr>
+                <tr><td><input class="cb iw-cb" type="checkbox" checked></td><td>KPI-004</td><td>项目配合及时率</td><td><span class="tag ref">引用 项目管理</span></td><td>态度</td><td class="num"><input class="iw" type="number" value="20" style="width:56px;height:26px;border:1px solid var(--line);border-radius:3px;text-align:right;padding:0 6px"></td></tr>
+                <tr><td><input class="cb iw-cb" type="checkbox"></td><td>KPI-005</td><td>技术方案采纳数</td><td><span class="tag ref">引用 项目管理</span></td><td>能力</td><td class="num"><input class="iw" type="number" value="0" style="width:56px;height:26px;border:1px solid var(--line);border-radius:3px;text-align:right;padding:0 6px"></td></tr>
+                <tr><td><input class="cb iw-cb" type="checkbox"></td><td>KPI-006</td><td>建筑设计优化采纳率</td><td><span class="tag ref">引用 生产管理</span></td><td>业绩</td><td class="num"><input class="iw" type="number" value="0" style="width:56px;height:26px;border:1px solid var(--line);border-radius:3px;text-align:right;padding:0 6px"></td></tr>
+                <tr><td><input class="cb iw-cb" type="checkbox" checked></td><td>KPI-007</td><td>回款完成率</td><td><span class="tag ref">引用 回款管理</span></td><td>业绩</td><td class="num"><input class="iw" type="number" value="15" style="width:56px;height:26px;border:1px solid var(--line);border-radius:3px;text-align:right;padding:0 6px"></td></tr>
+                <tr><td><input class="cb iw-cb" type="checkbox" checked></td><td>KPI-008</td><td>图纸交付准时率</td><td><span class="tag ref">引用 生产管理</span></td><td>能力</td><td class="num"><input class="iw" type="number" value="20" style="width:56px;height:26px;border:1px solid var(--line);border-radius:3px;text-align:right;padding:0 6px"></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="tbl-foot"><div class="ft-l"><span>勾选即纳入本方案</span><span>指标权重合计须为 100%</span><span>未勾选指标不参与计算</span></div></div>
+        </div>
+      </div>
+
+      <div class="pane" data-p="3">
+        <div class="card">
+          <div class="card-hd">创建校验</div>
+          <div class="card-bd">
+            <div class="chk"><span class="k">方案名称唯一</span><span class="v"><span class="sum ok">通过</span></span></div>
+            <div class="chk"><span class="k">维度权重合计</span><span class="v">业绩 60% · 能力 20% · 态度 20% = 100%</span></div>
+            <div class="chk"><span class="k">指标权重合计</span><span class="v">已选 5 项 = <b id="nwIndSum2">100</b>%</span></div>
+            <div class="chk"><span class="k">取数覆盖率</span><span class="v">6/6 系统 · 缺数阻塞出分</span></div>
+            <div class="chk"><span class="k">适用对象</span><span class="v">结构审图工程师 8 人 · 排除 3 类</span></div>
+          </div>
+          <div class="tbl-foot"><div class="ft-l"><span>校验 5 项全部通过</span><span>人工评分 <b>0</b> 项</span></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">等级与系数（继承规则库，创建后不可改）
+            <span class="hd-r"><span class="chip">分数区间自动判定</span></span>
+          </div>
+          <div class="card-bd tight">
+            <table class="tbl dense">
+              <thead><tr><th style="width:70px">等级</th><th style="width:150px">分数区间</th><th class="num" style="width:80px">系数</th><th class="num" style="width:96px">参考比例</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td><span class="tag s">S</span></td><td>≥ 90.0</td><td class="num">1.3</td><td class="num">10%</td><td class="muted">落入区间即判定</td></tr>
+                <tr><td><span class="tag a">A</span></td><td>84.0 – 89.9</td><td class="num">1.1</td><td class="num">20%</td><td class="muted">落入区间即判定</td></tr>
+                <tr><td><span class="tag b">B</span></td><td>76.0 – 83.9</td><td class="num">1.0</td><td class="num">50%</td><td class="muted">差错封顶 B</td></tr>
+                <tr><td><span class="tag c">C</span></td><td>68.0 – 75.9</td><td class="num">0.9</td><td class="num">15%</td><td class="muted">落入区间即判定</td></tr>
+                <tr><td><span class="tag d">D</span></td><td>&lt; 68.0</td><td class="num">0.7</td><td class="num">5%</td><td class="muted">触发改进计划</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="notice">创建后方案为「草稿」，可在方案列表启用；启用后取数口径与评分区间不可修改，调整需新建版本。人员变动按人事主数据自动同步。</div>
+      </div>
+    </div>
+
+    <div class="dlg-ft">
+      <span class="hint" id="planHint">步骤 1/3 · 填写基础信息</span>
+      <button class="btn" id="planCancel">取消</button>
+      <button class="btn" id="planPrev" style="display:none">上一步</button>
+      <button class="btn primary" id="planNext">下一步</button>
+      <button class="btn primary" id="planSave" style="display:none">创建方案</button>
+      <button class="btn" id="planDraft" style="display:none">仅存草稿</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="planToast"></div>
+
 <script>
 (function(){
     var TITLE={'v-01':'绩效工作台','v-02':'考核方案管理','v-03':'指标库与指标模板','v-04':'考核对象与取数配置','v-05':'目标设定与下达','v-06':'目标审批与过程跟踪','v-07':'我的绩效','v-08':'自动评分','v-09':'数据源接入','v-10':'评分监控','v-11':'等级判定','v-12':'结果确认与异议','v-13':'绩效结果台账','v-14':'结果应用','v-15':'绩效面谈与改进','v-16':'绩效分析','v-17':'配置中心','v-18':'操作日志'};
@@ -4609,6 +4784,69 @@ button{font-family:inherit}
   });
 
   paintWeights();
+  var pMask=document.getElementById('planMask');
+  pMask.addEventListener('click',function(e){if(e.target===pMask){pMask.classList.remove('on');}});
+  var pStep=1;
+  function pRecalc(){
+    var ds=document.querySelectorAll('#planMask .dw'),dsum=0;
+    for(var i=0;i<ds.length;i++){dsum+=(parseInt(ds[i].value,10)||0);}
+    var de=document.getElementById('nwDimSum');
+    if(de){de.textContent=dsum;de.style.color=dsum===100?'':'var(--late)';}
+    var cbs=document.querySelectorAll('#planMask .iw-cb'),isum=0,cnt=0;
+    for(var j=0;j<cbs.length;j++){
+      var cb=cbs[j],tr=cb.closest('tr'),ipt=tr?tr.querySelector('.iw'):null;
+      if(ipt){ipt.disabled=!cb.checked;}
+      if(cb.checked){cnt++;if(ipt){isum+=(parseInt(ipt.value,10)||0);}}
+    }
+    var ie=document.getElementById('nwIndSum'),ie2=document.getElementById('nwIndSum2'),ic=document.getElementById('nwIndCnt');
+    if(ie){ie.textContent=isum;ie.style.color=isum===100?'':'var(--late)';}
+    if(ie2){ie2.textContent=isum;}
+    if(ic){ic.textContent=cnt;}
+  }
+  function pShow(n){
+    pStep=n;
+    var ps=document.querySelectorAll('#planMask .pane'),ss=document.querySelectorAll('#planMask .step'),k;
+    for(k=0;k<ps.length;k++){ps[k].classList.toggle('on',k===n-1);}
+    for(k=0;k<ss.length;k++){ss[k].classList.toggle('on',k===n-1);ss[k].classList.toggle('done',k<n-1);}
+    var hint=document.getElementById('planHint');
+    hint.textContent='步骤 '+n+'/3 · '+(n===1?'填写基础信息':n===2?'选择指标与权重':'确认并创建');
+    document.getElementById('planPrev').style.display=n>1?'':'none';
+    document.getElementById('planNext').style.display=n<3?'':'none';
+    document.getElementById('planSave').style.display=n===3?'':'none';
+    document.getElementById('planDraft').style.display=n===3?'':'none';
+    if(n===2){pRecalc();}
+  }
+  function pToast(msg){
+    var t=document.getElementById('planToast');
+    t.textContent=msg;t.classList.add('on');
+    setTimeout(function(){t.classList.remove('on');},2400);
+  }
+  var pBtn=document.getElementById('btnNewPlan');
+  if(pBtn){pBtn.addEventListener('click',function(){pMask.classList.add('on');pShow(1);});}
+  var pX=document.getElementById('planX'),pC=document.getElementById('planCancel');
+  if(pX){pX.addEventListener('click',function(){pMask.classList.remove('on');});}
+  if(pC){pC.addEventListener('click',function(){pMask.classList.remove('on');});}
+  var pN=document.getElementById('planNext'),pP=document.getElementById('planPrev');
+  if(pN){pN.addEventListener('click',function(){pShow(Math.min(3,pStep+1));});}
+  if(pP){pP.addEventListener('click',function(){pShow(Math.max(1,pStep-1));});}
+  var pS=document.getElementById('planSave'),pD=document.getElementById('planDraft');
+  if(pS){pS.addEventListener('click',function(){pMask.classList.remove('on');pToast('方案 PA-2026-006 已创建 · 草稿');});}
+  if(pD){pD.addEventListener('click',function(){pMask.classList.remove('on');pToast('已保存草稿 PA-2026-006，可在方案列表继续配置');});}
+  document.addEventListener('input',function(e){
+    if(!e.target.closest||!e.target.closest('#planMask')) return;
+    if(e.target.classList.contains('dw')||e.target.classList.contains('iw')){pRecalc();}
+  });
+  document.addEventListener('change',function(e){
+    if(!e.target.closest||!e.target.closest('#planMask')) return;
+    if(e.target.classList.contains('iw-cb')){pRecalc();}
+  });
+  document.addEventListener('click',function(e){
+    var ch=e.target.closest?e.target.closest('#nwExcl .chip'):null;
+    if(ch){ch.classList.toggle('on');}
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&pMask.classList.contains('on')){pMask.classList.remove('on');}
+  });
 })();
 </script>
 </body>
