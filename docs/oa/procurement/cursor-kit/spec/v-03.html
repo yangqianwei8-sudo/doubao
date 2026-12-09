@@ -31,32 +31,33 @@
 
       <div class="card">
         <div class="card-hd">采购内容
-          <div class="hd-r pt-goods"><button class="btn sm" data-addrow="goodsRows">+ 添加明细</button></div>
+          <div class="hd-r pt-goods"><button class="btn sm" data-goto="v-19">申请新增目录条目</button><button class="btn sm" data-addrow="goodsRows">+ 添加明细</button></div>
           <div class="hd-r pt-svc" hidden><span class="mini">服务类按服务项计价</span></div>
         </div>
         <div class="card-bd flush">
           <div class="pt-goods">
             <div class="tblwrap">
               <table class="tbl" id="goodsRows">
-                <thead><tr><th style="width:19%">品名</th><th>规格型号</th><th style="width:58px">单位</th><th style="width:62px" class="num">数量</th><th style="width:96px" class="num">预估单价</th><th style="width:92px" class="money">小计</th><th style="width:20%">备注</th><th style="width:54px">操作</th></tr></thead>
+                <thead><tr><th style="width:88px">分类编码</th><th>采购对象（目录）</th><th style="width:19%">规格型号</th><th style="width:40px">单位</th><th style="width:52px" class="num">数量</th><th style="width:82px" class="money">参考单价</th><th style="width:84px" class="money">小计</th><th style="width:44px">操作</th></tr></thead>
                 <tbody>
-                  <tr class="mrow"><td><input type="text" value="结构计算工作站"></td><td><input type="text" value="塔式 32 核 128G"></td><td><input type="text" value="台"></td><td><input class="qty num" type="text" value="2" style="text-align:right"></td><td><input class="price num" type="text" value="26000" style="text-align:right"></td><td class="money sub">￥52,000</td><td><input type="text" value="图形计算与结构分析"></td><td><button class="lk mut">删除</button></td></tr>
-                  <tr class="mrow"><td><input type="text" value="防静电工作台"></td><td><input type="text" value="1.8m 双人"></td><td><input type="text" value="张"></td><td><input class="qty num" type="text" value="1" style="text-align:right"></td><td><input class="price num" type="text" value="3200" style="text-align:right"></td><td class="money sub">￥3,200</td><td><input type="text" value="机房工位改造"></td><td><button class="lk mut">删除</button></td></tr>
+                  <tr class="mrow"><td class="td-code">WL-01-02-003</td><td><select class="pick"><optgroup label="办公设备 · 计算机设备"><option selected>结构计算工作站</option><option>图形工作站（单路）</option><option>显示器 27 寸 4K</option><option>移动图形工作站</option><option>不间断电源 3kVA</option></optgroup><optgroup label="办公设备 · 机房设施"><option>防静电工作台</option><option>机柜 42U</option></optgroup><optgroup label="办公耗材 · 纸张耗材"><option>复印纸 A0</option><option>复印纸 A4</option></optgroup></select></td><td class="voc">塔式 32 核 128G</td><td class="voc">台</td><td><input class="qty num" type="text" value="2" style="text-align:right"></td><td class="money voc">￥26,000<input class="price" type="hidden" value="26000" style="display:none"></td><td class="money sub">￥52,000</td><td><button class="lk mut">删除</button></td></tr>
+                  <tr class="mrow"><td class="td-code">WL-01-03-011</td><td><select class="pick"><optgroup label="办公设备 · 机房设施"><option selected>防静电工作台</option><option>机柜 42U</option><option>机柜 22U</option></optgroup><optgroup label="办公设备 · 计算机设备"><option>结构计算工作站</option><option>显示器 27 寸 4K</option></optgroup><optgroup label="办公家具"><option>办公桌 1.4m</option><option>办公椅（网布）</option></optgroup></select></td><td class="voc">1.8m 双人</td><td class="voc">张</td><td><input class="qty num" type="text" value="1" style="text-align:right"></td><td class="money voc">￥3,200<input class="price" type="hidden" value="3200" style="display:none"></td><td class="money sub">￥3,200</td><td><button class="lk mut">删除</button></td></tr>
                 </tbody>
                 <tfoot><tr><td colspan="5">合计</td><td class="money" id="goodsTotal">￥55,200</td><td colspan="2" class="mini" style="font-weight:400">含税价 · 含运输安装</td></tr></tfoot>
               </table>
             </div>
+            <div class="matnote">采购对象取自《采购目录》：品名、规格、单位、参考单价不可手工填写；参考单价为目录价，实际成交价以询价定标为准。找不到合适条目请点「申请新增目录条目」，审批发布后即可选用。</div>
           </div>
 
           <div class="pt-svc" hidden>
             <div class="card-bd">
               <div class="fields f3">
-                <div class="fld" style="grid-column:span 2"><label>服务名称</label><input type="text" value="绘图仪年度维保服务"></div>
+                <div class="fld" style="grid-column:span 2"><label>服务项（目录）</label><select><optgroup label="设备维保 · 办公设备维保"><option selected>绘图仪年度维保服务</option><option>打印设备维保服务</option><option>空调维保服务</option></optgroup><optgroup label="软件与信息服务"><option>审图软件年度授权</option><option>数据库年度服务</option></optgroup><optgroup label="后勤服务"><option>绿植养护服务</option><option>保洁服务</option></optgroup></select></div>
                 <div class="fld"><label>服务频次</label><select><option>按次</option><option>月度</option><option selected>季度</option><option>年度</option></select></div>
                 <div class="fld" style="grid-column:span 2"><label>服务期限</label><div class="inline" style="display:flex;gap:6px;flex-wrap:nowrap;align-items:center"><input type="date" value="2026-01-01" style="width:0;flex:1"><span class="mini">至</span><input type="date" value="2026-12-31" style="width:0;flex:1"></div></div>
                 <div class="fld"><label>计价方式</label><select><option>按次</option><option>按期</option><option>人天</option><option selected>年度总包</option></select></div>
                 <div class="fld"><label>服务地点</label><input type="text" value="设备机房与出图室"></div>
-                <div class="fld"><label>预估金额</label><input type="text" value="￥36,000"></div>
+                <div class="fld"><label>参考金额（目录价）</label><div class="ro num">￥36,000</div></div>
                 <div class="fld"><label>服务对象</label><div class="ro">大幅面绘图仪 2 台</div></div>
                 <div class="fld" style="grid-column:span 3"><label>服务范围</label><textarea rows="2">全年 4 次预防性保养 + 不限次故障处理，含耗材更换、精度校准与远程支持。</textarea></div>
               </div>

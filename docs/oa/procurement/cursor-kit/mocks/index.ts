@@ -1,3 +1,4 @@
+export * from './catalog'
 export * from './goods'
 export * from './service'
 export * from './payment'

@@ -1,4 +1,4 @@
-/* 唯一视觉真相：由 采购管理-高保真原型.html 原样抽出，禁止修改 */
+/* 唯一视觉真相：由 采购管理-高保真原型.html 原样抽出（v1.2 / 20 屏口径），禁止修改 */
 *{box-sizing:border-box}
 :root{
  --shell:#EDE9E0;--page:#F5F2EC;--card:#FFFFFF;--card2:#FAF8F4;
@@ -369,3 +369,11 @@ input[readonly],.ro{background:var(--card2);color:var(--ink2)}
 
   /* 三批宽表：消除 1-2px 舍入产生的内部横向滚动条 */
   #v-13 .tblwrap,#v-14 .tblwrap,#v-15 .tblwrap,#v-16 .tblwrap{overflow-x:hidden}
+/* 第四批：采购分类（v-19）与目录选择 */
+.voc{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.td-code{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pick{font-size:12.5px;color:var(--ink)}
+#v-19 .tblwrap{overflow-x:hidden}
+#v-03 .tblwrap th:nth-child(6),#v-03 .tblwrap td:nth-child(6){text-align:right}
+#v-19 table.cat th:nth-child(5),#v-19 table.cat td:nth-child(5){text-align:right}
+#v-19 table.cat th:nth-child(6),#v-19 table.cat td:nth-child(6){text-align:right}

@@ -8,14 +8,14 @@ alwaysApply: true
 
 ## 唯一真相
 - 视觉：`styles/base.css`（从原型原样抽出）。禁止新增/修改任何视觉样式，禁止内联 style 改颜色、字号、圆角、间距。
-- 结构：`spec/shell.html` + `spec/v-01..v-19.html`。类名、层级、属性照抄，不重命名、不合并、不删减。
+- 结构：`spec/shell.html` + `spec/v-01..v-20.html`（20 屏，id 与 `docs/nav.md` 一一对应）。类名、层级、属性照抄，不重命名、不合并、不删减。
 - 文案与数量：`spec/v-XX.md`。页签数、KPI 数、列数、行数必须一致。
 - 数据：`mocks/`。禁止自造单号、金额、供应商名。
 - 行为：`docs/rules-business.md`。冲突时以该文件为准。
 
 ## 技术约束
 - React + TypeScript + Vite；无 UI 组件库（无 antd/MUI/shadcn）；无 Tailwind；无图表库。
-- 组件层先落地：KpiCard、DataTable、StatusBadge、TypeTag、Tabs、SidePanel、FormField、ProgressBar、Timeline。19 屏复用组件，禁止逐屏复制粘贴表格。
+- 组件层先落地：KpiCard、DataTable、StatusBadge、TypeTag、Tabs、SidePanel、FormField、ProgressBar、Timeline、CatalogPicker（目录选择器）。20 屏复用组件，禁止逐屏复制粘贴表格。
 - 所有金额格式走一个 `formatMoney()`；所有状态色走 token 变量，禁止硬编码 hex。
 - 表格列定义集中在 `columns/`，禁止在 JSX 里内联拼接。
 
@@ -31,3 +31,8 @@ alwaysApply: true
 - 渐变、玻璃拟态、大圆角胶囊、亮蓝 SaaS 主色
 - 服务类出现退货/库存/入库/领用
 - “由财务管理付款”类文案；凭证/合同/审批/资产可编辑
+
+## 采购对象必须来自目录（v-19 采购分类）
+- 需求申请、询价、订单的品名/规格/单位/参考单价一律由 `mocks/catalog.ts` 带出，前端只读，接口二次校验 `catalogCode` 在用。
+- 停用条目不出现在下拉；已引用单据按快照保留。目录外采购只能走「目录新增申请」。
+- 所有 `.view` 必须挂在 `#viewHost`（`main.content`）内；`.view` 成为 `.app` 直接子元素即视为错误（会导致右侧被裁）。

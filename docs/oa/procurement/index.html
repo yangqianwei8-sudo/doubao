@@ -31,6 +31,15 @@
   7. 发票与结算匹配通过后，付款申请在本模块内发起并完成执行登记与对账；记账凭证由财务管理回填（只读引用）。
   8. 操作日志只读保留 36 个月，不可编辑与删除；导出行为单独留痕。
 -->
+<!--
+  假设口径（第四批：采购分类与目录）
+  1. 分类层级固定 3 级：大类（货物类 WL / 服务类 FW）→ 一级分类 → 二级分类 → 目录条目；不设第 4 级。
+  2. 编码 = 大类 2 位 + 一级 2 位 + 二级 2 位 + 流水 3 位，例 WL-01-02-003；编码发布后不可变更，停用不复用。
+  3. 条目属性：名称 / 规格型号 / 计量单位 / 参考单价 / 默认预算科目 / 是否资产登记 / 状态；名称不得含品牌与供应商名，同层级不得重名。
+  4. 需求申请只能从目录选择，品名、规格、单位、参考单价均不可手工填写；目录外采购须先提「目录新增申请」，审批通过并发布后方可选用（引用审批引擎 SP-2026-0051）。
+  5. 条目变更版本化：发布后新单据生效，历史单据保留原快照；单价调整幅度 ≥10% 需总经理审批；停用条目不出现在下拉，已引用单据不受影响。
+  6. 分类继承默认预算科目，条目可覆盖但需系统管理员发布；与需求申请页预算科目下拉保持同一口径。
+-->
 <style>
 *{box-sizing:border-box}
 :root{
@@ -402,7 +411,14 @@ input[readonly],.ro{background:var(--card2);color:var(--ink2)}
 
   /* 三批宽表：消除 1-2px 舍入产生的内部横向滚动条 */
   #v-13 .tblwrap,#v-14 .tblwrap,#v-15 .tblwrap,#v-16 .tblwrap{overflow-x:hidden}
-</style>
+/* 第四批：采购分类（v-19）与目录选择 */
+.voc{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.td-code{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pick{font-size:12.5px;color:var(--ink)}
+#v-19 .tblwrap{overflow-x:hidden}
+#v-03 .tblwrap th:nth-child(6),#v-03 .tblwrap td:nth-child(6){text-align:right}
+#v-19 table.cat th:nth-child(5),#v-19 table.cat td:nth-child(5){text-align:right}
+#v-19 table.cat th:nth-child(6),#v-19 table.cat td:nth-child(6){text-align:right}</style>
 </head>
 <body>
 <div class="app">
@@ -437,7 +453,7 @@ input[readonly],.ro{background:var(--card2);color:var(--ink2)}
       <div class="nav-item" data-view="v-16" data-label="退货与异常处理"><span class="ni"><svg viewBox="0 0 16 16"><path d="M11 6.2H4.4l1.8-1.8"/><path d="M5 9.8h6.6l-1.8 1.8"/></svg></span>退货与异常处理</div>
       <div class="nav-item" data-view="v-17" data-label="采购分析"><span class="ni"><svg viewBox="0 0 16 16"><path d="M2.5 13.5h11"/><path d="M4.4 13.5V8.6M7.2 13.5V4.9M10 13.5V9.7M12.8 13.5V6.6"/></svg></span>采购分析</div>
       <div class="nav-item" data-view="v-18" data-label="配置中心"><span class="ni"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.4"/><path d="M8 2v2.2M8 11.8V14M2 8h2.2M11.8 8H14M3.8 3.8l1.6 1.6M10.6 10.6l1.6 1.6M12.2 3.8l-1.6 1.6M5.4 10.6L3.8 12.2"/></svg></span>配置中心</div>
-      <div class="nav-item" data-view="v-19" data-label="操作日志"><span class="ni"><svg viewBox="0 0 16 16"><path d="M3 2.5h10v11H3z"/><path d="M5.2 5.6h5.6M5.2 8h5.6M5.2 10.4h3"/></svg></span>操作日志</div>
+      <div class="nav-item" data-view="v-19" data-label="采购分类"><span class="ni"><svg viewBox="0 0 16 16"><path d="M2.5 2.5h3.2v3.2H2.5z"/><path d="M2.5 10.3h3.2v3.2H2.5z"/><path d="M10.3 6.1h3.2v3.2h-3.2z"/><path d="M5.7 4.1h2.3v10h2.3"/><path d="M8 9.3v-1.6"/></svg></span>采购分类</div>      <div class="nav-item" data-view="v-20" data-label="操作日志"><span class="ni"><svg viewBox="0 0 16 16"><path d="M3 2.5h10v11H3z"/><path d="M5.2 5.6h5.6M5.2 8h5.6M5.2 10.4h3"/></svg></span>操作日志</div>
     </div>
   </div>
 </nav>
@@ -634,7 +650,6 @@ input[readonly],.ro{background:var(--card2);color:var(--ink2)}
     </aside>
   </div>
 </section>
-</section>
 <section class="view" id="v-03" data-name="采购需求申请" data-doctype="goods">
   <div class="view-head">
     <div class="vh-l">
@@ -668,32 +683,33 @@ input[readonly],.ro{background:var(--card2);color:var(--ink2)}
 
       <div class="card">
         <div class="card-hd">采购内容
-          <div class="hd-r pt-goods"><button class="btn sm" data-addrow="goodsRows">+ 添加明细</button></div>
+          <div class="hd-r pt-goods"><button class="btn sm" data-goto="v-19">申请新增目录条目</button><button class="btn sm" data-addrow="goodsRows">+ 添加明细</button></div>
           <div class="hd-r pt-svc" hidden><span class="mini">服务类按服务项计价</span></div>
         </div>
         <div class="card-bd flush">
           <div class="pt-goods">
             <div class="tblwrap">
               <table class="tbl" id="goodsRows">
-                <thead><tr><th style="width:19%">品名</th><th>规格型号</th><th style="width:58px">单位</th><th style="width:62px" class="num">数量</th><th style="width:96px" class="num">预估单价</th><th style="width:92px" class="money">小计</th><th style="width:20%">备注</th><th style="width:54px">操作</th></tr></thead>
+                <thead><tr><th style="width:88px">分类编码</th><th>采购对象（目录）</th><th style="width:19%">规格型号</th><th style="width:40px">单位</th><th style="width:52px" class="num">数量</th><th style="width:82px" class="money">参考单价</th><th style="width:84px" class="money">小计</th><th style="width:44px">操作</th></tr></thead>
                 <tbody>
-                  <tr class="mrow"><td><input type="text" value="结构计算工作站"></td><td><input type="text" value="塔式 32 核 128G"></td><td><input type="text" value="台"></td><td><input class="qty num" type="text" value="2" style="text-align:right"></td><td><input class="price num" type="text" value="26000" style="text-align:right"></td><td class="money sub">￥52,000</td><td><input type="text" value="图形计算与结构分析"></td><td><button class="lk mut">删除</button></td></tr>
-                  <tr class="mrow"><td><input type="text" value="防静电工作台"></td><td><input type="text" value="1.8m 双人"></td><td><input type="text" value="张"></td><td><input class="qty num" type="text" value="1" style="text-align:right"></td><td><input class="price num" type="text" value="3200" style="text-align:right"></td><td class="money sub">￥3,200</td><td><input type="text" value="机房工位改造"></td><td><button class="lk mut">删除</button></td></tr>
+                  <tr class="mrow"><td class="td-code">WL-01-02-003</td><td><select class="pick"><optgroup label="办公设备 · 计算机设备"><option selected>结构计算工作站</option><option>图形工作站（单路）</option><option>显示器 27 寸 4K</option><option>移动图形工作站</option><option>不间断电源 3kVA</option></optgroup><optgroup label="办公设备 · 机房设施"><option>防静电工作台</option><option>机柜 42U</option></optgroup><optgroup label="办公耗材 · 纸张耗材"><option>复印纸 A0</option><option>复印纸 A4</option></optgroup></select></td><td class="voc">塔式 32 核 128G</td><td class="voc">台</td><td><input class="qty num" type="text" value="2" style="text-align:right"></td><td class="money voc">￥26,000<input class="price" type="hidden" value="26000" style="display:none"></td><td class="money sub">￥52,000</td><td><button class="lk mut">删除</button></td></tr>
+                  <tr class="mrow"><td class="td-code">WL-01-03-011</td><td><select class="pick"><optgroup label="办公设备 · 机房设施"><option selected>防静电工作台</option><option>机柜 42U</option><option>机柜 22U</option></optgroup><optgroup label="办公设备 · 计算机设备"><option>结构计算工作站</option><option>显示器 27 寸 4K</option></optgroup><optgroup label="办公家具"><option>办公桌 1.4m</option><option>办公椅（网布）</option></optgroup></select></td><td class="voc">1.8m 双人</td><td class="voc">张</td><td><input class="qty num" type="text" value="1" style="text-align:right"></td><td class="money voc">￥3,200<input class="price" type="hidden" value="3200" style="display:none"></td><td class="money sub">￥3,200</td><td><button class="lk mut">删除</button></td></tr>
                 </tbody>
                 <tfoot><tr><td colspan="5">合计</td><td class="money" id="goodsTotal">￥55,200</td><td colspan="2" class="mini" style="font-weight:400">含税价 · 含运输安装</td></tr></tfoot>
               </table>
             </div>
+            <div class="matnote">采购对象取自《采购目录》：品名、规格、单位、参考单价不可手工填写；参考单价为目录价，实际成交价以询价定标为准。找不到合适条目请点「申请新增目录条目」，审批发布后即可选用。</div>
           </div>
 
           <div class="pt-svc" hidden>
             <div class="card-bd">
               <div class="fields f3">
-                <div class="fld" style="grid-column:span 2"><label>服务名称</label><input type="text" value="绘图仪年度维保服务"></div>
+                <div class="fld" style="grid-column:span 2"><label>服务项（目录）</label><select><optgroup label="设备维保 · 办公设备维保"><option selected>绘图仪年度维保服务</option><option>打印设备维保服务</option><option>空调维保服务</option></optgroup><optgroup label="软件与信息服务"><option>审图软件年度授权</option><option>数据库年度服务</option></optgroup><optgroup label="后勤服务"><option>绿植养护服务</option><option>保洁服务</option></optgroup></select></div>
                 <div class="fld"><label>服务频次</label><select><option>按次</option><option>月度</option><option selected>季度</option><option>年度</option></select></div>
                 <div class="fld" style="grid-column:span 2"><label>服务期限</label><div class="inline" style="display:flex;gap:6px;flex-wrap:nowrap;align-items:center"><input type="date" value="2026-01-01" style="width:0;flex:1"><span class="mini">至</span><input type="date" value="2026-12-31" style="width:0;flex:1"></div></div>
                 <div class="fld"><label>计价方式</label><select><option>按次</option><option>按期</option><option>人天</option><option selected>年度总包</option></select></div>
                 <div class="fld"><label>服务地点</label><input type="text" value="设备机房与出图室"></div>
-                <div class="fld"><label>预估金额</label><input type="text" value="￥36,000"></div>
+                <div class="fld"><label>参考金额（目录价）</label><div class="ro num">￥36,000</div></div>
                 <div class="fld"><label>服务对象</label><div class="ro">大幅面绘图仪 2 台</div></div>
                 <div class="fld" style="grid-column:span 3"><label>服务范围</label><textarea rows="2">全年 4 次预防性保养 + 不限次故障处理，含耗材更换、精度校准与远程支持。</textarea></div>
               </div>
@@ -3242,7 +3258,7 @@ input[readonly],.ro{background:var(--card2);color:var(--ink2)}
           <div class="card-hd">服务异常与扣款<span class="hd-r">服务类不退货，按整改 / 扣款 / 终止处理</span></div>
           <div class="card-bd flush">
             
-              <div class="tblwrap"><table class="tbl dense"><thead><tr><th style="width:92px">异常单号</th><th style="width:88px">关联合同</th><th style="width:74px">供应商</th><th style="width:96px">异常类型</th><th style="width:52px">服务期</th><th style="width:74px">影响说明</th><th style="width:58px">处理方式</th><th style="width:54px">扣款金额</th><th style="width:54px">状态</th><th style="width:46px">操作</th></tr></thead>>>>
+              <div class="tblwrap"><table class="tbl dense"><thead><tr><th style="width:92px">异常单号</th><th style="width:88px">关联合同</th><th style="width:74px">供应商</th><th style="width:96px">异常类型</th><th style="width:52px">服务期</th><th style="width:74px">影响说明</th><th style="width:58px">处理方式</th><th style="width:54px">扣款金额</th><th style="width:54px">状态</th><th style="width:46px">操作</th></tr></thead>
                 <tbody>
                   <tr>
                     <td>YC-2026-0010</td><td>PC-2026-0022</td><td>四季园林</td><td>服务次数不足</td><td>2026 Q3</td>
@@ -3274,7 +3290,6 @@ input[readonly],.ro{background:var(--card2);color:var(--ink2)}
             </div>
             <div class="pager"><span>共 5 单 · 处理中 1 单</span><div class="pg"><button>1</button></div></div>
           </div>
-        </div>
 
         <div class="aside">
           <div class="card">
@@ -3847,7 +3862,225 @@ input[readonly],.ro{background:var(--card2);color:var(--ink2)}
     </div>
   </div>
 </section>
-<section class="view" id="v-19" data-name="操作日志">
+<section class="view" id="v-19" data-name="采购分类">
+  <div class="view-head">
+    <div class="vh-l">
+      <div class="vh-title">采购分类<span class="badge wait">变更需系统管理员发布</span></div>
+      <div class="vh-meta"><span>大类 2</span><span class="sep">·</span><span>二级分类 14</span><span class="sep">·</span><span>目录条目 156</span><span class="sep">·</span><span>停用 9</span><span class="sep">·</span><span>最近发布 2026-11-20</span></div>
+    </div>
+    <div class="vh-r">
+      <button class="btn">导入目录</button>
+      <button class="btn">导出目录</button>
+      <button class="btn pri">新增条目</button>
+    </div>
+  </div>
+
+  <div class="tabgroup">
+    <div class="tabs">
+      <button class="tab active" data-tab="c1">分类树与目录</button>
+      <button class="tab" data-tab="c2">新增与变更申请</button>
+      <button class="tab" data-tab="c3">编码与使用规则</button>
+    </div>
+
+    <div class="pane active" data-pane="c1">
+      <div class="kpis c4">
+        <div class="kpi"><div class="k-l">货物类条目</div><div class="k-v">112</div><div class="k-s">6 个一级分类 · 停用 7</div></div>
+        <div class="kpi"><div class="k-l">服务类条目</div><div class="k-v">44</div><div class="k-s">5 个一级分类 · 停用 2</div></div>
+        <div class="kpi"><div class="k-l">目录内选用率</div><div class="k-v">96<small>%</small></div><div class="k-s"><div class="bar"><i style="width:96%"></i></div></div></div>
+        <div class="kpi"><div class="k-l">目录外申请</div><div class="k-v">2 <small>笔</small></div><div class="k-s">已转新增条目审批</div></div>
+      </div>
+
+      <div class="note"><span>采购对象已写死为目录条目：需求申请时只能从下拉选择，品名、规格、单位、参考单价均不可手工填写。目录外采购须先提「目录新增申请」，审批通过并发布后方可选用。</span></div>
+
+      <div class="cfg2">
+        <div class="card">
+          <div class="card-hd">分类树<span class="hd-r">3 级</span></div>
+          <div class="rtree">
+            <div class="rt">货物类 <span class="mini num">WL 112</span></div>
+            <div class="rt" style="padding-left:24px">办公设备 <span class="mini num">46</span></div>
+            <div class="rt on" style="padding-left:38px">计算机设备 <span class="mini num">18</span></div>
+            <div class="rt" style="padding-left:38px">机房设施 <span class="mini num">12</span></div>
+            <div class="rt" style="padding-left:38px">设备配件 <span class="mini num">16</span></div>
+            <div class="rt" style="padding-left:24px">办公耗材 <span class="mini num">38</span></div>
+            <div class="rt" style="padding-left:38px">纸张耗材 <span class="mini num">14</span></div>
+            <div class="rt" style="padding-left:38px">打印耗材 <span class="mini num">17</span></div>
+            <div class="rt" style="padding-left:38px">文具用品 <span class="mini num">7</span></div>
+            <div class="rt" style="padding-left:24px">办公家具 <span class="mini num">16</span></div>
+            <div class="rt" style="padding-left:24px">劳保用品 <span class="mini num">12</span></div>
+            <div class="rt">服务类 <span class="mini num">FW 44</span></div>
+            <div class="rt" style="padding-left:24px">设备维保 <span class="mini num">14</span></div>
+            <div class="rt" style="padding-left:38px">办公设备维保 <span class="mini num">8</span></div>
+            <div class="rt" style="padding-left:38px">机电空调维保 <span class="mini num">6</span></div>
+            <div class="rt" style="padding-left:24px">软件与信息服务 <span class="mini num">12</span></div>
+            <div class="rt" style="padding-left:24px">后勤服务 <span class="mini num">10</span></div>
+            <div class="rt" style="padding-left:24px">专业咨询 <span class="mini num">8</span></div>
+          </div>
+          <div class="matnote">3 级结构，不设第 4 级</div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">办公设备 / 计算机设备<span class="hd-r">18 条 · 在用 17 · 停用 1</span></div>
+          <div class="card-bd flush">
+            <div class="tblwrap">
+              <table class="tbl dense cat" style="table-layout:fixed">
+                <colgroup><col style="width:96px"><col><col style="width:22%"><col style="width:44px"><col style="width:84px"><col style="width:64px"><col style="width:62px"><col style="width:52px"></colgroup>
+                <thead><tr><th>编码</th><th>条目名称</th><th>规格型号</th><th>单位</th><th class="money">参考单价</th><th class="num">年度选用</th><th>状态</th><th>操作</th></tr></thead>
+                <tbody>
+                  <tr><td class="td-code">WL-01-02-003</td><td>结构计算工作站</td><td class="voc">塔式 32 核 128G</td><td class="voc">台</td><td class="money">￥26,000</td><td class="num">3</td><td><span class="badge ok">在用</span></td><td><button class="lk">编辑</button></td></tr>
+                  <tr><td class="td-code">WL-01-02-007</td><td>图形工作站（单路）</td><td class="voc">16 核 64G</td><td class="voc">台</td><td class="money">￥18,600</td><td class="num">1</td><td><span class="badge ok">在用</span></td><td><button class="lk">编辑</button></td></tr>
+                  <tr><td class="td-code">WL-01-02-011</td><td>显示器 27 寸 4K</td><td class="voc">IPS 3840×2160</td><td class="voc">台</td><td class="money">￥2,480</td><td class="num">6</td><td><span class="badge ok">在用</span></td><td><button class="lk">编辑</button></td></tr>
+                  <tr><td class="td-code">WL-01-02-014</td><td>移动图形工作站</td><td class="voc">15.6 寸 16 核 32G</td><td class="voc">台</td><td class="money">￥21,500</td><td class="num">0</td><td><span class="badge ok">在用</span></td><td><button class="lk">编辑</button></td></tr>
+                  <tr><td class="td-code">WL-01-02-018</td><td>绘图仪控制终端</td><td class="voc">8 核 16G 双网口</td><td class="voc">台</td><td class="money">￥9,800</td><td class="num">1</td><td><span class="badge off">停用</span></td><td><button class="lk mut">编辑</button></td></tr>
+                  <tr><td class="td-code">WL-01-02-021</td><td>不间断电源 3kVA</td><td class="voc">在线式 2h 备电</td><td class="voc">台</td><td class="money">￥5,200</td><td class="num">2</td><td><span class="badge ok">在用</span></td><td><button class="lk">编辑</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="matnote">共 18 条，显示 6 条 · 停用条目不出现在需求申请下拉中；已引用单据按原快照保留</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="c2">
+      <div class="withside s320">
+        <div class="col">
+          <div class="card">
+            <div class="card-hd">新增与变更申请<span class="hd-r">待审 3</span></div>
+            <div class="card-bd flush">
+              <div class="tblwrap">
+                <table class="tbl dense" style="table-layout:fixed">
+                  <colgroup><col style="width:104px"><col style="width:52px"><col><col style="width:150px"><col style="width:88px"><col style="width:54px"><col style="width:64px"><col style="width:46px"></colgroup>
+                  <thead><tr><th>申请单号</th><th>类型</th><th>条目名称</th><th>规格与参考价</th><th>申请部门</th><th>提交人</th><th>状态</th><th>操作</th></tr></thead>
+                  <tbody>
+                    <tr><td class="td-code">CL-2026-0021</td><td><span class="tag">新增</span></td><td>结构计算工作站（64 核）</td><td class="voc mini">64 核 256G / ￥42,000</td><td class="voc">结构设计二所</td><td>李强</td><td><span class="badge wait">待审批</span></td><td><button class="lk">处理</button></td></tr>
+                    <tr><td class="td-code">CL-2026-0020</td><td><span class="tag">新增</span></td><td>实验室级 3D 打印服务</td><td class="voc mini">按件 / ￥800</td><td class="voc">研发中心</td><td>周敏</td><td><span class="badge wait">待审批</span></td><td><button class="lk">处理</button></td></tr>
+                    <tr><td class="td-code">CL-2026-0019</td><td><span class="tag">变更</span></td><td>复印纸 A0</td><td class="voc mini">80g → 100g / ￥260</td><td class="voc">行政管理部</td><td>王敏</td><td><span class="badge wait">待审批</span></td><td><button class="lk">处理</button></td></tr>
+                    <tr><td class="td-code">CL-2026-0018</td><td><span class="tag grey">停用</span></td><td>传真机</td><td class="voc mini">已由 OA 与电子签替代</td><td class="voc">行政管理部</td><td>王敏</td><td><span class="badge ok">已通过</span></td><td><button class="lk mut">查看</button></td></tr>
+                    <tr><td class="td-code">CL-2026-0017</td><td><span class="tag">新增</span></td><td>空调维保（多联机）</td><td class="voc mini">按年 / ￥18,000</td><td class="voc">行政管理部</td><td>陈立</td><td><span class="badge bad">已驳回</span></td><td><button class="lk mut">查看</button></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">变更前后对比<span class="hd-r">CL-2026-0019 · 复印纸 A0</span></div>
+            <div class="card-bd flush">
+              <div class="tblwrap">
+                <table class="tbl cmp" style="table-layout:fixed">
+                  <colgroup><col style="width:34%"><col><col></colgroup>
+                  <thead><tr><th>字段</th><th>变更前</th><th>变更后</th></tr></thead>
+                  <tbody>
+                    <tr><td>条目名称</td><td>复印纸 A0</td><td>复印纸 A0</td></tr>
+                    <tr><td>规格型号</td><td>A0 80g 500 张/包</td><td class="diff">A0 100g 500 张/包</td></tr>
+                    <tr><td>参考单价</td><td>￥240</td><td class="diff">￥260</td></tr>
+                    <tr><td>默认预算科目</td><td>办公耗材</td><td>办公耗材</td></tr>
+                    <tr><td>生效方式</td><td colspan="2" class="diff0">发布后新单据生效，历史单据按原快照保留</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="aside">
+          <div class="card">
+            <div class="card-hd">审批流程<span class="hd-r">CL-2026-0019</span></div>
+            <div class="card-bd">
+              <div class="tl">
+                <div class="tl-it done"><span class="tl-dot"></span><div class="tl-t">提交申请</div><div class="tl-m">王敏 · 2026-11-27 10:20</div></div>
+                <div class="tl-it done"><span class="tl-dot"></span><div class="tl-t">采购主管审核</div><div class="tl-m">赵敏 · 2026-11-27 15:40 · 同意</div></div>
+                <div class="tl-it cur"><span class="tl-dot"></span><div class="tl-t">系统管理员发布</div><div class="tl-m">待处理 · 发布后进入目录</div></div>
+                <div class="tl-it wait"><span class="tl-dot"></span><div class="tl-t">生效</div><div class="tl-m">新单据可选，历史单据不变</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd">变更口径</div>
+            <div class="card-bd">
+              <dl class="kv">
+                <dt>审批引擎</dt><dd>SP-2026-0051（引用 审批引擎）</dd>
+                <dt>新增门槛</dt><dd>采购主管 + 系统管理员</dd>
+                <dt>单价调整</dt><dd>幅度 ≥10% 需总经理审批</dd>
+                <dt>停用影响</dt><dd>不出现在下拉，已引用单据不受影响</dd>
+              </dl>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="c3">
+      <div class="grid2">
+        <div class="card">
+          <div class="card-hd">编码规则</div>
+          <div class="card-bd">
+            <dl class="kv">
+              <dt>编码结构</dt><dd>大类 2 位 - 一级 2 位 - 二级 2 位 - 流水 3 位</dd>
+              <dt>示例</dt><dd>WL-01-02-003（货物）· FW-01-02-001（服务）</dd>
+              <dt>大类码</dt><dd>WL 货物类 · FW 服务类</dd>
+              <dt>层级</dt><dd>3 级结构，不设第 4 级</dd>
+              <dt>命名</dt><dd>中文全称，不含品牌与供应商名，同层级不得重名</dd>
+              <dt>生命周期</dt><dd>发布后编码不变；停用不复用；变更只改属性不改编码</dd>
+            </dl>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd">条目属性</div>
+          <div class="card-bd">
+            <dl class="kv">
+              <dt>名称</dt><dd>必填，同二级分类内唯一</dd>
+              <dt>规格型号</dt><dd>必填，货物类写技术参数，服务类写服务范围摘要</dd>
+              <dt>计量单位</dt><dd>台 / 套 / 张 / 箱 / 年 / 次 / 人天</dd>
+              <dt>参考单价</dt><dd>货物为含税单价，服务为按期或按次单价</dd>
+              <dt>默认预算科目</dt><dd>随分类继承，条目可覆盖</dd>
+              <dt>资产登记</dt><dd>计算机设备、办公家具、机房设施默认需登记</dd>
+            </dl>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">分类 → 预算科目映射<span class="hd-r">与需求申请页预算下拉同源</span></div>
+        <div class="card-bd flush">
+          <div class="tblwrap">
+            <table class="tbl" style="table-layout:fixed">
+              <colgroup><col style="width:240px"><col style="width:64px"><col style="width:140px"><col style="width:110px"><col style="width:110px"><col style="width:110px"><col></colgroup>
+              <thead><tr><th>分类</th><th>类型</th><th>默认预算科目</th><th class="money">年度预算</th><th class="money">已用</th><th class="money">余额</th><th>资产登记</th></tr></thead>
+              <tbody>
+                <tr><td>货物类 / 办公设备 / 计算机设备</td><td><span class="tag">货物</span></td><td>设备购置费</td><td class="money">￥380,000</td><td class="money">￥142,000</td><td class="money">￥238,000</td><td>是</td></tr>
+                <tr><td>货物类 / 办公耗材</td><td><span class="tag">货物</span></td><td>办公耗材</td><td class="money">￥60,000</td><td class="money">￥38,400</td><td class="money">￥21,600</td><td>否</td></tr>
+                <tr><td>货物类 / 办公家具</td><td><span class="tag">货物</span></td><td>办公家具</td><td class="money">￥45,000</td><td class="money">￥21,600</td><td class="money">￥23,400</td><td>是</td></tr>
+                <tr><td>服务类 / 设备维保</td><td><span class="tag">服务</span></td><td>维保服务</td><td class="money">￥120,000</td><td class="money">￥60,000</td><td class="money">￥60,000</td><td>否</td></tr>
+                <tr><td>服务类 / 软件与信息服务</td><td><span class="tag">服务</span></td><td>软件与信息服务</td><td class="money">￥180,000</td><td class="money">￥96,000</td><td class="money">￥84,000</td><td>否</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">使用约束</div>
+        <div class="card-bd flush">
+          <div class="tblwrap">
+            <table class="tbl" style="table-layout:fixed">
+              <colgroup><col style="width:44px"><col style="width:250px"><col><col style="width:176px"></colgroup>
+              <thead><tr><th class="ctr">#</th><th>约束</th><th>说明</th><th>违反处理</th></tr></thead>
+              <tbody>
+                <tr><td class="ctr">1</td><td>只能从目录选择采购对象</td><td>需求申请、询价、订单三处的品名均取目录条目，不可自由录入</td><td>输入框不提供手工编辑</td></tr>
+                <tr><td class="ctr">2</td><td>目录外采购须先立条目</td><td>提「目录新增申请」→ 采购主管与系统管理员审批 → 发布后可选</td><td>未发布条目不可提交</td></tr>
+                <tr><td class="ctr">3</td><td>停用条目不可新选</td><td>已引用单据与合同继续按原快照执行，不受停用影响</td><td class="voc">下拉不显示 + 接口拦截</td></tr>
+                <tr><td class="ctr">4</td><td>规格与单价变更留版本</td><td>历史单据显示申请时点的规格与参考价，不随条目变更回溯</td><td>单据内展示版本快照</td></tr>
+                <tr><td class="ctr">5</td><td>资产类条目联动</td><td>标记资产登记的条目，验收合格后生成资产卡（引用资产管理）</td><td>验收单需填资产编号</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="view" id="v-20" data-name="操作日志">
   <div class="view-head">
     <div class="vh-l">
       <div class="vh-title">操作日志<span class="badge wait">只读</span></div>

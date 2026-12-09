@@ -1,12 +1,14 @@
 # OA 采购管理 · 高保真原型 + Cursor 规格包
 
-维海智能化信息平台「行政管理 / 采购管理」19 屏高保真原型的单文件实现，以及供 Cursor 逐屏落地的规格包。原型双击即用，可评审、可交接；规格包用于把原型 1:1 实现为 React + TS 工程。
+维海智能化信息平台「行政管理 / 采购管理」20 屏高保真原型的单文件实现，以及供 Cursor 逐屏落地的规格包。原型双击即用，可评审、可交接；规格包用于把原型 1:1 实现为 React + TS 工程。
+
+> v1.2（本次）：新增第 19 屏 `采购分类`（货物类 / 服务类三级分类 + 目录条目写死，采购时只能选不能填）；原 `操作日志` 顺延为 v-20；`采购需求申请`（v-03）明细改为目录下拉 + 只读带出。规格包已同步重抽并新增 `mocks/catalog.ts`、`rules-business.md` 第 15 节。
 
 ## 模块清单
 
 | 模块名 | 目录 | 屏数 | 文件 |
 | --- | --- | --- | --- |
-| 采购管理（合并入口 · 19 屏） | docs/oa/procurement/ | 19 | index.html |
+| 采购管理（合并入口 · 20 屏） | docs/oa/procurement/ | 20 | index.html |
 | Cursor 规格包 | docs/oa/procurement/cursor-kit/ | — | spec / styles / mocks / docs / scripts / .cursor |
 
 ## 三批文件对应关系
@@ -15,15 +17,16 @@
 | --- | --- | --- | --- | --- |
 | 第一批 | 需求与计划 | 6 | v-01 至 v-06 | 已完成 |
 | 第二批 | 寻源与合同 | 6 | v-07 至 v-12 | 已完成 |
-| 第三批 | 履约结算与配置 | 7 | v-13 至 v-19 | 已完成 |
-| 合并入口 | 三批合一 | 19 | v-01 至 v-19 | 已完成 · index.html |
+| 第三批 | 履约结算与配置 | 7 | v-13 至 v-19（含配置中心） | 已完成 |
+| 第四批 | 采购分类与目录 | 1 | v-19 采购分类 · v-20 操作日志 | 已完成 |
+| 合并入口 | 四批合一 | 20 | v-01 至 v-20 | 已完成 · index.html |
 
 | 共用约定 | 说明 |
 | --- | --- |
 | 应用外壳 | 最小 1280×800（基准 1440×900），左侧导航 240px，顶栏 56px，内容区自身滚动，无横向滚动；内容可用宽 1160 |
-| 导航分组 | data-group="req"（6） → data-group="src"（6） → data-group="settle"（7），共 19 项，顺序固定 |
-| CSS 变量 | 暖纸墨铜体系（#EDE9E0 / #F5F2EC / #22272B / #B08A5A / #8B6A3F / #E3DDD1），定义于文件顶部一次，三批原样沿用 |
-| 组件类名 | .kpi .tbl .tblwrap .badge .tag .bar .hbar .meter .tabs .tab .pane .tabgroup .fld .card .tl .avatar .chip .matrix .lock .cnt |
+| 导航分组 | data-group="req"（6） → data-group="src"（6） → data-group="settle"（8），共 20 项，顺序固定 |
+| CSS 变量 | 暖纸墨铜体系（#EDE9E0 / #F5F2EC / #22272B / #B08A5A / #8B6A3F / #E3DDD1），定义于文件顶部一次，四批原样沿用 |
+| 组件类名 | .kpi .tbl .tblwrap .badge .tag .bar .hbar .meter .tabs .tab .pane .tabgroup .fld .card .tl .avatar .chip .matrix .lock .cnt .rtree .rt .voc .td-code .pick |
 | 状态色 | 完成 #5B7C63 / 执行中 #B08A5A / 待办 #3D444A / 异常扣款 #A34A3A / 停用 #9CA3AF |
 | 外部依赖 | 无，单文件内嵌 CSS 与原生 JS，不使用 CDN、图表库、图片链接与网络请求 |
 | 宽表口径 | 列数 > 8 的密集表 11px 字号、38px 行高、padding 4px 6px、table-layout:fixed + colgroup 定宽；容器 overflow-x:hidden 吸收舍入 |
@@ -42,6 +45,20 @@
 | 本月已付 | — | ¥168,000 |
 | 年度采购额 | — | ¥742,000（货物 68% / 服务 32%）、执行率 58%、节约率 4.2% |
 | 供应商对账 | 2026-11 | 合计 ¥25,500 / 差异 ¥0 |
+| 采购目录 | WL-01-02-003 | 结构计算工作站 · 塔式 32 核 128G · 台 · ¥26,000 |
+| 目录规模 | — | 大类 2 / 二级分类 14 / 条目 156（停用 9）· 目录内选用率 96% |
+| 目录变更 | CL-2026-0019 | 复印纸 A0 · 80g→100g / ¥240→¥260 · 待审批 |
+
+## 采购分类与目录（新增能力）
+
+| 规则 | 口径 |
+| --- | --- |
+| 层级 | 大类（WL 货物 / FW 服务）→ 一级 → 二级 → 条目，固定 3 级，不设第 4 级 |
+| 编码 | 大类2位-一级2位-二级2位-流水3位，例 WL-01-02-003 / FW-01-02-001；发布后不变、停用不复用 |
+| 使用 | 需求申请、询价、订单的品名/规格/单位/参考单价只能从目录带出且只读，接口二次校验 |
+| 管控 | 新增/变更/停用走 CL 申请单：采购主管 + 系统管理员双审；单价调整 ≥10% 追加总经理审批 |
+| 停用 | 下拉不显示 + 接口拦截；已引用单据按申请时点快照继续执行 |
+| 预算联动 | 条目默认预算科目随分类继承，与 v-03 预算下拉同源；资产登记条目验收后生成资产卡 |
 
 ## Cursor 规格包
 
@@ -51,17 +68,17 @@
 cursor-kit/
 ├── README.md                     # 使用顺序、单屏提示模板、验收命令、翻车点
 ├── .cursor/rules/oa-prototype.mdc # 项目规则（alwaysApply）
-├── styles/base.css               # 原型 CSS 原样抽出，28KB
+├── styles/base.css               # 原型 CSS 原样抽出，28KB（含 v-19 新增类）
 ├── spec/
-│   ├── shell.html                # 外壳：侧栏/顶栏/19 个导航项
-│   ├── v-01.html … v-19.html     # 每屏 DOM 骨架
-│   └── v-01.md  … v-19.md        # 每屏页签/KPI/表格列序/验收点
-├── mocks/                        # goods/service/payment/analytics/people/index.ts
+│   ├── shell.html                # 外壳：侧栏/顶栏/20 个导航项
+│   ├── v-01.html … v-20.html     # 每屏 DOM 骨架
+│   └── v-01.md  … v-20.md        # 每屏页签/KPI/表格列序/验收点
+├── mocks/                        # catalog/goods/service/payment/analytics/people/index.ts
 ├── docs/
-│   ├── assumptions.md            # 三批假设口径
-│   ├── nav.md                    # 3 组 19 项导航
-│   ├── rules-business.md         # 业务契约 14 节（双轨匹配、付款闭环、权限四态、版式约束、验收口径）
-│   ├── tasks.md                  # 19 条分屏任务卡
+│   ├── assumptions.md            # 四批假设口径
+│   ├── nav.md                    # 3 组 20 项导航
+│   ├── rules-business.md         # 业务契约 15 节（双轨匹配、付款闭环、权限四态、版式约束、采购分类、验收口径）
+│   ├── tasks.md                  # 20 条分屏任务卡
 │   └── interactions.js           # 原型交互参考实现
 └── scripts/snap.mjs              # Playwright 逐屏截图基线
 ```
@@ -70,15 +87,17 @@ cursor-kit/
 
 1. 把 `cursor-kit/` 内**所有内容**（含 `.cursor`）复制到 Cursor 工作区根目录，`package.json` 同级；`.cursor` 埋进子目录则规则不生效。
 2. Cursor → Settings → Rules，确认 `oa-prototype` 已加载且 alwaysApply。
-3. 顺序不可跳：外壳 → 组件层（KpiCard/DataTable/Tabs/SidePanel/StatusTag）→ 首屏 v-13 → 其余按 `docs/tasks.md` 逐条推进。
+3. 顺序不可跳：外壳 → 组件层（KpiCard/DataTable/Tabs/SidePanel/StatusTag/CatalogPicker）→ 首屏 v-13 → 其余按 `docs/tasks.md` 逐条推进；v-03 与 v-19 必须先于询价/订单落地。
 4. 每屏验收以 `docs/rules-business.md` §14 的硬断言为准，像素差 ≤2% 仅作辅助。
 
 注意：`scripts/snap.mjs` 的 `SRC` 指向原型文件，容器内需先把 `index.html` 放到可访问路径或改 `SRC`。
 
 ## 已知实现要点
 
-- 页签切换按“就近作用域”实现（`closest('.tabgroup')` 过滤），v-18 配置中心内外两层各 4 个页签互不影响；用全局 `querySelectorAll('.tab')` 会导致整屏空白。
+- 页签切换按“就近作用域”实现（`closest('.tabgroup')` 过滤），v-18 配置中心内外两层页签互不影响；用全局 `querySelectorAll('.tab')` 会导致整屏空白。
+- 所有 `.view` 必须挂在 `#viewHost`（`main.content`）内；早前 v-02 多一个 `</section>`、v-16 多一个 `</div>` 曾使 v-17 之后逃出内容区、`.main` 被挤成 0 宽，右侧整块被裁——现已在数据源修正，`docs/nav.md` 已把这条写成硬约束。
 - 服务类全链路禁止出现退货、库存、入库、领用；服务异常只有整改 / 扣款 / 终止合同 / 降级供应商四种处置。
 - 付款必须在本模块闭环：申请 → 审批 SP-2026-0049 → 执行登记（方式/账户/流水/回单）→ 只读回填 记-2026-1132 → 供应商对账；不得出现“由财务管理付款”。
 - 只读引用字段（HT-2026-0112 / SP-* / AC-2026-0217 / 记-2026-1132）在 DOM 中只能是文本节点。
 - 权限四态：可见 / 可编辑 / 脱敏（`• • • •` + 小锁）/ 隐藏（不入 DOM）。
+- v-03 明细的「参考单价」为只读文本 + 隐藏 `input.price`（供合计计算），不要直接渲染成可编辑输入框。

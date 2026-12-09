@@ -6,7 +6,7 @@ import { resolve } from 'node:path'
 
 const SRC = resolve('采购管理-高保真原型.html')   // 原型路径，按实际位置调整
 const OUT = resolve('assets/ref')
-const VIEWS = Array.from({ length: 19 }, (_, i) => 'v-' + String(i + 1).padStart(2, '0'))
+const VIEWS = Array.from({ length: 20 }, (_, i) => 'v-' + String(i + 1).padStart(2, '0'))
 
 mkdirSync(OUT, { recursive: true })
 

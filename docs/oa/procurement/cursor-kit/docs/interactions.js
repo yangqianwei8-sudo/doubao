@@ -1,4 +1,4 @@
-/* 原型交互脚本（参考实现，转框架时改造为状态与事件） */
+/* 原型交互脚本（参考实现，转框架时改造为状态与事件）；含 v-19 分类树选中、目录下拉带出、金额合计联动 */
 (function(){
   "use strict";
   var host=document.getElementById('viewHost');
