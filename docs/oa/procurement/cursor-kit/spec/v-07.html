@@ -1,0 +1,139 @@
+<section class="view" id="v-07" data-name="供应商库">
+  <div class="view-head">
+    <div class="vh-l">
+      <div class="vh-title">供应商库</div>
+      <div class="vh-meta"><span>在册 68 家</span><span class="sep">·</span><span>物资 42 / 服务 26</span><span class="sep">·</span><span>年审周期 每年 1 次</span></div>
+    </div>
+    <div class="vh-r"><button class="btn">导出供应商名录</button><button class="btn pri">新增供应商</button></div>
+  </div>
+
+  <div class="kpis c4">
+    <div class="kpi"><div class="k-l">在册供应商</div><div class="k-v">68 <small>家</small></div><div class="k-s">物资 42 · 服务 26</div></div>
+    <div class="kpi"><div class="k-l">本年在用</div><div class="k-v">32 <small>家</small></div><div class="k-s">有成交记录</div></div>
+    <div class="kpi"><div class="k-l">待年审</div><div class="k-v">5 <small>家</small></div><div class="k-s">最近到期 2026-12-05</div></div>
+    <div class="kpi"><div class="k-l">黑名单</div><div class="k-v">2 <small>家</small></div><div class="k-s">禁止参与询价</div></div>
+  </div>
+
+  <div class="tabgroup" data-scope="supplier">
+    <div class="tabs">
+      <button class="tab active" data-tab="ledger">供应商台账</button>
+      <button class="tab" data-tab="entry">准入申请</button>
+      <button class="tab" data-tab="rating">评级与年审</button>
+    </div>
+
+    <div class="pane active" data-pane="ledger">
+      <div class="withside s320">
+        <div class="card">
+          <div class="tblwrap">
+            <table class="tbl dense" id="supTable">
+              <thead><tr><th style="width:88px">供应商编码</th><th style="width:130px">名称</th><th style="width:56px">供应类别</th><th style="width:104px">供应品类</th><th style="width:54px">联系人</th><th style="width:40px">等级</th><th class="money" style="width:78px">累计金额</th><th style="width:82px">最近交易</th><th style="width:56px">状态</th><th style="width:48px">操作</th></tr></thead>
+              <tbody>
+                <tr class="sel" data-sel data-name="成都文印耗材有限公司" data-years="3" data-orders="14 单" data-amt="￥326,000" data-anom="1 次" data-resp="6.2h" data-score="4.5" data-cat="物资">
+                  <td class="num">SUP-0012</td><td class="two"><b>成都文印耗材有限公司</b><span>办公耗材 · 框架协议供应商</span></td><td>物资</td><td>办公耗材</td><td>张伟</td><td><span class="tag">A</span></td><td class="money">￥186,000</td><td class="num">2026-11-12</td><td><span class="badge ok">在用</span></td><td><button class="lk">查看</button><button class="lk mut">评级</button></td></tr>
+                <tr data-sel data-name="精工设备服务部" data-years="4" data-orders="9 单" data-amt="￥142,000" data-anom="1 次" data-resp="3.6h" data-score="4.6" data-cat="服务" data-team="4 人" data-city="成都" data-cases="6 个">
+                  <td class="num">SUP-0027</td><td class="two"><b>精工设备服务部</b><span>设备维保 · 年度总包</span></td><td>服务</td><td>设备维保</td><td>陈明</td><td><span class="tag">A</span></td><td class="money">￥142,000</td><td class="num">2026-11-20</td><td><span class="badge ok">在用</span></td><td><button class="lk">查看</button><button class="lk mut">评级</button></td></tr>
+                <tr data-sel data-name="卓越云服" data-years="2" data-orders="6 单" data-amt="￥96,400" data-anom="0 次" data-resp="8.1h" data-score="4.2" data-cat="物资">
+                  <td class="num">SUP-0035</td><td class="two"><b>卓越云服</b><span>软件授权与云服务</span></td><td>物资</td><td>软件授权</td><td>刘倩</td><td><span class="tag">B</span></td><td class="money">￥96,400</td><td class="num">2026-11-25</td><td><span class="badge wait">在用</span><span class="tag soon" style="margin-left:4px">待年审</span></td><td><button class="lk">查看</button><button class="lk mut">评级</button></td></tr>
+                <tr data-sel data-name="恒达机电工程" data-years="3" data-orders="5 单" data-amt="￥68,000" data-anom="1 次" data-resp="12.4h" data-score="3.8" data-cat="服务" data-team="3 人" data-city="成都" data-cases="5 个">
+                  <td class="num">SUP-0041</td><td class="two"><b>恒达机电工程</b><span>机电维保 · 季度保养</span></td><td>服务</td><td>机电维保</td><td>赵刚</td><td><span class="tag">B</span></td><td class="money">￥68,000</td><td class="num">2026-10-18</td><td><span class="badge ok">在用</span></td><td><button class="lk">查看</button><button class="lk mut">评级</button></td></tr>
+                <tr data-sel data-name="成都智联软件" data-years="2" data-orders="4 单" data-amt="￥54,800" data-anom="0 次" data-resp="7.4h" data-score="4.0" data-cat="物资">
+                  <td class="num">SUP-0055</td><td class="two"><b>成都智联软件</b><span>软件与信息服务</span></td><td>物资</td><td>软件与信息</td><td>周涛</td><td><span class="tag">B</span></td><td class="money">￥54,800</td><td class="num">2026-09-30</td><td><span class="badge ok">在用</span></td><td><button class="lk">查看</button><button class="lk mut">评级</button></td></tr>
+                <tr data-sel data-name="维海办公家具" data-years="5" data-orders="3 单" data-amt="￥41,200" data-anom="0 次" data-resp="9.5h" data-score="3.9" data-cat="物资">
+                  <td class="num">SUP-0068</td><td class="two"><b>维海办公家具</b><span>办公家具 · 含安装</span></td><td>物资</td><td>办公家具</td><td>何丽</td><td><span class="tag">C</span></td><td class="money">￥41,200</td><td class="num">2026-08-22</td><td><span class="badge ok">在用</span></td><td><button class="lk">查看</button><button class="lk mut">评级</button></td></tr>
+                <tr data-sel data-name="西南印务服务" data-years="1" data-orders="1 单" data-amt="￥0" data-anom="2 次" data-resp="24.0h" data-score="2.9" data-cat="服务">
+                  <td class="num">SUP-0074</td><td class="two"><b>西南印务服务</b><span>印刷外协 · 已列入黑名单</span></td><td>服务</td><td>印刷外协</td><td>邓强</td><td><span class="tag grey">C</span></td><td class="money red">￥0</td><td class="num">2025-04-11</td><td><span class="badge bad">黑名单</span></td><td><button class="lk mut">查看</button></td></tr>
+              </tbody>
+              <tfoot><tr><td colspan="5">本页合计 7 家</td><td class="money">￥588,400</td><td colspan="4" class="mini" style="font-weight:400">物资 5 家 · 服务 2 家</td></tr></tfoot>
+            </table>
+          </div>
+          <div class="pager"><span>共 68 家 · 每页 10 条</span><span class="pg"><button>‹</button><button class="on">1</button><button>2</button><button>3</button><button>4</button><button>7</button><button>›</button></span></div>
+        </div>
+
+        <aside class="aside">
+          <div class="card">
+            <div class="card-hd">供应商画像<div class="hd-r"><span class="tag" id="spCat">物资</span></div></div>
+            <div class="card-bd">
+              <div class="inline" style="justify-content:space-between"><div class="b" id="spName" style="font-size:13px">成都文印耗材有限公司</div></div>
+              <div class="mini" style="margin-top:4px">合作年限 <span id="spYears">3</span> 年 · 编码 SUP-0012</div>
+              <div class="grid4" style="margin-top:10px">
+                <div class="g4c"><div class="g-l">订单</div><div class="g-v" id="spOrders">14 单</div></div>
+                <div class="g4c"><div class="g-l">累计</div><div class="g-v" id="spAmt">￥326,000</div></div>
+                <div class="g4c"><div class="g-l">退货或异常</div><div class="g-v" id="spAnom">1 次</div></div>
+                <div class="g4c"><div class="g-l">平均响应</div><div class="g-v" id="spResp">6.2h</div></div>
+              </div>
+              <div class="divider"></div>
+              <div class="inline" style="justify-content:space-between"><span class="mini">综合评分</span><span class="score" id="spScore">4.5 <small>/ 5.0</small></span></div>
+              <div class="prog" style="margin-top:6px"><span class="bar"><i style="width:90%"></i></span><em>等级 A</em></div>
+              <div class="divider" id="spSvcWrap" hidden>
+                <dl class="kv" style="text-align:left">
+                  <dt>服务团队</dt><dd id="spTeam">4 人</dd>
+                  <dt>覆盖城市</dt><dd id="spCity">成都</dd>
+                  <dt>同类案例</dt><dd id="spCases">6 个</dd>
+                </dl>
+                <div class="mini" style="margin-top:6px">服务类供应商能力项</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd">合作提示</div>
+            <div class="card-bd">
+              <div class="kvline"><span>本年成交</span><b id="spYearAmt">￥186,000</b></div>
+              <div class="kvline"><span>在办合同</span><b>FA-2026-0007</b></div>
+              <div class="kvline"><span>下次年审</span><b>2026-12-05</b></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="entry">
+      <div class="card">
+        <div class="card-hd">准入申请<div class="hd-r">准入审批由审批引擎执行</div></div>
+        <div class="card-bd">
+          <div class="fields f2">
+            <div class="fld"><label>供应商名称</label><input type="text" placeholder="填写营业执照全称"></div>
+            <div class="fld"><label>统一社会信用代码</label><input type="text" placeholder="18 位"></div>
+            <div class="fld"><label>供应类别</label><select id="supCat"><option value="wz">物资</option><option value="sv">服务</option></select></div>
+            <div class="fld"><label>供应品类</label><input type="text" value="办公耗材"></div>
+            <div class="fld"><label>联系人</label><input type="text" placeholder="姓名"></div>
+            <div class="fld"><label>联系电话</label><input type="text" placeholder="手机号"></div>
+            <div class="fld"><label>开户行</label><input type="text" placeholder="开户银行"></div>
+            <div class="fld"><label>银行账号尾号</label><div class="ro">**** **** **** 8842</div></div>
+          </div>
+          <div class="divider"></div>
+          <div class="mini" style="margin-bottom:8px">资质附件</div>
+          <div class="inline" style="gap:22px">
+            <label class="inline" style="gap:6px;font-size:12.5px"><input type="checkbox" checked>营业执照</label>
+            <label class="inline" style="gap:6px;font-size:12.5px"><input type="checkbox" checked>一般纳税人资格</label>
+            <label class="inline" style="gap:6px;font-size:12.5px"><input type="checkbox">经营许可证</label>
+          </div>
+          <div class="inline" id="svcQual" style="gap:22px;margin-top:10px" hidden>
+            <label class="inline" style="gap:6px;font-size:12.5px"><input type="checkbox">服务资质证书</label>
+            <label class="inline" style="gap:6px;font-size:12.5px"><input type="checkbox">同类服务案例</label>
+          </div>
+          <div class="fld" style="margin-top:14px"><label>考察结论</label><textarea rows="3" placeholder="记录实地考察与资质核验结论"></textarea></div>
+          <div class="inline" style="justify-content:flex-end;margin-top:12px"><button class="btn">保存</button><button class="btn pri">提交准入审批</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="rating">
+      <div class="card">
+        <div class="tblwrap">
+          <table class="tbl dense" style="table-layout:fixed">
+            <thead><tr><th style="width:106px">供应商</th><th style="width:56px">供应类别</th><th class="num" style="width:80px">交付或服务及时率</th><th class="num" style="width:86px">质量合格率 / SLA 达成率</th><th style="width:64px">价格竞争力</th><th class="num" style="width:62px">服务响应</th><th class="num" style="width:60px">综合评分</th><th style="width:40px">等级</th><th style="width:64px">年审状态</th><th style="width:48px">操作</th></tr></thead>
+            <tbody>
+              <tr><td>成都文印耗材有限公司</td><td>物资</td><td class="num">98%</td><td class="num">99.2%</td><td>中</td><td class="num">6.2h</td><td class="num">4.5</td><td><span class="tag">A</span></td><td><span class="badge ok">已年审</span></td><td><button class="lk">查看</button></td></tr>
+              <tr><td>精工设备服务部</td><td>服务</td><td class="num">96%</td><td class="num">92%</td><td>中</td><td class="num">3.6h</td><td class="num">4.6</td><td><span class="tag">A</span></td><td><span class="badge ok">已年审</span></td><td><button class="lk">查看</button></td></tr>
+              <tr><td>卓越云服</td><td>物资</td><td class="num">94%</td><td class="num">98.5%</td><td>高</td><td class="num">8.1h</td><td class="num">4.2</td><td><span class="tag">B</span></td><td><span class="tag soon">待年审</span></td><td><button class="lk">发起年审</button></td></tr>
+              <tr><td>恒达机电工程</td><td>服务</td><td class="num">92%</td><td class="num">88%</td><td>低</td><td class="num">12.4h</td><td class="num">3.8</td><td><span class="tag">B</span></td><td><span class="badge ok">已年审</span></td><td><button class="lk">查看</button></td></tr>
+              <tr><td>成都智联软件</td><td>物资</td><td class="num">90%</td><td class="num">97.8%</td><td>高</td><td class="num">7.4h</td><td class="num">4.0</td><td><span class="tag">B</span></td><td><span class="badge ok">已年审</span></td><td><button class="lk">查看</button></td></tr>
+              <tr><td>西南印务服务</td><td>服务</td><td class="num red">78%</td><td class="num red">84%</td><td>低</td><td class="num red">24.0h</td><td class="num red">2.9</td><td><span class="tag grey">C</span></td><td><span class="badge bad">黑名单</span></td><td><button class="lk mut">查看</button></td></tr>
+            </tbody>
+            <tfoot><tr><td colspan="5">参评 6 家</td><td colspan="5" class="mini" style="font-weight:400">A 级 2 家 · B 级 3 家 · C 级 1 家 · 服务类 SLA 达成率均值 90%</td></tr></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

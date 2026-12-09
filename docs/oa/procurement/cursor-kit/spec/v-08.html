@@ -1,0 +1,156 @@
+<section class="view" id="v-08" data-name="询价比价与定标" data-doctype="goods">
+  <div class="view-head">
+    <div class="vh-l">
+      <div class="vh-title">询价比价与定标</div>
+      <div class="vh-meta"><span>在办询价 3 单</span><span class="sep">·</span><span>比价要求 ≥3 家有效报价</span><span class="sep">·</span><span>定标需审批</span></div>
+    </div>
+    <div class="vh-r">
+      <div class="seg" data-role="doctype"><button class="on" data-type="goods">货物类</button><button data-type="svc">服务类</button></div>
+      <button class="btn pri">新建询价单</button>
+    </div>
+  </div>
+
+  <div class="tabgroup" data-scope="rfq">
+    <div class="tabs">
+      <button class="tab active" data-tab="list">询价单</button>
+      <button class="tab" data-tab="quote">报价登记</button>
+      <button class="tab" data-tab="bid">比价与定标</button>
+    </div>
+
+    <div class="pane active" data-pane="list">
+      <div class="card">
+        <div class="tblwrap">
+          <table class="tbl">
+            <thead><tr><th>询价单号</th><th>类型</th><th>采购内容</th><th class="num">邀请供应商数</th><th>报价截止</th><th class="num">已报价</th><th>状态</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td class="num">XJ-2026-0021</td><td><span class="type goods">货物类</span></td><td>审图软件年度授权 · 50 节点</td><td class="num">3</td><td class="num">2026-11-26 18:00</td><td class="num">3</td><td><span class="badge run">评审中</span></td><td><button class="lk">查看</button></td></tr>
+              <tr><td class="num">XJ-2026-0022</td><td><span class="type svc">服务类</span></td><td>办公区空调维保年度服务 · 季度 4 次</td><td class="num">3</td><td class="num">2026-11-30 18:00</td><td class="num">2</td><td><span class="badge wait">报价中</span></td><td><button class="lk">查看</button></td></tr>
+              <tr><td class="num">XJ-2026-0023</td><td><span class="type goods">货物类</span></td><td>大幅面工程复印纸 A0 · 20 箱</td><td class="num">4</td><td class="num">2026-12-03 18:00</td><td class="num">0</td><td><span class="badge off">未发起</span></td><td><button class="lk mut">发起</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="card-hd">询价单<div class="hd-r">XJ-2026-0021 · <span class="type goods" data-typetag>货物类</span></div></div>
+        <div class="card-bd">
+          <div class="fields f3">
+            <div class="fld" style="grid-column:span 2"><label>采购内容摘要</label><div class="ro">审图软件年度授权 · 50 节点 · 1 年</div></div>
+            <div class="fld"><label>报价截止</label><input type="date" value="2026-11-26"></div>
+          </div>
+
+          <div class="pt-goods" style="margin-top:12px">
+            <div class="mini" style="margin-bottom:6px">询价明细</div>
+            <div class="tblwrap">
+              <table class="tbl">
+                <thead><tr><th>品名</th><th>规格型号</th><th class="num">数量</th><th>备注</th></tr></thead>
+                <tbody>
+                  <tr><td>审图软件年度授权</td><td>50 节点 · 网络许可</td><td class="num">50</td><td>含一年版本升级</td></tr>
+                  <tr><td>部署与培训服务</td><td>现场部署 2 天 · 培训 1 场</td><td class="num">1</td><td>含差旅</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="pt-svc" style="margin-top:12px" hidden>
+            <div class="mini" style="margin-bottom:6px">服务范围与 SLA</div>
+            <div class="fields f4">
+              <div class="fld"><label>服务期限</label><div class="ro">2026-01-01 至 2026-12-31</div></div>
+              <div class="fld"><label>服务频次</label><div class="ro">季度 4 次</div></div>
+              <div class="fld"><label>计价方式</label><div class="ro">年度总包</div></div>
+              <div class="fld"><label>服务地点</label><div class="ro">行政管理部办公区</div></div>
+            </div>
+            <div class="fields f3" style="margin-top:10px">
+              <div class="fld"><label>SLA 响应</label><div class="ro">≤4h</div></div>
+              <div class="fld"><label>SLA 到场</label><div class="ro">≤24h</div></div>
+              <div class="fld"><label>SLA 修复</label><div class="ro">≤48h</div></div>
+            </div>
+            <div class="fld" style="margin-top:10px"><label>服务范围</label><div class="ro" style="height:auto;padding:8px 10px;line-height:1.6">办公区 12 台空调季度保养、滤网清洗、制冷剂补充与故障处理。</div></div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="fld"><label>邀请供应商</label>
+            <div class="inline pt-goods"><span class="chip">成都智联软件<span class="x">×</span></span><span class="chip">天启信息<span class="x">×</span></span><span class="chip">卓越云服<span class="x">×</span></span><span class="chip add">+ 邀请</span></div>
+            <div class="inline pt-svc" hidden><span class="chip">恒达机电工程<span class="x">×</span></span><span class="chip">精工设备服务部<span class="x">×</span></span><span class="chip">卓越云服<span class="x">×</span></span><span class="chip add">+ 邀请</span></div>
+          </div>
+          <div class="fields f3" style="margin-top:12px">
+            <div class="fld"><label>密封报价</label><div class="inline" style="height:34px"><span class="sw on"></span><span class="mini">截止后统一开启</span></div></div>
+            <div class="fld"><label>评审方式</label><select><option>最低价</option><option selected>综合评分</option></select></div>
+            <div class="fld"><label>技术 / 服务要求</label><input type="text" value="满足技术参数与服务标准"></div>
+          </div>
+          <div class="inline" style="justify-content:flex-end;margin-top:12px"><button class="btn">保存</button><button class="btn pri" data-goto="v-08">发起询价</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="quote">
+      <div class="card">
+        <div class="card-hd">报价登记<div class="hd-r">XJ-2026-0021 · 已报价 3 家</div></div>
+        <div class="tblwrap">
+          <table class="tbl pt-goods">
+            <thead><tr><th>供应商</th><th class="money">单价</th><th class="money">总价</th><th>交货期</th><th>付款条件</th><th>质保期</th><th>有效期</th></tr></thead>
+            <tbody>
+              <tr><td>成都智联软件</td><td class="money">￥86,000</td><td class="money">￥86,000</td><td class="num">7 天</td><td>预付 30% · 验收后 70%</td><td>12 个月</td><td class="num">90 天</td></tr>
+              <tr><td>天启信息</td><td class="money">￥92,000</td><td class="money">￥92,000</td><td class="num">10 天</td><td>预付 50% · 验收后 50%</td><td>24 个月</td><td class="num">90 天</td></tr>
+              <tr><td>卓越云服</td><td class="money">￥81,500</td><td class="money">￥81,500</td><td class="num">5 天</td><td>验收后月结 30 天</td><td>12 个月</td><td class="num">90 天</td></tr>
+            </tbody>
+          </table>
+          <table class="tbl pt-svc" hidden>
+            <thead><tr><th>供应商</th><th>计价方式</th><th class="money">年度总价</th><th>响应承诺</th><th>到场承诺</th><th>修复承诺</th><th class="num">服务团队</th><th class="num">同类案例</th><th>有效期</th></tr></thead>
+            <tbody>
+              <tr><td>恒达机电工程</td><td>年度总包</td><td class="money">￥62,000</td><td class="num">≤4h</td><td class="num">≤24h</td><td class="num">≤48h</td><td class="num">3 人</td><td class="num">5 个</td><td class="num">60 天</td></tr>
+              <tr><td>精工设备服务部</td><td>年度总包</td><td class="money">￥68,000</td><td class="num">≤4h</td><td class="num">≤24h</td><td class="num">≤24h</td><td class="num">4 人</td><td class="num">6 个</td><td class="num">60 天</td></tr>
+              <tr><td>卓越云服</td><td>年度总包</td><td class="money">￥59,800</td><td class="num">≤2h</td><td class="num">≤24h</td><td class="num">≤24h</td><td class="num">6 人</td><td class="num">8 个</td><td class="num">60 天</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="bid">
+      <div class="dual">
+        <div class="card">
+          <div class="card-hd">比价矩阵<div class="hd-r">XJ-2026-0021 · 综合评分法</div></div>
+          <div class="tblwrap">
+            <table class="tbl matrix pt-goods">
+              <thead><tr><th>供应商</th><th class="money">单价</th><th class="money">总价</th><th>交货期</th><th>付款条件</th><th>质保期</th><th class="num">综合得分</th><th class="ctr">排名</th></tr></thead>
+              <tbody>
+                <tr><td>成都智联软件</td><td class="money">￥86,000</td><td class="money">￥86,000</td><td class="num">7 天</td><td>预付 30%</td><td>12 个月</td><td class="num">88.6</td><td class="ctr">2</td></tr>
+                <tr><td>天启信息</td><td class="money">￥92,000</td><td class="money">￥92,000</td><td class="num">10 天</td><td>预付 50%</td><td>24 个月</td><td class="num">84.2</td><td class="ctr">3</td></tr>
+                <tr><td>卓越云服</td><td class="money">￥81,500</td><td class="money best">￥81,500<span class="rec">推荐</span></td><td class="num">5 天</td><td>验收后月结</td><td>12 个月</td><td class="num best">92.5<span class="rec">推荐</span></td><td class="ctr best">1</td></tr>
+              </tbody>
+            </table>
+            <table class="tbl matrix pt-svc" hidden>
+              <thead><tr><th>供应商</th><th class="money">年度总价</th><th>SLA 响应承诺</th><th>SLA 修复承诺</th><th class="num">服务团队</th><th class="num">案例数</th><th class="num">综合得分</th><th class="ctr">排名</th></tr></thead>
+              <tbody>
+                <tr><td>恒达机电工程</td><td class="money">￥62,000</td><td class="num">≤4h</td><td class="num">≤48h</td><td class="num">3 人</td><td class="num">5 个</td><td class="num">87.4</td><td class="ctr">3</td></tr>
+                <tr><td>精工设备服务部</td><td class="money">￥68,000</td><td class="num">≤4h</td><td class="num">≤24h</td><td class="num">4 人</td><td class="num">6 个</td><td class="num">89.8</td><td class="ctr">2</td></tr>
+                <tr><td>卓越云服</td><td class="money best">￥59,800<span class="rec">推荐</span></td><td class="num best">≤2h</td><td class="num">≤24h</td><td class="num best">6 人</td><td class="num best">8 个</td><td class="num best">91.0<span class="rec">推荐</span></td><td class="ctr best">1</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="matnote pt-goods">价差 12.6%，满足 3 家比价要求 · 推荐依据：综合得分最高且总价最低。</div>
+          <div class="matnote pt-svc" hidden>价差 12.1%，满足 3 家比价要求 · 推荐依据：综合得分最高，SLA 响应承诺最优。</div>
+        </div>
+
+        <aside class="aside">
+          <div class="card">
+            <div class="card-hd">定标<div class="hd-r">SP-2026-0051</div></div>
+            <div class="card-bd">
+              <div class="fld pt-goods"><label>中标供应商</label><select><option>成都智联软件</option><option>天启信息</option><option selected>卓越云服</option></select></div>
+              <div class="fld pt-svc" hidden><label>中标供应商</label><select><option>恒达机电工程</option><option>精工设备服务部</option><option selected>卓越云服</option></select></div>
+              <div class="fld" style="margin-top:12px"><label>定标金额</label><div class="ro num" data-g="￥81,500" data-s="￥59,800">￥81,500</div></div>
+              <div class="fld" style="margin-top:12px"><label>定标理由</label><textarea rows="3">综合得分最高，报价最低，交货 / 响应周期满足使用部门要求。</textarea></div>
+              <div class="fld" style="margin-top:12px"><label>是否需上会</label>
+                <div class="inline" style="height:34px"><span class="sw on"></span><span class="mini">单笔 ≥5 万需总经理审批（引用本模块审批规则）</span></div>
+              </div>
+              <div class="fld" style="margin-top:12px"><label>审批人</label><div class="ro">杨乾维 · 总经理</div></div>
+              <button class="btn pri" style="width:100%;justify-content:center;margin-top:14px">提交定标</button>
+              <div class="note" style="margin:12px 0 0"><span class="nk">下一步</span>生成采购合同（本模块）</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>

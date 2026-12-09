@@ -1,0 +1,150 @@
+<section class="view" id="v-03" data-name="采购需求申请" data-doctype="goods">
+  <div class="view-head">
+    <div class="vh-l">
+      <div class="vh-title">采购需求申请 <span class="mini num">PR-2026-0091</span> <span class="tag grey">草稿</span></div>
+      <div class="vh-meta"><span>申请人 李强</span><span class="sep">·</span><span>结构设计二所</span><span class="sep">·</span><span>关联项目合同 HT-2026-0112</span></div>
+    </div>
+    <div class="vh-r">
+      <span class="mini">采购类型</span>
+      <label class="radio"><input type="radio" name="ptype" value="goods" checked>货物类</label>
+      <label class="radio"><input type="radio" name="ptype" value="svc">服务类</label>
+    </div>
+  </div>
+
+  <div class="withside s320">
+    <div class="col">
+      <div class="card">
+        <div class="card-hd">需求信息</div>
+        <div class="card-bd">
+          <div class="fields f3">
+            <div class="fld"><label>需求部门</label><div class="ro">结构设计二所</div></div>
+            <div class="fld"><label>申请人</label><div class="ro">李强</div></div>
+            <div class="fld"><label>申请日期</label><input type="date" value="2026-11-28"></div>
+            <div class="fld"><label>紧急度</label><select><option>普通</option><option selected>较急</option><option>紧急</option></select></div>
+            <div class="fld"><label data-g="期望到货日期" data-s="期望起服日期">期望到货日期</label><input type="date" value="2026-12-10" data-g="2026-12-10" data-s="2026-12-01"></div>
+            <div class="fld"><label>使用地点</label><input type="text" value="结构设计二所 二层机房" data-g="结构设计二所 二层机房" data-s="设备机房与出图室"></div>
+            <div class="fld" style="grid-column:span 2"><label>用途说明</label><textarea rows="2" data-g="结构计算模型扩容，替换 2 台超期工作站" data-s="出图设备全年维保，保障 A0 出图连续性">结构计算模型扩容，替换 2 台超期工作站</textarea></div>
+            <div class="fld"><label>需求来源</label><select><option selected>年度采购计划</option><option>临时需求</option><option>框架协议下单</option></select></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">采购内容
+          <div class="hd-r pt-goods"><button class="btn sm" data-addrow="goodsRows">+ 添加明细</button></div>
+          <div class="hd-r pt-svc" hidden><span class="mini">服务类按服务项计价</span></div>
+        </div>
+        <div class="card-bd flush">
+          <div class="pt-goods">
+            <div class="tblwrap">
+              <table class="tbl" id="goodsRows">
+                <thead><tr><th style="width:19%">品名</th><th>规格型号</th><th style="width:58px">单位</th><th style="width:62px" class="num">数量</th><th style="width:96px" class="num">预估单价</th><th style="width:92px" class="money">小计</th><th style="width:20%">备注</th><th style="width:54px">操作</th></tr></thead>
+                <tbody>
+                  <tr class="mrow"><td><input type="text" value="结构计算工作站"></td><td><input type="text" value="塔式 32 核 128G"></td><td><input type="text" value="台"></td><td><input class="qty num" type="text" value="2" style="text-align:right"></td><td><input class="price num" type="text" value="26000" style="text-align:right"></td><td class="money sub">￥52,000</td><td><input type="text" value="图形计算与结构分析"></td><td><button class="lk mut">删除</button></td></tr>
+                  <tr class="mrow"><td><input type="text" value="防静电工作台"></td><td><input type="text" value="1.8m 双人"></td><td><input type="text" value="张"></td><td><input class="qty num" type="text" value="1" style="text-align:right"></td><td><input class="price num" type="text" value="3200" style="text-align:right"></td><td class="money sub">￥3,200</td><td><input type="text" value="机房工位改造"></td><td><button class="lk mut">删除</button></td></tr>
+                </tbody>
+                <tfoot><tr><td colspan="5">合计</td><td class="money" id="goodsTotal">￥55,200</td><td colspan="2" class="mini" style="font-weight:400">含税价 · 含运输安装</td></tr></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="pt-svc" hidden>
+            <div class="card-bd">
+              <div class="fields f3">
+                <div class="fld" style="grid-column:span 2"><label>服务名称</label><input type="text" value="绘图仪年度维保服务"></div>
+                <div class="fld"><label>服务频次</label><select><option>按次</option><option>月度</option><option selected>季度</option><option>年度</option></select></div>
+                <div class="fld" style="grid-column:span 2"><label>服务期限</label><div class="inline" style="display:flex;gap:6px;flex-wrap:nowrap;align-items:center"><input type="date" value="2026-01-01" style="width:0;flex:1"><span class="mini">至</span><input type="date" value="2026-12-31" style="width:0;flex:1"></div></div>
+                <div class="fld"><label>计价方式</label><select><option>按次</option><option>按期</option><option>人天</option><option selected>年度总包</option></select></div>
+                <div class="fld"><label>服务地点</label><input type="text" value="设备机房与出图室"></div>
+                <div class="fld"><label>预估金额</label><input type="text" value="￥36,000"></div>
+                <div class="fld"><label>服务对象</label><div class="ro">大幅面绘图仪 2 台</div></div>
+                <div class="fld" style="grid-column:span 3"><label>服务范围</label><textarea rows="2">全年 4 次预防性保养 + 不限次故障处理，含耗材更换、精度校准与远程支持。</textarea></div>
+              </div>
+              <div class="divider"></div>
+              <div class="fields f4">
+                <div class="fld"><label>SLA 响应时限</label><div class="unit"><span>≤</span><input type="text" value="4"><span>h</span></div></div>
+                <div class="fld"><label>SLA 到场时限</label><div class="unit"><span>≤</span><input type="text" value="24"><span>h</span></div></div>
+                <div class="fld"><label>SLA 修复时限</label><div class="unit"><span>≤</span><input type="text" value="48"><span>h</span></div></div>
+                <div class="fld"><label>考核周期</label><select><option selected>按季考核</option><option>按次考核</option><option>年度考核</option></select></div>
+              </div>
+              <div class="fld" style="margin-top:12px"><label>考核标准</label><textarea rows="2">季度考核 ≥4.0 分；单次响应超时扣款 ￥500；季度累计 2 次不达标启动整改，整改无效终止合同。</textarea></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">采购方式与预算</div>
+        <div class="card-bd">
+          <div class="fields f3">
+            <div class="fld"><label>采购方式</label><select><option selected>询价</option><option>比价</option><option>单一来源</option><option>框架协议</option></select></div>
+            <div class="fld"><label>预算科目</label>
+              <select class="pt-goods"><option selected>设备购置费</option><option>办公耗材</option><option>办公家具</option></select>
+              <select class="pt-svc" hidden><option selected>维保服务</option><option>软件与信息服务</option><option>车辆与差旅</option></select>
+            </div>
+            <div class="fld"><label>预算余额</label><div class="ro num" data-g="￥238,000" data-s="￥60,000">￥238,000</div></div>
+            <div class="fld"><label>是否需上会</label>
+              <div class="inline" style="height:34px">
+                <span class="sw on pt-goods"></span>
+                <span class="sw pt-svc" hidden></span>
+                <span class="mini">单笔 ≥5 万需总经理审批（引用本模块审批规则）</span>
+              </div>
+            </div>
+            <div class="fld"><label>关联项目</label><div class="ro" data-g="研发楼结构计算能力提升项目" data-s="出图设备运维保障项目">研发楼结构计算能力提升项目</div></div>
+            <div class="fld"><label>关联项目合同</label><div class="ro">HT-2026-0112（引用 合同管理）</div></div>
+          </div>
+          <div class="divider"></div>
+          <div class="fld"><label>拟邀请供应商</label>
+            <div class="inline pt-goods"><span class="chip">成都联创电子<span class="x">×</span></span><span class="chip">卓越云服<span class="x">×</span></span><span class="chip">成都智联软件<span class="x">×</span></span><span class="chip add">+ 邀请</span></div>
+            <div class="inline pt-svc" hidden><span class="chip">精工设备服务部<span class="x">×</span></span><span class="chip">恒达机电工程<span class="x">×</span></span><span class="chip">卓越云服<span class="x">×</span></span><span class="chip add">+ 邀请</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">附件</div>
+        <div class="card-bd">
+          <div class="upload">上传附件 · PDF / 图片，单个不超过 20MB<br><b>点击选择文件</b></div>
+          <div class="files pt-goods"><div class="file">技术参数表.pdf<span>1.4 MB · 李强 2026-11-28</span></div></div>
+          <div class="files pt-svc" hidden><div class="file">服务方案.pdf<span>2.1 MB · 王敏 2026-11-28</span></div><div class="file">同类服务案例.pdf<span>0.9 MB · 王敏 2026-11-28</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="aside">
+      <div class="card">
+        <div class="card-hd">预算校验<div class="hd-r" data-g="设备购置费" data-s="维保服务">设备购置费</div></div>
+        <div class="card-bd">
+          <dl class="kv">
+            <dt>科目</dt><dd data-g="设备购置费" data-s="维保服务">设备购置费</dd>
+            <dt>年度预算</dt><dd data-g="￥380,000" data-s="￥120,000">￥380,000</dd>
+            <dt>已用</dt><dd data-g="￥142,000" data-s="￥60,000">￥142,000</dd>
+            <dt>本次占用</dt><dd data-g="￥55,200" data-s="￥36,000">￥55,200</dd>
+            <dt>余额</dt><dd data-g="￥238,000" data-s="￥60,000">￥238,000</dd>
+          </dl>
+          <div class="divider"></div>
+          <div class="kvline"><span>校验结果</span><b class="green">预算充足</b></div>
+          <div class="kvline"><span>占用后余额</span><b data-g="￥182,800" data-s="￥24,000">￥182,800</b></div>
+          <div class="kvline"><span>上会门槛</span><b data-g="需上会" data-s="无需上会">需上会</b></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd">历史同类采购<div class="hd-r">近 12 个月</div></div>
+        <div>
+          <div class="trow pt-goods"><span class="tn">结构计算工作站<span class="tt">成都联创电子</span></span><span class="tt">￥25,400</span><span class="tm">2025-11-20</span></div>
+          <div class="trow pt-goods"><span class="tn">防静电工作台<span class="tt">维海办公家具</span></span><span class="tt">￥3,100</span><span class="tm">2025-09-12</span></div>
+          <div class="trow pt-goods"><span class="tn">图形工作站内存<span class="tt">卓越云服</span></span><span class="tt">￥4,600</span><span class="tm">2026-03-18</span></div>
+          <div class="trow pt-svc" hidden><span class="tn">绘图仪维保<span class="tt">精工设备服务部</span></span><span class="tt">￥34,000</span><span class="tm">2025-12-15</span></div>
+          <div class="trow pt-svc" hidden><span class="tn">空调维保<span class="tt">恒达机电工程</span></span><span class="tt">￥12,000</span><span class="tm">2025-12-28</span></div>
+          <div class="trow pt-svc" hidden><span class="tn">绿植养护<span class="tt">四季园林</span></span><span class="tt">￥9,600</span><span class="tm">2026-03-01</span></div>
+        </div>
+      </div>
+      <button class="btn pri lg" style="width:100%" data-goto="v-04">提交审批</button>
+    </aside>
+  </div>
+
+  <div class="actbar">
+    <div class="ab-r"><button class="btn">取消</button><button class="btn">保存草稿</button></div>
+    <div class="ab-r"><span class="mini">提交后进入部门负责人审批 · 审批单 SP-2026-0049</span><button class="btn pri lg" data-goto="v-04">提交审批</button></div>
+  </div>
+</section>

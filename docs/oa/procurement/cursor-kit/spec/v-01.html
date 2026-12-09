@@ -1,0 +1,91 @@
+<section class="view active" id="v-01" data-name="采购工作台">
+  <div class="view-head">
+    <div class="vh-l">
+      <div class="vh-title">采购工作台</div>
+      <div class="vh-meta"><span>2026 年度</span><span class="sep">·</span><span>数据截至 2026-11-28 09:00</span><span class="sep">·</span><span>采购专员 王敏</span></div>
+    </div>
+    <div class="vh-r">
+      <button class="btn">导出台账</button>
+      <button class="btn pri" data-goto="v-03">新建采购需求</button>
+    </div>
+  </div>
+
+  <div class="kpis c6">
+    <div class="kpi"><div class="k-l">年度采购预算</div><div class="k-v">￥1,280,000</div><div class="k-s">2026 年度 · 7 个预算科目</div></div>
+    <div class="kpi"><div class="k-l">已执行</div><div class="k-v">￥742,000</div><div class="k-s"><span class="prog"><span class="bar"><i style="width:58%"></i></span><span>58%</span></span></div></div>
+    <div class="kpi"><div class="k-l">在途货物订单</div><div class="k-v">9 <small>单</small></div><div class="k-s">未到货 6 · 部分到货 3</div></div>
+    <div class="kpi"><div class="k-l">在执行服务合同</div><div class="k-v">4 <small>份</small></div><div class="k-s">季度结算 3 · 年度总包 1</div></div>
+    <div class="kpi"><div class="k-l">待验收</div><div class="k-v">4 <small>单</small></div><div class="k-s">其中验收不合格 1</div></div>
+    <div class="kpi"><div class="k-l">待付款</div><div class="k-v">￥124,000</div><div class="k-s">3 笔 · 本月到期 2 笔</div></div>
+  </div>
+
+  <div class="dash">
+    <div class="col">
+      <div class="card">
+        <div class="card-hd">服务类专项<div class="hd-r">2026 年第 4 季度</div></div>
+        <div class="stat3">
+          <div class="s3c"><div class="s3-l">SLA 达成率</div><div class="s3-v">92%</div><div class="prog" style="margin-top:7px"><span class="bar"><i style="width:92%"></i></span><em>响应 96% · 到场 89%</em></div></div>
+          <div class="s3c"><div class="s3-l">本季待结算</div><div class="s3-v">2 <small style="font-size:11.5px;color:#8A8A82;font-weight:400">单 ￥17,000</small></div><div class="prog" style="margin-top:7px"><span class="bar"><i style="width:47%"></i></span><em>已结算 ￥15,000</em></div></div>
+          <div class="s3c"><div class="s3-l">服务考核平均分</div><div class="s3-v">4.3 <small style="font-size:11.5px;color:#8A8A82;font-weight:400">/ 5.0</small></div><div class="prog" style="margin-top:7px"><span class="bar"><i style="width:86%"></i></span><em>扣款 1 单 ￥500</em></div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">待我处理<div class="hd-r">合计 11 项</div></div>
+        <div>
+          <div class="todo"><span class="tl-l">待审批需求 <span class="cnt-b">3 单</span></span><button class="btn sm" data-goto="v-04">去处理</button></div>
+          <div class="todo"><span class="tl-l">待定标询价 <span class="cnt-b">2 单</span></span><button class="btn sm" data-goto="v-08">去处理</button></div>
+          <div class="todo"><span class="tl-l">待签合同 <span class="cnt-b">2 单</span></span><button class="btn sm" data-goto="v-09">去处理</button></div>
+          <div class="todo"><span class="tl-l">待服务确认 <span class="cnt-b">2 单</span></span><button class="btn sm" data-goto="v-11">去处理</button></div>
+          <div class="todo"><span class="tl-l">待结算匹配 <span class="cnt-b">2 单</span></span><button class="btn sm" data-goto="v-02">去处理</button></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd">采购台账<div class="hd-r">仅显示 2026-11 在办单据</div></div>
+        <div class="tblwrap">
+          <table class="tbl dense" style="table-layout:fixed">
+            <thead><tr><th style="width:88px">单号</th><th style="width:56px">类型</th><th style="width:112px">采购内容</th><th style="width:68px">品类</th><th style="width:100px">供应商</th><th class="money" style="width:72px">金额</th><th style="width:78px">下单 / 起服</th><th style="width:74px">状态</th><th style="width:102px">到货或服务进度</th><th style="width:50px">操作</th></tr></thead>
+            <tbody>
+              <tr><td class="num">PO-2026-0132</td><td><span class="type goods">货物类</span></td><td class="two"><b>大幅面工程复印纸 A0</b><span>80g 卷装 · 20 箱</span></td><td>办公耗材</td><td class="two"><b>成都文印耗材有限公司</b><span>FA-2026-0007</span></td><td class="money">￥28,600</td><td class="num">2026-11-12</td><td><span class="badge run">部分到货</span></td><td><span class="prog"><span class="bar"><i style="width:66%"></i></span><em>2/3</em></span></td><td><button class="lk" data-goto="v-12">查看</button></td></tr>
+              <tr><td class="num">PO-2026-0125</td><td><span class="type goods">货物类</span></td><td class="two"><b>绘图仪维修配件</b><span>进纸辊组件 · 2 套</span></td><td>设备配件</td><td class="two"><b>精工设备服务部</b><span>PC-2026-0038</span></td><td class="money">￥8,400</td><td class="num">2026-11-08</td><td><span class="badge bad">逾期 3 天</span></td><td><span class="prog"><span class="bar red"><i style="width:0%"></i></span><em>0/2</em></span></td><td><button class="lk bad" data-goto="v-11">催货</button></td></tr>
+              <tr><td class="num">SO-2026-0031</td><td><span class="type svc">服务类</span></td><td class="two"><b>绘图仪年度维保</b><span>4 次保养 + 不限次故障处理</span></td><td>设备维保</td><td class="two"><b>精工设备服务部</b><span>PC-2026-0038</span></td><td class="money">￥36,000<span class="mini red" style="display:block">考核扣款 ￥500</span></td><td class="num">2026-01-01</td><td><span class="badge run">执行中</span></td><td><span class="prog"><span class="bar"><i style="width:75%"></i></span><em>第 3 季/共 4 季</em></span></td><td><button class="lk" data-goto="v-10">查看</button></td></tr>
+              <tr><td class="num">PC-2026-0042</td><td><span class="type goods">货物类</span></td><td class="two"><b>审图软件年度授权</b><span>50 节点 · 1 年</span></td><td>软件授权</td><td class="two"><b>卓越云服</b><span>XJ-2026-0021</span></td><td class="money">￥81,500</td><td class="num">2026-11-25</td><td><span class="badge wait">待签署</span></td><td><span class="prog"><span class="bar grey"><i style="width:0%"></i></span><em>待到货</em></span></td><td><button class="lk" data-goto="v-10">签署</button></td></tr>
+              <tr><td class="num">PO-2026-0118</td><td><span class="type svc">服务类</span></td><td class="two"><b>办公区空调维保</b><span>季度保养 2 次</span></td><td>机电维保</td><td class="two"><b>恒达机电工程</b><span>PC-2026-0031</span></td><td class="money">￥12,000</td><td class="num">2026-01-01</td><td><span class="badge off">已关闭</span></td><td><span class="prog"><span class="bar green"><i style="width:100%"></i></span><em>2/2</em></span></td><td><button class="lk mut">查看</button></td></tr>
+              <tr><td class="num">PO-2026-0129</td><td><span class="type goods">货物类</span></td><td class="two"><b>防静电工作台 1.8m</b><span>双人位 · 1 张</span></td><td>办公家具</td><td class="two"><b>维海办公家具</b><span>PC-2026-0019</span></td><td class="money">￥3,200</td><td class="num">2026-11-18</td><td><span class="badge wait">待验收</span></td><td><span class="prog"><span class="bar"><i style="width:100%"></i></span><em>1/1</em></span></td><td><button class="lk" data-goto="v-12">验收</button></td></tr>
+              <tr><td class="num">SO-2026-0028</td><td><span class="type svc">服务类</span></td><td class="two"><b>办公区绿植养护</b><span>月度 1 次 · 42 盆</span></td><td>物业绿植</td><td class="two"><b>四季园林</b><span>PC-2026-0022</span></td><td class="money">￥9,600</td><td class="num">2026-09-01</td><td><span class="badge run">执行中</span></td><td><span class="prog"><span class="bar"><i style="width:67%"></i></span><em>第 2 季/共 3 季</em></span></td><td><button class="lk" data-goto="v-11">查看</button></td></tr>
+              <tr><td class="num">PO-2026-0111</td><td><span class="type goods">货物类</span></td><td class="two"><b>大幅面绘图仪耗材包</b><span>墨水 4 色 · 1 套</span></td><td>设备耗材</td><td class="two"><b>精工设备服务部</b><span>PC-2026-0038</span></td><td class="money">￥6,800</td><td class="num">2026-10-28</td><td><span class="badge ok">已完成</span></td><td><span class="prog"><span class="bar green"><i style="width:100%"></i></span><em>1/1</em></span></td><td><button class="lk mut">查看</button></td></tr>
+            </tbody>
+            <tfoot><tr><td colspan="5">本页合计 8 单</td><td class="money">￥186,100</td><td colspan="4" class="mini">货物类 ￥128,500 · 服务类 ￥57,600</td></tr></tfoot>
+          </table>
+        </div>
+        <div class="pager"><span>共 32 单 · 每页 10 条</span><span class="pg"><button>‹</button><button class="on">1</button><button>2</button><button>3</button><button>4</button><button>›</button></span></div>
+      </div>
+    </div>
+
+    <aside class="aside">
+      <div class="card">
+        <div class="card-hd">预算执行（按部门）<div class="hd-r">执行率</div></div>
+        <div>
+          <div class="brow"><div class="br-t">行政管理部<span>320,000 / 214,000</span></div><div class="prog"><span class="bar"><i style="width:67%"></i></span><em>67%</em></div></div>
+          <div class="brow"><div class="br-t">技术管理部<span>260,000 / 148,000</span></div><div class="prog"><span class="bar"><i style="width:57%"></i></span><em>57%</em></div></div>
+          <div class="brow"><div class="br-t">建筑设计一所<span>220,000 / 156,000</span></div><div class="prog"><span class="bar"><i style="width:71%"></i></span><em>71%</em></div></div>
+          <div class="brow"><div class="br-t">结构设计二所<span>180,000 / 96,000</span></div><div class="prog"><span class="bar"><i style="width:53%"></i></span><em>53%</em></div></div>
+          <div class="brow"><div class="br-t">总经理办公室<span>120,000 / 86,000</span></div><div class="prog"><span class="bar"><i style="width:72%"></i></span><em>72%</em></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd">金额 TOP5 供应商<div class="hd-r">2026 年度</div></div>
+        <div>
+          <div class="trow"><span class="tn">成都文印耗材有限公司</span><span class="tt">货物</span><span class="tm">￥186,000</span></div>
+          <div class="trow"><span class="tn">精工设备服务部</span><span class="tt">服务</span><span class="tm">￥142,000</span></div>
+          <div class="trow"><span class="tn">卓越云服</span><span class="tt">货物</span><span class="tm">￥96,400</span></div>
+          <div class="trow"><span class="tn">恒达机电工程</span><span class="tt">服务</span><span class="tm">￥68,000</span></div>
+          <div class="trow"><span class="tn">成都智联软件</span><span class="tt">货物</span><span class="tm">￥54,800</span></div>
+        </div>
+        <div class="card-bd" style="border-top:1px solid var(--divide);padding-top:10px"><div class="kv"><dt>TOP5 合计</dt><dd>￥547,200</dd><dt>占年度执行</dt><dd>73.7%</dd></div></div>
+      </div>
+    </aside>
+  </div>
+
+</section>

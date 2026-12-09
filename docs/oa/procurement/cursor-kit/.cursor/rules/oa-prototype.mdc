@@ -1,0 +1,33 @@
+---
+description: 采购管理 OA 原型实现规范（视觉与结构唯一真相）
+globs:
+alwaysApply: true
+---
+
+# 采购管理 · 实现规范
+
+## 唯一真相
+- 视觉：`styles/base.css`（从原型原样抽出）。禁止新增/修改任何视觉样式，禁止内联 style 改颜色、字号、圆角、间距。
+- 结构：`spec/shell.html` + `spec/v-01..v-19.html`。类名、层级、属性照抄，不重命名、不合并、不删减。
+- 文案与数量：`spec/v-XX.md`。页签数、KPI 数、列数、行数必须一致。
+- 数据：`mocks/`。禁止自造单号、金额、供应商名。
+- 行为：`docs/rules-business.md`。冲突时以该文件为准。
+
+## 技术约束
+- React + TypeScript + Vite；无 UI 组件库（无 antd/MUI/shadcn）；无 Tailwind；无图表库。
+- 组件层先落地：KpiCard、DataTable、StatusBadge、TypeTag、Tabs、SidePanel、FormField、ProgressBar、Timeline。19 屏复用组件，禁止逐屏复制粘贴表格。
+- 所有金额格式走一个 `formatMoney()`；所有状态色走 token 变量，禁止硬编码 hex。
+- 表格列定义集中在 `columns/`，禁止在 JSX 里内联拼接。
+
+## 完成标准（缺一不可）
+1. `pnpm test` 全绿（含 docs/rules-business.md 第 12 节 7 条）
+2. Playwright 截图与 `assets/ref/<view>.png` 像素差 ≤ 2%
+3. 1440×900 与 1280×800 两档均无横向滚动、无文字压线
+4. 控制台零报错
+
+## 禁止
+- 多窗口/多截图式布局、屏号标注、讲解性文案
+- 流程图当页面用（流程画布只允许出现在 v-18 流程配置）
+- 渐变、玻璃拟态、大圆角胶囊、亮蓝 SaaS 主色
+- 服务类出现退货/库存/入库/领用
+- “由财务管理付款”类文案；凭证/合同/审批/资产可编辑

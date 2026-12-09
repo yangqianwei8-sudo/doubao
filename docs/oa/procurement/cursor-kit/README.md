@@ -1,0 +1,61 @@
+# 采购管理 · Cursor 开发规格包
+
+把这份 <650KB 的规格包丢给 Cursor，它不需要读 330KB 原型也能“完全照着做”。
+
+## 目录
+
+```
+cursor-kit/
+├─ .cursor/rules/oa-prototype.mdc   # Cursor 项目规则（alwaysApply）
+├─ styles/base.css                  # 唯一视觉真相（从原型原样抽出，28KB，禁止改）
+├─ spec/shell.html                  # 外壳：顶栏 + 侧栏 19 项导航 + main/viewHost
+├─ spec/v-01..v-19.html             # 19 屏 DOM 骨架（类名即契约）
+├─ spec/v-01..v-19.md               # 每屏页签数 / KPI / 表格列数 / 验收点
+├─ mocks/                           # 固定样例数据（单号金额跨屏同源）
+├─ docs/assumptions.md              # 三批假设口径（考核权重、容差、分期…）
+├─ docs/rules-business.md           # 业务契约（匹配算法、付款闭环、权限四态、测试清单）
+├─ docs/nav.md                      # 导航顺序（req 6 → src 6 → settle 7）
+├─ docs/interactions.js             # 原型交互脚本（参考实现）
+├─ scripts/snap.mjs                 # Playwright 逐屏截图，生成 assets/ref
+└─ docs/tasks.md                    # 19 个分屏任务卡（可直接粘给 Cursor）
+```
+
+## 使用顺序（顺序错了就会返工）
+
+1. **入仓**：把 `cursor-kit/` 放进仓库根目录；`styles/base.css` 原样复制到 `src/styles/base.css`，不得改写。
+2. **只做组件层**：让 Cursor 先产出 `KpiCard / DataTable / StatusBadge / TypeTag / Tabs / SidePanel / FormField / ProgressBar / Timeline`，每个组件只允许用 `base.css` 里的类名。
+3. **先做 v-13 一屏校准**（服务履约与考核）。这一屏含右侧卡、SLA 细条、扣款计算，是最能暴露偏差的样本。截图差异 ≤2% 再往下走。
+4. **按 `docs/tasks.md` 顺序推进**，一次只给一屏，禁止“顺手把其他屏也改了”。
+5. 每屏完成后跑验收脚本 + `pnpm test`，差异超阈值打回重做，不要“大概像”。
+
+## 单屏任务提示（复制即用）
+
+```
+只实现 spec/v-13。读：spec/v-13.html、spec/v-13.md、styles/base.css、mocks/service.ts、docs/rules-business.md 第1.2/7/8节。
+要求：
+1) 结构与类名照抄 spec，不重命名、不合并卡片；
+2) 所有数字取自 mocks，不得自造；
+3) 三页签切换限定本组，右侧卡按字段渲染，SLA 用 .bar 细条；
+4) 不改 base.css 一行，不新增视觉样式；
+5) 产出 3 个 Playwright 冒烟断言：页签=3、KPI=4、派工表 5 行且含“8h”异常行。
+只交付这一屏，不要改其他文件。
+```
+
+## 验收
+
+```bash
+node scripts/snap.mjs          # 生成 assets/ref/v-XX-tN.png（原型基线）
+pnpm test                      # 业务契约第 12 节 7 条
+pnpm exec playwright test      # 结构 + 像素差
+```
+
+像素差阈值 2%；同时断言：导航 19 项且分组顺序为 req→src→settle、每屏页签数与 KPI 数、`JS-2026-0009` 四屏金额一致（9,000 / 500 / 8,500）。
+
+## 容易翻车的点（已在规则里写死）
+
+- 它会把 3 个页签合成一个页面、把右侧卡塞进表格 —— 以 spec 结构为准，页签数与卡片数必须对齐
+- 它会新增 `border-radius:12px`、`box-shadow`、渐变、蓝色主色 —— base.css 之外禁止任何视觉样式
+- 它会自造 `SO-2026-0032` 这类单号 —— 数据只能来自 mocks
+- 它会让服务类出现“退货/入库” —— 契约第 2 节
+- 它会把付款写成“提交财务管理付款” —— 契约第 3 节，付款必须走完执行登记与对账
+- 嵌套页签被外层切掉 —— 契约第 8 节（按 `.tabgroup` 就近作用域）

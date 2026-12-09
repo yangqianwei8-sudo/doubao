@@ -1,0 +1,343 @@
+<section class="view" id="v-18" data-name="配置中心">
+  <div class="view-head">
+    <div class="vh-l">
+      <div class="vh-title">配置中心<span class="badge wait">变更需系统管理员发布</span></div>
+      <div class="vh-meta"><span>流程 9 条</span><span class="sep">·</span><span>表单 18 张</span><span class="sep">·</span><span>角色 10 个</span><span class="sep">·</span><span>规则 20 条</span></div>
+    </div>
+    <div class="vh-r">
+      <button class="btn">导出配置</button>
+      <button class="btn pri">发布配置</button>
+    </div>
+  </div>
+
+  <div class="tabgroup">
+    <div class="tabs">
+      <button class="tab active" data-tab="t1">流程配置</button>
+      <button class="tab" data-tab="t2">表单配置</button>
+      <button class="tab" data-tab="t3">权限配置</button>
+      <button class="tab" data-tab="t4">规则配置</button>
+    </div>
+
+    <div class="pane active" data-pane="t1">
+      <div class="cfg3">
+        <div class="card">
+          <div class="card-hd">流程列表<span class="hd-r">9</span></div>
+          <div class="mlist">
+            <div class="mi">采购需求审批<span class="mc">3 级</span></div>
+            <div class="mi">采购计划审批<span class="mc">2 级</span></div>
+            <div class="mi">询价比价定标审批<span class="mc">2 级</span></div>
+            <div class="mi">采购合同审批<span class="mc">3 级</span></div>
+            <div class="mi">订单变更审批<span class="mc">2 级</span></div>
+            <div class="mi">验收不合格处理审批<span class="mc">2 级</span></div>
+            <div class="mi">服务确认审批<span class="mc">2 级</span></div>
+            <div class="mi on">服务结算审批<span class="mc">7 节点</span></div>
+            <div class="mi">付款审批<span class="mc">3 级</span></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">服务结算审批<span class="hd-r">画布 · 点击节点查看属性</span></div>
+          <div class="card-bd">
+            <div class="flow">
+              <div class="fnode sys"><span class="fn-i"></span><div><div class="fn-t">结算单生成</div><div class="fn-m">确认单 + 考核结果匹配通过后自动生成结算单</div></div><div class="fn-b"><span class="badge off">系统</span></div></div>
+              <div class="fline"></div>
+              <div class="fnode"><span class="fn-i"></span><div><div class="fn-t">采购主管审核</div><div class="fn-m">或签 · 赵敏（采购主管）/ 王敏（采购专员）</div></div><div class="fn-b"><span class="badge wait">24h</span></div></div>
+              <div class="fline"></div>
+              <div class="fnode sys"><span class="fn-i"></span><div><div class="fn-t">考核结果校验</div><div class="fn-m">校验扣款金额与考核单一致、服务次数与确认单一致</div></div><div class="fn-b"><span class="badge off">系统</span><span class="badge ok">已通过</span></div></div>
+              <div class="fline"></div>
+              <div class="fnode"><span class="fn-i"></span><div><div class="fn-t">财务审核</div><div class="fn-m">会签 · 周敏（财务）/ 出纳</div></div><div class="fn-b"><span class="badge wait">24h</span></div></div>
+              <div class="fline"></div>
+              <div class="fnode cur"><span class="fn-i"></span><div><div class="fn-t">总经理审批</div><div class="fn-m">条件：结算金额 ≥ ￥50,000 时触发 · 杨乾维</div></div><div class="fn-b"><span class="badge run">48h</span><span class="badge run">当前</span></div></div>
+              <div class="fline"></div>
+              <div class="fnode sys"><span class="fn-i"></span><div><div class="fn-t">付款计划生成</div><div class="fn-m">生成付款申请草稿并占用账期额度</div></div><div class="fn-b"><span class="badge off">系统</span></div></div>
+              <div class="fline"></div>
+              <div class="fnode sys"><span class="fn-i"></span><div><div class="fn-t">归档</div><div class="fn-m">结算单、考核表、发票归档，回写合同结算进度</div></div><div class="fn-b"><span class="badge off">系统</span></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">节点属性<span class="hd-r">总经理审批</span></div>
+          <div class="card-bd">
+            <div class="fields">
+              <div class="fld"><label>节点名称</label><div class="ro">总经理审批</div></div>
+              <div class="fld"><label>节点类型</label><select><option>审批节点</option><option>系统节点</option><option>抄送节点</option></select></div>
+              <div class="fld"><label>审批人设置</label>
+                <div class="inline">
+                  <label class="radio"><input type="radio" name="ndSign">或签</label>
+                  <label class="radio"><input type="radio" name="ndSign" checked>会签</label>
+                  <label class="radio"><input type="radio" name="ndSign">加签</label>
+                </div>
+                <div class="ro" style="margin-top:6px">杨乾维（总经理）</div>
+              </div>
+              <div class="fld"><label>处理时限</label><div class="ro">48 小时 · 超时提醒 + 抄送上级</div></div>
+              <div class="fld"><label>允许驳回</label><div class="inline"><span class="sw on"></span><span class="mini">开启</span></div></div>
+              <div class="fld"><label>抄送人</label><div class="ro">赵敏、周敏</div></div>
+              <div class="fld"><label>本节点可编辑字段</label>
+                <div class="inline"><span class="chip">实结金额</span><span class="chip">付款计划</span><span class="chip add">+ 添加</span></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:12px"><button class="btn sm">保存节点</button><button class="btn sm">插入节点</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="t2">
+      <div class="cfg3b">
+        <div class="card">
+          <div class="card-hd">表单列表<span class="hd-r">18</span></div>
+          <div class="mlist">
+            <div class="mi">采购需求单<span class="mc">货物/服务</span></div>
+            <div class="mi">采购计划单</div>
+            <div class="mi">询价单</div>
+            <div class="mi">报价单</div>
+            <div class="mi on">采购合同<span class="mc">含付款计划</span></div>
+            <div class="mi">订单（货物）</div>
+            <div class="mi">服务订单</div>
+            <div class="mi">派工单</div>
+            <div class="mi">到货验收单</div>
+            <div class="mi">入库单</div>
+            <div class="mi">领用单</div>
+            <div class="mi">服务确认单</div>
+            <div class="mi">考核单</div>
+            <div class="mi">结算单</div>
+            <div class="mi">发票登记单</div>
+            <div class="mi">付款申请单</div>
+            <div class="mi">退货单</div>
+            <div class="mi">异常索赔单</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">采购合同<span class="hd-r">两列栅格 · 点击字段编辑</span></div>
+          <div class="card-bd">
+            <div class="formc">
+              <div class="fields f2">
+                <div class="ffld"><label>合同编号<span class="req">*</span></label><div class="fx">PC-2026-0038</div></div>
+                <div class="ffld"><label>合同名称<span class="req">*</span></label><div class="fx">绘图仪年度维保服务合同</div></div>
+                <div class="ffld"><label>合同类型<span class="req">*</span></label><div class="fx">服务类 · 年度框架</div></div>
+                <div class="ffld"><label>供应商<span class="req">*</span></label><div class="fx">精工设备服务部</div></div>
+                <div class="ffld on"><div class="fops"><button>复制</button><button>删除</button></div><label>合同金额<span class="req">*</span></label><div class="fx">￥36,000.00</div></div>
+                <div class="ffld"><label>税率</label><div class="fx">6%</div></div>
+                <div class="ffld"><label>付款方式</label><div class="fx">按季度结算</div></div>
+                <div class="ffld"><label>签订日期<span class="req">*</span></label><div class="fx">2025-12-26</div></div>
+                <div class="ffld"><label>生效日期</label><div class="fx">2026-01-01</div></div>
+                <div class="ffld"><label>有效期至</label><div class="fx">2026-12-31</div></div>
+                <div class="ffld"><label>签订部门</label><div class="fx">行政管理部</div></div>
+                <div class="ffld"><label>业务合同编号</label><div class="fx mut">HT-2026-0112（引用合同管理）</div></div>
+              </div>
+              <div class="divider"></div>
+              <div class="mini" style="margin-bottom:6px">付款计划子表</div>
+              <table class="tbl dense">
+                <thead><tr><th style="width:64px">期次</th><th style="width:86px">比例</th><th class="money" style="width:88px">金额</th><th style="width:110px">触发条件</th><th>说明</th></tr></thead>
+                <tbody>
+                  <tr><td>第 1 期</td><td>30%</td><td class="money">￥10,800</td><td>签约生效</td><td class="w">预付</td></tr>
+                  <tr><td>第 2 期</td><td>30%</td><td class="money">￥10,800</td><td>第 2 季考核通过</td><td class="w">季度结算</td></tr>
+                  <tr><td>第 3 期</td><td>30%</td><td class="money">￥10,800</td><td>第 3 季考核通过</td><td class="w">季度结算</td></tr>
+                  <tr><td>第 4 期</td><td>10%</td><td class="money">￥3,600</td><td>服务期满验收</td><td class="w">质保尾款</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">字段属性<span class="hd-r">合同金额</span></div>
+          <div class="card-bd">
+            <div class="fields">
+              <div class="fld"><label>字段名称</label><div class="ro">合同金额</div></div>
+              <div class="fld"><label>字段标识</label><div class="ro">contract_amount</div></div>
+              <div class="fld"><label>类型</label><select><option>金额</option><option>文本</option><option>日期</option><option>枚举</option></select></div>
+              <div class="fld"><label>必填 / 只读</label><div class="inline"><span class="chip">必填</span><span class="chip">可编辑</span></div></div>
+              <div class="fld"><label>默认值</label><div class="ro">￥0.00</div></div>
+              <div class="fld"><label>校验规则</label><div class="ro">小数 2 位 · ≤ 预算余额</div></div>
+              <div class="fld"><label>显示条件</label><div class="ro">合同类型 ≠ 框架协议</div></div>
+              <div class="fld"><label>参与流程判断</label><div class="inline"><span class="sw on"></span><span class="mini">是（金额 ≥ 5 万加签总经理）</span></div></div>
+              <div class="fld"><label>字段权限</label>
+                <div class="inline"><span class="chip">可见</span><span class="chip">可编辑</span><span class="chip">脱敏</span><span class="chip">隐藏</span></div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;margin-top:12px"><button class="btn sm">保存字段</button><button class="btn sm">设为必填</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="t3">
+      <div class="cfg2">
+        <div class="card">
+          <div class="card-hd">角色<span class="hd-r">10</span></div>
+          <div class="rtree">
+            <div class="rt">申请人</div>
+            <div class="rt">部门负责人</div>
+            <div class="rt on">采购专员</div>
+            <div class="rt">采购主管</div>
+            <div class="rt">验收人</div>
+            <div class="rt">仓管员</div>
+            <div class="rt">服务确认人</div>
+            <div class="rt">出纳</div>
+            <div class="rt">总经理</div>
+            <div class="rt">系统管理员</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-bd flush">
+            <div class="tabgroup" style="padding:12px 16px 0">
+              <div class="tabs">
+                <button class="tab active" data-tab="p1">菜单权限</button>
+                <button class="tab" data-tab="p2">操作权限</button>
+                <button class="tab" data-tab="p3">数据权限</button>
+                <button class="tab" data-tab="p4">字段权限</button>
+              </div>
+
+              <div class="pane active" data-pane="p1">
+                <div class="tblwrap" style="margin:0 -16px">
+                  <table class="tbl dense">
+                    <thead><tr><th style="width:180px">菜单</th><th class="ctr" style="width:76px">可见</th><th class="ctr" style="width:76px">可操作</th><th>说明</th></tr></thead>
+                    <tbody>
+                      <tr><td>采购工作台</td><td class="ctr"><span class="sw on"></span></td><td class="ctr"><span class="sw on"></span></td><td class="w">全部卡片可见</td></tr>
+                      <tr><td>采购台账</td><td class="ctr"><span class="sw on"></span></td><td class="ctr"><span class="sw on"></span></td><td class="w">可按阶段筛选</td></tr>
+                      <tr><td>需求与计划</td><td class="ctr"><span class="sw on"></span></td><td class="ctr"><span class="sw on"></span></td><td class="w">可提交需求</td></tr>
+                      <tr><td>寻源与合同</td><td class="ctr"><span class="sw on"></span></td><td class="ctr"><span class="sw on"></span></td><td class="w">可发起询价</td></tr>
+                      <tr><td>服务履约与考核</td><td class="ctr"><span class="sw on"></span></td><td class="ctr"><span class="sw"></span></td><td class="w">可查看，不可提交考核</td></tr>
+                      <tr><td>发票与结算匹配</td><td class="ctr"><span class="sw on"></span></td><td class="ctr"><span class="sw on"></span></td><td class="w">可做三单匹配</td></tr>
+                      <tr><td>付款管理</td><td class="ctr"><span class="sw on"></span></td><td class="ctr"><span class="sw"></span></td><td class="w">仅查看，执行由出纳</td></tr>
+                      <tr><td>配置中心</td><td class="ctr"><span class="sw"></span></td><td class="ctr"><span class="sw"></span></td><td class="w">系统管理员专属</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="pane" data-pane="p2">
+                <div class="tblwrap" style="margin:0 -16px">
+                  <table class="tbl dense pm">
+                    <thead><tr><th style="width:200px">操作</th><th class="ctr">申请人</th><th class="ctr">采购专员</th><th class="ctr">采购主管</th><th class="ctr">出纳</th><th class="ctr">总经理</th></tr></thead>
+                    <tbody>
+                      <tr><td class="st-r">需求提交</td><td class="st-e">可</td><td class="st-e">可</td><td class="st-r">—</td><td class="st-r">—</td><td class="st-r">—</td></tr>
+                      <tr><td class="st-r">需求审批</td><td class="st-r">—</td><td class="st-r">—</td><td class="st-e">可</td><td class="st-r">—</td><td class="st-r">—</td></tr>
+                      <tr><td class="st-r">采购受理</td><td class="st-r">—</td><td class="st-e">可</td><td class="st-e">可</td><td class="st-r">—</td><td class="st-r">—</td></tr>
+                      <tr><td class="st-r">询价发起</td><td class="st-r">—</td><td class="st-e">可</td><td class="st-e">可</td><td class="st-r">—</td><td class="st-r">—</td></tr>
+                      <tr><td class="st-r">报价录入</td><td class="st-r">—</td><td class="st-e">可</td><td class="st-r">—</td><td class="st-r">—</td><td class="st-r">—</td></tr>
+                      <tr><td class="st-r">定标</td><td class="st-r">—</td><td class="st-r">—</td><td class="st-e">可</td><td class="st-r">—</td><td class="st-e">可</td></tr>
+                      <tr><td class="st-r">合同起草</td><td class="st-r">—</td><td class="st-e">可</td><td class="st-e">可</td><td class="st-r">—</td><td class="st-r">—</td></tr>
+                      <tr><td class="st-r">合同审批</td><td class="st-r">—</td><td class="st-r">—</td><td class="st-e">可</td><td class="st-r">—</td><td class="st-e">可</td></tr>
+                      <tr><td class="st-r">合同签署</td><td class="st-r">—</td><td class="st-r">—</td><td class="st-e">可</td><td class="st-r">—</td><td class="st-e">可</td></tr>
+                      <tr><td class="st-r">下单</td><td class="st-r">—</td><td class="st-e">可</td><td class="st-e">可</td><td class="st-r">—</td><td class="st-r">—</td></tr>
+                      <tr><td class="st-r">派工</td><td class="st-r">—</td><td class="st-e">可</td><td class="st-e">可</td><td class="st-r">—</td><td class="st-r">—</td></tr>
+                      <tr><td class="st-r">到货登记</td><td class="st-r">—</td><td class="st-e">可</td><td class="st-e">可</td><td class="st-r">—</td><td class="st-r">—</td></tr>
+                      <tr><td class="st-r">验收</td><td class="st-r">—</td><td class="st-e">可</td><td class="st-e">可</td><td class="st-r">—</td><td class="st-r">—</td></tr>
+                      <tr><td class="st-r">入库</td><td class="st-r">—</td><td class="st-r">—</td><td class="st-e">可</td><td class="st-r">—</td><td class="st-r">—</td></tr>
+                      <tr><td class="st-r">领用</td><td class="st-e">可</td><td class="st-r">—</td><td class="st-r">—</td><td class="st-r">—</td><td class="st-r">—</td></tr>
+                      <tr><td class="st-r">服务确认</td><td class="st-r">—</td><td class="st-e">可</td><td class="st-e">可</td><td class="st-r">—</td><td class="st-r">—</td></tr>
+                      <tr><td class="st-r">考核</td><td class="st-r">—</td><td class="st-e">可</td><td class="st-e">可</td><td class="st-r">—</td><td class="st-r">—</td></tr>
+                      <tr><td class="st-r">结算匹配</td><td class="st-r">—</td><td class="st-e">可</td><td class="st-e">可</td><td class="st-r">—</td><td class="st-r">—</td></tr>
+                      <tr><td class="st-r">付款申请</td><td class="st-r">—</td><td class="st-e">可</td><td class="st-e">可</td><td class="st-r">—</td><td class="st-r">—</td></tr>
+                      <tr><td class="st-r">付款执行</td><td class="st-r">—</td><td class="st-r">—</td><td class="st-r">—</td><td class="st-e">可</td><td class="st-e">可</td></tr>
+                      <tr><td class="st-r">对账</td><td class="st-r">—</td><td class="st-e">可</td><td class="st-e">可</td><td class="st-e">可</td><td class="st-r">—</td></tr>
+                      <tr><td class="st-r">退货发起</td><td class="st-r">—</td><td class="st-e">可</td><td class="st-e">可</td><td class="st-r">—</td><td class="st-r">—</td></tr>
+                      <tr><td class="st-r">导出</td><td class="st-r">—</td><td class="st-e">可</td><td class="st-e">可</td><td class="st-e">可</td><td class="st-e">可</td></tr>
+                      <tr><td class="st-r">流程配置</td><td class="st-r">—</td><td class="st-r">—</td><td class="st-r">—</td><td class="st-r">—</td><td class="st-h">隐藏</td></tr>
+                      <tr><td class="st-r">表单配置</td><td class="st-r">—</td><td class="st-r">—</td><td class="st-r">—</td><td class="st-r">—</td><td class="st-h">隐藏</td></tr>
+                      <tr><td class="st-r">权限配置</td><td class="st-r">—</td><td class="st-r">—</td><td class="st-r">—</td><td class="st-r">—</td><td class="st-h">隐藏</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="pane" data-pane="p3">
+                <div class="fields f2">
+                  <div class="fld"><label>数据范围</label>
+                    <div class="inline">
+                      <label class="radio"><input type="radio" name="dScope">本人</label>
+                      <label class="radio"><input type="radio" name="dScope" checked>本部门</label>
+                      <label class="radio"><input type="radio" name="dScope">本部门及下级</label>
+                      <label class="radio"><input type="radio" name="dScope">全部</label>
+                    </div>
+                  </div>
+                  <div class="fld"><label>供应商与价格可见范围</label>
+                    <div class="inline"><span class="chip">已合作供应商</span><span class="chip">框架协议供应商</span><span class="chip add">+ 添加</span></div>
+                  </div>
+                </div>
+                <div class="divider"></div>
+                <table class="tbl dense">
+                  <thead><tr><th style="width:150px">数据对象</th><th style="width:110px">范围</th><th>附加条件</th></tr></thead>
+                  <tbody>
+                    <tr><td>采购需求单</td><td>本部门</td><td class="w">含本部门发起的全部需求</td></tr>
+                    <tr><td>采购订单</td><td>本部门</td><td class="w">仅货物类订单可查金额</td></tr>
+                    <tr><td>服务合同</td><td>本部门</td><td class="w">服务确认单可见</td></tr>
+                    <tr><td>付款单</td><td>本部门</td><td class="w">银行账号脱敏</td></tr>
+                    <tr><td>供应商档案</td><td>全部</td><td class="w">报价历史仅本模块内可见</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="pane" data-pane="p4">
+                <div class="tblwrap" style="margin:0 -16px">
+                  <table class="tbl dense pm">
+                    <thead><tr><th style="width:150px">字段</th><th class="ctr">申请人</th><th class="ctr">采购专员</th><th class="ctr">采购主管</th><th class="ctr">总经理</th></tr></thead>
+                    <tbody>
+                      <tr><td class="st-r">采购单价</td><td class="st-m">• • • •<svg class="lock" viewBox="0 0 12 12" fill="none" stroke="#8A8A82" stroke-width="1.2"><rect x="2.5" y="5.4" width="7" height="5"/><path d="M4.2 5.4V4a1.8 1.8 0 0 1 3.6 0v1.4"/></svg></td><td class="st-e">可编辑</td><td class="st-e">可编辑</td><td class="st-r">可见</td></tr>
+                      <tr><td class="st-r">供应商报价</td><td class="st-m">• • • •<svg class="lock" viewBox="0 0 12 12" fill="none" stroke="#8A8A82" stroke-width="1.2"><rect x="2.5" y="5.4" width="7" height="5"/><path d="M4.2 5.4V4a1.8 1.8 0 0 1 3.6 0v1.4"/></svg></td><td class="st-e">可编辑</td><td class="st-e">可编辑</td><td class="st-r">可见</td></tr>
+                      <tr><td class="st-r">合同金额</td><td class="st-r">可见</td><td class="st-e">可编辑</td><td class="st-e">可编辑</td><td class="st-e">可编辑</td></tr>
+                      <tr><td class="st-r">预算余额</td><td class="st-r">可见</td><td class="st-r">可见</td><td class="st-e">可编辑</td><td class="st-e">可编辑</td></tr>
+                      <tr><td class="st-r">验收意见</td><td class="st-r">可见</td><td class="st-e">可编辑</td><td class="st-e">可编辑</td><td class="st-r">可见</td></tr>
+                      <tr><td class="st-r">考核扣款</td><td class="st-h">隐藏</td><td class="st-e">可编辑</td><td class="st-e">可编辑</td><td class="st-r">可见</td></tr>
+                      <tr><td class="st-r">付款账户</td><td class="st-h">隐藏</td><td class="st-m">• • • •<svg class="lock" viewBox="0 0 12 12" fill="none" stroke="#8A8A82" stroke-width="1.2"><rect x="2.5" y="5.4" width="7" height="5"/><path d="M4.2 5.4V4a1.8 1.8 0 0 1 3.6 0v1.4"/></svg></td><td class="st-m">• • • •<svg class="lock" viewBox="0 0 12 12" fill="none" stroke="#8A8A82" stroke-width="1.2"><rect x="2.5" y="5.4" width="7" height="5"/><path d="M4.2 5.4V4a1.8 1.8 0 0 1 3.6 0v1.4"/></svg></td><td class="st-e">可编辑</td></tr>
+                      <tr><td class="st-r">供应商银行账号</td><td class="st-h">隐藏</td><td class="st-m">• • • •<svg class="lock" viewBox="0 0 12 12" fill="none" stroke="#8A8A82" stroke-width="1.2"><rect x="2.5" y="5.4" width="7" height="5"/><path d="M4.2 5.4V4a1.8 1.8 0 0 1 3.6 0v1.4"/></svg></td><td class="st-m">• • • •<svg class="lock" viewBox="0 0 12 12" fill="none" stroke="#8A8A82" stroke-width="1.2"><rect x="2.5" y="5.4" width="7" height="5"/><path d="M4.2 5.4V4a1.8 1.8 0 0 1 3.6 0v1.4"/></svg></td><td class="st-e">可编辑</td></tr>
+                      <tr><td class="st-r">服务满意度评分</td><td class="st-r">可见</td><td class="st-e">可编辑</td><td class="st-e">可编辑</td><td class="st-r">可见</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="matnote" style="margin:0 -16px">脱敏字段对外显示 • • • •，未授权字段不参与导出。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="t4">
+      <div class="card">
+        <div class="card-hd">规则配置<span class="hd-r">20 条 · 强制项不可取消</span></div>
+        <div class="card-bd flush">
+          <div class="tblwrap">
+            <table class="tbl dense">
+              <thead><tr>
+                <th style="width:170px">规则项</th>
+                <th style="width:280px">规则值</th>
+                <th style="width:110px">适用对象</th>
+                <th class="ctr" style="width:76px">是否强制</th>
+                <th style="width:120px">生效期间</th>
+              </tr></thead>
+              <tbody>
+                <tr><td>询价供应商家数下限</td><td><input type="text" value="3" style="width:64px"> 家</td><td>询价比价</td><td class="ctr"><span class="badge run">强制</span></td><td>2026-01-01 起</td></tr>
+                <tr><td>比价价差阈值</td><td><input type="text" value="10" style="width:64px"> %</td><td>询价比价</td><td class="ctr"><span class="badge run">强制</span></td><td>2026-01-01 起</td></tr>
+                <tr><td>上会金额门槛</td><td>￥50,000</td><td>定标 / 合同</td><td class="ctr"><span class="badge run">强制</span></td><td>2026-01-01 起</td></tr>
+                <tr><td>订单变更幅度阈值</td><td>10%</td><td>采购订单</td><td class="ctr"><span class="tag grey">否</span></td><td>2026-01-01 起</td></tr>
+                <tr><td>到货抽检比例</td><td>10%</td><td>到货验收</td><td class="ctr"><span class="badge run">强制</span></td><td>2026-01-01 起</td></tr>
+                <tr><td>到货数量偏差</td><td>±2%</td><td>到货验收</td><td class="ctr"><span class="badge run">强制</span></td><td>2026-01-01 起</td></tr>
+                <tr><td>发票金额匹配容差</td><td><input type="text" value="±1" style="width:64px"> %</td><td>三单 / 四方匹配</td><td class="ctr"><span class="badge run">强制</span></td><td>2026-01-01 起</td></tr>
+                <tr><td>付款账期</td><td>30 天</td><td>付款申请</td><td class="ctr"><span class="badge run">强制</span></td><td>2026-01-01 起</td></tr>
+                <tr><td>货物付款分期</td><td><input type="text" value="签约 30% / 验收 60% / 质保 10%" style="width:100%"></td><td>付款申请</td><td class="ctr"><span class="badge run">强制</span></td><td>2026-01-01 起</td></tr>
+                <tr><td>服务结算周期</td><td>季度</td><td>服务结算</td><td class="ctr"><span class="badge run">强制</span></td><td>2026-01-01 起</td></tr>
+                <tr><td>服务确认时限</td><td>服务完成后 5 个工作日</td><td>服务确认</td><td class="ctr"><span class="badge run">强制</span></td><td>2026-01-01 起</td></tr>
+                <tr><td>SLA 响应时限</td><td><input type="text" value="4" style="width:56px"> h</td><td>服务履约</td><td class="ctr"><span class="badge run">强制</span></td><td>2026-01-01 起</td></tr>
+                <tr><td>SLA 到场时限</td><td><input type="text" value="24" style="width:56px"> h</td><td>服务履约</td><td class="ctr"><span class="badge run">强制</span></td><td>2026-01-01 起</td></tr>
+                <tr><td>SLA 修复时限</td><td><input type="text" value="48" style="width:56px"> h</td><td>服务履约</td><td class="ctr"><span class="badge run">强制</span></td><td>2026-01-01 起</td></tr>
+                <tr><td>超时扣款标准</td><td><input type="text" value="500" style="width:64px"> 元 / 次</td><td>考核 / 结算</td><td class="ctr"><span class="badge run">强制</span></td><td>2026-01-01 起</td></tr>
+                <tr><td>考核评分权重</td><td>SLA 50% / 满意度 30% / 服务报告 20%</td><td>考核</td><td class="ctr"><span class="badge run">强制</span></td><td>2026-01-01 起</td></tr>
+                <tr><td>逾期付款提醒</td><td>3 天</td><td>付款管理</td><td class="ctr"><span class="tag grey">否</span></td><td>2026-01-01 起</td></tr>
+                <tr><td>安全库存提醒阈值</td><td>复印纸 A0 · 12 箱</td><td>库存台账</td><td class="ctr"><span class="tag grey">否</span></td><td>2026-01-01 起</td></tr>
+                <tr><td>供应商年审周期</td><td>12 个月</td><td>供应商库</td><td class="ctr"><span class="badge run">强制</span></td><td>2026-01-01 起</td></tr>
+                <tr><td>黑名单触发条件</td><td>连续 2 次重大异常</td><td>供应商库</td><td class="ctr"><span class="badge run">强制</span></td><td>2026-01-01 起</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pager"><span>共 20 条 · 可编辑 8 条</span><div class="pg"><button>1</button></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,92 @@
+<section class="view" id="v-02" data-name="采购台账">
+    <div class="view-head">
+      <div class="vh-l">
+        <div class="vh-title">采购台账</div>
+        <div class="vh-meta"><span>全类型单据总账</span><span class="sep">·</span><span>在办 62 单</span><span class="sep">·</span><span>金额单位 元</span></div>
+      </div>
+      <div class="vh-r"><button class="btn">导出 Excel</button><button class="btn" data-goto="v-01">返回工作台</button></div>
+    </div>
+
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-bd p8" style="padding:12px 14px">
+        <div class="filters">
+          <div class="fld wide"><label>单号 / 采购内容</label><input type="text" placeholder="输入单号或采购内容"></div>
+          <div class="fld"><label>采购类型</label><select><option>全部</option><option>货物类</option><option>服务类</option><option>框架协议</option></select></div>
+          <div class="fld"><label>品类</label><select><option>全部品类</option><option>办公耗材</option><option>设备维保</option><option>软件授权</option><option>办公家具</option><option>机电维保</option></select></div>
+          <div class="fld"><label>供应商</label><select><option>全部供应商</option><option>成都文印耗材有限公司</option><option>精工设备服务部</option><option>卓越云服</option><option>恒达机电工程</option></select></div>
+          <div class="fld"><label>状态</label><select><option>全部状态</option><option>审批中</option><option>待签署</option><option>执行中</option><option>部分到货</option><option>待结算</option><option>已关闭</option></select></div>
+          <div class="fld wide"><label>日期范围</label><div class="inline" style="display:flex;gap:6px;flex-wrap:nowrap"><input type="date" value="2026-11-01" style="width:0;flex:1"><span class="mini">至</span><input type="date" value="2026-11-30" style="width:0;flex:1"></div></div>
+          <div class="chk"><input type="checkbox" id="onlyBad"><label for="onlyBad" style="font-size:12.5px;color:#3D444A">仅看异常</label></div>
+          <button class="btn pri">查询</button>
+          <button class="btn ghost">重置</button>
+        </div>
+      </div>
+    </div>
+    <div class="card stages stages-h">
+      <div class="stage active">需求<span class="sc">18</span></div>
+      <div class="stage">寻源<span class="sc">6</span></div>
+      <div class="stage">合同<span class="sc">12</span></div>
+      <div class="stage">履约<span class="sc">15</span></div>
+      <div class="stage">结算<span class="sc">3</span></div>
+      <div class="stage">关闭<span class="sc">24</span></div>
+    </div>
+
+    <div class="withside s320">
+      <div class="card">
+        <div class="tblwrap">
+          <table class="tbl dense">
+            <thead><tr><th style="width:76px">单号</th><th style="width:46px">类型</th><th style="width:94px">采购内容</th><th style="width:78px">供应商</th><th class="money" style="width:58px">金额</th><th style="width:44px">当前阶段</th><th style="width:38px">负责人</th><th style="width:66px">期望完成</th><th style="width:52px">状态</th><th style="width:44px">操作</th></tr></thead>
+            <tbody>
+              <tr class="sel"><td class="num">PR-2026-0091</td><td><span class="type goods">货物类</span></td><td class="two"><b>结构计算工作站采购</b><span>2 台 · 塔式 32 核 128G</span></td><td>未定</td><td class="money">￥55,200</td><td>需求</td><td>李强</td><td class="num">2026-12-10</td><td><span class="badge wait">审批中</span></td><td><button class="lk" data-goto="v-06">查看</button></td></tr>
+              <tr><td class="num">PR-2026-0095</td><td><span class="type svc">服务类</span></td><td class="two"><b>绘图仪年度维保服务</b><span>4 次/年 · SLA 4h</span></td><td>未定</td><td class="money">￥36,000</td><td>需求</td><td>王敏</td><td class="num">2026-12-01</td><td><span class="badge wait">审批中</span></td><td><button class="lk" data-goto="v-06">查看</button></td></tr>
+              <tr><td class="num">PC-2026-0042</td><td><span class="type goods">货物类</span></td><td class="two"><b>审图软件年度授权</b><span>50 节点 · 1 年</span></td><td>卓越云服</td><td class="money">￥81,500</td><td>合同</td><td>王敏</td><td class="num">2026-12-05</td><td><span class="badge run">待签署</span></td><td><button class="lk" data-goto="v-10">签署</button></td></tr>
+              <tr><td class="num">PC-2026-0038</td><td><span class="type svc">服务类</span></td><td class="two"><b>绘图仪年度维保服务合同</b><span>季度结算 · 年度总包</span></td><td>精工设备服务部</td><td class="money">￥36,000</td><td>履约</td><td>赵敏</td><td class="num">2026-12-31</td><td><span class="badge run">执行中</span></td><td><button class="lk" data-goto="v-10">查看</button></td></tr>
+              <tr><td class="num">PO-2026-0132</td><td><span class="type goods">货物类</span></td><td class="two"><b>大幅面工程复印纸 A0</b><span>80g 卷装 · 20 箱</span></td><td>成都文印耗材有限公司</td><td class="money">￥28,600</td><td>履约</td><td>王敏</td><td class="num">2026-12-18</td><td><span class="badge run">部分到货</span></td><td><button class="lk" data-goto="v-12">验收</button></td></tr>
+              <tr><td class="num">PO-2026-0125</td><td><span class="type goods">货物类</span></td><td class="two"><b>绘图仪维修配件</b><span>进纸辊组件 · 2 套</span></td><td>精工设备服务部</td><td class="money">￥8,400</td><td>履约</td><td>王敏</td><td class="num">2026-11-25</td><td><span class="badge bad">逾期 3 天</span></td><td><button class="lk bad" data-goto="v-11">催货</button></td></tr>
+              <tr><td class="num">SO-2026-0031</td><td><span class="type svc">服务类</span></td><td class="two"><b>绘图仪年度维保</b><span>第 3 季确认 · 考核扣款 ￥500</span></td><td>精工设备服务部</td><td class="money">￥36,000</td><td>结算</td><td>赵敏</td><td class="num">2026-12-20</td><td><span class="badge run">待结算</span></td><td><button class="lk" data-goto="v-11">查看</button></td></tr>
+              <tr><td class="num">FA-2026-0007</td><td><span class="type fa">框架协议</span></td><td class="two"><b>办公耗材年度框架</b><span>额度占用 46% · 已下单 4 次</span></td><td>成都文印耗材有限公司</td><td class="money">￥120,000</td><td>履约</td><td>王敏</td><td class="num">2026-12-31</td><td><span class="badge run">执行中</span></td><td><button class="lk" data-goto="v-09">查看</button></td></tr>
+              <tr><td class="num">PO-2026-0118</td><td><span class="type svc">服务类</span></td><td class="two"><b>办公区空调维保</b><span>季度保养 2 次</span></td><td>恒达机电工程</td><td class="money">￥12,000</td><td>关闭</td><td>赵敏</td><td class="num">2026-06-30</td><td><span class="badge off">已关闭</span></td><td><button class="lk mut">查看</button></td></tr>
+              <tr><td class="num">PR-2026-0088</td><td><span class="type goods">货物类</span></td><td class="two"><b>办公耗材补充</b><span>A0 复印纸 20 箱 · 硒鼓 12 支</span></td><td>未定</td><td class="money">￥12,400</td><td>需求</td><td>陈立</td><td class="num">2026-12-08</td><td><span class="badge wait">待审批</span></td><td><button class="lk" data-goto="v-04">查看</button></td></tr>
+            </tbody>
+            <tfoot><tr><td colspan="4">本页合计 10 单</td><td class="money">￥380,100</td><td colspan="5" class="mini" style="font-weight:400">货物类 ￥243,700 · 服务类 ￥136,400 · 服务类占比 32%</td></tr></tfoot>
+          </table>
+        </div>
+        <div class="pager"><span>共 32 单 · 每页 10 条</span><span class="pg"><button>‹</button><button class="on">1</button><button>2</button><button>3</button><button>4</button><button>›</button></span></div>
+      </div>
+    <aside class="aside">
+      <div class="card">
+        <div class="card-hd">单据摘要<div class="hd-r">当前选中</div></div>
+        <div class="card-bd">
+          <dl class="kv">
+            <dt>单号</dt><dd>PR-2026-0091</dd>
+            <dt>类型</dt><dd><span class="type goods">货物类</span></dd>
+            <dt>合同编号</dt><dd class="mini">未生成</dd>
+            <dt>金额</dt><dd>￥55,200</dd>
+            <dt>当前节点</dt><dd>需求审批 · 部门负责人</dd>
+            <dt>负责人</dt><dd>李强</dd>
+            <dt>期望完成</dt><dd>2026-12-10</dd>
+          </dl>
+          <div class="divider"></div>
+          <div class="prog"><span class="bar"><i style="width:17%"></i></span><em>17%</em></div>
+          <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:2px;margin-top:8px;font-size:10.5px;color:var(--muted);text-align:center">
+            <span class="accent b">需求</span><span>寻源</span><span>合同</span><span>履约</span><span>结算</span><span>关闭</span>
+          </div>
+          <div class="divider"></div>
+          <div class="mini">审批单 SP-2026-0049 · 采购受理 待处理</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd">阶段停留</div>
+        <div class="card-bd">
+          <dl class="kv">
+            <dt>需求受理</dt><dd>2026-11-28 09:12</dd>
+            <dt>当前停留</dt><dd>8 小时</dd>
+            <dt>节点时限</dt><dd>24 小时</dd>
+            <dt>超时预警</dt><dd class="green">正常</dd>
+          </dl>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+</section>

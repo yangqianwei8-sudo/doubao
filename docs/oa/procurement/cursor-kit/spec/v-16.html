@@ -1,0 +1,194 @@
+<section class="view" id="v-16" data-name="退货与异常处理">
+  <div class="view-head">
+    <div class="vh-l">
+      <div class="vh-title">退货与异常处理<span class="badge run">处理中 3</span></div>
+      <div class="vh-meta"><span>货物走退货 / 换货</span><span class="sep">·</span><span>服务走整改 / 扣款 / 终止合同</span></div>
+    </div>
+    <div class="vh-r">
+      <button class="btn">导出异常台账</button>
+      <button class="btn pri">发起异常处理</button>
+    </div>
+  </div>
+
+  <div class="kpis c3">
+    <div class="kpi"><div class="k-l">退货处理中</div><div class="k-v">2 <small>单</small></div><div class="k-s">待退款 1 单 · 换货 1 单</div></div>
+    <div class="kpi"><div class="k-l">服务异常处理中</div><div class="k-v">1 <small>单</small></div><div class="k-s">YC-2026-0010 整改中</div></div>
+    <div class="kpi"><div class="k-l">本月异常</div><div class="k-v">4 <small>单</small></div><div class="k-s">扣款 1 单 · 终止合同 1 单</div></div>
+  </div>
+
+  <div class="tabgroup">
+    <div class="tabs">
+      <button class="tab active" data-tab="t1">货物退货<span class="cnt">3</span></button>
+      <button class="tab" data-tab="t2">服务异常与扣款<span class="cnt">5</span></button>
+    </div>
+
+    <div class="pane active" data-pane="t1">
+      <div class="withside s340">
+        <div class="col">
+          <div class="card">
+            <div class="card-hd">货物退货<span class="hd-r">退货 / 换货 / 退款</span></div>
+            <div class="card-bd flush">
+              <div class="tblwrap">
+                <table class="tbl dense">
+                  <thead><tr>
+                    <th style="width:84px">退货单号</th>
+                    <th style="width:86px">关联订单</th>
+                    <th style="width:70px">供应商</th>
+                    <th style="width:70px">品名</th>
+                    <th style="width:44px">数量</th>
+                    <th style="width:68px">退货原因</th>
+                    <th style="width:58px">退货方式</th>
+                    <th style="width:74px">退款状态</th>
+                    <th style="width:66px">退款金额</th>
+                    <th style="width:64px">状态</th>
+                    <th style="width:54px">操作</th>
+                  </tr></thead>
+                  <tbody>
+                    <tr class="sel">
+                      <td>TH-2026-0012</td><td>PO-2026-0125</td><td>精工设备</td><td class="w">绘图仪配件</td>
+                      <td class="num">2 套</td><td>质量不合格</td><td>退回</td>
+                      <td><span class="badge run">待退款</span></td><td class="money">￥8,400</td>
+                      <td><span class="badge wait">处理中</span></td><td><button class="lk">查看</button></td>
+                    </tr>
+                    <tr>
+                      <td>TH-2026-0010</td><td>PO-2026-0129</td><td>成都文印</td><td class="w">工作台</td>
+                      <td class="num">1 张</td><td>规格不符</td><td>换货</td>
+                      <td><span class="badge off">无需退款</span></td><td class="money">￥0</td>
+                      <td><span class="badge wait">处理中</span></td><td><button class="lk">查看</button></td>
+                    </tr>
+                    <tr>
+                      <td>TH-2026-0008</td><td>PO-2026-0132</td><td>成都文印</td><td class="w">复印纸 A0</td>
+                      <td class="num">4 箱</td><td>数量短少</td><td>退回</td>
+                      <td><span class="badge ok">已退款</span></td><td class="money">￥5,720</td>
+                      <td><span class="badge ok">已完成</span></td><td><button class="lk">查看</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="pager"><span>共 3 单 · 处理中 2 单</span><div class="pg"><button>1</button></div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">退货单<span class="hd-r">TH-2026-0012</span></div>
+            <div class="card-bd">
+              <div class="fields f4">
+                <div class="fld"><label>关联订单</label><div class="ro">PO-2026-0125</div></div>
+                <div class="fld"><label>品名</label><div class="ro">绘图仪维修配件</div></div>
+                <div class="fld"><label>数量</label><div class="ro">2 套</div></div>
+                <div class="fld"><label>退货原因</label><div class="ro">质量不合格</div></div>
+                <div class="fld"><label>退货方式</label><select><option>退回</option><option>换货</option></select></div>
+                <div class="fld"><label>期望处理日期</label><div class="ro">2026-12-05</div></div>
+                <div class="fld"><label>退款金额</label><div class="ro b">￥8,400</div></div>
+                <div class="fld"><label>关联验收单</label><div class="ro">AC-2026-0044 · 不合格</div></div>
+                <div class="fld" style="grid-column:1 / -1"><label>退货说明</label><textarea rows="2">配件批次与合同规格不符，验收判定不合格，整批退回，退款随下一期对账冲抵。</textarea></div>
+                <div class="fld" style="grid-column:1 / -1"><label>附件</label>
+                  <div class="files"><div class="file">验收单-0044.pdf<span>210KB</span></div><div class="file">现场照片-配件.jpg<span>1.4MB</span></div></div>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn">保存</button><button class="btn pri">提交退货</button></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="aside">
+          <div class="card">
+            <div class="card-hd">退货进度</div>
+            <div class="card-bd">
+              <div class="tl compact">
+                <div class="tl-it done"><span class="tl-dot"></span><div class="tl-t">验收判定不合格</div><div class="tl-m">2026-11-18 · 王敏</div></div>
+                <div class="tl-it done"><span class="tl-dot"></span><div class="tl-t">退货单提交</div><div class="tl-m">2026-11-19 · 退货单 TH-2026-0012</div></div>
+                <div class="tl-it cur"><span class="tl-dot"></span><div class="tl-t">供应商确认退回</div><div class="tl-m">等待供应商回执</div></div>
+                <div class="tl-it wait"><span class="tl-dot"></span><div class="tl-t">退款冲抵</div><div class="tl-m">随 2026-12 对账冲抵 ￥8,400</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd">异常统计<span class="hd-r">2026-11</span></div>
+            <div class="card-bd">
+              <div class="kvline"><span>退货单</span><b>2</b></div>
+              <div class="kvline"><span>服务异常</span><b>2</b></div>
+              <div class="kvline"><span>退款金额</span><b>￥8,400</b></div>
+              <div class="kvline"><span>扣款金额</span><b class="accent">￥500</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="t2">
+      <div class="withside s320">
+        <div class="card">
+          <div class="card-hd">服务异常与扣款<span class="hd-r">服务类不退货，按整改 / 扣款 / 终止处理</span></div>
+          <div class="card-bd flush">
+            
+              <div class="tblwrap"><table class="tbl dense"><thead><tr><th style="width:92px">异常单号</th><th style="width:88px">关联合同</th><th style="width:74px">供应商</th><th style="width:96px">异常类型</th><th style="width:52px">服务期</th><th style="width:74px">影响说明</th><th style="width:58px">处理方式</th><th style="width:54px">扣款金额</th><th style="width:54px">状态</th><th style="width:46px">操作</th></tr></thead>>>>
+                <tbody>
+                  <tr>
+                    <td>YC-2026-0010</td><td>PC-2026-0022</td><td>四季园林</td><td>服务次数不足</td><td>2026 Q3</td>
+                    <td>缺 1 次</td><td>整改</td><td class="money">￥0</td>
+                    <td><span class="badge wait">整改中</span></td><td><button class="lk">查看</button></td>
+                  </tr>
+                  <tr>
+                    <td>YC-2026-0009</td><td>PC-2026-0031</td><td>恒达机电工程</td><td>服务质量投诉</td><td>2026 Q2</td>
+                    <td class="w">漏水未闭环</td><td class="red">终止合同</td><td class="money">￥0</td>
+                    <td><span class="badge bad">已终止</span></td><td><button class="lk">查看</button></td>
+                  </tr>
+                  <tr class="sel">
+                    <td>YC-2026-0006</td><td>PC-2026-0038</td><td>精工设备</td><td>SLA 响应超时</td><td>2026 Q3</td>
+                    <td class="w">超时 4h</td><td>扣款</td><td class="money accent">￥500</td>
+                    <td><span class="badge run">已扣款</span></td><td><button class="lk">查看</button></td>
+                  </tr>
+                  <tr>
+                    <td>YC-2026-0005</td><td>PC-2026-0038</td><td>精工设备</td><td>SLA 到场超时</td><td>2026 Q2</td>
+                    <td>超时 2h</td><td>整改</td><td class="money">￥0</td>
+                    <td><span class="badge ok">已关闭</span></td><td><button class="lk">查看</button></td>
+                  </tr>
+                  <tr>
+                    <td>YC-2026-0004</td><td>PC-2026-0028</td><td>卓越云服</td><td>SLA 修复超时</td><td>2026 Q2</td>
+                    <td class="w">超时 8h</td><td>整改</td><td class="money">￥0</td>
+                    <td><span class="badge ok">已关闭</span></td><td><button class="lk">查看</button></td>
+                  </tr>
+                </tbody>
+              </table></div>
+            </div>
+            <div class="pager"><span>共 5 单 · 处理中 1 单</span><div class="pg"><button>1</button></div></div>
+          </div>
+        </div>
+
+        <div class="aside">
+          <div class="card">
+            <div class="card-hd">异常处理<span class="hd-r">YC-2026-0006</span></div>
+            <div class="card-bd">
+              <div class="fields">
+                <div class="fld"><label>责任判定</label>
+                  <div class="inline">
+                    <label class="radio"><input type="radio" name="ycDuty" checked>供应商</label>
+                    <label class="radio"><input type="radio" name="ycDuty">我方</label>
+                    <label class="radio"><input type="radio" name="ycDuty">双方</label>
+                  </div>
+                </div>
+                <div class="fld"><label>处理措施</label><select><option>扣款（SLA 响应超时）</option><option>整改</option><option>终止合同</option></select></div>
+                <div class="fld"><label>扣款金额</label><div class="ro red">￥500（1 次 × ￥500）</div></div>
+                <div class="fld"><label>供应商扣分</label>
+                  <div class="dots"><span class="dot on"></span><span class="dot on"></span><span class="dot on"></span><span class="dot"></span><span class="dot"></span><span class="mini" style="margin-left:4px">3 / 5</span></div>
+                </div>
+                <div class="fld"><label>计入供应商评级</label><div class="inline"><span class="sw on"></span><span class="mini">计入综合评分</span></div></div>
+                <div class="fld"><label>处理意见</label><textarea rows="2">响应超时扣款 ￥500，同步计入第 3 季考核。</textarea></div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn pri">提交处理</button></div>
+              <div class="hint" style="margin-top:10px">扣分计入供应商综合评分（引用本模块评级规则）。</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd">异常类型分布</div>
+            <div class="brow"><div class="br-t">SLA 响应超时<span>2</span></div><div class="prog"><div class="bar"><i style="width:40%"></i></div><em>40%</em></div></div>
+            <div class="brow"><div class="br-t">SLA 到场超时<span>1</span></div><div class="prog"><div class="bar"><i style="width:20%"></i></div><em>20%</em></div></div>
+            <div class="brow"><div class="br-t">服务质量投诉<span>1</span></div><div class="prog"><div class="bar red"><i style="width:20%"></i></div><em>20%</em></div></div>
+            <div class="brow"><div class="br-t">服务次数不足<span>1</span></div><div class="prog"><div class="bar grey"><i style="width:20%"></i></div><em>20%</em></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

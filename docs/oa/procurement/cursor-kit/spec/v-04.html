@@ -1,0 +1,109 @@
+<section class="view" id="v-04" data-name="需求汇总与审批">
+  <div class="view-head">
+    <div class="vh-l">
+      <div class="vh-title">需求汇总与审批</div>
+      <div class="vh-meta"><span>2026-11 审批队列</span><span class="sep">·</span><span>审批引擎 SP-2026-0049</span><span class="sep">·</span><span>审批人 赵敏</span></div>
+    </div>
+    <div class="vh-r"><button class="btn">批量通过</button><button class="btn" data-goto="v-02">台账</button></div>
+  </div>
+
+  <div class="note"><span class="nk">待办提醒</span>本月 3 单待审批，其中 1 单超预算需调整预算科目。</div>
+
+  <div class="kpis c4">
+    <div class="kpi"><div class="k-l">待审批需求</div><div class="k-v">3 <small>单</small></div><div class="k-s">最长停留 1.2 天</div></div>
+    <div class="kpi"><div class="k-l">本月需求</div><div class="k-v">18 <small>单</small></div><div class="k-s">货物 12 · 服务 6</div></div>
+    <div class="kpi"><div class="k-l">已转采购</div><div class="k-v">11 <small>单</small></div><div class="k-s">转询价 6 · 转框架下单 5</div></div>
+    <div class="kpi"><div class="k-l">已驳回</div><div class="k-v">2 <small>单</small></div><div class="k-s">预算科目不符 2</div></div>
+  </div>
+
+  <div class="withside s320">
+    <div class="tabgroup" data-scope="approval">
+      <div class="tabs">
+        <button class="tab active" data-tab="pending">待审批需求<span class="cnt">5</span></button>
+        <button class="tab" data-tab="done">已处理<span class="cnt">4</span></button>
+      </div>
+      <div class="pane active" data-pane="pending">
+        <div class="card">
+          <div class="tblwrap">
+            <table class="tbl dense" id="apprTable">
+              <thead><tr><th style="width:88px">需求单号</th><th style="width:54px">类型</th><th style="width:82px">需求部门</th><th style="width:146px">内容摘要</th><th class="money" style="width:72px">金额</th><th style="width:54px">紧急度</th><th style="width:78px">期望日期</th><th style="width:66px">预算校验</th><th style="width:62px">状态</th><th style="width:78px">操作</th></tr></thead>
+              <tbody>
+                <tr data-sel data-no="PR-2026-0091" data-type="goods" data-dept="结构设计二所" data-amt="￥55,200" data-used="￥142,000" data-after="￥197,200" data-bal="￥182,800" data-merge="">
+                  <td class="num">PR-2026-0091</td><td><span class="type goods">货物类</span></td><td>结构设计二所</td><td class="two"><b>结构计算工作站 2 台</b><span>塔式 32 核 128G</span></td><td class="money">￥55,200</td><td><span class="tag urgent">较急</span></td><td class="num">2026-12-10</td><td class="green">充足</td><td><span class="badge wait">审批中</span></td><td><button class="lk">审批</button><button class="lk mut">驳回</button></td></tr>
+                <tr data-sel data-no="PR-2026-0095" data-type="svc" data-dept="行政管理部" data-amt="￥36,000" data-used="￥60,000" data-after="￥96,000" data-bal="￥24,000" data-merge="">
+                  <td class="num">PR-2026-0095</td><td><span class="type svc">服务类</span></td><td>行政管理部</td><td class="two"><b>绘图仪年度维保 4 次/年</b><span>SLA 响应 ≤4h · 到场 ≤24h</span></td><td class="money">￥36,000</td><td><span class="tag">普通</span></td><td class="num">2026-12-01</td><td class="green">充足</td><td><span class="badge wait">审批中</span></td><td><button class="lk">审批</button><button class="lk mut">驳回</button></td></tr>
+                <tr data-sel data-no="PR-2026-0088" data-type="goods" data-dept="建筑设计一所" data-amt="￥12,400" data-used="￥128,000" data-after="￥140,400" data-bal="￥39,600" data-merge="与 PR-2026-0092 同品类（办公耗材），建议合并询价">
+                  <td class="num">PR-2026-0088</td><td><span class="type goods">货物类</span></td><td>建筑设计一所</td><td class="two"><b>办公耗材补充</b><span>A0 复印纸 20 箱 · 硒鼓 12 支</span></td><td class="money">￥12,400</td><td><span class="tag">普通</span></td><td class="num">2026-12-08</td><td class="green">充足</td><td><span class="badge wait">待审批</span></td><td><button class="lk">审批</button><button class="lk mut">驳回</button><button class="lk">合并</button></td></tr>
+                <tr data-sel data-no="PR-2026-0090" data-type="goods" data-dept="行政管理部" data-amt="￥48,600" data-used="￥48,600" data-after="￥97,200" data-bal="￥41,400" data-merge="">
+                  <td class="num">PR-2026-0090</td><td><span class="type goods">货物类</span></td><td>行政管理部</td><td class="two"><b>办公家具补充</b><span>会议桌 2 张 · 工位屏风 4 组</span></td><td class="money">￥48,600</td><td><span class="tag urgent">较急</span></td><td class="num">2026-12-06</td><td class="red">超预算 ￥7,200</td><td><span class="badge wait">待审批</span></td><td><button class="lk">审批</button><button class="lk mut">驳回</button></td></tr>
+                <tr class="sel" data-sel data-no="PR-2026-0092" data-type="goods" data-dept="建筑设计一所" data-amt="￥8,600" data-used="￥128,000" data-after="￥136,600" data-bal="￥43,400" data-merge="与 PR-2026-0088 同品类（办公耗材），建议合并询价">
+                  <td class="num">PR-2026-0092</td><td><span class="type goods">货物类</span></td><td>建筑设计一所</td><td class="two"><b>绘图仪耗材补充</b><span>墨水 8 色 · 卷纸 10 卷</span></td><td class="money">￥8,600</td><td><span class="tag">普通</span></td><td class="num">2026-12-12</td><td class="green">充足</td><td><span class="badge wait">待审批</span></td><td><button class="lk">审批</button><button class="lk mut">驳回</button><button class="lk">合并</button></td></tr>
+              </tbody>
+              <tfoot><tr><td colspan="4">待审批合计 5 单</td><td class="money">￥161,000</td><td colspan="5" class="mini" style="font-weight:400">超预算 1 单 ￥48,600</td></tr></tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="pane" data-pane="done">
+        <div class="card">
+          <div class="tblwrap">
+            <table class="tbl dense">
+              <thead><tr><th>需求单号</th><th>类型</th><th>部门</th><th>内容摘要</th><th class="money">金额</th><th>处理结果</th><th>处理人</th><th>处理时间</th></tr></thead>
+              <tbody>
+                <tr><td class="num">PR-2026-0085</td><td><span class="type goods">货物类</span></td><td>结构设计二所</td><td>图形工作站内存扩容 8 条</td><td class="money">￥18,600</td><td><span class="badge ok">通过 · 转采购</span></td><td>赵敏</td><td class="num">2026-11-26 14:20</td></tr>
+                <tr><td class="num">PR-2026-0084</td><td><span class="type svc">服务类</span></td><td>行政管理部</td><td>办公区空调维保 · 季度 2 次</td><td class="money">￥12,000</td><td><span class="badge ok">通过 · 转采购</span></td><td>赵敏</td><td class="num">2026-11-25 10:05</td></tr>
+                <tr><td class="num">PR-2026-0082</td><td><span class="type goods">货物类</span></td><td>建筑设计一所</td><td>办公家具补充 · 工位屏风 6 组</td><td class="money">￥36,000</td><td><span class="badge bad">驳回 · 预算科目不符</span></td><td>赵敏</td><td class="num">2026-11-24 16:40</td></tr>
+                <tr><td class="num">PR-2026-0081</td><td><span class="type svc">服务类</span></td><td>技术管理部</td><td>软件订阅续费 · 年度</td><td class="money">￥24,000</td><td><span class="badge wait">合并至 PR-2026-0079</span></td><td>周敏</td><td class="num">2026-11-24 09:30</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <aside class="aside">
+      <div class="card">
+        <div class="card-hd">审批操作<div class="hd-r">SP-2026-0049</div></div>
+        <div class="card-bd">
+          <div class="mini" style="margin-bottom:8px">需求摘要</div>
+          <dl class="kv">
+            <dt>单号</dt><dd id="apNo">PR-2026-0092</dd>
+            <dt>类型</dt><dd id="apType"><span class="type goods">货物类</span></dd>
+            <dt>部门</dt><dd id="apDept">建筑设计一所</dd>
+            <dt>金额</dt><dd id="apAmt">￥8,600</dd>
+          </dl>
+          <div class="svc-check" id="svcReview" hidden>
+            <div class="sc-h">服务类评审要点</div>
+            <label><input type="checkbox" checked>服务范围明确</label>
+            <label><input type="checkbox" checked>SLA 可考核</label>
+            <label><input type="checkbox" checked>同类案例已审</label>
+            <label><input type="checkbox">计价方式合理</label>
+          </div>
+          <div class="divider"></div>
+          <div class="mini" style="margin-bottom:6px">预算占用</div>
+          <dl class="kv">
+            <dt>科目已用</dt><dd id="apUsed">￥128,000</dd>
+            <dt>本次后</dt><dd id="apAfter">￥136,600</dd>
+            <dt>科目余额</dt><dd id="apBal">￥43,400</dd>
+          </dl>
+          <div class="note" id="mergeBox" style="margin:12px 0"><span class="nk">合并提示</span><span id="mergeText">与 PR-2026-0088 同品类（办公耗材），建议合并询价</span></div>
+          <button class="btn sm" id="mergeBtn" style="margin:-6px 0 12px">合并</button>
+          <div class="fld"><label>审批意见</label><textarea rows="3" placeholder="填写审批意见"></textarea></div>
+          <div class="inline" style="justify-content:space-between;margin-top:12px">
+            <button class="btn danger">驳回</button>
+            <button class="btn pri" style="min-width:96px;justify-content:center">通过</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd">审批口径</div>
+        <div class="card-bd">
+          <div class="kvline"><span>单笔上会门槛</span><b>￥50,000</b></div>
+          <div class="kvline"><span>超预算处理</span><b>调整科目后重提</b></div>
+          <div class="kvline"><span>同品合并</span><b>合并后统一询价</b></div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>

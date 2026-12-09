@@ -1,0 +1,237 @@
+<section class="view" id="v-14" data-name="发票与结算匹配">
+  <div class="view-head">
+    <div class="vh-l">
+      <div class="vh-title">发票与结算匹配<span class="badge run">容差 ±1%</span></div>
+      <div class="vh-meta"><span>货物三单匹配</span><span class="sep">·</span><span>服务四方匹配</span><span class="sep">·</span><span>差异需人工处理</span></div>
+    </div>
+    <div class="vh-r">
+      <button class="btn">发票登记</button>
+      <button class="btn pri">批量匹配</button>
+    </div>
+  </div>
+
+  <div class="kpis c4">
+    <div class="kpi"><div class="k-l">待匹配发票</div><div class="k-v">3 <small>张</small></div><div class="k-s">货物 2 · 服务 1</div></div>
+    <div class="kpi"><div class="k-l">本月已匹配</div><div class="k-v">10 <small>张</small></div><div class="k-s">金额 ￥186,400</div></div>
+    <div class="kpi"><div class="k-l">差异待处理</div><div class="k-v">2 <small>笔</small></div><div class="k-s">超容差 1 笔</div></div>
+    <div class="kpi"><div class="k-l">待付款</div><div class="k-v">3 <small>笔</small></div><div class="k-s">合计 ￥124,000</div></div>
+  </div>
+
+  <div class="tabgroup">
+    <div class="tabs">
+      <button class="tab active" data-tab="t1">货物三单匹配<span class="cnt">6</span></button>
+      <button class="tab" data-tab="t2">服务结算匹配<span class="cnt">5</span></button>
+    </div>
+
+    <div class="pane active" data-pane="t1">
+      <div class="withside s340">
+        <div class="card">
+          <div class="card-hd">三单匹配<span class="hd-r">采购订单 + 到货验收单 + 发票</span></div>
+          <div class="card-bd flush">
+            <div class="tblwrap">
+              <table class="tbl dense">
+                <thead><tr>
+                  <th style="width:96px">发票号</th>
+                  <th style="width:72px">供应商</th>
+                  <th style="width:88px">关联订单</th>
+                  <th style="width:90px">关联合同</th>
+                  <th style="width:62px">发票金额</th>
+                  <th style="width:62px">验收金额</th>
+                  <th style="width:50px">差异</th>
+                  <th style="width:74px">匹配结果</th>
+                  <th style="width:74px">开票日期</th>
+                  <th style="width:66px">状态</th>
+                  <th style="width:66px">操作</th>
+                </tr></thead>
+                <tbody>
+                  <tr>
+                    <td>FP-2026-1198</td><td>精工设备</td><td>SO-2026-0031</td><td>PC-2026-0038</td>
+                    <td class="money">￥8,500</td><td class="money">￥8,500</td><td class="money diff0">￥0</td>
+                    <td><span class="badge ok">一致</span></td><td>2026-11-19</td><td><span class="badge ok">已匹配</span></td>
+                    <td><button class="lk">转付款</button></td>
+                  </tr>
+                  <tr>
+                    <td>FP-2026-1201</td><td>成都文印</td><td>PO-2026-0132</td><td>FA-2026-0007</td>
+                    <td class="money">￥28,600</td><td class="money">￥28,600</td><td class="money diff0">￥0</td>
+                    <td><span class="badge ok">一致</span></td><td>2026-11-17</td><td><span class="badge ok">已匹配</span></td>
+                    <td><button class="lk">转付款</button></td>
+                  </tr>
+                  <tr class="sel">
+                    <td>FP-2026-1202</td><td>精工设备</td><td>PO-2026-0125</td><td>PC-2026-0038</td>
+                    <td class="money">￥8,600</td><td class="money">￥8,400</td><td class="money neg">+￥200</td>
+                    <td><span class="badge bad">金额差异</span></td><td>2026-11-20</td><td><span class="badge run">待处理</span></td>
+                    <td><button class="lk bad">差异处理</button></td>
+                  </tr>
+                  <tr>
+                    <td>FP-2026-1203</td><td>卓越云服</td><td>PC-2026-0042</td><td>PC-2026-0042</td>
+                    <td class="money">￥27,166</td><td class="money">￥27,166</td><td class="money diff0">￥0</td>
+                    <td><span class="badge ok">一致</span></td><td>2026-11-21</td><td><span class="badge wait">待匹配</span></td>
+                    <td><button class="lk">匹配</button></td>
+                  </tr>
+                  <tr>
+                    <td>FP-2026-1205</td><td>成都文印</td><td>PO-2026-0132</td><td>FA-2026-0007</td>
+                    <td class="money">￥5,720</td><td class="money">￥5,720</td><td class="money diff0">￥0</td>
+                    <td><span class="badge ok">数量差异</span></td><td>2026-11-22</td><td><span class="badge wait">待匹配</span></td>
+                    <td><button class="lk">匹配</button></td>
+                  </tr>
+                  <tr>
+                    <td>FP-2026-1208</td><td>恒达机电工程</td><td>PO-2026-0118</td><td>PC-2026-0031</td>
+                    <td class="money">￥12,000</td><td class="money">￥12,000</td><td class="money diff0">￥0</td>
+                    <td><span class="badge ok">一致</span></td><td>2026-10-28</td><td><span class="badge ok">已匹配</span></td>
+                    <td><button class="lk">转付款</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="pager"><span>共 6 张发票 · 差异 1 张</span><div class="pg"><button>1</button></div></div>
+          </div>
+        </div>
+
+        <div class="aside">
+          <div class="card">
+            <div class="card-hd">三单对照<span class="hd-r">FP-2026-1202</span></div>
+            <div class="card-bd flush">
+              <table class="tbl dense cmp">
+                <thead><tr><th style="width:64px">项目</th><th class="num">采购订单</th><th class="num">验收单</th><th class="num">发票</th></tr></thead>
+                <tbody>
+                  <tr><td>金额</td><td>￥8,400</td><td>￥8,400</td><td>￥8,600</td></tr>
+                  <tr><td>数量</td><td>2</td><td>2</td><td>2</td></tr>
+                  <tr><td>税额</td><td>￥966</td><td>￥966</td><td>￥990</td></tr>
+                  <tr><td>差异</td><td colspan="3" class="diff">金额 +￥200 · 税额 +￥24</td></tr>
+                </tbody>
+              </table>
+              <div class="matnote">数量一致，金额差异 2.4%，超出容差 ±1% <span class="badge bad" style="margin-left:6px">不可匹配</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd">合同付款计划对照<span class="hd-r">PC-2026-0042</span></div>
+            <div class="card-bd">
+              <div class="kvline"><span>第 1 期（签约 30%）</span><b>￥24,450</b></div>
+              <div class="kvline"><span>第 2 期（验收 60%）</span><b>￥27,166</b></div>
+              <div class="kvline"><span>第 3 期（质保 10%）</span><b>￥8,150</b></div>
+              <div class="kvline"><span>本期发票对应</span><b class="accent">第 2 期 ￥27,166</b></div>
+              <div class="hint" style="margin-top:8px"><span class="green">✓</span> 与计划一致</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="t2">
+      <div class="withside s340">
+        <div class="col">
+          <div class="card">
+            <div class="card-hd">服务结算匹配<span class="hd-r">付款计划 + 服务确认单 + 考核扣款 + 发票</span></div>
+            <div class="card-bd flush">
+              <div class="tblwrap">
+                <table class="tbl dense">
+                  <thead><tr>
+                    <th style="width:84px">结算单号</th>
+                    <th style="width:76px">供应商</th>
+                    <th style="width:82px">关联合同</th>
+                    <th style="width:56px">服务期</th>
+                    <th style="width:84px">确认单号</th>
+                    <th style="width:54px">应结金额</th>
+                    <th style="width:52px">考核扣款</th>
+                    <th style="width:54px">实结金额</th>
+                    <th style="width:54px">发票金额</th>
+                    <th style="width:66px">匹配结果</th>
+                    <th style="width:60px">状态</th>
+                    <th style="width:56px">操作</th>
+                  </tr></thead>
+                  <tbody>
+                    <tr class="sel">
+                      <td>JS-2026-0009</td><td>精工设备</td><td>PC-2026-0038</td><td>2026 Q3</td><td>QR-2026-0012</td>
+                      <td class="money">￥9,000</td><td class="money accent">－￥500</td><td class="money b">￥8,500</td>
+                      <td class="money">￥8,500</td><td><span class="badge ok">匹配通过</span></td>
+                      <td><span class="badge wait">待审批</span></td><td><button class="lk">查看</button></td>
+                    </tr>
+                    <tr>
+                      <td>JS-2026-0006</td><td>精工设备</td><td>PC-2026-0038</td><td>2026 Q2</td><td>QR-2026-0009</td>
+                      <td class="money">￥9,000</td><td class="money">￥0</td><td class="money">￥9,000</td>
+                      <td class="money">￥9,000</td><td><span class="badge ok">匹配通过</span></td>
+                      <td><span class="badge ok">已结算</span></td><td><button class="lk">查看</button></td>
+                    </tr>
+                    <tr>
+                      <td>JS-2026-0004</td><td>恒达机电工程</td><td>PC-2026-0031</td><td>2026 Q2</td><td>QR-2026-0006</td>
+                      <td class="money">￥6,000</td><td class="money">￥0</td><td class="money">￥6,000</td>
+                      <td class="money">￥6,000</td><td><span class="badge ok">匹配通过</span></td>
+                      <td><span class="badge ok">已结算</span></td><td><button class="lk">查看</button></td>
+                    </tr>
+                    <tr>
+                      <td>JS-2026-0003</td><td>四季园林</td><td>PC-2026-0022</td><td>2026 Q3</td><td>QR-2026-0004</td>
+                      <td class="money">￥3,200</td><td class="money">￥0</td><td class="money">￥3,200</td>
+                      <td class="money">￥3,100</td><td><span class="badge bad">金额差异</span></td>
+                      <td><span class="badge run">待处理</span></td><td><button class="lk bad">差异处理</button></td>
+                    </tr>
+                    <tr>
+                      <td>JS-2026-0001</td><td>精工设备</td><td>PC-2026-0038</td><td>2026 Q1</td><td>QR-2026-0002</td>
+                      <td class="money">￥9,000</td><td class="money">￥0</td><td class="money">￥9,000</td>
+                      <td class="money">￥9,000</td><td><span class="badge ok">匹配通过</span></td>
+                      <td><span class="badge ok">已结算</span></td><td><button class="lk">查看</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="pager"><span>共 5 张结算单 · 有扣款 1 张</span><div class="pg"><button>1</button></div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">结算单<span class="hd-r">JS-2026-0009</span></div>
+            <div class="card-bd">
+              <div class="fields f4">
+                <div class="fld"><label>结算单号</label><div class="ro">JS-2026-0009</div></div>
+                <div class="fld"><label>服务期</label><div class="ro">2026-07-01 至 09-30</div></div>
+                <div class="fld"><label>确认单号</label><div class="ro">QR-2026-0012</div></div>
+                <div class="fld"><label>考核单号</label><div class="ro">KH-2026-0009</div></div>
+                <div class="fld"><label>应结金额</label><div class="ro">￥9,000</div></div>
+                <div class="fld"><label>考核扣款</label><div class="ro red">－￥500</div></div>
+                <div class="fld"><label>实结金额</label><div class="ro b">￥8,500</div></div>
+                <div class="fld"><label>发票号</label><div class="ro">FP-2026-1198 · ￥8,500</div></div>
+                <div class="fld" style="grid-column:1 / -1"><label>附件</label>
+                  <div class="files">
+                    <div class="file">服务报告.pdf<span>1.2MB</span></div>
+                    <div class="file">考核表-KH-2026-0009.pdf<span>320KB</span></div>
+                    <div class="file">发票-FP-2026-1198.pdf<span>168KB</span></div>
+                  </div>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn">保存草稿</button><button class="btn pri">提交结算审批</button></div>
+            </div>
+          </div>
+          <div class="note"><span class="nk">提示</span><span>匹配通过后可发起付款申请（本模块内完成）。</span></div>
+        </div>
+
+        <div class="aside">
+          <div class="card">
+            <div class="card-hd">四方对照<span class="hd-r">JS-2026-0009</span></div>
+            <div class="card-bd flush">
+              <table class="tbl dense cmp">
+                <thead><tr><th style="width:72px">项目</th><th class="num">付款计划</th><th class="num">确认单</th><th class="num">考核扣款</th><th class="num">发票</th></tr></thead>
+                <tbody>
+                  <tr><td>金额</td><td>￥9,000</td><td>￥9,000</td><td>￥8,500</td><td>￥8,500</td></tr>
+                  <tr><td>服务次数</td><td>1</td><td>1</td><td>—</td><td>1</td></tr>
+                  <tr><td>扣款</td><td>—</td><td>—</td><td>￥500</td><td>—</td></tr>
+                  <tr><td>差异</td><td colspan="4" class="diff0">￥0</td></tr>
+                </tbody>
+              </table>
+              <div class="matnote"><span class="green">匹配通过</span> · 应结 ￥9,000 － 扣款 ￥500 ＝ 实结 ￥8,500</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd">匹配校验</div>
+            <div class="card-bd">
+              <div class="kvline"><span>付款计划第 3 期</span><b>￥9,000</b></div>
+              <div class="kvline"><span>服务确认次数</span><b>1 / 1</b></div>
+              <div class="kvline"><span>考核结论</span><b>基本合格</b></div>
+              <div class="kvline"><span>扣款标准</span><b>￥500 / 次</b></div>
+              <div class="kvline"><span>发票金额</span><b>￥8,500</b></div>
+              <div class="kvline"><span>容差口径</span><b>±1%</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

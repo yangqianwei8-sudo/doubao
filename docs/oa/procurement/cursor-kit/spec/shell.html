@@ -1,0 +1,47 @@
+<!-- 外壳片段：顶栏 + 侧栏导航（req 6 / src 6 / settle 7 = 19 项）+ main/viewHost。19 个视图见同目录 v-01..v-19.html，按顺序填入 #viewHost。 -->
+<div class="app">
+<nav id="sideNav">
+  <div class="brand"><span class="brand-mark"></span>维海 · 智能化信息平台</div>
+  <div class="nav-scroll">
+    <div class="nav-parent"><span class="car">▾</span>行政管理</div>
+    <div class="nav-sub"><span class="car">▾</span>采购管理</div>
+    <div class="nav-group" data-group="req">
+      <div class="nav-group-l">需求与计划</div>
+      <div class="nav-item active" data-view="v-01" data-label="采购工作台"><span class="ni"><svg viewBox="0 0 16 16"><rect x="2" y="2" width="4.6" height="4.6"/><rect x="9.4" y="2" width="4.6" height="4.6"/><rect x="2" y="9.4" width="4.6" height="4.6"/><rect x="9.4" y="9.4" width="4.6" height="4.6"/></svg></span>采购工作台</div>
+      <div class="nav-item" data-view="v-02" data-label="采购台账"><span class="ni"><svg viewBox="0 0 16 16"><path d="M3 4h10M3 8h10M3 12h10"/></svg></span>采购台账</div>
+      <div class="nav-item" data-view="v-03" data-label="采购需求申请"><span class="ni"><svg viewBox="0 0 16 16"><path d="M4 2h5.5L12 4.5V14H4z"/><path d="M9.5 2v2.5H12"/></svg></span>采购需求申请</div>
+      <div class="nav-item" data-view="v-04" data-label="需求汇总与审批"><span class="ni"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.8"/><path d="M5.4 8.2l1.9 1.9 3.5-4"/></svg></span>需求汇总与审批</div>
+      <div class="nav-item" data-view="v-05" data-label="采购计划与预算"><span class="ni"><svg viewBox="0 0 16 16"><path d="M3 13.5V9M6.5 13.5V4.5M10 13.5V10M13.5 13.5V6"/></svg></span>采购计划与预算</div>
+      <div class="nav-item" data-view="v-06" data-label="采购申请单详情"><span class="ni"><svg viewBox="0 0 16 16"><path d="M4 2h8v12H4z"/><path d="M6 6h4M6 8.5h4M6 11h2"/></svg></span>采购申请单详情</div>
+    </div>
+    <div class="nav-group" data-group="src">
+      <div class="nav-group-l">寻源与合同</div>
+      <div class="nav-item" data-view="v-07" data-label="供应商库"><span class="ni"><svg viewBox="0 0 16 16"><path d="M2.5 14V3.5L8 2v12"/><path d="M8 7.5h5.5V14"/><path d="M2.5 14h11"/></svg></span>供应商库</div>
+      <div class="nav-item" data-view="v-08" data-label="询价比价与定标"><span class="ni"><svg viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2L14 14"/></svg></span>询价比价与定标</div>
+      <div class="nav-item" data-view="v-09" data-label="采购合同台账"><span class="ni"><svg viewBox="0 0 16 16"><path d="M3 3.5h10v9H3z"/><path d="M5.5 6.5h5M5.5 9h5"/></svg></span>采购合同台账</div>
+      <div class="nav-item" data-view="v-10" data-label="采购合同详情"><span class="ni"><svg viewBox="0 0 16 16"><path d="M4 2h5.5L12 4.5V14H4z"/><path d="M4 6h8M4 9h8"/><path d="M4 12h4"/></svg></span>采购合同详情</div>
+      <div class="nav-item" data-view="v-11" data-label="采购订单与派工"><span class="ni"><svg viewBox="0 0 16 16"><path d="M1.5 5h13M1.5 5l1.8 7h9.4l1.8-7"/><circle cx="6" cy="13.4" r="1.2"/><circle cx="11" cy="13.4" r="1.2"/></svg></span>采购订单与派工</div>
+      <div class="nav-item" data-view="v-12" data-label="到货验收与入库"><span class="ni"><svg viewBox="0 0 16 16"><path d="M8 2l6 3-6 3-6-3 6-3z"/><path d="M2 5v6l6 3 6-3V5"/><path d="M8 8v6"/></svg></span>到货验收与入库</div>
+    </div>
+    <div class="nav-group" data-group="settle">
+      <div class="nav-group-l">履约结算与配置</div>
+      <div class="nav-item" data-view="v-13" data-label="服务履约与考核"><span class="ni"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.8"/><path d="M8 4.6v3.6l2.4 1.5"/></svg></span>服务履约与考核</div>
+      <div class="nav-item" data-view="v-14" data-label="发票与结算匹配"><span class="ni"><svg viewBox="0 0 16 16"><path d="M3 2.5h10v11l-2.5-1.6L8 13.5 5.5 11.9 3 13.5z"/><path d="M5.6 6h4.8M5.6 8.6h3.2"/></svg></span>发票与结算匹配</div>
+      <div class="nav-item" data-view="v-15" data-label="付款管理"><span class="ni"><svg viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="8.4" rx="1"/><path d="M2 7h12M4.6 9.8h2.4"/></svg></span>付款管理</div>
+      <div class="nav-item" data-view="v-16" data-label="退货与异常处理"><span class="ni"><svg viewBox="0 0 16 16"><path d="M11 6.2H4.4l1.8-1.8"/><path d="M5 9.8h6.6l-1.8 1.8"/></svg></span>退货与异常处理</div>
+      <div class="nav-item" data-view="v-17" data-label="采购分析"><span class="ni"><svg viewBox="0 0 16 16"><path d="M2.5 13.5h11"/><path d="M4.4 13.5V8.6M7.2 13.5V4.9M10 13.5V9.7M12.8 13.5V6.6"/></svg></span>采购分析</div>
+      <div class="nav-item" data-view="v-18" data-label="配置中心"><span class="ni"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.4"/><path d="M8 2v2.2M8 11.8V14M2 8h2.2M11.8 8H14M3.8 3.8l1.6 1.6M10.6 10.6l1.6 1.6M12.2 3.8l-1.6 1.6M5.4 10.6L3.8 12.2"/></svg></span>配置中心</div>
+      <div class="nav-item" data-view="v-19" data-label="操作日志"><span class="ni"><svg viewBox="0 0 16 16"><path d="M3 2.5h10v11H3z"/><path d="M5.2 5.6h5.6M5.2 8h5.6M5.2 10.4h3"/></svg></span>操作日志</div>
+    </div>
+  </div>
+</nav>
+<div class="main">
+  <header class="topbar">
+    <div class="crumb"><span>行政管理</span><i>/</i><span>采购管理</span><i>/</i><b id="crumbView">采购工作台</b></div>
+    <div class="topbar-r">
+      <span class="todo-badge">待我处理 <b>3</b></span>
+      <button class="icon-btn" title="通知"><svg viewBox="0 0 16 16"><path d="M4 11h8M8 3a3 3 0 0 0-3 3v4l-1 1h8l-1-1V6a3 3 0 0 0-3-3z"/><path d="M6.4 13a1.7 1.7 0 0 0 3.2 0"/></svg><span class="dot-badge"></span></button>
+      <div class="user"><span class="avatar">王</span><span class="u-t"><b>王敏</b><em>行政管理部 · 采购专员</em></span></div>
+    </div>
+  </header>
+  <main class="content" id="viewHost">
