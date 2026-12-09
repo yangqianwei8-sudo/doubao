@@ -1,7 +1,17 @@
-/* 原型交互脚本（参考实现，转框架时改造为状态与事件）；含 v-19 分类树选中、目录下拉带出、金额合计联动 */
+/* 原型交互脚本（参考实现，转框架时改造为状态与事件）；含 v-19 分类树逐级展开/收起、目录下拉带出、金额合计联动 */
 (function(){
   "use strict";
   var host=document.getElementById('viewHost');
+  /* 分类树：点击父节点逐级展开 / 收起（叶子节点不响应） */
+  [].forEach.call(document.querySelectorAll('.rtree .rt'),function(r){
+    var li=r.parentNode; if(!li||!li.querySelector) return;
+    var ch=li.querySelector(':scope > .tchildren'); if(!ch) return;
+    r.addEventListener('click',function(){
+      var c=li.classList.toggle('collapsed');
+      r.classList.toggle('collapsed',c);
+      ch.hidden=c;
+    });
+  });
   var crumb=document.getElementById('crumbView');
   var navItems=[].slice.call(document.querySelectorAll('.nav-item'));
   var views=[].slice.call(document.querySelectorAll('.view'));

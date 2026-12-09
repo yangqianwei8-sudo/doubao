@@ -1,4 +1,4 @@
-/* 唯一视觉真相：由 采购管理-高保真原型.html 原样抽出（v1.2 / 20 屏口径），禁止修改 */
+/* 唯一视觉真相：由 采购管理-高保真原型.html 原样抽出（v1.3 / 20 屏口径），禁止修改 */
 *{box-sizing:border-box}
 :root{
  --shell:#EDE9E0;--page:#F5F2EC;--card:#FFFFFF;--card2:#FAF8F4;
@@ -362,6 +362,20 @@ input[readonly],.ro{background:var(--card2);color:var(--ink2)}
 .rt:hover{background:var(--card2)}
 .rt.on{border-left-color:var(--copper);background:#fff;color:var(--ink);font-weight:600}
 .rtree{padding:4px 0}
+/* 分类树：逐级展开的连接线（├ └ + 竖向导线） */
+.tree ul{list-style:none;margin:0;padding:0}
+.tree .tchildren{position:relative;margin-left:24px}
+.tree .tchildren::before{content:"";position:absolute;left:-11px;top:-17px;width:1px;height:17px;background:var(--line)}
+.tree .tchildren>li{position:relative}
+.tree .tchildren>li::before{content:"";position:absolute;left:-11px;top:0;width:11px;height:17px;border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tree .tchildren>li::after{content:"";position:absolute;left:-11px;top:17px;bottom:0;width:1px;background:var(--line)}
+.tree .tchildren>li:last-child::after{display:none}
+.tree .rt{padding:0 10px}
+.tlab{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tcar{flex:none;width:0;height:0;margin-left:1px;border-left:4px solid var(--muted);border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;transform:rotate(90deg);transition:transform .12s ease}
+.tcar.leaf{visibility:hidden}
+.rt.collapsed .tcar{transform:rotate(0)}
+.tree .rt.on{border-left-color:transparent;background:#FAF7F0}
 #v-13 .tblwrap>.tbl,#v-14 .tblwrap>.tbl,#v-15 .tblwrap>.tbl,#v-16 .tblwrap>.tbl{font-size:11px;table-layout:fixed}
 #v-13 .tblwrap>.tbl thead th,#v-14 .tblwrap>.tbl thead th,#v-15 .tblwrap>.tbl thead th,#v-16 .tblwrap>.tbl thead th{padding-left:4px;padding-right:4px;font-size:11.5px}
 #v-13 .tblwrap>.tbl tbody td,#v-14 .tblwrap>.tbl tbody td,#v-15 .tblwrap>.tbl tbody td,#v-16 .tblwrap>.tbl tbody td{padding-left:4px;padding-right:4px;height:38px;font-size:11px}

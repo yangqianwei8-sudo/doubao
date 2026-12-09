@@ -3,6 +3,8 @@
 维海智能化信息平台「行政管理 / 采购管理」20 屏高保真原型的单文件实现，以及供 Cursor 逐屏落地的规格包。原型双击即用，可评审、可交接；规格包用于把原型 1:1 实现为 React + TS 工程。
 
 > v1.2（本次）：新增第 19 屏 `采购分类`（货物类 / 服务类三级分类 + 目录条目写死，采购时只能选不能填）；原 `操作日志` 顺延为 v-20；`采购需求申请`（v-03）明细改为目录下拉 + 只读带出。规格包已同步重抽并新增 `mocks/catalog.ts`、`rules-business.md` 第 15 节。
+>
+> v1.3（本次）：`采购分类` 分类树改为逐级展开的连接线（├ / └ + 竖向导线，1px `--line`），父节点三角可收起；规格包 `spec/v-19`、`base.css`、`interactions.js` 同步。
 
 ## 模块清单
 
@@ -26,7 +28,7 @@
 | 应用外壳 | 最小 1280×800（基准 1440×900），左侧导航 240px，顶栏 56px，内容区自身滚动，无横向滚动；内容可用宽 1160 |
 | 导航分组 | data-group="req"（6） → data-group="src"（6） → data-group="settle"（8），共 20 项，顺序固定 |
 | CSS 变量 | 暖纸墨铜体系（#EDE9E0 / #F5F2EC / #22272B / #B08A5A / #8B6A3F / #E3DDD1），定义于文件顶部一次，四批原样沿用 |
-| 组件类名 | .kpi .tbl .tblwrap .badge .tag .bar .hbar .meter .tabs .tab .pane .tabgroup .fld .card .tl .avatar .chip .matrix .lock .cnt .rtree .rt .voc .td-code .pick |
+| 组件类名 | .kpi .tbl .tblwrap .badge .tag .bar .hbar .meter .tabs .tab .pane .tabgroup .fld .card .tl .avatar .chip .matrix .lock .cnt .rtree .rt .voc .td-code .pick .tree .tchildren .tlab .tcar |
 | 状态色 | 完成 #5B7C63 / 执行中 #B08A5A / 待办 #3D444A / 异常扣款 #A34A3A / 停用 #9CA3AF |
 | 外部依赖 | 无，单文件内嵌 CSS 与原生 JS，不使用 CDN、图表库、图片链接与网络请求 |
 | 宽表口径 | 列数 > 8 的密集表 11px 字号、38px 行高、padding 4px 6px、table-layout:fixed + colgroup 定宽；容器 overflow-x:hidden 吸收舍入 |
@@ -53,7 +55,7 @@
 
 | 规则 | 口径 |
 | --- | --- |
-| 层级 | 大类（WL 货物 / FW 服务）→ 一级 → 二级 → 条目，固定 3 级，不设第 4 级 |
+| 层级 | 大类（WL 货物 / FW 服务）→ 一级 → 二级 → 条目，固定 3 级，不设第 4 级；树按 24px 逐级缩进，带 ├ / └ 连接线，父节点可收起 |
 | 编码 | 大类2位-一级2位-二级2位-流水3位，例 WL-01-02-003 / FW-01-02-001；发布后不变、停用不复用 |
 | 使用 | 需求申请、询价、订单的品名/规格/单位/参考单价只能从目录带出且只读，接口二次校验 |
 | 管控 | 新增/变更/停用走 CL 申请单：采购主管 + 系统管理员双审；单价调整 ≥10% 追加总经理审批 |

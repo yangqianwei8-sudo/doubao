@@ -404,6 +404,20 @@ input[readonly],.ro{background:var(--card2);color:var(--ink2)}
 .rt:hover{background:var(--card2)}
 .rt.on{border-left-color:var(--copper);background:#fff;color:var(--ink);font-weight:600}
 .rtree{padding:4px 0}
+/* 分类树：逐级展开的连接线（├ └ + 竖向导线） */
+.tree ul{list-style:none;margin:0;padding:0}
+.tree .tchildren{position:relative;margin-left:24px}
+.tree .tchildren::before{content:"";position:absolute;left:-11px;top:-17px;width:1px;height:17px;background:var(--line)}
+.tree .tchildren>li{position:relative}
+.tree .tchildren>li::before{content:"";position:absolute;left:-11px;top:0;width:11px;height:17px;border-left:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tree .tchildren>li::after{content:"";position:absolute;left:-11px;top:17px;bottom:0;width:1px;background:var(--line)}
+.tree .tchildren>li:last-child::after{display:none}
+.tree .rt{padding:0 10px}
+.tlab{display:flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.tcar{flex:none;width:0;height:0;margin-left:1px;border-left:4px solid var(--muted);border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;transform:rotate(90deg);transition:transform .12s ease}
+.tcar.leaf{visibility:hidden}
+.rt.collapsed .tcar{transform:rotate(0)}
+.tree .rt.on{border-left-color:transparent;background:#FAF7F0}
 #v-13 .tblwrap>.tbl,#v-14 .tblwrap>.tbl,#v-15 .tblwrap>.tbl,#v-16 .tblwrap>.tbl{font-size:11px;table-layout:fixed}
 #v-13 .tblwrap>.tbl thead th,#v-14 .tblwrap>.tbl thead th,#v-15 .tblwrap>.tbl thead th,#v-16 .tblwrap>.tbl thead th{padding-left:4px;padding-right:4px;font-size:11.5px}
 #v-13 .tblwrap>.tbl tbody td,#v-14 .tblwrap>.tbl tbody td,#v-15 .tblwrap>.tbl tbody td,#v-16 .tblwrap>.tbl tbody td{padding-left:4px;padding-right:4px;height:38px;font-size:11px}
@@ -3895,27 +3909,49 @@ input[readonly],.ro{background:var(--card2);color:var(--ink2)}
       <div class="cfg2">
         <div class="card">
           <div class="card-hd">分类树<span class="hd-r">3 级</span></div>
-          <div class="rtree">
-            <div class="rt">货物类 <span class="mini num">WL 112</span></div>
-            <div class="rt" style="padding-left:24px">办公设备 <span class="mini num">46</span></div>
-            <div class="rt on" style="padding-left:38px">计算机设备 <span class="mini num">18</span></div>
-            <div class="rt" style="padding-left:38px">机房设施 <span class="mini num">12</span></div>
-            <div class="rt" style="padding-left:38px">设备配件 <span class="mini num">16</span></div>
-            <div class="rt" style="padding-left:24px">办公耗材 <span class="mini num">38</span></div>
-            <div class="rt" style="padding-left:38px">纸张耗材 <span class="mini num">14</span></div>
-            <div class="rt" style="padding-left:38px">打印耗材 <span class="mini num">17</span></div>
-            <div class="rt" style="padding-left:38px">文具用品 <span class="mini num">7</span></div>
-            <div class="rt" style="padding-left:24px">办公家具 <span class="mini num">16</span></div>
-            <div class="rt" style="padding-left:24px">劳保用品 <span class="mini num">12</span></div>
-            <div class="rt">服务类 <span class="mini num">FW 44</span></div>
-            <div class="rt" style="padding-left:24px">设备维保 <span class="mini num">14</span></div>
-            <div class="rt" style="padding-left:38px">办公设备维保 <span class="mini num">8</span></div>
-            <div class="rt" style="padding-left:38px">机电空调维保 <span class="mini num">6</span></div>
-            <div class="rt" style="padding-left:24px">软件与信息服务 <span class="mini num">12</span></div>
-            <div class="rt" style="padding-left:24px">后勤服务 <span class="mini num">10</span></div>
-            <div class="rt" style="padding-left:24px">专业咨询 <span class="mini num">8</span></div>
+                    <div class="rtree tree">
+            <ul class="troot">
+              <li>
+                <div class="rt"><span class="tlab"><i class="tcar"></i>货物类</span><span class="mini num">WL 112</span></div>
+                <ul class="tchildren">
+                  <li>
+                    <div class="rt"><span class="tlab"><i class="tcar"></i>办公设备</span><span class="mini num">46</span></div>
+                    <ul class="tchildren">
+                      <li><div class="rt on"><span class="tlab"><i class="tcar leaf"></i>计算机设备</span><span class="mini num">18</span></div></li>
+                      <li><div class="rt"><span class="tlab"><i class="tcar leaf"></i>机房设施</span><span class="mini num">12</span></div></li>
+                      <li><div class="rt"><span class="tlab"><i class="tcar leaf"></i>设备配件</span><span class="mini num">16</span></div></li>
+                    </ul>
+                  </li>
+                  <li>
+                    <div class="rt"><span class="tlab"><i class="tcar"></i>办公耗材</span><span class="mini num">38</span></div>
+                    <ul class="tchildren">
+                      <li><div class="rt"><span class="tlab"><i class="tcar leaf"></i>纸张耗材</span><span class="mini num">14</span></div></li>
+                      <li><div class="rt"><span class="tlab"><i class="tcar leaf"></i>打印耗材</span><span class="mini num">17</span></div></li>
+                      <li><div class="rt"><span class="tlab"><i class="tcar leaf"></i>文具用品</span><span class="mini num">7</span></div></li>
+                    </ul>
+                  </li>
+                  <li><div class="rt"><span class="tlab"><i class="tcar leaf"></i>办公家具</span><span class="mini num">16</span></div></li>
+                  <li><div class="rt"><span class="tlab"><i class="tcar leaf"></i>劳保用品</span><span class="mini num">12</span></div></li>
+                </ul>
+              </li>
+              <li>
+                <div class="rt"><span class="tlab"><i class="tcar"></i>服务类</span><span class="mini num">FW 44</span></div>
+                <ul class="tchildren">
+                  <li>
+                    <div class="rt"><span class="tlab"><i class="tcar"></i>设备维保</span><span class="mini num">14</span></div>
+                    <ul class="tchildren">
+                      <li><div class="rt"><span class="tlab"><i class="tcar leaf"></i>办公设备维保</span><span class="mini num">8</span></div></li>
+                      <li><div class="rt"><span class="tlab"><i class="tcar leaf"></i>机电空调维保</span><span class="mini num">6</span></div></li>
+                    </ul>
+                  </li>
+                  <li><div class="rt"><span class="tlab"><i class="tcar leaf"></i>软件与信息服务</span><span class="mini num">12</span></div></li>
+                  <li><div class="rt"><span class="tlab"><i class="tcar leaf"></i>后勤服务</span><span class="mini num">10</span></div></li>
+                  <li><div class="rt"><span class="tlab"><i class="tcar leaf"></i>专业咨询</span><span class="mini num">8</span></div></li>
+                </ul>
+              </li>
+            </ul>
           </div>
-          <div class="matnote">3 级结构，不设第 4 级</div>
+<div class="matnote">3 级结构，不设第 4 级</div>
         </div>
 
         <div class="card">
@@ -4168,6 +4204,16 @@ input[readonly],.ro{background:var(--card2);color:var(--ink2)}
 (function(){
   "use strict";
   var host=document.getElementById('viewHost');
+  /* 分类树：点击父节点逐级展开 / 收起（叶子节点不响应） */
+  [].forEach.call(document.querySelectorAll('.rtree .rt'),function(r){
+    var li=r.parentNode; if(!li||!li.querySelector) return;
+    var ch=li.querySelector(':scope > .tchildren'); if(!ch) return;
+    r.addEventListener('click',function(){
+      var c=li.classList.toggle('collapsed');
+      r.classList.toggle('collapsed',c);
+      ch.hidden=c;
+    });
+  });
   var crumb=document.getElementById('crumbView');
   var navItems=[].slice.call(document.querySelectorAll('.nav-item'));
   var views=[].slice.call(document.querySelectorAll('.view'));
