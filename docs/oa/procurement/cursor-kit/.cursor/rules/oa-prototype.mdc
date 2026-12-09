@@ -36,7 +36,9 @@ alwaysApply: true
 - 需求申请、询价、订单的品名/规格/单位/参考单价一律由 `mocks/catalog.ts` 带出，前端只读，接口二次校验 `catalogCode` 在用。
 - 停用条目不出现在下拉；已引用单据按快照保留。目录外采购只能走「目录新增申请」。
 - 所有 `.view` 必须挂在 `#viewHost`（`main.content`）内；`.view` 成为 `.app` 直接子元素即视为错误（会导致右侧被裁）。
+
 ## 弹窗层（新增条目）
-- 结构以 `spec/modal-ni.html` 为准，挂在 `.app` 之外（`document.body` 末尾），`position:fixed` 遮罩才能全屏；打开时加 `body.masked` 锁滚动。
+- 结构以 `spec/modal-ni.html`（新增目录条目）与 `spec/modal-sv.html`（新增供应商）为准，挂在 `.app` 之外（`document.body` 末尾），`position:fixed` 遮罩才能全屏；打开时加 `body.masked` 锁滚动。
 - 只用 base.css 的 `.mask / .dlg / .dlg-hd / .dlg-bd / .dlg-ft / .dlg-x / .derr / .req / .swline / .fields.f3` 等类，禁止引入第二套 dialog 样式或 UI 库 Modal。
 - 提交不直写目录：只生成 `CL-` 变更单并刷新右侧对比表/审批流（契约 15.10）。
+- 新增供应商同理：只生成 `SV-` 准入申请 + 台账「待准入」行，准入通过后才进入可用状态（契约 16.1）。

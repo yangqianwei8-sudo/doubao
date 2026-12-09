@@ -1,4 +1,4 @@
-/* 交互真相：由 采购管理-高保真原型.html 唯一 <script> 原样抽出（v1.4 口径），禁止修改 */
+/* 交互真相：由 采购管理-高保真原型.html 唯一 <script> 原样抽出（v1.5 口径），禁止修改 */
 (function(){
   "use strict";
   var host=document.getElementById('viewHost');
@@ -383,4 +383,151 @@
     });
   }
 
+  /* ===== 新增供应商（v-07 页头 → 弹窗 → 准入申请） ===== */
+  (function(){
+    var mask=document.getElementById('svMask');
+    if(!mask) return;
+    var btn=document.getElementById('svOpen');
+    var eName=document.getElementById('svName'), eCode=document.getElementById('svCode'),
+        eKind=document.getElementById('svKind'), eScope=document.getElementById('svScope'),
+        eMode=document.getElementById('svMode'), eGrade=document.getElementById('svGrade'),
+        eContact=document.getElementById('svContact'), ePhone=document.getElementById('svPhone'),
+        eMail=document.getElementById('svMail'), eCity=document.getElementById('svCity'),
+        eBank=document.getElementById('svBank'), eAcct=document.getElementById('svAcct'),
+        eTax=document.getElementById('svTax'), eMemo=document.getElementById('svMemo'),
+        eNo=document.getElementById('svNo'), eApplyNo=document.getElementById('svApplyNo'),
+        eErr=document.getElementById('svErr'), eSubmit=document.getElementById('svSubmit'),
+        eQual=document.getElementById('svQual');
+    if(!eName||!eSubmit) return;
+
+    var SCOPE={'物资':['办公耗材','办公设备','办公家具','劳保用品','软件授权','印刷耗材'],
+               '服务':['设备维保','机电维保','软件与信息服务','后勤服务','专业咨询','印刷外协']};
+    var svSeq=7, pending=null;
+
+    function nextSupNo(){
+      var max=0;
+      document.querySelectorAll('#supTable tbody tr td.num').forEach(function(td){
+        var m=/^SUP-(\d{4})$/.exec(td.textContent.trim());
+        if(m&&+m[1]>max) max=+m[1];
+      });
+      return 'SUP-'+String(max+1).padStart(4,'0');
+    }
+    function fillScope(){
+      var arr=SCOPE[eKind.value]||[];
+      eScope.innerHTML=arr.map(function(s){return '<option>'+s+'</option>';}).join('');
+      if(eQual) eQual.querySelectorAll('.sz').forEach(function(el){ el.hidden=(eKind.value!=='服务'); });
+    }
+    function reset(){
+      eName.value=''; eCode.value=''; eContact.value=''; ePhone.value='';
+      eMail.value=''; eBank.value=''; eAcct.value=''; eMemo.value='';
+      eCity.value='成都'; eGrade.value='B'; eMode.value='框架协议'; eTax.value='一般纳税人';
+      eKind.value='物资'; fillScope(); eErr.textContent='';
+    }
+    function open(){
+      eErr.textContent='';
+      eNo.textContent=nextSupNo();
+      eApplyNo.textContent='SV-2026-'+String(svSeq).padStart(4,'0');
+      fillScope();
+      mask.hidden=false; document.body.classList.add('masked');
+      setTimeout(function(){ eName.focus(); },30);
+    }
+    function close(){ mask.hidden=true; document.body.classList.remove('masked'); }
+
+    if(btn) btn.addEventListener('click',open);
+    mask.querySelectorAll('[data-sv-close]').forEach(function(b){ b.addEventListener('click',close); });
+    mask.addEventListener('click',function(e){ if(e.target===mask) close(); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!mask.hidden) close(); });
+    eKind.addEventListener('change',fillScope);
+
+    eSubmit.addEventListener('click',function(){
+      var nm=eName.value.trim(), cd=eCode.value.trim().toUpperCase(),
+          ct=eContact.value.trim(), ph=ePhone.value.trim();
+      if(!nm){ eErr.textContent='请填写供应商名称'; eName.focus(); return; }
+      if(!/^[0-9A-Z]{18}$/.test(cd)){ eErr.textContent='统一社会信用代码须为 18 位大写字母或数字'; eCode.focus(); return; }
+      if(!ct){ eErr.textContent='请填写联系人'; eContact.focus(); return; }
+      if(!/^1\d{10}$/.test(ph)){ eErr.textContent='联系电话须为 11 位手机号'; ePhone.focus(); return; }
+
+      var supNo=nextSupNo(), apNo='SV-2026-'+String(svSeq).padStart(4,'0');
+      var cat=eKind.value, sc=eScope.value, md=eMode.value, gp=eGrade.value,
+          city=eCity.value.trim()||'成都', bk=eBank.value.trim(), ac=eAcct.value.trim();
+
+      /* 台账首行插入「待准入」供应商 */
+      var tb=document.querySelector('#supTable tbody');
+      var tr=document.createElement('tr');
+      tr.className='rownew';
+      tr.setAttribute('data-sel','');
+      tr.dataset.name=nm; tr.dataset.years='0'; tr.dataset.orders='0 单';
+      tr.dataset.amt='￥0'; tr.dataset.anom='0 次'; tr.dataset.resp='—';
+      tr.dataset.score='0'; tr.dataset.cat=cat;
+      if(cat==='服务'){ tr.dataset.team='—'; tr.dataset.city=city; tr.dataset.cases='0 个'; }
+      tr.innerHTML='<td class="num">'+supNo+'</td>'+
+        '<td class="two"><b>'+nm+'</b><span>'+sc+' · '+md+'</span></td>'+
+        '<td>'+cat+'</td><td>'+sc+'</td><td>'+ct+'</td>'+
+        '<td><span class="tag">'+gp+'</span></td>'+
+        '<td class="money">￥0</td><td class="num">—</td>'+
+        '<td><span class="badge wait">待准入</span></td>'+
+        '<td><button class="lk">查看</button></td>';
+      tr.addEventListener('click',function(){
+        document.querySelectorAll('#supTable tbody tr').forEach(function(r){ r.classList.toggle('sel',r===tr); });
+        setTxt('spName',nm); setTxt('spYears','0'); setTxt('spOrders','0 单');
+        setTxt('spAmt','￥0'); setTxt('spAnom','0 次'); setTxt('spResp','—'); setTxt('spCat',cat);
+        var scEl=document.getElementById('spScore'); if(scEl) scEl.innerHTML='0.0 <small>/ 5.0</small>';
+        var bar=document.querySelector('#v-07 .prog .bar i'); if(bar) bar.style.width='0%';
+        var gEl=document.querySelector('#v-07 .prog em'); if(gEl) gEl.textContent='等级 待评';
+        var wrap=document.getElementById('spSvcWrap');
+        if(wrap){
+          wrap.hidden=(cat!=='服务');
+          if(cat==='服务'){ setTxt('spTeam','—'); setTxt('spCity',city); setTxt('spCases','0 个'); }
+        }
+        var ya=document.getElementById('spYearAmt'); if(ya) ya.textContent='￥0';
+      });
+      tb.insertBefore(tr,tb.firstChild);
+      var cnt=document.querySelectorAll('#supTable tbody tr').length;
+      var tf=document.querySelector('#supTable tfoot tr td');
+      if(tf) tf.textContent='本页合计 '+cnt+' 家';
+
+      /* 回填「准入申请」表单并提示已生成申请单 */
+      var aN=document.getElementById('apName'), aC=document.getElementById('apCode'),
+          aK=document.getElementById('supCat'), aS=document.getElementById('apScope'),
+          aCt=document.getElementById('apContact'), aP=document.getElementById('apPhone'),
+          aB=document.getElementById('apBank'), aM=document.getElementById('apMemo');
+      if(aN) aN.value=nm;
+      if(aC) aC.value=cd;
+      if(aK){ aK.value=(cat==='服务'?'sv':'wz'); aK.dispatchEvent(new Event('change')); }
+      if(aS) aS.value=sc;
+      if(aCt) aCt.value=ct;
+      if(aP) aP.value=ph;
+      if(aB) aB.value=bk;
+      var aAc=document.getElementById('apAcct');
+      if(aAc&&ac) aAc.textContent='**** **** **** '+ac;
+      if(aM) aM.value=eMemo.value.trim()||('准入申请 '+apNo+'：来源「新增供应商」，'+cat+' · '+sc+' · '+md+'，待补充资质核验记录。');
+      var nt=document.getElementById('apNotice');
+      if(nt){
+        nt.hidden=false;
+        nt.innerHTML='<span>已生成准入申请 <b>'+apNo+'</b> · '+nm+'（'+cat+' · '+sc+'）待提交审批；通过后下发编码 '+supNo+' 并进入台账。</span>';
+      }
+
+      pending={ tr:tr, no:supNo, apNo:apNo, name:nm };
+      svSeq++;
+      close(); reset();
+      var tab=document.querySelector('#v-07 .tab[data-tab="entry"]');
+      if(tab) tab.click();
+    });
+
+    /* 准入申请表单提交 → 台账状态转「审批中」 */
+    var apSubmit=document.getElementById('apSubmit');
+    if(apSubmit) apSubmit.addEventListener('click',function(){
+      if(!pending) return;
+      var b=pending.tr.querySelector('.badge');
+      if(b){ b.className='badge wait'; b.textContent='审批中'; }
+      var nt=document.getElementById('apNotice');
+      if(nt){
+        nt.hidden=false;
+        nt.innerHTML='<span>准入申请 <b>'+pending.apNo+'</b> 已提交 · 采购主管与质量合规复核中；通过后下发编码 '+pending.no+' 并进入台账。</span>';
+      }
+      apSubmit.disabled=true; apSubmit.textContent='已提交审批';
+    });
+
+    reset();
+  })();
 })();

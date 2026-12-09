@@ -1,10 +1,11 @@
+<!-- 结构真相：由 采购管理-高保真原型.html #v-07 原样截取（v1.5 口径），禁止改动类名与层级 -->
 <section class="view" id="v-07" data-name="供应商库">
   <div class="view-head">
     <div class="vh-l">
       <div class="vh-title">供应商库</div>
       <div class="vh-meta"><span>在册 68 家</span><span class="sep">·</span><span>物资 42 / 服务 26</span><span class="sep">·</span><span>年审周期 每年 1 次</span></div>
     </div>
-    <div class="vh-r"><button class="btn">导出供应商名录</button><button class="btn pri">新增供应商</button></div>
+    <div class="vh-r"><button class="btn">导出供应商名录</button><button class="btn pri" id="svOpen">新增供应商</button></div>
   </div>
 
   <div class="kpis c4">
@@ -25,8 +26,8 @@
       <div class="withside s320">
         <div class="card">
           <div class="tblwrap">
-            <table class="tbl dense" id="supTable">
-              <thead><tr><th style="width:88px">供应商编码</th><th style="width:130px">名称</th><th style="width:56px">供应类别</th><th style="width:104px">供应品类</th><th style="width:54px">联系人</th><th style="width:40px">等级</th><th class="money" style="width:78px">累计金额</th><th style="width:82px">最近交易</th><th style="width:56px">状态</th><th style="width:48px">操作</th></tr></thead>
+            <table class="tbl dense" id="supTable" style="table-layout:fixed">
+              <thead><tr><th style="width:82px">供应商编码</th><th style="width:158px">名称</th><th style="width:62px">供应类别</th><th style="width:80px">供应品类</th><th style="width:52px">联系人</th><th style="width:40px">等级</th><th class="money" style="width:84px">累计金额</th><th style="width:78px">最近交易</th><th style="width:74px">状态</th><th style="width:82px">操作</th></tr></thead>
               <tbody>
                 <tr class="sel" data-sel data-name="成都文印耗材有限公司" data-years="3" data-orders="14 单" data-amt="￥326,000" data-anom="1 次" data-resp="6.2h" data-score="4.5" data-cat="物资">
                   <td class="num">SUP-0012</td><td class="two"><b>成都文印耗材有限公司</b><span>办公耗材 · 框架协议供应商</span></td><td>物资</td><td>办公耗材</td><td>张伟</td><td><span class="tag">A</span></td><td class="money">￥186,000</td><td class="num">2026-11-12</td><td><span class="badge ok">在用</span></td><td><button class="lk">查看</button><button class="lk mut">评级</button></td></tr>
@@ -43,7 +44,7 @@
                 <tr data-sel data-name="西南印务服务" data-years="1" data-orders="1 单" data-amt="￥0" data-anom="2 次" data-resp="24.0h" data-score="2.9" data-cat="服务">
                   <td class="num">SUP-0074</td><td class="two"><b>西南印务服务</b><span>印刷外协 · 已列入黑名单</span></td><td>服务</td><td>印刷外协</td><td>邓强</td><td><span class="tag grey">C</span></td><td class="money red">￥0</td><td class="num">2025-04-11</td><td><span class="badge bad">黑名单</span></td><td><button class="lk mut">查看</button></td></tr>
               </tbody>
-              <tfoot><tr><td colspan="5">本页合计 7 家</td><td class="money">￥588,400</td><td colspan="4" class="mini" style="font-weight:400">物资 5 家 · 服务 2 家</td></tr></tfoot>
+              <tfoot><tr><td colspan="6">本页合计 7 家</td><td class="money">￥588,400</td><td colspan="3" class="mini" style="font-weight:400">物资 5 家 · 服务 2 家</td></tr></tfoot>
             </table>
           </div>
           <div class="pager"><span>共 68 家 · 每页 10 条</span><span class="pg"><button>‹</button><button class="on">1</button><button>2</button><button>3</button><button>4</button><button>7</button><button>›</button></span></div>
@@ -64,7 +65,7 @@
               <div class="divider"></div>
               <div class="inline" style="justify-content:space-between"><span class="mini">综合评分</span><span class="score" id="spScore">4.5 <small>/ 5.0</small></span></div>
               <div class="prog" style="margin-top:6px"><span class="bar"><i style="width:90%"></i></span><em>等级 A</em></div>
-              <div class="divider" id="spSvcWrap" hidden>
+              <div class="subblock" id="spSvcWrap" hidden>
                 <dl class="kv" style="text-align:left">
                   <dt>服务团队</dt><dd id="spTeam">4 人</dd>
                   <dt>覆盖城市</dt><dd id="spCity">成都</dd>
@@ -90,15 +91,16 @@
       <div class="card">
         <div class="card-hd">准入申请<div class="hd-r">准入审批由审批引擎执行</div></div>
         <div class="card-bd">
+          <div class="note" id="apNotice" hidden></div>
           <div class="fields f2">
-            <div class="fld"><label>供应商名称</label><input type="text" placeholder="填写营业执照全称"></div>
-            <div class="fld"><label>统一社会信用代码</label><input type="text" placeholder="18 位"></div>
+            <div class="fld"><label>供应商名称</label><input type="text" id="apName" placeholder="填写营业执照全称"></div>
+            <div class="fld"><label>统一社会信用代码</label><input type="text" id="apCode" placeholder="18 位"></div>
             <div class="fld"><label>供应类别</label><select id="supCat"><option value="wz">物资</option><option value="sv">服务</option></select></div>
-            <div class="fld"><label>供应品类</label><input type="text" value="办公耗材"></div>
-            <div class="fld"><label>联系人</label><input type="text" placeholder="姓名"></div>
-            <div class="fld"><label>联系电话</label><input type="text" placeholder="手机号"></div>
-            <div class="fld"><label>开户行</label><input type="text" placeholder="开户银行"></div>
-            <div class="fld"><label>银行账号尾号</label><div class="ro">**** **** **** 8842</div></div>
+            <div class="fld"><label>供应品类</label><input type="text" id="apScope" value="办公耗材"></div>
+            <div class="fld"><label>联系人</label><input type="text" id="apContact" placeholder="姓名"></div>
+            <div class="fld"><label>联系电话</label><input type="text" id="apPhone" placeholder="手机号"></div>
+            <div class="fld"><label>开户行</label><input type="text" id="apBank" placeholder="开户银行"></div>
+            <div class="fld"><label>银行账号尾号</label><div class="ro" id="apAcct">**** **** **** 8842</div></div>
           </div>
           <div class="divider"></div>
           <div class="mini" style="margin-bottom:8px">资质附件</div>
@@ -111,8 +113,8 @@
             <label class="inline" style="gap:6px;font-size:12.5px"><input type="checkbox">服务资质证书</label>
             <label class="inline" style="gap:6px;font-size:12.5px"><input type="checkbox">同类服务案例</label>
           </div>
-          <div class="fld" style="margin-top:14px"><label>考察结论</label><textarea rows="3" placeholder="记录实地考察与资质核验结论"></textarea></div>
-          <div class="inline" style="justify-content:flex-end;margin-top:12px"><button class="btn">保存</button><button class="btn pri">提交准入审批</button></div>
+          <div class="fld" style="margin-top:14px"><label>考察结论</label><textarea id="apMemo" rows="3" placeholder="记录实地考察与资质核验结论"></textarea></div>
+          <div class="inline" style="justify-content:flex-end;margin-top:12px"><button class="btn">保存</button><button class="btn pri" id="apSubmit">提交准入审批</button></div>
         </div>
       </div>
     </div>

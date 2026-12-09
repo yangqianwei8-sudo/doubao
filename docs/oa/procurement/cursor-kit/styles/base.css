@@ -1,4 +1,4 @@
-/* 唯一视觉真相：由 采购管理-高保真原型.html 原样抽出（v1.4 / 20 屏 + 新增条目弹窗口径），禁止修改 */
+/* 唯一视觉真相：由 采购管理-高保真原型.html 原样抽出（v1.5 / 20 屏 + 新增条目/新增供应商弹窗口径），禁止修改 */
 *{box-sizing:border-box}
 :root{
  --shell:#EDE9E0;--page:#F5F2EC;--card:#FFFFFF;--card2:#FAF8F4;
@@ -286,6 +286,7 @@ input[readonly],.ro{background:var(--card2);color:var(--ink2)}
 .mini{font-size:11.5px;color:var(--muted)}
 .inline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .divider{height:1px;background:var(--divide);margin:12px 0}
+.subblock{border-top:1px solid var(--divide);margin-top:12px;padding-top:10px}
 .q4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .col{display:flex;flex-direction:column;gap:14px;min-width:0}
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
