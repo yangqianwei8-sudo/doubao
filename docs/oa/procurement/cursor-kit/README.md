@@ -1,8 +1,10 @@
-# 采购管理 · Cursor 开发规格包（v1.3 / 20 屏）
+# 采购管理 · Cursor 开发规格包（v1.4 / 20 屏）
 
 把这份 <650KB 的规格包丢给 Cursor，它不需要读 330KB 原型也能“完全照着做”。
 
 v1.2 变更：新增第 19 屏 `v-19 采购分类`（货物/服务分级分类 + 目录条目写死，需求申请只能选不能填）；原 `v-19 操作日志` 顺延为 `v-20`；`v-03` 明细改为目录下拉 + 只读带出；`styles/base.css` 已同步新类（`.voc` / `.td-code` / `table.cat`）。
+
+v1.4 变更：`v-19` 页头「新增条目」落地为可交互弹窗（`spec/modal-ni.html` + `#niMask`）；三级分类联动、编码即时预览、必填校验、预算科目随大类、资产登记随分类、年用量单位随计量单位；提交生成 `CL-2026-00xx` 变更单并联动右侧对比表与审批流；`base.css` 新增 `.mask / .dlg* / .derr / .req / .swline / tr.rownew / body.masked`，`interactions.js` 增加 ``ni*`` 逻辑，`docs/rules-business.md` 增 15.10。
 
 v1.3 变更：`v-19` 分类树改为嵌套 `ul/li` + 逐级连接线（├ / └，竖向导线 1px `var(--line)`），父节点 `.tcar` 三角可逐级收起；`base.css` 新增 `.tree` / `.tchildren` / `.tlab` / `.tcar` 规则；`interactions.js` 增加折叠逻辑。
 
@@ -11,10 +13,11 @@ v1.3 变更：`v-19` 分类树改为嵌套 `ul/li` + 逐级连接线（├ / └
 ```
 cursor-kit/
 ├─ .cursor/rules/oa-prototype.mdc   # Cursor 项目规则（alwaysApply）
-├─ styles/base.css                  # 唯一视觉真相（从原型原样抽出，28KB，禁止改）
+├─ styles/base.css                  # 唯一视觉真相（从原型原样抽出，30KB，禁止改）
 ├─ spec/shell.html                  # 外壳：顶栏 + 侧栏 20 项导航 + main/viewHost
 ├─ spec/v-01..v-20.html             # 20 屏 DOM 骨架（类名即契约）
 ├─ spec/v-01..v-20.md               # 每屏页签数 / KPI / 表格列数 / 验收点
+├─ spec/modal-ni.html               # 新增目录条目弹窗（#niMask，位于 .app 之外）
 ├─ mocks/                           # 固定样例数据（单号金额跨屏同源）
 │   └─ catalog.ts                   # 采购分类树 / 目录条目 / 变更单（采购对象唯一来源）
 ├─ docs/assumptions.md              # 四批假设口径（考核权重、容差、分期、分类编码…）
@@ -64,6 +67,8 @@ pnpm exec playwright test      # 结构 + 像素差
 - 它会新增 `border-radius:12px`、`box-shadow`、渐变、蓝色主色 —— base.css 之外禁止任何视觉样式
 - 它会自造 `SO-2026-0032` 这类单号 —— 数据只能来自 mocks
 - 它会让服务类出现“退货/入库” —— 契约第 2 节
+- 它会把「新增条目」做成直接写目录 —— 契约 15.10，提交只生成 `CL-` 变更单，发布后才进目录
+- 它会把弹窗塞进 `.app` 里导致遮罩只盖一半 —— `#niMask` 必须在 `.app` 之外（`spec/modal-ni.html`）
 - 它会把付款写成“提交财务管理付款” —— 契约第 3 节，付款必须走完执行登记与对账
 - 嵌套页签被外层切掉 —— 契约第 8 节（按 `.tabgroup` 就近作用域）
 - 视图被渲染到 `.content` 之外导致右侧被裁 —— 所有 `.view` 必须在 `#viewHost` 内

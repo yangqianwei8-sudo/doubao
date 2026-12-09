@@ -1,4 +1,4 @@
-/* 原型交互脚本（参考实现，转框架时改造为状态与事件）；含 v-19 分类树逐级展开/收起、目录下拉带出、金额合计联动 */
+/* 交互真相：由 采购管理-高保真原型.html 唯一 <script> 原样抽出（v1.4 口径），禁止修改 */
 (function(){
   "use strict";
   var host=document.getElementById('viewHost');
@@ -258,4 +258,129 @@
   });
 
   recalc();
+  /* 新增目录条目：弹窗 + 三级分类联动 + 编码预览 + 提交进「新增与变更申请」 */
+  var niMask=document.getElementById('niMask');
+  if(niMask){
+    var CAT={
+      WL:[['01','办公设备',[['02','计算机设备'],['03','机房设施'],['04','设备配件']]],
+          ['02','办公耗材',[['01','纸张耗材'],['02','打印耗材'],['03','文具用品']]],
+          ['03','办公家具',[]],
+          ['04','劳保用品',[]]],
+      FW:[['01','设备维保',[['01','办公设备维保'],['02','机电空调维保']]],
+          ['02','软件与信息服务',[]],
+          ['03','后勤服务',[]],
+          ['04','专业咨询',[]]]
+    };
+    var SUM={ 'WL-01-02':'022','WL-01-03':'013','WL-01-04':'017','WL-02-01':'015','WL-02-02':'018','WL-02-03':'008','WL-03':'017','WL-04':'013',
+              'FW-01-01':'009','FW-01-02':'007','FW-02':'013','FW-03':'011','FW-04':'009' };
+    var niKind=document.getElementById('niKind'), niL1=document.getElementById('niL1'), niL2=document.getElementById('niL2'),
+        niName=document.getElementById('niName'), niSpec=document.getElementById('niSpec'), niUnit=document.getElementById('niUnit'),
+        niPrice=document.getElementById('niPrice'), niBudget=document.getElementById('niBudget'), niAsset=document.getElementById('niAsset'),
+        niCode=document.getElementById('niCode'), niMemo=document.getElementById('niMemo'), niErr=document.getElementById('niErr'),
+        niSeq=0, clSeq=22;
+
+    function fillL1(){
+      var g=CAT[niKind.value]; niL1.innerHTML='';
+      g.forEach(function(it){ niL1.innerHTML+='<option value="'+it[0]+'">'+it[0]+' '+it[1]+'</option>'; });
+      /* 默认预算科目随大类：货物类=设备购置费，服务类=服务类科目 */
+      var kd=niKind.value, bopts=niBudget.querySelectorAll('option'), shown=0;
+      for(var i=0;i<bopts.length;i++){
+        var ok=bopts[i].getAttribute('data-k')===kd;
+        bopts[i].hidden=!ok; bopts[i].disabled=!ok;
+        if(ok&&!shown){ shown=1; niBudget.value=bopts[i].value; }
+      }
+      fillL2();
+    }
+    function fillL2(){
+      var g=CAT[niKind.value], l1=null;
+      g.forEach(function(it){ if(it[0]===niL1.value) l1=it; });
+      niL2.innerHTML='';
+      if(!l1||!l1[2].length){ niL2.innerHTML+='<option value="--">（该一级分类下不再分级）</option>'; }
+      else { l1[2].forEach(function(it){ niL2.innerHTML+='<option value="'+it[0]+'">'+it[0]+' '+it[1]+'</option>'; }); }
+      updateCode();
+
+      /* 资产登记默认随分类：计算机设备 / 机房设施 / 设备配件 / 办公家具 需登记 */
+      var akey=niKind.value+'-'+niL1.value+(niL2.value==='--'?'':'-'+niL2.value);
+      niAsset.classList.toggle('on',['WL-01-02','WL-01-03','WL-01-04','WL-03'].indexOf(akey)>=0);
+    }
+   function updateCode(){
+      var key=niKind.value+'-'+niL1.value+(niL2.value==='--'?'':'-'+niL2.value);
+      var base=SUM[key]||'001';
+      var n=parseInt(base,10)+niSeq;
+      niCode.textContent=key+'-'+String(n).padStart(3,'0');
+    }
+    niKind.addEventListener('change',function(){ niSeq=0; fillL1(); });
+    niL1.addEventListener('change',fillL2);
+    niL2.addEventListener('change',updateCode);
+    niAsset.addEventListener('click',function(){ niAsset.classList.toggle('on'); });
+
+    /* 年用量单位随计量单位（一次性绑定） */
+    niUnit.addEventListener('change',function(){
+      var qu=document.getElementById('niQtyU');
+      if(qu) qu.textContent=(niUnit.value||'件')+' / 年';
+    });
+
+    var niOpenBtn=document.getElementById('niOpen');
+    if(niOpenBtn) niOpenBtn.addEventListener('click',function(){ niOpen(); });
+
+    function niOpen(){
+      niErr.textContent='';
+      if(niMask.hidden){
+        niMask.hidden=false; document.body.classList.add('masked');
+        fillL1();
+      }
+    }
+    function niClose(){ niMask.hidden=true; document.body.classList.remove('masked'); }
+
+    [].forEach.call(document.querySelectorAll('[data-ni-close]'),function(b){ b.addEventListener('click',niClose); });
+    niMask.addEventListener('click',function(e){ if(e.target===niMask) niClose(); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!niMask.hidden) niClose(); });
+
+    var niTbl=document.querySelector('#v-19 .pane[data-pane="c2"] table tbody');
+    document.getElementById('niSubmit').addEventListener('click',function(){
+      var name=niName.value.trim(), spec=niSpec.value.trim(), price=parseFloat(niPrice.value);
+      if(!name){ niErr.textContent='请填写条目名称'; niName.focus(); return; }
+      if(!spec){ niErr.textContent='请填写规格型号'; niSpec.focus(); return; }
+      if(!(price>0)){ niErr.textContent='请填写大于 0 的参考单价'; niPrice.focus(); return; }
+      var no='CL-2026-'+String(clSeq++).padStart(4,'0');
+      var money='￥'+price.toLocaleString('en-US');
+      var tr=document.createElement('tr');
+      tr.className='rownew';
+      tr.innerHTML='<td class="td-code">'+no+'</td><td><span class="tag">新增</span></td><td>'+name+'</td>'+
+        '<td class="voc mini">'+spec+' / '+money+'</td><td class="voc">行政管理部</td><td>王敏</td>'+
+        '<td><span class="badge wait">待审批</span></td><td><button class="lk">处理</button></td>';
+      if(niTbl) niTbl.insertBefore(tr,niTbl.firstElementChild);
+      var hd=document.querySelector('#v-19 .pane[data-pane="c2"] .card-hd .hd-r');
+      if(hd){ var m=hd.textContent.match(/\d+/); if(m){ hd.textContent='待审 '+(parseInt(m[0],10)+1); } }
+      niSeq++;
+      niName.value=''; niSpec.value=''; niPrice.value=''; niMemo.value=''; niErr.textContent='';
+      /* 右侧面板切到新单：对比表转为「新增」口径，审批流回到采购主管审核 */
+      var paneC2=document.querySelector('#v-19 .pane[data-pane="c2"]');
+      var cmpT=paneC2.querySelector('table.tbl.cmp tbody');
+      if(cmpT){
+        var memo=niMemo.value.trim()||'新增目录条目，用于日常采购选用';
+        var rows=[['条目名称','—（新增）',name],['规格型号','—（新增）',spec],['参考单价','—（新增）',money],
+                  ['默认预算科目','—（新增）',niBudget.value],['生效方式','',memo+'；发布后新单据生效，历史单据按原快照保留']];
+        cmpT.innerHTML=rows.map(function(r,i){
+          return i===4 ? '<tr><td>'+r[0]+'</td><td colspan="2" class="diff0">'+r[2]+'</td></tr>'
+                       : '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="diff">'+r[2]+'</td></tr>';
+        }).join('');
+        var cmpR=cmpT.closest('.card').querySelector('.card-hd .hd-r');
+        if(cmpR) cmpR.textContent=no+' · '+name+' · 新增';
+      }
+      var tl=paneC2.querySelector('.aside .tl');
+      if(tl){
+        tl.innerHTML='<div class="tl-it done"><span class="tl-dot"></span><div class="tl-t">提交申请</div><div class="tl-m">王敏 · 2026-12-09 10:20</div></div>'+
+          '<div class="tl-it cur"><span class="tl-dot"></span><div class="tl-t">采购主管审核</div><div class="tl-m">待处理 · 赵敏</div></div>'+
+          '<div class="tl-it wait"><span class="tl-dot"></span><div class="tl-t">系统管理员发布</div><div class="tl-m">审核通过后发布入目录</div></div>'+
+          '<div class="tl-it wait"><span class="tl-dot"></span><div class="tl-t">生效</div><div class="tl-m">新单据可选，历史单据不变</div></div>';
+        var tlR=paneC2.querySelector('.aside .card-hd .hd-r');
+        if(tlR) tlR.textContent=no;
+      }
+      niClose();
+      var tab=document.querySelector('#v-19 .tab[data-tab="c2"]');
+      if(tab) tab.click();
+    });
+  }
+
 })();

@@ -432,7 +432,22 @@ input[readonly],.ro{background:var(--card2);color:var(--ink2)}
 #v-19 .tblwrap{overflow-x:hidden}
 #v-03 .tblwrap th:nth-child(6),#v-03 .tblwrap td:nth-child(6){text-align:right}
 #v-19 table.cat th:nth-child(5),#v-19 table.cat td:nth-child(5){text-align:right}
-#v-19 table.cat th:nth-child(6),#v-19 table.cat td:nth-child(6){text-align:right}</style>
+#v-19 table.cat th:nth-child(6),#v-19 table.cat td:nth-child(6){text-align:right}/* 第四批：新增目录条目弹窗 */
+.mask{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:rgba(34,39,43,.34)}
+.dlg{width:720px;max-width:calc(100vw - 56px);max-height:calc(100vh - 88px);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 14px 36px rgba(34,39,43,.2)}
+.dlg-hd{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid var(--line);background:var(--card2)}
+.dlg-hd b{font-size:14px;font-weight:600}
+.dlg-x{margin-left:auto;border:0;background:none;padding:0 2px;font-size:19px;line-height:1;color:var(--muted);cursor:pointer}
+.dlg-x:hover{color:var(--ink)}
+.dlg-bd{padding:16px 18px;overflow:auto}
+.dlg-ft{display:flex;align-items:center;gap:10px;padding:11px 18px;border-top:1px solid var(--line);background:var(--card2)}
+.derr{margin-right:auto;font-size:11.5px;color:var(--bad)}
+.req{font-style:normal;color:var(--bad);margin-left:2px}
+.dlg .note{margin-bottom:14px}
+.swline{display:flex;align-items:center;gap:8px;height:34px}
+tr.rownew{background:#FBF6EC}
+tr.rownew td{color:var(--ink)}
+body.masked{overflow:hidden}</style>
 </head>
 <body>
 <div class="app">
@@ -3885,7 +3900,7 @@ input[readonly],.ro{background:var(--card2);color:var(--ink2)}
     <div class="vh-r">
       <button class="btn">导入目录</button>
       <button class="btn">导出目录</button>
-      <button class="btn pri">新增条目</button>
+      <button class="btn pri" id="niOpen">新增条目</button>
     </div>
   </div>
 
@@ -3985,7 +4000,7 @@ input[readonly],.ro{background:var(--card2);color:var(--ink2)}
             <div class="card-bd flush">
               <div class="tblwrap">
                 <table class="tbl dense" style="table-layout:fixed">
-                  <colgroup><col style="width:104px"><col style="width:52px"><col><col style="width:150px"><col style="width:88px"><col style="width:54px"><col style="width:64px"><col style="width:46px"></colgroup>
+                  <colgroup><col style="width:104px"><col style="width:50px"><col><col style="width:190px"><col style="width:84px"><col style="width:50px"><col style="width:62px"><col style="width:44px"></colgroup>
                   <thead><tr><th>申请单号</th><th>类型</th><th>条目名称</th><th>规格与参考价</th><th>申请部门</th><th>提交人</th><th>状态</th><th>操作</th></tr></thead>
                   <tbody>
                     <tr><td class="td-code">CL-2026-0021</td><td><span class="tag">新增</span></td><td>结构计算工作站（64 核）</td><td class="voc mini">64 核 256G / ￥42,000</td><td class="voc">结构设计二所</td><td>李强</td><td><span class="badge wait">待审批</span></td><td><button class="lk">处理</button></td></tr>
@@ -4200,6 +4215,31 @@ input[readonly],.ro{background:var(--card2);color:var(--ink2)}
   </main>
 </div>
 </div>
+<div class="mask" id="niMask" hidden>
+  <div class="dlg" role="dialog" aria-label="新增目录条目">
+    <div class="dlg-hd"><b>新增目录条目</b><span class="mini">提交后生成变更单 · 采购主管 + 系统管理员双审 · 发布后方可用于采购</span><button class="dlg-x" data-ni-close title="关闭">×</button></div>
+    <div class="dlg-bd">
+      <div class="note"><span>编码发布后不变，停用不复用；名称同二级分类内唯一，中文全称、不含品牌与供应商名。目录外采购只能通过本单转正，需求申请页不提供手工录入。</span></div>
+      <div class="fields f3">
+        <div class="fld"><label>大类<i class="req">*</i></label><select id="niKind"><option value="WL">货物类（WL）</option><option value="FW">服务类（FW）</option></select></div>
+        <div class="fld"><label>一级分类<i class="req">*</i></label><select id="niL1"></select></div>
+        <div class="fld"><label>二级分类<i class="req">*</i></label><select id="niL2"></select></div>
+        <div class="fld"><label>条目名称<i class="req">*</i></label><input id="niName" type="text" placeholder="如 结构计算工作站"></div>
+        <div class="fld"><label>规格型号<i class="req">*</i></label><input id="niSpec" type="text" placeholder="货物写技术参数，服务写服务范围"></div>
+        <div class="fld"><label>计量单位</label><select id="niUnit"><option>台</option><option>套</option><option>张</option><option>箱</option><option>年</option><option>次</option><option>人天</option></select></div>
+        <div class="fld"><label>参考单价<i class="req">*</i></label><div class="unit"><span>￥</span><input id="niPrice" type="number" min="0" step="10" placeholder="含税单价"></div></div>
+        <div class="fld"><label>默认预算科目</label><select id="niBudget"><option data-k="WL">设备购置费</option><option data-k="WL">办公耗材</option><option data-k="WL">办公家具</option><option data-k="WL">劳保用品</option><option data-k="FW">设备维保费</option><option data-k="FW">软件与信息服务费</option><option data-k="FW">后勤服务费</option><option data-k="FW">专业咨询费</option></select></div>
+        <div class="fld"><label>资产登记</label><div class="swline"><i class="sw on" id="niAsset"></i><span class="mini">验收合格后生成资产卡</span></div></div>
+        <div class="fld"><label>编码（发布时按流水生成）</label><div class="ro" id="niCode">WL-01-02-022</div></div>
+        <div class="fld"><label>预计年用量</label><div class="unit"><input id="niQty" type="number" min="0" step="1" value="1"><span id="niQtyU">台 / 年</span></div></div>
+        <div class="fld"><label>审批引擎</label><div class="ro">SP-2026-0051（引用）</div></div>
+        <div class="fld" style="grid-column:span 3"><label>新增说明</label><textarea id="niMemo" rows="2" placeholder="说明新增原因、使用场景与替代关系"></textarea></div>
+      </div>
+    </div>
+    <div class="dlg-ft"><span class="derr" id="niErr"></span><button class="btn" data-ni-close>取消</button><button class="btn pri" id="niSubmit">提交审批</button></div>
+  </div>
+</div>
+
 <script>
 (function(){
   "use strict";
@@ -4460,6 +4500,131 @@ input[readonly],.ro{background:var(--card2);color:var(--ink2)}
   });
 
   recalc();
+  /* 新增目录条目：弹窗 + 三级分类联动 + 编码预览 + 提交进「新增与变更申请」 */
+  var niMask=document.getElementById('niMask');
+  if(niMask){
+    var CAT={
+      WL:[['01','办公设备',[['02','计算机设备'],['03','机房设施'],['04','设备配件']]],
+          ['02','办公耗材',[['01','纸张耗材'],['02','打印耗材'],['03','文具用品']]],
+          ['03','办公家具',[]],
+          ['04','劳保用品',[]]],
+      FW:[['01','设备维保',[['01','办公设备维保'],['02','机电空调维保']]],
+          ['02','软件与信息服务',[]],
+          ['03','后勤服务',[]],
+          ['04','专业咨询',[]]]
+    };
+    var SUM={ 'WL-01-02':'022','WL-01-03':'013','WL-01-04':'017','WL-02-01':'015','WL-02-02':'018','WL-02-03':'008','WL-03':'017','WL-04':'013',
+              'FW-01-01':'009','FW-01-02':'007','FW-02':'013','FW-03':'011','FW-04':'009' };
+    var niKind=document.getElementById('niKind'), niL1=document.getElementById('niL1'), niL2=document.getElementById('niL2'),
+        niName=document.getElementById('niName'), niSpec=document.getElementById('niSpec'), niUnit=document.getElementById('niUnit'),
+        niPrice=document.getElementById('niPrice'), niBudget=document.getElementById('niBudget'), niAsset=document.getElementById('niAsset'),
+        niCode=document.getElementById('niCode'), niMemo=document.getElementById('niMemo'), niErr=document.getElementById('niErr'),
+        niSeq=0, clSeq=22;
+
+    function fillL1(){
+      var g=CAT[niKind.value]; niL1.innerHTML='';
+      g.forEach(function(it){ niL1.innerHTML+='<option value="'+it[0]+'">'+it[0]+' '+it[1]+'</option>'; });
+      /* 默认预算科目随大类：货物类=设备购置费，服务类=服务类科目 */
+      var kd=niKind.value, bopts=niBudget.querySelectorAll('option'), shown=0;
+      for(var i=0;i<bopts.length;i++){
+        var ok=bopts[i].getAttribute('data-k')===kd;
+        bopts[i].hidden=!ok; bopts[i].disabled=!ok;
+        if(ok&&!shown){ shown=1; niBudget.value=bopts[i].value; }
+      }
+      fillL2();
+    }
+    function fillL2(){
+      var g=CAT[niKind.value], l1=null;
+      g.forEach(function(it){ if(it[0]===niL1.value) l1=it; });
+      niL2.innerHTML='';
+      if(!l1||!l1[2].length){ niL2.innerHTML+='<option value="--">（该一级分类下不再分级）</option>'; }
+      else { l1[2].forEach(function(it){ niL2.innerHTML+='<option value="'+it[0]+'">'+it[0]+' '+it[1]+'</option>'; }); }
+      updateCode();
+
+      /* 资产登记默认随分类：计算机设备 / 机房设施 / 设备配件 / 办公家具 需登记 */
+      var akey=niKind.value+'-'+niL1.value+(niL2.value==='--'?'':'-'+niL2.value);
+      niAsset.classList.toggle('on',['WL-01-02','WL-01-03','WL-01-04','WL-03'].indexOf(akey)>=0);
+    }
+   function updateCode(){
+      var key=niKind.value+'-'+niL1.value+(niL2.value==='--'?'':'-'+niL2.value);
+      var base=SUM[key]||'001';
+      var n=parseInt(base,10)+niSeq;
+      niCode.textContent=key+'-'+String(n).padStart(3,'0');
+    }
+    niKind.addEventListener('change',function(){ niSeq=0; fillL1(); });
+    niL1.addEventListener('change',fillL2);
+    niL2.addEventListener('change',updateCode);
+    niAsset.addEventListener('click',function(){ niAsset.classList.toggle('on'); });
+
+    /* 年用量单位随计量单位（一次性绑定） */
+    niUnit.addEventListener('change',function(){
+      var qu=document.getElementById('niQtyU');
+      if(qu) qu.textContent=(niUnit.value||'件')+' / 年';
+    });
+
+    var niOpenBtn=document.getElementById('niOpen');
+    if(niOpenBtn) niOpenBtn.addEventListener('click',function(){ niOpen(); });
+
+    function niOpen(){
+      niErr.textContent='';
+      if(niMask.hidden){
+        niMask.hidden=false; document.body.classList.add('masked');
+        fillL1();
+      }
+    }
+    function niClose(){ niMask.hidden=true; document.body.classList.remove('masked'); }
+
+    [].forEach.call(document.querySelectorAll('[data-ni-close]'),function(b){ b.addEventListener('click',niClose); });
+    niMask.addEventListener('click',function(e){ if(e.target===niMask) niClose(); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!niMask.hidden) niClose(); });
+
+    var niTbl=document.querySelector('#v-19 .pane[data-pane="c2"] table tbody');
+    document.getElementById('niSubmit').addEventListener('click',function(){
+      var name=niName.value.trim(), spec=niSpec.value.trim(), price=parseFloat(niPrice.value);
+      if(!name){ niErr.textContent='请填写条目名称'; niName.focus(); return; }
+      if(!spec){ niErr.textContent='请填写规格型号'; niSpec.focus(); return; }
+      if(!(price>0)){ niErr.textContent='请填写大于 0 的参考单价'; niPrice.focus(); return; }
+      var no='CL-2026-'+String(clSeq++).padStart(4,'0');
+      var money='￥'+price.toLocaleString('en-US');
+      var tr=document.createElement('tr');
+      tr.className='rownew';
+      tr.innerHTML='<td class="td-code">'+no+'</td><td><span class="tag">新增</span></td><td>'+name+'</td>'+
+        '<td class="voc mini">'+spec+' / '+money+'</td><td class="voc">行政管理部</td><td>王敏</td>'+
+        '<td><span class="badge wait">待审批</span></td><td><button class="lk">处理</button></td>';
+      if(niTbl) niTbl.insertBefore(tr,niTbl.firstElementChild);
+      var hd=document.querySelector('#v-19 .pane[data-pane="c2"] .card-hd .hd-r');
+      if(hd){ var m=hd.textContent.match(/\d+/); if(m){ hd.textContent='待审 '+(parseInt(m[0],10)+1); } }
+      niSeq++;
+      niName.value=''; niSpec.value=''; niPrice.value=''; niMemo.value=''; niErr.textContent='';
+      /* 右侧面板切到新单：对比表转为「新增」口径，审批流回到采购主管审核 */
+      var paneC2=document.querySelector('#v-19 .pane[data-pane="c2"]');
+      var cmpT=paneC2.querySelector('table.tbl.cmp tbody');
+      if(cmpT){
+        var memo=niMemo.value.trim()||'新增目录条目，用于日常采购选用';
+        var rows=[['条目名称','—（新增）',name],['规格型号','—（新增）',spec],['参考单价','—（新增）',money],
+                  ['默认预算科目','—（新增）',niBudget.value],['生效方式','',memo+'；发布后新单据生效，历史单据按原快照保留']];
+        cmpT.innerHTML=rows.map(function(r,i){
+          return i===4 ? '<tr><td>'+r[0]+'</td><td colspan="2" class="diff0">'+r[2]+'</td></tr>'
+                       : '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="diff">'+r[2]+'</td></tr>';
+        }).join('');
+        var cmpR=cmpT.closest('.card').querySelector('.card-hd .hd-r');
+        if(cmpR) cmpR.textContent=no+' · '+name+' · 新增';
+      }
+      var tl=paneC2.querySelector('.aside .tl');
+      if(tl){
+        tl.innerHTML='<div class="tl-it done"><span class="tl-dot"></span><div class="tl-t">提交申请</div><div class="tl-m">王敏 · 2026-12-09 10:20</div></div>'+
+          '<div class="tl-it cur"><span class="tl-dot"></span><div class="tl-t">采购主管审核</div><div class="tl-m">待处理 · 赵敏</div></div>'+
+          '<div class="tl-it wait"><span class="tl-dot"></span><div class="tl-t">系统管理员发布</div><div class="tl-m">审核通过后发布入目录</div></div>'+
+          '<div class="tl-it wait"><span class="tl-dot"></span><div class="tl-t">生效</div><div class="tl-m">新单据可选，历史单据不变</div></div>';
+        var tlR=paneC2.querySelector('.aside .card-hd .hd-r');
+        if(tlR) tlR.textContent=no;
+      }
+      niClose();
+      var tab=document.querySelector('#v-19 .tab[data-tab="c2"]');
+      if(tab) tab.click();
+    });
+  }
+
 })();
 </script>
 </body>

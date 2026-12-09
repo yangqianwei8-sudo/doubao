@@ -1,4 +1,4 @@
-/* 唯一视觉真相：由 采购管理-高保真原型.html 原样抽出（v1.3 / 20 屏口径），禁止修改 */
+/* 唯一视觉真相：由 采购管理-高保真原型.html 原样抽出（v1.4 / 20 屏 + 新增条目弹窗口径），禁止修改 */
 *{box-sizing:border-box}
 :root{
  --shell:#EDE9E0;--page:#F5F2EC;--card:#FFFFFF;--card2:#FAF8F4;
@@ -390,4 +390,19 @@ input[readonly],.ro{background:var(--card2);color:var(--ink2)}
 #v-19 .tblwrap{overflow-x:hidden}
 #v-03 .tblwrap th:nth-child(6),#v-03 .tblwrap td:nth-child(6){text-align:right}
 #v-19 table.cat th:nth-child(5),#v-19 table.cat td:nth-child(5){text-align:right}
-#v-19 table.cat th:nth-child(6),#v-19 table.cat td:nth-child(6){text-align:right}
+#v-19 table.cat th:nth-child(6),#v-19 table.cat td:nth-child(6){text-align:right}/* 第四批：新增目录条目弹窗 */
+.mask{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;background:rgba(34,39,43,.34)}
+.dlg{width:720px;max-width:calc(100vw - 56px);max-height:calc(100vh - 88px);display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 14px 36px rgba(34,39,43,.2)}
+.dlg-hd{display:flex;align-items:center;gap:10px;padding:13px 18px;border-bottom:1px solid var(--line);background:var(--card2)}
+.dlg-hd b{font-size:14px;font-weight:600}
+.dlg-x{margin-left:auto;border:0;background:none;padding:0 2px;font-size:19px;line-height:1;color:var(--muted);cursor:pointer}
+.dlg-x:hover{color:var(--ink)}
+.dlg-bd{padding:16px 18px;overflow:auto}
+.dlg-ft{display:flex;align-items:center;gap:10px;padding:11px 18px;border-top:1px solid var(--line);background:var(--card2)}
+.derr{margin-right:auto;font-size:11.5px;color:var(--bad)}
+.req{font-style:normal;color:var(--bad);margin-left:2px}
+.dlg .note{margin-bottom:14px}
+.swline{display:flex;align-items:center;gap:8px;height:34px}
+tr.rownew{background:#FBF6EC}
+tr.rownew td{color:var(--ink)}
+body.masked{overflow:hidden}

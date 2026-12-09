@@ -1,0 +1,25 @@
+<!-- 结构真相：新增目录条目弹窗（#niMask），位于 .app 之外、body 末尾；由原型原样截取（v1.4），禁止改动类名 -->
+<div class="mask" id="niMask" hidden>
+  <div class="dlg" role="dialog" aria-label="新增目录条目">
+    <div class="dlg-hd"><b>新增目录条目</b><span class="mini">提交后生成变更单 · 采购主管 + 系统管理员双审 · 发布后方可用于采购</span><button class="dlg-x" data-ni-close title="关闭">×</button></div>
+    <div class="dlg-bd">
+      <div class="note"><span>编码发布后不变，停用不复用；名称同二级分类内唯一，中文全称、不含品牌与供应商名。目录外采购只能通过本单转正，需求申请页不提供手工录入。</span></div>
+      <div class="fields f3">
+        <div class="fld"><label>大类<i class="req">*</i></label><select id="niKind"><option value="WL">货物类（WL）</option><option value="FW">服务类（FW）</option></select></div>
+        <div class="fld"><label>一级分类<i class="req">*</i></label><select id="niL1"></select></div>
+        <div class="fld"><label>二级分类<i class="req">*</i></label><select id="niL2"></select></div>
+        <div class="fld"><label>条目名称<i class="req">*</i></label><input id="niName" type="text" placeholder="如 结构计算工作站"></div>
+        <div class="fld"><label>规格型号<i class="req">*</i></label><input id="niSpec" type="text" placeholder="货物写技术参数，服务写服务范围"></div>
+        <div class="fld"><label>计量单位</label><select id="niUnit"><option>台</option><option>套</option><option>张</option><option>箱</option><option>年</option><option>次</option><option>人天</option></select></div>
+        <div class="fld"><label>参考单价<i class="req">*</i></label><div class="unit"><span>￥</span><input id="niPrice" type="number" min="0" step="10" placeholder="含税单价"></div></div>
+        <div class="fld"><label>默认预算科目</label><select id="niBudget"><option data-k="WL">设备购置费</option><option data-k="WL">办公耗材</option><option data-k="WL">办公家具</option><option data-k="WL">劳保用品</option><option data-k="FW">设备维保费</option><option data-k="FW">软件与信息服务费</option><option data-k="FW">后勤服务费</option><option data-k="FW">专业咨询费</option></select></div>
+        <div class="fld"><label>资产登记</label><div class="swline"><i class="sw on" id="niAsset"></i><span class="mini">验收合格后生成资产卡</span></div></div>
+        <div class="fld"><label>编码（发布时按流水生成）</label><div class="ro" id="niCode">WL-01-02-022</div></div>
+        <div class="fld"><label>预计年用量</label><div class="unit"><input id="niQty" type="number" min="0" step="1" value="1"><span id="niQtyU">台 / 年</span></div></div>
+        <div class="fld"><label>审批引擎</label><div class="ro">SP-2026-0051（引用）</div></div>
+        <div class="fld" style="grid-column:span 3"><label>新增说明</label><textarea id="niMemo" rows="2" placeholder="说明新增原因、使用场景与替代关系"></textarea></div>
+      </div>
+    </div>
+    <div class="dlg-ft"><span class="derr" id="niErr"></span><button class="btn" data-ni-close>取消</button><button class="btn pri" id="niSubmit">提交审批</button></div>
+  </div>
+</div>
