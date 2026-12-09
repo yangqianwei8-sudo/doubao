@@ -410,6 +410,46 @@ body{
 .approvehint.show{display:flex}
 .dualbar{display:flex;flex-direction:column;gap:3px}
 .dualbar .agbar{height:5px;background:#EDE9E0}
+
+  /* ---------- 记账凭证（v-04） ---------- */
+  .vch-head{padding:12px 14px 2px;border-bottom:1px solid var(--split)}
+  .vch-types{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+  .vch-types .lb{font-size:12px;color:var(--ink3);margin-right:2px}
+  .vch-types .chip{min-width:78px;justify-content:center}
+  .vch-fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 16px}
+  .vch-fields .fld{padding-bottom:10px}
+  .vch-fields .fld label{display:block;font-size:12px;color:var(--ink3);margin-bottom:4px}
+  .vch-fields .fld input{width:100%;height:32px;border:1px solid var(--line);border-radius:var(--r);background:#fff;padding:0 8px;font:13px/1.5 inherit;color:var(--ink)}
+  .vch-fields .fld input:focus{outline:none;border-color:var(--copper)}
+  .vch-fields .fld .ctl{height:32px;border:1px solid var(--split);border-radius:var(--r);background:var(--card2);padding:0 8px;display:flex;align-items:center;font-size:13px;color:var(--ink2)}
+  .vch-lines{table-layout:fixed}
+  .vch-lines tbody{counter-reset:ln}
+  .vch-lines tbody tr{counter-increment:ln}
+  .vch-lines tbody td:first-child{position:relative;padding-left:34px}
+  .vch-lines tbody td:first-child::before{content:counter(ln);position:absolute;left:10px;top:0;bottom:0;display:flex;align-items:center;font-size:12px;color:var(--ink3);font-variant-numeric:tabular-nums}
+  .vch-lines td{height:42px}
+  .vch-lines tbody tr:hover td{background:#FCFAF5}
+  .vch-lines tbody tr.on td{background:#FBF7F1}
+  .vch-lines tbody tr.on td:first-child{box-shadow:inset 3px 0 0 var(--copper)}
+  .vch-lines tbody tr.on td:first-child::before{color:var(--copper-d);font-weight:600}
+  #v-04 .vch-lines input.amt,#v-04 .vch-lines input.txt{border:1px solid #F1EBE1;background:#fff;height:30px}
+  #v-04 .vch-lines input.amt:hover,#v-04 .vch-lines input.txt:hover{border-color:#DCCDB4}
+  #v-04 .vch-lines select.subj{border:1px solid #F1EBE1;background:#fff;height:30px}
+  #v-04 .vch-lines select.subj:hover{border-color:#DCCDB4}
+  .vch-diff{margin-left:16px;font-size:12px;color:var(--ink3)}
+  .vch-diff b{margin-left:6px;color:var(--ink2);font-weight:600;font-variant-numeric:tabular-nums}
+  .vch-diff.bad b{color:var(--bad)}
+  .vch-foot{display:flex;align-items:center;gap:14px;padding:10px 14px;border-top:1px solid var(--split);background:#FCFBF8;font-size:12px;color:var(--ink3)}
+  .vch-foot .vch-cap b{margin-left:8px;color:var(--ink);font-weight:600;letter-spacing:.4px}
+  .vch-keys{margin-left:auto;display:flex;align-items:center;gap:2px;color:var(--ink3)}
+  .vch-keys kbd{display:inline-block;min-width:16px;padding:1px 5px;margin:0 3px;border:1px solid var(--line);border-bottom-width:2px;border-radius:3px;background:#fff;font:11px/1.4 inherit;color:var(--ink2);text-align:center}
+  .sk-name{font-size:14px;font-weight:600;color:var(--ink)}
+  .sk-sub{font-size:12px;color:var(--ink3);margin:4px 0 8px}
+  .mini-list .row{display:flex;align-items:baseline;gap:10px;padding:6px 0;border-bottom:1px dashed var(--split);font-size:12px}
+  .mini-list .row:last-child{border-bottom:none}
+  .mini-list .d{color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .mini-list .t{flex:1;min-width:0;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mini-list .m{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1133,31 +1173,38 @@ body{
       <section class="view" id="v-04">
         <div class="pagehead">
           <h1>凭证录入</h1>
-          <span class="pagehead-note">2026-12 期间已开启 · 记账凭证</span>
+          <span class="pagehead-note">2026-12 期间已开启 · 记字号连续至 记-2026-1132 · 附件必传 · 制单 陈静</span>
         </div>
 
         <div class="layout layout-340">
           <div class="colstack">
             <div class="card">
               <div class="card-h">
-                <h2>记账凭证</h2><span class="tag copper">记-2026-1132</span>
+                <h2>记账凭证</h2><span class="tag copper" id="vchNo">记-2026-1132</span>
                 <div class="right">
-                  <span class="badge doing">待审核</span>
+                  <span class="badge doing" id="vchState">待审核</span>
                   <button class="btn sm" type="button" id="addRowBtn">增加分录</button>
                 </div>
               </div>
-              <div class="card-b">
-                <div class="fldgrid c4">
-                  <div class="fld"><label>凭证字号</label><div class="ctl">记-2026-1132</div></div>
-                  <div class="fld"><label>凭证日期</label><div class="ctl">2026-12-09</div></div>
-                  <div class="fld"><label>附单据</label><div class="ctl">3 张</div></div>
+              <div class="vch-head">
+                <div class="vch-types" id="vchTypes">
+                  <span class="lb">凭证类型</span>
+                  <button class="chip on" type="button" data-vt="记">记账凭证</button>
+                  <button class="chip" type="button" data-vt="收">收款凭证</button>
+                  <button class="chip" type="button" data-vt="付">付款凭证</button>
+                  <button class="chip" type="button" data-vt="转">转账凭证</button>
+                </div>
+                <div class="vch-fields">
+                  <div class="fld"><label>凭证日期</label><input type="text" value="2026-12-09" aria-label="凭证日期"></div>
+                  <div class="fld"><label>附单据</label><input type="text" value="3 张" aria-label="附单据"></div>
                   <div class="fld"><label>制单人</label><div class="ctl">陈静 · 财务部</div></div>
+                  <div class="fld"><label>审核人</label><div class="ctl" style="color:var(--ink3)">待审核 · 王敏</div></div>
                 </div>
               </div>
               <div class="tblwrap">
-                <table class="tbl compact entry-tbl" id="entryTbl">
+                <table class="tbl compact entry-tbl vch-lines" id="entryTbl">
                   <colgroup>
-                    <col style="width:19%"><col style="width:30%"><col style="width:16%"><col style="width:14%"><col style="width:13%"><col style="width:8%">
+                    <col style="width:22%"><col style="width:28%"><col style="width:14%"><col style="width:14%"><col style="width:14%"><col style="width:8%">
                   </colgroup>
                   <thead>
                     <tr>
@@ -1238,12 +1285,12 @@ body{
                       <td><div class="aux-cell"><span class="nosel">—</span></div></td>
                       <td><input class="amt" type="text" value="" inputmode="decimal" aria-label="借方金额"></td>
                       <td><input class="amt" type="text" value="" inputmode="decimal" aria-label="贷方金额"></td>
-                      <td class="ops"><a class="link danger" data-del>删行</a></td>
+                      <td class="ops"></td>
                     </tr>
                   </tbody>
                   <tfoot>
                     <tr class="sumrow">
-                      <td class="lbl" colspan="3">合计　<span class="badge ok" id="balState">借贷平衡</span></td>
+                      <td class="lbl" colspan="3">合计　<span class="badge ok" id="balState">借贷平衡</span><span class="vch-diff">差额<b id="vchDiff">￥0.00</b></span></td>
                       <td class="money" id="sumDr">￥86,400.00</td>
                       <td class="money" id="sumCr">￥86,400.00</td>
                       <td></td>
@@ -1251,10 +1298,121 @@ body{
                   </tfoot>
                 </table>
               </div>
+              <div class="vch-foot">
+                <a class="link" data-msg="上一张凭证：记-2026-1131（已记账）">上一张</a>
+                <a class="link" data-msg="下一张凭证：尚无，保存后自动取号 记-2026-1133">下一张</a>
+                <span class="vch-cap">人民币大写<b id="vchCap">捌万陆仟肆佰元整</b></span>
+                <span class="vch-keys"><kbd>Tab</kbd>下一格<kbd>Enter</kbd>加行<kbd>Ctrl+S</kbd>暂存</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">
+                <h2>本期间最近凭证</h2><span class="hint">2026-12 · 已制 186 张</span>
+                <div class="right"><a class="link" data-msg="打开 总账与明细账（v-06）">查明细账</a></div>
+              </div>
+              <div class="tblwrap">
+                <table class="tbl compact">
+                  <colgroup>
+                    <col style="width:15%"><col style="width:12%"><col style="width:36%"><col style="width:15%"><col style="width:12%"><col style="width:10%">
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>凭证字号</th><th>日期</th><th>摘要</th>
+                      <th class="money">金额</th><th>状态</th><th class="ops">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>记-2026-1131</td><td>2026-12-09</td><td>支付川建劳务结构绘图费</td>
+                      <td class="money">￥36,000.00</td><td><span class="badge ok">已记账</span></td>
+                      <td class="op"><a class="link" data-msg="查看 记-2026-1131 凭证">查看</a></td>
+                    </tr>
+                    <tr>
+                      <td>记-2026-1130</td><td>2026-12-09</td><td>报销成都差旅费（商务发展部 赵敏）</td>
+                      <td class="money">￥4,860.00</td><td><span class="badge ok">已记账</span></td>
+                      <td class="op"><a class="link" data-msg="查看 记-2026-1130 凭证">查看</a></td>
+                    </tr>
+                    <tr>
+                      <td>记-2026-1129</td><td>2026-12-08</td><td>确认锦江地产商业综合体设计收入</td>
+                      <td class="money">￥248,000.00</td><td><span class="badge ok">已记账</span></td>
+                      <td class="op"><a class="link" data-msg="查看 记-2026-1129 凭证">查看</a></td>
+                    </tr>
+                    <tr>
+                      <td>记-2026-1128</td><td>2026-12-08</td><td>结转主营业务成本（锦江地产项目）</td>
+                      <td class="money">￥142,600.00</td><td><span class="badge ok">已记账</span></td>
+                      <td class="op"><a class="link" data-msg="查看 记-2026-1128 凭证">查看</a></td>
+                    </tr>
+                    <tr>
+                      <td>记-2026-1127</td><td>2026-12-08</td><td>计提 12 月社保（引用 薪酬管理 XC-2026-0012）</td>
+                      <td class="money">￥86,200.00</td><td><span class="badge doing">待审核</span></td>
+                      <td class="op"><a class="link" data-msg="查看 记-2026-1127 凭证">查看</a></td>
+                    </tr>
+
+                  </tbody>
+                </table>
+              </div>
+
             </div>
           </div>
 
           <aside class="colstack">
+            <div class="card">
+              <div class="card-h"><h2>选中科目</h2><span class="hint" id="skCode">1002.01</span></div>
+              <div class="card-b">
+                <div class="sk-name" id="skName">银行存款—基本户</div>
+                <div class="sk-sub" id="skSub">资产类 · 明细科目 · 期末方向 借</div>
+                <div class="fldrow"><span class="k">科目余额</span><span class="v copper" id="skBal">￥1,642,300.00</span></div>
+                <div class="fldrow"><span class="k">本凭证发生</span><span class="v" id="skHit">借 ￥86,400.00</span></div>
+                <div class="fldrow"><span class="k">辅助核算</span><span class="v" id="skAux">无</span></div>
+                <div class="split-line"></div>
+                <div class="sec-title">本期最近发生</div>
+                <div class="mini-list" id="skRecent">
+                  <div class="row"><span class="d">12-09</span><span class="t">收到世豪置业设计费</span><span class="m">+86,400.00</span></div>
+                  <div class="row"><span class="d">12-08</span><span class="t">支付川建劳务结构绘图费</span><span class="m">−36,000.00</span></div>
+                  <div class="row"><span class="d">12-05</span><span class="t">收到锦江地产设计费首款</span><span class="m">+128,000.00</span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><h2>提交前校验</h2><span class="hint">6 项</span>
+                <div class="right"><span class="badge ok" id="ckSum">6 项通过</span></div>
+              </div>
+              <div class="card-b" style="padding-top:2px;padding-bottom:2px">
+                <ul class="checklist tight">
+                  <li class="done" id="ck1">
+                    <span class="box"><svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="#fff" stroke-width="1.8"><path d="M2.5 6.2l2.4 2.4L9.5 4"/></svg></span>
+                    <span>借贷平衡</span><span class="st">差额 ￥0.00</span>
+                  </li>
+                  <li class="done" id="ck2">
+                    <span class="box"><svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="#fff" stroke-width="1.8"><path d="M2.5 6.2l2.4 2.4L9.5 4"/></svg></span>
+                    <span>金额已录入</span><span class="st">1 借 1 贷</span>
+                  </li>
+                  <li class="done" id="ck3">
+                    <span class="box"><svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="#fff" stroke-width="1.8"><path d="M2.5 6.2l2.4 2.4L9.5 4"/></svg></span>
+                    <span>科目均为明细科目</span><span class="st">2 / 2</span>
+                  </li>
+                  <li class="done" id="ck4">
+                    <span class="box"><svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="#fff" stroke-width="1.8"><path d="M2.5 6.2l2.4 2.4L9.5 4"/></svg></span>
+                    <span>摘要已填写</span><span class="st">2 / 2</span>
+                  </li>
+                  <li class="done" id="ck5">
+                    <span class="box"><svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="#fff" stroke-width="1.8"><path d="M2.5 6.2l2.4 2.4L9.5 4"/></svg></span>
+                    <span>附件已上传</span><span class="st">3 个（必传）</span>
+                  </li>
+                  <li class="done" id="ck6">
+                    <span class="box"><svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="#fff" stroke-width="1.8"><path d="M2.5 6.2l2.4 2.4L9.5 4"/></svg></span>
+                    <span>辅助核算已指定</span><span class="st">客户 · 世豪置业</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="card-f">
+                <span class="muted">校验随录入实时更新</span>
+                <span class="right"><a class="link" data-msg="按校验结果逐项定位">逐项定位</a></span>
+              </div>
+            </div>
+
             <div class="card">
               <div class="card-h"><h2>常用模板</h2><span class="hint">3 条</span></div>
               <div class="card-b" style="padding-top:6px;padding-bottom:6px">
@@ -1274,20 +1432,11 @@ body{
             </div>
 
             <div class="card">
-              <div class="card-h"><h2>科目余额提示</h2><span class="hint">2026-12-09</span></div>
-              <div class="card-b">
-                <div class="fldrow"><span class="k">1002 银行存款</span><span class="v">￥1,642,300.00</span></div>
-                <div class="fldrow"><span class="k">1122 应收账款</span><span class="v">￥1,842,000.00</span></div>
-                <div class="fldrow"><span class="k">期末方向</span><span class="v">借</span></div>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-h"><h2>附件</h2><span class="hint">3 个文件</span></div>
-              <div class="card-b">
-                <div class="upload" data-msg="选择本地文件后上传（单个不超过 10 MB）">
-                  <svg class="icon" viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 11V3.5M5 6.2L8 3.2l3 3M2.5 12.5h11"/></svg>
-                  <div style="margin-top:6px">点击或拖拽上传单据</div>
+              <div class="card-h"><h2>附件</h2><span class="hint">3 个文件 · 必传</span></div>
+              <div class="card-b" style="padding-top:10px">
+                <div class="upload" style="padding:10px" data-msg="选择本地文件后上传（单个不超过 10 MB）">
+                  <svg class="icon" viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 11V3.5M5 6.2L8 3.2l3 3M2.5 12.5h11"/></svg>
+                  <span style="margin-left:6px">点击或拖拽上传单据</span>
                 </div>
                 <div class="file">
                   <svg class="icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="#3D444A" stroke-width="1.5"><path d="M4 1.5h5l3 3v10H4z"/><path d="M9 1.5v3h3"/></svg>
@@ -1315,6 +1464,7 @@ body{
           <button class="btn primary" type="button" data-msg="记-2026-1132 已提交审核（引用 审批管理 SP-2026-0049）">提交审核</button>
         </div>
       </section>
+
       <!-- ==================== 视图 05 凭证审核与记账 ==================== -->
       <section class="view" id="v-05">
         <div class="pagehead">
@@ -4527,6 +4677,273 @@ body{
   var initHash = (location.hash || '').slice(1);
   if (VIEWS[initHash]) goView(initHash, true);
 })();
+
+  /* ---------- 凭证录入工作台：科目联动 / 差额与大写 / 校验联动（v-04） ---------- */
+  (function () {
+    var tbl = document.getElementById('entryTbl');
+    if (!tbl) return;
+    var tbody = tbl.querySelector('tbody');
+    var diffBox = tbl.querySelector('.vch-diff');
+    var diffEl = document.getElementById('vchDiff');
+    var capEl = document.getElementById('vchCap');
+    var codeEl = document.getElementById('skCode');
+    var nameEl = document.getElementById('skName');
+    var subEl = document.getElementById('skSub');
+    var balEl = document.getElementById('skBal');
+    var hitEl = document.getElementById('skHit');
+    var auxEl = document.getElementById('skAux');
+    var recentEl = document.getElementById('skRecent');
+    var ckSum = document.getElementById('ckSum');
+    var noEl = document.getElementById('vchNo');
+
+    var META = {
+      '1001': { n: '库存现金', c: '资产类 · 总账科目', b: 12400, d: '借', a: '无' },
+      '1002.01': { n: '银行存款—基本户', c: '资产类 · 明细科目', b: 1642300, d: '借', a: '无',
+        r: [['12-09', '收到世豪置业设计费', '+86,400.00'], ['12-08', '支付川建劳务结构绘图费', '−36,000.00'], ['12-05', '收到锦江地产设计费首款', '+128,000.00']] },
+      '1002.02': { n: '银行存款—一般户', c: '资产类 · 明细科目', b: 286000, d: '借', a: '无',
+        r: [['12-06', '支付月度物业费', '−18,600.00'], ['12-03', '收到成都城投设计费', '+96,000.00']] },
+      '1122': { n: '应收账款—世豪置业', c: '资产类 · 明细科目', b: 1842000, d: '借', a: '客户',
+        r: [['12-09', '收到世豪置业设计费', '−86,400.00'], ['12-04', '确认世豪置业设计收入', '+248,000.00']] },
+      '1123': { n: '预付账款', c: '资产类 · 总账科目', b: 86000, d: '借', a: '供应商' },
+      '2202': { n: '应付账款—川建劳务', c: '负债类 · 明细科目', b: 452000, d: '贷', a: '供应商',
+        r: [['12-09', '支付川建劳务结构绘图费', '−36,000.00'], ['12-02', '确认川建劳务外协结算', '+86,400.00']] },
+      '2211': { n: '应付职工薪酬', c: '负债类 · 总账科目', b: 286000, d: '贷', a: '无' },
+      '2221.01': { n: '应交税费—应交增值税', c: '负债类 · 明细科目', b: 22400, d: '贷', a: '无' },
+      '5001': { n: '生产成本—世豪置业住宅项目', c: '成本类 · 明细科目', b: 0, d: '借', a: '项目' },
+      '6001': { n: '主营业务收入—世豪置业住宅项目', c: '损益类 · 明细科目', b: 0, d: '贷', a: '项目' },
+      '6401': { n: '主营业务成本', c: '损益类 · 总账科目', b: 0, d: '借', a: '无' },
+      '6602': { n: '管理费用—财务部', c: '损益类 · 明细科目', b: 0, d: '借', a: '部门' }
+    };
+    var TYPE_NO = { '记': '记-2026-1132', '收': '收-2026-0088', '付': '付-2026-0218', '转': '转-2026-0041' };
+
+    function num(v) {
+      var s = String(v == null ? '' : v).replace(/[^\d.\-]/g, '');
+      var n = parseFloat(s);
+      return isNaN(n) ? 0 : n;
+    }
+    function money(v) {
+      var neg = v < 0, a = Math.abs(v);
+      var s = a.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return (neg ? '−￥' : '￥') + s;
+    }
+    function shortMoney(v) {
+      var neg = v < 0, a = Math.abs(v);
+      var s = a.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+      return (neg ? '−' : '+') + s;
+    }
+    function rmbUpper(n) {
+      if (!isFinite(n)) return '';
+      var neg = n < 0;
+      var cents = Math.round(Math.abs(n) * 100);
+      var D = ['零', '壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖'];
+      var U = ['', '拾', '佰', '仟'], G = ['', '万', '亿', '万亿'];
+      var yuan = Math.floor(cents / 100), jiao = Math.floor(cents / 10) % 10, fen = cents % 10;
+      function g4(g) {
+        var s = '', zero = false, started = false;
+        for (var j = 3; j >= 0; j--) {
+          var d = Math.floor(g / Math.pow(10, j)) % 10;
+          if (d === 0) { if (started) zero = true; }
+          else { if (zero) { s += '零'; zero = false; } s += D[d] + U[j]; started = true; }
+        }
+        return s;
+      }
+      var groups = [], m = yuan;
+      do { groups.push(m % 10000); m = Math.floor(m / 10000); } while (m > 0);
+      var out = '';
+      for (var i = groups.length - 1; i >= 0; i--) {
+        if (groups[i] === 0) {
+          var after = false;
+          for (var k = i - 1; k >= 0; k--) { if (groups[k] > 0) { after = true; break; } }
+          if (out !== '' && after && !/零$/.test(out)) out += '零';
+          continue;
+        }
+        if (out !== '' && groups[i] < 1000 && !/零$/.test(out)) out += '零';
+        out += g4(groups[i]) + G[i];
+      }
+      if (out === '') out = '零';
+      var suf = '';
+      if (jiao === 0 && fen === 0) { suf = '整'; }
+      else {
+        if (jiao > 0) { suf += D[jiao] + '角'; } else if (yuan > 0) { suf += '零'; }
+        if (fen > 0) { suf += D[fen] + '分'; }
+      }
+      return (neg ? '负' : '') + out + '元' + suf;
+    }
+    function toast(msg) {
+      var t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(toast._h);
+      toast._h = setTimeout(function () { t.classList.remove('show'); }, 1900);
+    }
+
+    function cells(tr) { return tr.children; }
+    function rowAmt(tr) {
+      var c = cells(tr);
+      return { dr: c[3] ? num(c[3].querySelector('input') && c[3].querySelector('input').value) : 0,
+               cr: c[4] ? num(c[4].querySelector('input') && c[4].querySelector('input').value) : 0 };
+    }
+    function isBlank(tr) { return tr.classList.contains('blankrow'); }
+
+    function setCk(id, ok, st) {
+      var li = document.getElementById(id);
+      if (!li) return;
+      li.className = ok ? 'done' : 'todo';
+      var box = li.querySelector('.box');
+      if (ok && !box.querySelector('svg')) {
+        box.innerHTML = '<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="#fff" stroke-width="1.8"><path d="M2.5 6.2l2.4 2.4L9.5 4"/></svg>';
+      } else if (!ok) {
+        box.innerHTML = '';
+      }
+      var s = li.querySelector('.st');
+      if (s && st) s.textContent = st;
+    }
+
+    function refresh() {
+      var rows = tbody.querySelectorAll('tr');
+      var dr = 0, cr = 0, nDr = 0, nCr = 0, nSub = 0, nSubOk = 0, nSum = 0, nSumOk = 0, auxOK = true, auxTxt = '无', hasAux = false;
+      for (var i = 0; i < rows.length; i++) {
+        var tr = rows[i], c = cells(tr);
+        var a = rowAmt(tr);
+        dr += a.dr; cr += a.cr;
+        if (a.dr > 0) nDr++;
+        if (a.cr > 0) nCr++;
+        var used = a.dr !== 0 || a.cr !== 0 || (c[1] && c[1].querySelector('select').value !== '');
+        if (!used) continue;
+        var sel = c[1] ? c[1].querySelector('select') : null;
+        if (sel && sel.value !== '') nSubOk++;
+        nSub++;
+        var txt = c[0] ? c[0].querySelector('input').value.trim() : '';
+        if (txt !== '') nSumOk++;
+        nSum++;
+        var auxSel = c[2] ? c[2].querySelector('select') : null;
+        if (auxSel) {
+          hasAux = true;
+          if (auxSel.value === '') auxOK = false; else auxTxt = auxSel.options[auxSel.selectedIndex].text;
+        }
+      }
+      var diff = dr - cr;
+      var balanced = Math.round(dr * 100) === Math.round(cr * 100) && dr !== 0;
+      if (diffEl) {
+        diffEl.textContent = money(diff);
+        diffBox.className = 'vch-diff' + (balanced ? '' : ' bad');
+      }
+      if (capEl) capEl.textContent = rmbUpper(dr);
+      setCk('ck1', balanced, '差额 ' + money(diff));
+      setCk('ck2', dr > 0 && cr > 0, '借 ' + nDr + ' 行 / 贷 ' + nCr + ' 行');
+      setCk('ck3', nSub > 0 && nSubOk === nSub, nSubOk + ' / ' + nSub);
+      setCk('ck4', nSum > 0 && nSumOk === nSum, nSumOk + ' / ' + nSum);
+      setCk('ck6', hasAux ? auxOK : true, hasAux ? (auxOK ? auxTxt : '待指定') : '无辅助核算');
+      var done = 0;
+      for (var q = 1; q <= 6; q++) {
+        var li = document.getElementById('ck' + q);
+        if (li && li.classList.contains('done')) done++;
+      }
+      if (ckSum) {
+        ckSum.className = 'badge ' + (done === 6 ? 'ok' : 'doing');
+        ckSum.textContent = done === 6 ? '6 项通过' : done + ' / 6 通过';
+      }
+    }
+
+    function showSubject(tr) {
+      var c = cells(tr), sel = c[1] ? c[1].querySelector('select') : null;
+      if (!sel) return;
+      var code = sel.value, m = META[code];
+      var a = rowAmt(tr);
+      if (codeEl) codeEl.textContent = code || '—';
+      if (!m) {
+        if (nameEl) nameEl.textContent = '未选择科目';
+        if (subEl) subEl.textContent = '选择科目后显示余额与方向';
+        if (balEl) balEl.textContent = '—';
+        if (hitEl) hitEl.textContent = '—';
+        if (auxEl) auxEl.textContent = '—';
+        if (recentEl) recentEl.innerHTML = '<div class="row"><span class="t">选择科目后显示本期发生</span></div>';
+        return;
+      }
+      if (nameEl) nameEl.textContent = m.n;
+      if (subEl) subEl.textContent = m.c + ' · 期末方向 ' + m.d;
+      if (balEl) balEl.textContent = money(m.b);
+      if (auxEl) auxEl.textContent = m.a;
+      if (hitEl) {
+        if (a.dr > 0) hitEl.textContent = '借 ' + money(a.dr);
+        else if (a.cr > 0) hitEl.textContent = '贷 ' + money(a.cr);
+        else hitEl.textContent = '未录入';
+      }
+      if (recentEl) {
+        var rows = m.r || [];
+        if (!rows.length) { recentEl.innerHTML = '<div class="row"><span class="t">本期无发生</span></div>'; return; }
+        var h = '';
+        for (var i = 0; i < rows.length; i++) {
+          h += '<div class="row"><span class="d">' + rows[i][0] + '</span><span class="t">' + rows[i][1] + '</span><span class="m">' + rows[i][2] + '</span></div>';
+        }
+        recentEl.innerHTML = h;
+      }
+    }
+
+    function markRow(tr) {
+      var all = tbody.querySelectorAll('tr.on');
+      for (var i = 0; i < all.length; i++) all[i].classList.remove('on');
+      if (tr) tr.classList.add('on');
+      if (tr) showSubject(tr);
+    }
+
+    tbody.addEventListener('click', function (e) {
+      var tr = e.target.closest('tr');
+      if (!tr) return;
+      if (e.target.closest('[data-del]')) return;
+      markRow(tr);
+    });
+    tbody.addEventListener('focusin', function (e) {
+      var tr = e.target.closest('tr');
+      if (tr) markRow(tr);
+    });
+    tbl.addEventListener('input', function (e) {
+      var tr = e.target.closest('tr');
+      if (tr && tr.classList.contains('on')) showSubject(tr);
+      refresh();
+    });
+    tbl.addEventListener('change', function (e) {
+      var tr = e.target.closest('tr');
+      if (tr) { markRow(tr); }
+      refresh();
+    });
+    tbody.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      if (!e.target.matches('input,select')) return;
+      var tr = e.target.closest('tr');
+      var rows = tbody.querySelectorAll('tr');
+      if (tr === rows[rows.length - 1]) {
+        e.preventDefault();
+        var btn = document.getElementById('addRowBtn');
+        if (btn) btn.click();
+      }
+    });
+    document.addEventListener('keydown', function (e) {
+      if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 's' && document.getElementById('v-04').classList.contains('active')) {
+        e.preventDefault();
+        toast('凭证已暂存（记-2026-1132），快捷键 Ctrl+S');
+      }
+    });
+
+    var types = document.getElementById('vchTypes');
+    if (types) {
+      types.addEventListener('click', function (e) {
+        var btn = e.target.closest('.chip');
+        if (!btn) return;
+        var chips = types.querySelectorAll('.chip');
+        for (var i = 0; i < chips.length; i++) chips[i].classList.remove('on');
+        btn.classList.add('on');
+        var t = btn.getAttribute('data-vt');
+        if (noEl) noEl.textContent = TYPE_NO[t] || TYPE_NO['记'];
+        toast('凭证类型切换为' + btn.textContent + '，字号按类型连续（' + (TYPE_NO[t] || '') + '）');
+      });
+    }
+
+    var first = tbody.querySelector('tr');
+    if (first) markRow(first);
+    refresh();
+  })();
 </script>
 </body>
 </html>
