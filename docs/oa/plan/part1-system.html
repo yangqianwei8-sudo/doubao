@@ -1,0 +1,1629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>维海 · 智能化信息平台 — 计划管理 / 计划体系与编制</title>
+<!--
+  ==========================================================================
+  计划管理 · 第 1 批（计划体系与编制）共 6 屏：v-01 ~ v-06
+  外壳、CSS 变量、组件类名一次建全，第 2 ~ 5 批原样沿用。
+  --------------------------------------------------------------------------
+  代码中的必要假设（评审口径）：
+  1) 指标权重：按年度经营计划编制口径给定，10 项指标权重合计 100.0%；
+     权重 0% 的指标（应收账款周转天数）仅作观测，不参与考核加权。
+  2) 分解比例：按产能 / 按历史占比 / 按人数 三套口径的分解值为示例基数；
+     占比 = 承接分解值 ÷ 上级指标目标值，保留一位小数。
+  3) 完成率算法：计划完成率 = 已完成任务数 ÷ 计划任务数 × 100%，保留一位小数；
+     年度指标完成率 = 引用模块实际值 ÷ 年度目标 × 100%，保留一位小数。
+  4) 指标实际值全部引用来源模块（合同 / 产值 / 回款 / 结算 / 客户 / 生产管理），
+     本模块只做目标值、分解值、完成率的计算与展示，不落实际值、不手工录入。
+  5) 审批引用审批管理（SP-2026-0049），归档引用档案管理，人员岗位引用人事管理。
+  ==========================================================================
+-->
+<style>
+:root{
+  --bg-outer:#EDE9E0;
+  --bg-page:#F5F2EC;
+  --bg-card:#FFFFFF;
+  --bg-soft:#FAF8F4;
+  --c-text:#22272B;
+  --c-text2:#3D444A;
+  --c-mute:#8A8A82;
+  --c-off:#9CA3AF;
+  --c-copper:#B08A5A;
+  --c-copper-d:#8B6A3F;
+  --c-line:#E3DDD1;
+  --c-line-soft:#EDE9E0;
+  --c-ok:#5B7C63;
+  --c-bad:#A34A3A;
+  --sh:0 1px 2px rgba(34,39,43,.06);
+  --r:6px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:13px;line-height:1.5;color:var(--c-text);background:var(--bg-outer);
+  -webkit-font-smoothing:antialiased;
+}
+s,i,em{font-style:normal;text-decoration:none}
+h1,h2,h3,p{margin:0}
+table{border-collapse:collapse}
+button{font-family:inherit}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#D8D1C4;border-radius:5px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:#C6BDAE;background-clip:padding-box}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- 应用外壳 ---------- */
+.app{display:flex;height:100vh;min-width:1280px;overflow:hidden;background:var(--bg-outer)}
+.side{width:240px;flex:0 0 240px;height:100%;background:var(--bg-page);border-right:1px solid var(--c-line);display:flex;flex-direction:column}
+.brand{height:56px;flex:0 0 56px;display:flex;align-items:center;gap:9px;padding:0 16px;border-bottom:1px solid var(--c-line)}
+.brand .logo{width:24px;height:24px;border:1.5px solid var(--c-copper);border-radius:4px;color:var(--c-copper-d);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;letter-spacing:.5px}
+.brand .bname{font-size:14px;font-weight:600;letter-spacing:.2px;color:var(--c-text)}
+.nav{flex:1;overflow-y:auto;padding:8px 0 12px}
+.nav-group{margin-bottom:2px}
+.nav-glabel{display:flex;align-items:center;gap:6px;height:34px;padding:0 16px;font-size:12px;color:var(--c-mute);letter-spacing:.4px}
+.nav-group[data-group="plan"] .nav-glabel{color:var(--c-text2);font-weight:600}
+.nav-item{display:flex;align-items:center;gap:8px;height:38px;padding:0 16px 0 24px;font-size:13px;color:var(--c-text2);cursor:pointer;border-left:2px solid transparent;user-select:none}
+.nav-item svg{flex:0 0 16px;opacity:.85}
+.nav-item:hover{background:var(--bg-outer)}
+.nav-item.on{background:var(--bg-card);border-left-color:var(--c-copper);color:var(--c-text);font-weight:600}
+.nav-item.on svg{opacity:1}
+.side-foot{padding:10px 16px;border-top:1px solid var(--c-line);font-size:12px;color:var(--c-mute);display:flex;justify-content:space-between}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--bg-page)}
+.topbar{height:56px;flex:0 0 56px;background:#fff;border-bottom:1px solid var(--c-line);display:flex;align-items:center;gap:16px;padding:0 20px}
+.crumb{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--c-mute);min-width:0;white-space:nowrap}
+.crumb i{color:#C9C2B4}
+.crumb b{font-weight:600;color:var(--c-text)}
+.top-r{margin-left:auto;display:flex;align-items:center;gap:14px}
+.tb-period{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--c-mute)}
+.tb-period select{height:30px;border:1px solid var(--c-line);border-radius:4px;background:var(--bg-soft);color:var(--c-text);font-size:12px;font-family:inherit;padding:0 8px;outline:none}
+.tb-approve{display:flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid var(--c-line);border-radius:4px;background:var(--bg-soft);font-size:12px;color:var(--c-text2);cursor:pointer}
+.tb-approve b{color:var(--c-copper-d)}
+.tb-bell{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:1px solid var(--c-line);border-radius:4px;background:#fff;cursor:pointer}
+.tb-user{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--c-text);padding-left:14px;border-left:1px solid var(--c-line)}
+.tb-user i{font-size:12px;color:var(--c-mute);margin-left:5px}
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:20px}
+
+/* ---------- 视图 ---------- */
+.view{display:none}
+.view.on{display:block}
+.phead{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
+.phead h1{font-size:16px;font-weight:600;color:var(--c-text)}
+.phead .sub{font-size:12px;color:var(--c-mute)}
+
+/* ---------- 布局工具 ---------- */
+.frow{display:flex;gap:14px;align-items:stretch}
+.fcol{display:flex;flex-direction:column;gap:14px}
+.grow{flex:1;min-width:0}
+.mt{margin-top:14px}
+
+/* ---------- 卡片 ---------- */
+.card{background:var(--bg-card);border:1px solid var(--c-line);border-radius:var(--r);box-shadow:var(--sh)}
+.card-h{height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;border-bottom:1px solid var(--c-line-soft);font-size:14px;font-weight:600;color:var(--c-text)}
+.card-h .sub{font-size:12px;font-weight:400;color:var(--c-mute);margin-left:auto}
+.card-b{padding:14px}
+.card-b.tight{padding:0}
+
+/* ---------- KPI ---------- */
+.kgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.kpi{background:var(--bg-card);border:1px solid var(--c-line);border-radius:var(--r);box-shadow:var(--sh);padding:13px 14px;min-width:0}
+.kpi .label{font-size:12px;color:var(--c-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .value{font-size:22px;font-weight:600;color:var(--c-text);margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:.2px;white-space:nowrap}
+.kpi .value i{font-size:13px;font-weight:500;color:var(--c-mute);margin-left:2px}
+.kpi .sub{font-size:12px;color:var(--c-mute);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .sub b{color:var(--c-bad);font-weight:600}
+.kpi .sub b.c{color:var(--c-copper-d);font-weight:600}
+
+/* ---------- 表格 ---------- */
+.tblwrap{width:100%;overflow-x:auto}
+.tbl{width:100%;font-size:13px;color:var(--c-text)}
+.tbl.fixed{table-layout:fixed}
+.tbl td.wrap{white-space:normal;line-height:1.35}
+.tbl thead th{background:var(--bg-soft);height:40px;padding:0 12px;text-align:left;font-size:13px;font-weight:500;color:var(--c-text2);border-bottom:1px solid var(--c-line);white-space:nowrap}
+.tbl tbody td{height:42px;padding:0 12px;border-bottom:1px solid var(--c-line-soft);white-space:nowrap;color:var(--c-text)}
+.tbl tbody tr:hover{background:var(--bg-soft)}
+.tbl tbody tr:last-child td{border-bottom:none}
+.tbl tr.muted td{color:var(--c-off)}
+#indTable th:nth-child(2),#indTable td:nth-child(2){white-space:normal;line-height:1.35}.tbl tr.due td{color:var(--c-copper-d)}
+.tbl tr.due td:first-child{box-shadow:inset 2px 0 0 var(--c-copper)}
+.tbl tr.late td:first-child{box-shadow:inset 2px 0 0 var(--c-bad)}
+.tbl tr.late .dt{color:var(--c-bad);font-weight:600}
+.tbl tr.sel td{background:rgba(176,138,90,.06)}
+.tbl tr.hl td{background:rgba(176,138,90,.05)}
+.tbl tr.hl td:first-child{box-shadow:inset 2px 0 0 var(--c-copper)}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl th.num{text-align:right}
+.tbl thead th.num,.tbl thead th.money{text-align:right}
+.tbl .code{font-variant-numeric:tabular-nums;color:var(--c-text2);letter-spacing:.2px}
+.sumrow td{background:var(--bg-soft);height:44px;font-weight:600;border-top:1px solid var(--c-line);border-bottom:none;color:var(--c-text)}
+.sumrow .red{color:var(--c-bad)}
+.sumrow .ok{color:var(--c-ok)}
+.money{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th.money{text-align:right}
+
+/* ---------- 状态与标签 ---------- */
+.badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:4px;font-size:12px;font-weight:400;background:#F1EEE7;color:var(--c-text2);white-space:nowrap}
+.badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 5px}
+.badge.ok{color:var(--c-ok);background:rgba(91,124,99,.10)}
+.badge.run{color:var(--c-copper-d);background:rgba(176,138,90,.13)}
+.badge.wait{color:var(--c-text2);background:#F1EEE7}
+.badge.bad{color:var(--c-bad);background:rgba(163,74,58,.10)}
+.badge.off{color:var(--c-off);background:#F4F3F0}
+.tag{display:inline-flex;align-items:center;height:22px;padding:0 7px;border:1px solid var(--c-line);border-radius:4px;font-size:12px;color:var(--c-text2);background:#fff;white-space:nowrap}
+.tag.copper{border-color:rgba(176,138,90,.55);color:var(--c-copper-d);background:rgba(176,138,90,.06)}
+.tag.mute{color:var(--c-mute)}
+.pri{display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:4px;font-size:12px;border:1px solid var(--c-line);background:var(--bg-soft);color:var(--c-text2)}
+.pri.h{color:var(--c-bad);border-color:#DCBDB5;background:rgba(163,74,58,.06)}
+.pri.m{color:var(--c-copper-d);border-color:rgba(176,138,90,.55);background:rgba(176,138,90,.06)}
+.pri.l{color:var(--c-text2);border-color:var(--c-line);background:var(--bg-soft)}
+.light{display:inline-block;width:10px;height:10px;border-radius:50%;flex:0 0 10px}
+.light.r{background:var(--c-bad)}
+.light.y{background:var(--c-copper)}
+.light.g{background:var(--c-ok)}
+.lock{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--c-mute)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border:1px solid var(--c-line);border-radius:4px;background:var(--bg-soft);font-size:12px;color:var(--c-text2);white-space:nowrap}
+.chip b{font-weight:500;color:var(--c-text)}
+.avatar{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--bg-outer);border:1px solid var(--c-line);color:var(--c-copper-d);font-size:12px;font-weight:600;flex:0 0 28px}
+
+/* ---------- 进度条 ---------- */
+.bar{height:6px;border-radius:3px;background:var(--c-line-soft);overflow:hidden;min-width:56px;flex:1}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--c-copper)}
+.bar.bad i{background:var(--c-bad)}
+.bar.ok i{background:var(--c-ok)}
+.bar.mute i{background:var(--c-off)}
+.barcell{display:flex;align-items:center;gap:8px;min-width:120px}
+.barcell em{font-size:12px;color:var(--c-text2);font-variant-numeric:tabular-nums;width:42px;text-align:right;flex:0 0 42px}
+
+/* ---------- 页签 ---------- */
+.tabgroup{display:block}
+.tabs{display:flex;gap:24px;border-bottom:1px solid var(--c-line);margin-bottom:14px}
+.tab{position:relative;height:38px;display:flex;align-items:center;font-size:13px;color:var(--c-text2);cursor:pointer;user-select:none}
+.tab:hover{color:var(--c-text)}
+.tab.on{color:var(--c-text);font-weight:600}
+.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--c-copper)}
+.tabpane{display:none}
+.tabpane.on{display:block}
+
+/* ---------- 表单字段 ---------- */
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fld>label{font-size:12px;color:var(--c-mute);white-space:nowrap}
+.fld .ctl,.fld input,.fld select,.fld textarea{height:34px;border:1px solid var(--c-line);border-radius:4px;background:#fff;padding:0 10px;font-size:13px;color:var(--c-text);font-family:inherit;outline:none;width:100%}
+.fld textarea{height:auto;padding:8px 10px;resize:vertical;line-height:1.6}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--c-copper);box-shadow:0 0 0 2px rgba(176,138,90,.14)}
+.fld .ro{height:34px;display:flex;align-items:center;padding:0 10px;background:var(--bg-soft);border:1px solid var(--c-line);border-radius:4px;font-size:13px;color:var(--c-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fgrid{display:grid;gap:12px}
+.fgrid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fgrid.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fgrid.c5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.fgrid.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.radios{display:flex;flex-wrap:wrap;gap:8px}
+.radios label{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid var(--c-line);border-radius:4px;background:#fff;font-size:12px;color:var(--c-text2);cursor:pointer}
+.radios input{width:13px;height:13px;accent-color:#B08A5A;margin:0}
+.radios label.on{border-color:var(--c-copper);background:rgba(176,138,90,.06);color:var(--c-copper-d)}
+
+/* ---------- 按钮 ---------- */
+.btn{height:34px;padding:0 16px;border-radius:4px;border:1px solid var(--c-copper);background:var(--c-copper);color:#fff;font-size:13px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--c-copper-d);border-color:var(--c-copper-d)}
+.btn.ghost{background:#fff;color:var(--c-text2);border-color:var(--c-line)}
+.btn.ghost:hover{border-color:var(--c-copper);color:var(--c-copper-d);background:#fff}
+.btn.danger{background:#fff;color:var(--c-bad);border-color:#DCBDB5}
+.btn.danger:hover{background:rgba(163,74,58,.06);border-color:var(--c-bad)}
+.btn[disabled]{background:#EDE9E0;border-color:var(--c-line);color:var(--c-off);cursor:not-allowed}
+.btn[disabled]:hover{background:#EDE9E0;border-color:var(--c-line)}
+.btn.sm{height:26px;padding:0 10px;font-size:12px}
+.link{color:var(--c-copper-d);cursor:pointer;font-size:13px;white-space:nowrap}
+.link:hover{text-decoration:underline}
+.link.mute{color:var(--c-off);cursor:not-allowed;text-decoration:none}
+.ops{display:flex;align-items:center;gap:10px}
+
+/* ---------- 字段行（键值） ---------- */
+.kv{display:flex;gap:10px;padding:7px 0;border-bottom:1px dashed var(--c-line-soft);font-size:13px}
+.kv:last-child{border-bottom:none}
+.kv label{width:84px;flex:0 0 84px;color:var(--c-mute);font-size:12px;line-height:1.6}
+.kv div{flex:1;min-width:0;color:var(--c-text);word-break:break-all}
+.kv div.money{text-align:left}
+
+/* ---------- 提示位 ---------- */
+.note{display:flex;align-items:flex-start;gap:8px;margin-top:14px;padding:9px 12px;background:var(--bg-soft);border:1px solid var(--c-line);border-left:3px solid var(--c-copper);border-radius:4px;font-size:12px;color:var(--c-text2)}
+.note svg{flex:0 0 14px;margin-top:2px}
+.note.red{border-left-color:var(--c-bad);border-color:#E7CFC9;background:rgba(163,74,58,.05);color:var(--c-bad)}
+.note b{font-weight:600}
+
+/* ---------- 环形进度 ---------- */
+.donut{width:96px;height:96px;border-radius:50%;position:relative;flex:0 0 96px;
+  background:conic-gradient(var(--c-copper) calc(var(--p) * 1%), var(--c-line) 0)}
+.donut::after{content:"";position:absolute;inset:9px;border-radius:50%;background:#fff}
+.donut span{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;height:100%;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--c-text)}
+.donuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.dk{display:flex;align-items:center;gap:14px;padding:12px;border:1px solid var(--c-line-soft);border-radius:var(--r);background:var(--bg-soft);min-width:0}
+.dk-t{font-size:13px;font-weight:600;color:var(--c-text)}
+.dk-v{font-size:15px;font-weight:600;color:var(--c-text);font-variant-numeric:tabular-nums;margin-top:4px;white-space:nowrap}
+.dk-s{font-size:12px;color:var(--c-mute);margin-top:3px;white-space:nowrap}
+
+/* ---------- 柱状（纯 CSS） ---------- */
+.bars{display:flex;align-items:flex-end;gap:12px;height:112px;padding:0 2px}
+.bcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;min-width:0}
+.bcol .bv{font-size:11px;color:var(--c-mute);font-variant-numeric:tabular-nums}
+.bcol .bi{width:100%;max-width:26px;background:rgba(176,138,90,.45);border-radius:2px 2px 0 0}
+.bcol.cur .bi{background:var(--c-copper-d)}
+.blabels{display:flex;gap:12px;margin-top:6px;padding:0 2px}
+.blabels span{flex:1;text-align:center;font-size:11px;color:var(--c-mute)}
+
+/* ---------- 层级树 ---------- */
+.tree{font-size:13px;color:var(--c-text2);user-select:none}
+.tree ul{list-style:none;margin:0;padding:0}
+.tree ul ul{padding-left:14px}
+.tnode{display:flex;align-items:center;gap:6px;height:30px;padding:0 8px 0 2px;border-radius:4px;cursor:pointer;white-space:nowrap}
+.tnode:hover{background:var(--bg-soft)}
+.tnode.on{background:rgba(176,138,90,.10);color:var(--c-text);font-weight:600}
+.tnode .tri{width:14px;height:14px;flex:0 0 14px;display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.tnode .tx{overflow:hidden;text-overflow:ellipsis}
+.tnode .st{font-size:11px;color:var(--c-mute);margin-left:auto;padding-left:8px;font-weight:400}
+li.closed>ul{display:none}
+li.closed>.tnode .tri{transform:rotate(-90deg)}
+li.leaf>.tnode .tri{visibility:hidden}
+.tree .dot{width:5px;height:5px;border-radius:50%;flex:0 0 5px;background:var(--c-mute)}
+.tree .dot.ok{background:var(--c-ok)}
+.tree .dot.run{background:var(--c-copper)}
+.tree .dot.off{background:var(--c-off)}
+
+/* ---------- 甘特（后批复用） ---------- */
+.gantt{display:flex;border:1px solid var(--c-line);border-radius:4px;overflow:hidden;background:#fff}
+.gantt .gleft{width:220px;flex:0 0 220px;border-right:1px solid var(--c-line)}
+.gantt .gright{flex:1;overflow-x:auto}
+.grow-i{height:36px;display:flex;align-items:center;padding:0 12px;border-bottom:1px solid var(--c-line-soft);font-size:12px;color:var(--c-text2);white-space:nowrap}
+.gcell{height:36px;border-bottom:1px solid var(--c-line-soft);border-right:1px solid var(--c-line-soft);position:relative}
+.gbar{height:10px;border-radius:3px;background:rgba(176,138,90,.6);position:relative;overflow:hidden}
+.gbar i{position:absolute;left:0;top:0;bottom:0;background:var(--c-copper-d);border-radius:3px}
+.gbar b{position:absolute;right:0;top:0;bottom:0;background:var(--c-bad);border-radius:3px}
+.mile{width:8px;height:8px;background:var(--c-copper);transform:rotate(45deg);display:inline-block}
+
+/* ---------- 周网格（后批复用） ---------- */
+.gridweek{width:100%;font-size:12px;color:var(--c-text2)}
+.gridweek th,.gridweek td{border:1px solid var(--c-line-soft);height:34px;text-align:center}
+.gridweek th{background:var(--bg-soft);font-weight:500}
+
+/* ---------- 勾选清单 / 时间轴 ---------- */
+.checklist{list-style:none;margin:0;padding:0;font-size:13px}
+.checklist li{display:flex;align-items:center;gap:8px;height:32px;border-bottom:1px dashed var(--c-line-soft);color:var(--c-text2)}
+.checklist li:last-child{border-bottom:none}
+.checklist .box{width:14px;height:14px;flex:0 0 14px;border:1px solid #C9C2B4;border-radius:3px;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff}
+.checklist li.done .box{background:var(--c-ok);border-color:var(--c-ok)}
+.tl{list-style:none;margin:0;padding:0 0 0 2px}
+.tl li{position:relative;padding:0 0 14px 16px;border-left:1px solid var(--c-line);font-size:13px;color:var(--c-text2)}
+.tl li:last-child{border-left-color:transparent;padding-bottom:0}
+.tl li::before{content:"";position:absolute;left:-4px;top:4px;width:7px;height:7px;border-radius:50%;background:var(--c-copper);box-shadow:0 0 0 2px #fff}
+.tl li b{display:block;color:var(--c-text);font-weight:600;font-size:13px}
+.tl li span{font-size:12px;color:var(--c-mute)}
+
+/* ---------- 图例 ---------- */
+.legend{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--c-mute);flex-wrap:wrap}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px}
+.legend i.c{background:var(--c-copper)}
+.legend i.d{background:var(--c-copper-d)}
+.legend i.b{background:var(--c-bad)}
+
+/* ---------- 预警条目 ---------- */
+.warn-item{display:flex;gap:9px;padding:10px 0;border-bottom:1px dashed var(--c-line-soft)}
+.warn-item:last-child{border-bottom:none;padding-bottom:0}
+.warn-item .light{margin-top:5px}
+.warn-item .wt{font-size:13px;color:var(--c-text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.warn-item .wd{font-size:12px;color:var(--c-mute);margin-top:2px}
+
+/* ---------- 迷你进度行 ---------- */
+.mrow{display:flex;align-items:center;gap:10px;height:34px}
+.mrow .ml{width:76px;flex:0 0 76px;font-size:12px;color:var(--c-text2)}
+.mrow .mv{width:52px;flex:0 0 52px;font-size:12px;color:var(--c-text);text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- 输入单元格 ---------- */
+.inp{width:100%;height:30px;border:1px solid transparent;border-radius:4px;background:transparent;padding:0 6px;font-family:inherit;font-size:13px;color:var(--c-text);text-align:right;font-variant-numeric:tabular-nums;outline:none;min-width:36px}
+.inp:hover{border-color:var(--c-line);background:#fff}
+.inp:focus{border-color:var(--c-copper);background:#fff;box-shadow:0 0 0 2px rgba(176,138,90,.14)}
+.inp[readonly]{color:var(--c-mute);background:transparent}
+tr.qbad .inp{color:var(--c-bad)}
+
+/* ---------- 空位与分隔 ---------- */
+.sep{height:1px;background:var(--c-line-soft);margin:12px 0}
+/* ---------- 提示条（右下） ---------- */
+.toast{position:fixed;right:24px;bottom:24px;z-index:99;background:var(--c-text);color:var(--bg-page);font-size:12px;padding:10px 14px;border-radius:4px;opacity:0;transform:translateY(8px);transition:.18s;pointer-events:none;max-width:320px}
+.toast.on{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ 左导航 ============ -->
+  <aside class="side">
+    <div class="brand">
+      <span class="logo">维</span>
+      <span class="bname">维海 · 智能化信息平台</span>
+    </div>
+    <nav class="nav" id="sideNav">
+      <div class="nav-group" data-group="plan">
+        <div class="nav-glabel">计划体系与编制</div>
+        <div class="nav-item on" data-view="v-01" data-name="计划工作台">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span>计划工作台</span>
+        </div>
+        <div class="nav-item" data-view="v-02" data-name="计划体系">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.5"><rect x="9" y="3" width="6" height="4" rx="1"/><rect x="3" y="16" width="6" height="4" rx="1"/><rect x="15" y="16" width="6" height="4" rx="1"/><path d="M12 7v4M6 16v-3h12v3"/></svg>
+          <span>计划体系</span>
+        </div>
+        <div class="nav-item" data-view="v-03" data-name="年度经营计划编制">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.5"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>
+          <span>年度经营计划编制</span>
+        </div>
+        <div class="nav-item" data-view="v-04" data-name="计划分解">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.5"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 7v10M18 14V12c0-2-3-2-6-2H9"/></svg>
+          <span>计划分解</span>
+        </div>
+        <div class="nav-item" data-view="v-05" data-name="计划审批与下达">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M8 12.4l2.6 2.6L16 9.6"/></svg>
+          <span>计划审批与下达</span>
+        </div>
+        <div class="nav-item" data-view="v-06" data-name="计划模板与指标库">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.5"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
+          <span>计划模板与指标库</span>
+        </div>
+      </div>
+    </nav>
+    <div class="side-foot"><span>计划管理 v1.2</span><span>2026-12-10</span></div>
+  </aside>
+
+  <!-- ============ 主区 ============ -->
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">
+        <span>计划管理</span><i>/</i><span>计划体系与编制</span><i>/</i><b id="crumbLast">计划工作台</b>
+      </div>
+      <div class="top-r">
+        <div class="tb-period"><span>期间</span>
+          <select id="periodSel">
+            <option>2026 年度</option>
+            <option>2026-12</option>
+            <option>2027 年度</option>
+          </select>
+        </div>
+        <div class="tb-approve">待我审批 <b>3</b></div>
+        <div class="tb-bell" title="通知">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.5"><path d="M18 15v-5a6 6 0 1 0-12 0v5l-2 3h16z"/><path d="M10 21h4"/></svg>
+        </div>
+        <div class="tb-user"><span class="avatar">杨</span><span>杨乾维<i>总经理</i></span></div>
+      </div>
+    </header>
+
+    <main class="content">
+
+      <!-- ================= 视图 01 计划工作台 ================= -->
+      <section class="view on" id="v-01">
+        <div class="phead"><h1>计划工作台</h1><span class="sub">2026 年度 · 数据截至 2026-12-10</span></div>
+
+        <div class="kgrid">
+          <div class="kpi">
+            <div class="label">年度计划完成率</div>
+            <div class="value">71.4<i>%</i></div>
+            <div class="sub">合同额 · 目标 ￥1,800.00 万</div>
+          </div>
+          <div class="kpi">
+            <div class="label">本月计划</div>
+            <div class="value">38<i>项</i></div>
+            <div class="sub">2026-12 · 已下达</div>
+          </div>
+          <div class="kpi">
+            <div class="label">本周待办</div>
+            <div class="value">12<i>项</i></div>
+            <div class="sub">含今日到期 <b class="c">3 项</b></div>
+          </div>
+          <div class="kpi">
+            <div class="label">延期任务</div>
+            <div class="value">4<i>项</i></div>
+            <div class="sub">最长延期 <b>3 天</b></div>
+          </div>
+          <div class="kpi">
+            <div class="label">待我审批</div>
+            <div class="value">3<i>项</i></div>
+            <div class="sub">计划审批 · 引用 审批管理</div>
+          </div>
+          <div class="kpi">
+            <div class="label">计划责任人</div>
+            <div class="value">7<i>人</i></div>
+            <div class="sub">覆盖 7 个部门</div>
+          </div>
+        </div>
+
+        <div class="frow mt">
+          <div class="fcol grow">
+            <div class="card">
+              <div class="card-h">年度三大指标<span class="sub">实际值引用 合同管理 / 产值管理 / 回款管理</span></div>
+              <div class="card-b">
+                <div class="donuts">
+                  <div class="dk">
+                    <div class="donut" style="--p:71.4"><span>71.4%</span></div>
+                    <div>
+                      <div class="dk-t">合同额</div>
+                      <div class="dk-v">￥12,860,000.00</div>
+                      <div class="dk-s">目标 ￥18,000,000.00</div>
+                    </div>
+                  </div>
+                  <div class="dk">
+                    <div class="donut" style="--p:70.5"><span>70.5%</span></div>
+                    <div>
+                      <div class="dk-t">产值</div>
+                      <div class="dk-v">￥11,420,000.00</div>
+                      <div class="dk-s">目标 ￥16,200,000.00</div>
+                    </div>
+                  </div>
+                  <div class="dk">
+                    <div class="donut" style="--p:68.5"><span>68.5%</span></div>
+                    <div>
+                      <div class="dk-t">回款</div>
+                      <div class="dk-v">￥10,280,000.00</div>
+                      <div class="dk-s">目标 ￥15,000,000.00</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="flex:1">
+              <div class="card-h">我的任务<span class="sub">计划 JH-2026-0012 / JH-2026-0002</span></div>
+              <div class="card-b tight">
+                <div class="tblwrap">
+                  <table class="tbl">
+                    <thead>
+                      <tr>
+                        <th style="width:130px">任务编号</th>
+                        <th>任务名称</th>
+                        <th style="width:150px">所属计划</th>
+                        <th style="width:104px">截止日期</th>
+                        <th class="num" style="width:130px">进度</th>
+                        <th style="width:92px">状态</th>
+                        <th style="width:70px">操作</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr class="late">
+                        <td class="code">T-2026-0236</td>
+                        <td>世豪广场审图任务</td>
+                        <td>12 月经营计划</td>
+                        <td class="dt">2026-12-07</td>
+                        <td><div class="barcell"><div class="bar bad"><i style="width:45%"></i></div><em>45.0%</em></div></td>
+                        <td><span class="badge bad">延期</span></td>
+                        <td><span class="link">查看</span></td>
+                      </tr>
+                      <tr class="due">
+                        <td class="code">T-2026-0253</td>
+                        <td>部门计划分解确认</td>
+                        <td>12 月经营计划</td>
+                        <td class="dt">2026-12-10</td>
+                        <td><div class="barcell"><div class="bar mute"><i style="width:0%"></i></div><em>0.0%</em></div></td>
+                        <td><span class="badge wait">待开始</span></td>
+                        <td><span class="link">查看</span></td>
+                      </tr>
+                      <tr>
+                        <td class="code">T-2026-0241</td>
+                        <td>12 月合同额目标对平</td>
+                        <td>12 月经营计划</td>
+                        <td>2026-12-12</td>
+                        <td><div class="barcell"><div class="bar"><i style="width:80%"></i></div><em>80.0%</em></div></td>
+                        <td><span class="badge run">进行中</span></td>
+                        <td><span class="link">查看</span></td>
+                      </tr>
+                      <tr>
+                        <td class="code">T-2026-0245</td>
+                        <td>Q4 产值指标复核</td>
+                        <td>Q4 季度计划</td>
+                        <td>2026-12-15</td>
+                        <td><div class="barcell"><div class="bar"><i style="width:60%"></i></div><em>60.0%</em></div></td>
+                        <td><span class="badge run">进行中</span></td>
+                        <td><span class="link">查看</span></td>
+                      </tr>
+                      <tr>
+                        <td class="code">T-2026-0250</td>
+                        <td>2027 年度计划编制启动</td>
+                        <td>2026 年度经营计划</td>
+                        <td>2026-12-18</td>
+                        <td><div class="barcell"><div class="bar"><i style="width:20%"></i></div><em>20.0%</em></div></td>
+                        <td><span class="badge run">进行中</span></td>
+                        <td><span class="link">查看</span></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fcol" style="width:320px;flex:0 0 320px">
+            <div class="card">
+              <div class="card-h">红灯预警<span class="sub">3 条</span></div>
+              <div class="card-b">
+                <div class="warn-item">
+                  <span class="light r"></span>
+                  <div>
+                    <div class="wt">JH-2026-0012 12 月经营计划</div>
+                    <div class="wd">产值指标滞后 · 完成 70.5% / 目标 100.0%</div>
+                  </div>
+                </div>
+                <div class="warn-item">
+                  <span class="light r"></span>
+                  <div>
+                    <div class="wt">T-2026-0236 世豪广场审图任务</div>
+                    <div class="wd">延期 3 天 · 责任人 李强</div>
+                  </div>
+                </div>
+                <div class="warn-item">
+                  <span class="light y"></span>
+                  <div>
+                    <div class="wt">商务发展部 客户拜访计划</div>
+                    <div class="wd">未填报 · 责任人 赵敏</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">近 6 月完成率</div>
+              <div class="card-b">
+                <div class="bars">
+                  <div class="bcol"><span class="bv">7.0%</span><span class="bi" style="height:8px"></span></div>
+                  <div class="bcol"><span class="bv">22.0%</span><span class="bi" style="height:26px"></span></div>
+                  <div class="bcol"><span class="bv">38.0%</span><span class="bi" style="height:46px"></span></div>
+                  <div class="bcol"><span class="bv">51.0%</span><span class="bi" style="height:61px"></span></div>
+                  <div class="bcol"><span class="bv">64.0%</span><span class="bi" style="height:77px"></span></div>
+                  <div class="bcol cur"><span class="bv">78.0%</span><span class="bi" style="height:94px"></span></div>
+                </div>
+                <div class="blabels"><span>7 月</span><span>8 月</span><span>9 月</span><span>10 月</span><span>11 月</span><span>12 月</span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">本月计划进度<span class="sub">2026-12</span></div>
+              <div class="card-b">
+                <div class="mrow"><span class="ml">已完成</span><div class="bar"><i style="width:63.2%"></i></div><span class="mv">24</span></div>
+                <div class="mrow"><span class="ml">进行中</span><div class="bar"><i style="width:26.3%"></i></div><span class="mv">10</span></div>
+                <div class="mrow"><span class="ml">未开始</span><div class="bar mute"><i style="width:0%"></i></div><span class="mv">0</span></div>
+                <div class="mrow"><span class="ml">延期</span><div class="bar bad"><i style="width:10.5%"></i></div><span class="mv">4</span></div>
+                <div class="mrow"><span class="ml">已完成率</span><div class="bar ok"><i style="width:63.2%"></i></div><span class="mv">63.2%</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt">
+          <div class="card-h">本月计划分部门完成情况<span class="sub">2026-12 · 合计 38 项 / 完成 24 项</span></div>
+          <div class="card-b tight">
+            <div class="tblwrap">
+              <table class="tbl">
+                <thead>
+                  <tr>
+                    <th>部门</th>
+                    <th class="num" style="width:110px">计划数</th>
+                    <th class="num" style="width:110px">完成数</th>
+                    <th class="num" style="width:96px">完成率</th>
+                    <th style="width:260px">进度</th>
+                    <th style="width:110px">责任人</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>商务发展部</td><td class="num">6</td><td class="num">4</td><td class="num">66.7%</td><td><div class="barcell"><div class="bar"><i style="width:66.7%"></i></div><em>66.7%</em></div></td><td>赵敏</td></tr>
+                  <tr><td>结构设计一所</td><td class="num">7</td><td class="num">5</td><td class="num">71.4%</td><td><div class="barcell"><div class="bar"><i style="width:71.4%"></i></div><em>71.4%</em></div></td><td>王强</td></tr>
+                  <tr><td>结构设计二所</td><td class="num">8</td><td class="num">6</td><td class="num">75.0%</td><td><div class="barcell"><div class="bar"><i style="width:75%"></i></div><em>75.0%</em></div></td><td>李强</td></tr>
+                  <tr><td>技术管理部</td><td class="num">5</td><td class="num">3</td><td class="num">60.0%</td><td><div class="barcell"><div class="bar"><i style="width:60%"></i></div><em>60.0%</em></div></td><td>周敏</td></tr>
+                  <tr><td>财务部</td><td class="num">4</td><td class="num">3</td><td class="num">75.0%</td><td><div class="barcell"><div class="bar"><i style="width:75%"></i></div><em>75.0%</em></div></td><td>王敏</td></tr>
+                  <tr><td>人事部</td><td class="num">3</td><td class="num">2</td><td class="num">66.7%</td><td><div class="barcell"><div class="bar"><i style="width:66.7%"></i></div><em>66.7%</em></div></td><td>孙倩</td></tr>
+                  <tr class="late"><td>行政部</td><td class="num">5</td><td class="num">1</td><td class="num">20.0%</td><td><div class="barcell"><div class="bar bad"><i style="width:20%"></i></div><em>20.0%</em></div></td><td>陈静</td></tr>
+                  <tr class="sumrow"><td>合计</td><td class="num">38</td><td class="num">24</td><td class="num">63.2%</td><td><div class="barcell"><div class="bar ok"><i style="width:63.2%"></i></div><em>63.2%</em></div></td><td>7 人</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 02 计划体系 ================= -->
+      <section class="view" id="v-02">
+        <div class="phead"><h1>计划体系</h1><span class="sub">公司年度 → 季度 → 月度 → 部门 / 个人</span></div>
+
+        <div class="frow">
+          <div class="card" style="width:280px;flex:0 0 280px">
+            <div class="card-h">计划层级<span class="sub">2026 / 2027</span></div>
+            <div class="card-b" style="padding:8px 6px 10px 10px">
+              <div class="tree" id="planTree">
+                <ul>
+                  <li>
+                    <div class="tnode on" data-node="n1" data-code="JH-2026-0001">
+                      <span class="tri"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><path d="M6 9l6 6 6-6"/></svg></span>
+                      <span class="dot ok"></span><span class="tx">2026 年度经营计划</span><span class="st">已下达</span>
+                    </div>
+                    <ul>
+                      <li>
+                        <div class="tnode" data-node="n2">
+                          <span class="tri"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><path d="M6 9l6 6 6-6"/></svg></span>
+                          <span class="dot ok"></span><span class="tx">Q4 季度计划</span><span class="st">已下达</span>
+                        </div>
+                        <ul>
+                          <li>
+                            <div class="tnode" data-node="n3">
+                              <span class="tri"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><path d="M6 9l6 6 6-6"/></svg></span>
+                              <span class="dot run"></span><span class="tx">12 月经营计划</span><span class="st">执行中</span>
+                            </div>
+                            <ul>
+                              <li class="closed">
+                                <div class="tnode" data-node="d1">
+                                  <span class="tri"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><path d="M6 9l6 6 6-6"/></svg></span>
+                                  <span class="dot ok"></span><span class="tx">商务发展部计划</span>
+                                </div>
+                                <ul>
+                                  <li class="leaf"><div class="tnode" data-node="p1"><span class="tri"></span><span class="dot run"></span><span class="tx">个人计划（赵敏）</span></div></li>
+                                </ul>
+                              </li>
+                              <li class="closed">
+                                <div class="tnode" data-node="d2">
+                                  <span class="tri"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><path d="M6 9l6 6 6-6"/></svg></span>
+                                  <span class="dot ok"></span><span class="tx">结构设计一所计划</span>
+                                </div>
+                                <ul>
+                                  <li class="leaf"><div class="tnode" data-node="p2"><span class="tri"></span><span class="dot run"></span><span class="tx">个人计划（王强）</span></div></li>
+                                </ul>
+                              </li>
+                              <li class="closed">
+                                <div class="tnode" data-node="d3">
+                                  <span class="tri"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><path d="M6 9l6 6 6-6"/></svg></span>
+                                  <span class="dot ok"></span><span class="tx">结构设计二所计划</span>
+                                </div>
+                                <ul>
+                                  <li class="leaf"><div class="tnode" data-node="p3"><span class="tri"></span><span class="dot run"></span><span class="tx">个人计划（李强）</span></div></li>
+                                </ul>
+                              </li>
+                              <li class="closed">
+                                <div class="tnode" data-node="d4">
+                                  <span class="tri"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><path d="M6 9l6 6 6-6"/></svg></span>
+                                  <span class="dot ok"></span><span class="tx">技术管理部计划</span>
+                                </div>
+                                <ul>
+                                  <li class="leaf"><div class="tnode" data-node="p4"><span class="tri"></span><span class="dot run"></span><span class="tx">个人计划（周敏）</span></div></li>
+                                </ul>
+                              </li>
+                              <li class="closed">
+                                <div class="tnode" data-node="d5">
+                                  <span class="tri"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><path d="M6 9l6 6 6-6"/></svg></span>
+                                  <span class="dot ok"></span><span class="tx">财务部计划</span>
+                                </div>
+                                <ul>
+                                  <li class="leaf"><div class="tnode" data-node="p5"><span class="tri"></span><span class="dot run"></span><span class="tx">个人计划（王敏）</span></div></li>
+                                </ul>
+                              </li>
+                              <li class="closed">
+                                <div class="tnode" data-node="d6">
+                                  <span class="tri"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><path d="M6 9l6 6 6-6"/></svg></span>
+                                  <span class="dot ok"></span><span class="tx">人事部计划</span>
+                                </div>
+                                <ul>
+                                  <li class="leaf"><div class="tnode" data-node="p6"><span class="tri"></span><span class="dot run"></span><span class="tx">个人计划（孙倩）</span></div></li>
+                                </ul>
+                              </li>
+                              <li class="closed">
+                                <div class="tnode" data-node="d7">
+                                  <span class="tri"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><path d="M6 9l6 6 6-6"/></svg></span>
+                                  <span class="dot ok"></span><span class="tx">行政部计划</span>
+                                </div>
+                                <ul>
+                                  <li class="leaf"><div class="tnode" data-node="p7"><span class="tri"></span><span class="dot run"></span><span class="tx">个人计划（陈静）</span></div></li>
+                                </ul>
+                              </li>
+                            </ul>
+                          </li>
+                        </ul>
+                      </li>
+                    </ul>
+                  </li>
+                  <li>
+                    <div class="tnode" data-node="n9">
+                      <span class="tri"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><path d="M6 9l6 6 6-6"/></svg></span>
+                      <span class="dot off"></span><span class="tx">2027 年度经营计划</span><span class="st">草稿</span>
+                    </div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="card grow">
+            <div class="card-h">计划清单<span class="sub">8 个计划 · 含 2027 草稿</span></div>
+            <div class="card-b tight">
+              <div class="tblwrap">
+                <table class="tbl" style="min-width:840px">
+                  <thead>
+                    <tr>
+                      <th style="width:126px">计划编号</th>
+                      <th>计划名称</th>
+                      <th style="width:78px">层级</th>
+                      <th style="width:104px">计划期间</th>
+                      <th style="width:62px">责任人</th>
+                      <th class="num" style="width:64px">指标数</th>
+                      <th class="num" style="width:64px">任务数</th>
+                      <th class="num" style="width:74px">完成率</th>
+                      <th style="width:88px">状态</th>
+                      <th style="width:110px">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="code">JH-2026-0001</td><td>2026 年度经营计划</td><td><span class="tag">公司级</span></td><td>2026 全年</td><td>杨乾维</td><td class="num">10</td><td class="num">26</td><td class="num">71.4%</td><td><span class="badge ok">已下达</span></td><td class="ops"><span class="link">查看</span><span class="link">编制</span></td></tr>
+                    <tr><td class="code">JH-2026-0002</td><td>Q4 季度计划</td><td><span class="tag">季度级</span></td><td>2026-Q4</td><td>杨乾维</td><td class="num">6</td><td class="num">12</td><td class="num">68.2%</td><td><span class="badge ok">已下达</span></td><td class="ops"><span class="link">查看</span><span class="link">编制</span></td></tr>
+                    <tr><td class="code">JH-2026-0012</td><td>12 月经营计划</td><td><span class="tag">月度级</span></td><td>2026-12</td><td>杨乾维</td><td class="num">6</td><td class="num">38</td><td class="num">63.2%</td><td><span class="badge run">执行中</span></td><td class="ops"><span class="link">查看</span><span class="link">编制</span></td></tr>
+                    <tr><td class="code">JH-2026-0031</td><td>商务发展部年度计划</td><td><span class="tag">部门级</span></td><td>2026 全年</td><td>赵敏</td><td class="num">4</td><td class="num">18</td><td class="num">74.6%</td><td><span class="badge ok">已下达</span></td><td class="ops"><span class="link">查看</span><span class="link">编制</span></td></tr>
+                    <tr><td class="code">JH-2026-0032</td><td>结构设计二所年度计划</td><td><span class="tag">部门级</span></td><td>2026 全年</td><td>李强</td><td class="num">4</td><td class="num">22</td><td class="num">78.2%</td><td><span class="badge ok">已下达</span></td><td class="ops"><span class="link">查看</span><span class="link">编制</span></td></tr>
+                    <tr><td class="code">JH-2026-0041</td><td>技术管理部年度计划</td><td><span class="tag">部门级</span></td><td>2026 全年</td><td>周敏</td><td class="num">4</td><td class="num">14</td><td class="num">69.8%</td><td><span class="badge ok">已下达</span></td><td class="ops"><span class="link">查看</span><span class="link">编制</span></td></tr>
+                    <tr><td class="code">JH-2026-0050</td><td>12 月个人计划（李强）</td><td><span class="tag">个人级</span></td><td>2026-12</td><td>李强</td><td class="num">5</td><td class="num">9</td><td class="num">72.0%</td><td><span class="badge run">执行中</span></td><td class="ops"><span class="link">查看</span><span class="link">编制</span></td></tr>
+                    <tr class="muted"><td class="code">JH-2027-0001</td><td>2027 年度经营计划</td><td><span class="tag mute">公司级</span></td><td>2027 全年</td><td>杨乾维</td><td class="num">0</td><td class="num">0</td><td class="num">0.0%</td><td><span class="badge off">草稿</span></td><td class="ops"><span class="link">查看</span><span class="link">编制</span></td></tr>
+                    <tr class="sumrow"><td colspan="3">计划 8 个</td><td colspan="2">指标合计 39</td><td colspan="2">任务合计 139</td><td colspan="3">已下达 5 · 执行中 2 · 草稿 1</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="card mt">
+          <div class="card-h">计划信息<span class="sub">只读</span></div>
+          <div class="card-b">
+            <div class="fgrid c4">
+              <div class="fld"><label>计划编号</label><div class="ro" id="iCode">JH-2026-0001</div></div>
+              <div class="fld"><label>计划名称</label><div class="ro" id="iName">2026 年度经营计划</div></div>
+              <div class="fld"><label>上级计划</label><div class="ro" id="iParent">—</div></div>
+              <div class="fld"><label>下级计划</label><div class="ro" id="iChild">7 个</div></div>
+              <div class="fld"><label>计划期间</label><div class="ro" id="iPeriod">2026-01-01 至 2026-12-31</div></div>
+              <div class="fld"><label>责任人</label><div class="ro" id="iOwner">杨乾维</div></div>
+              <div class="fld"><label>版本</label><div class="ro" id="iVer">v1.2</div></div>
+              <div class="fld"><label>下达时间</label><div class="ro" id="iIssue">2026-01-05 10:00</div></div>
+              <div class="fld"><label>指标数</label><div class="ro" id="iInd">10 项</div></div>
+              <div class="fld"><label>任务数</label><div class="ro" id="iTask">26 项</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="note">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <span>下级计划目标合计不得超过上级计划目标。</span>
+        </div>
+      </section>
+
+      <!-- ================= 视图 03 年度经营计划编制 ================= -->
+      <section class="view" id="v-03">
+        <div class="phead"><h1>年度经营计划编制</h1><span class="sub">JH-2026-0001 · 指标口径与年度目标</span></div>
+
+        <div class="frow">
+          <div class="fcol grow">
+            <div class="card">
+              <div class="card-b">
+                <div class="fgrid" style="grid-template-columns:1.1fr 1.6fr .8fr .7fr .8fr">
+                  <div class="fld"><label>计划名称</label><div class="ro">2026 年度经营计划</div></div>
+                  <div class="fld"><label>计划期间</label><div class="ro">2026-01-01 至 2026-12-31</div></div>
+                  <div class="fld"><label>编制人</label><div class="ro">杨乾维</div></div>
+                  <div class="fld"><label>版本</label><div class="ro">v1.2</div></div>
+                  <div class="fld"><label>状态</label><div class="ro"><span class="badge run">执行中</span></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">计划指标<span class="sub">10 项 · 实际值引用来源模块</span><button class="btn ghost sm" id="btnAddInd" style="margin-left:12px">新增指标</button></div>
+              <div class="card-b tight">
+                <div class="tblwrap">
+                  <table class="tbl fixed" id="indTable">
+                    <thead>
+                      <tr>
+                        <th style="width:74px">指标编码</th>
+                        <th style="width:100px">指标名称</th>
+                        <th style="width:48px">类型</th>
+                        <th style="width:42px">单位</th>
+                        <th class="money" style="width:100px">年度目标</th>
+                        <th class="money" style="width:64px">Q1</th>
+                        <th class="money" style="width:64px">Q2</th>
+                        <th class="money" style="width:64px">Q3</th>
+                        <th class="money" style="width:64px">Q4</th>
+                        <th class="money" style="width:58px">权重 %</th>
+                        <th style="width:110px">取数来源</th>
+                        <th style="width:50px">操作</th>
+                      </tr>
+                    </thead>
+                    <tbody id="indBody">
+                      <tr data-split="1">
+                        <td class="code">ZB-001</td><td>合同额</td><td><span class="tag">规模</span></td><td>万元</td>
+                        <td class="money"><input class="inp" data-k="target" value="1,800.00"></td>
+                        <td class="money"><input class="inp" data-k="q" value="400"></td>
+                        <td class="money"><input class="inp" data-k="q" value="450"></td>
+                        <td class="money"><input class="inp" data-k="q" value="480"></td>
+                        <td class="money"><input class="inp" data-k="q" value="470"></td>
+                        <td class="money"><input class="inp" data-k="w" value="30"></td>
+                        <td>引用 合同管理</td><td class="ops"><span class="link">编辑</span></td>
+                      </tr>
+                      <tr data-split="1">
+                        <td class="code">ZB-002</td><td>产值</td><td><span class="tag">规模</span></td><td>万元</td>
+                        <td class="money"><input class="inp" data-k="target" value="1,620.00"></td>
+                        <td class="money"><input class="inp" data-k="q" value="350"></td>
+                        <td class="money"><input class="inp" data-k="q" value="400"></td>
+                        <td class="money"><input class="inp" data-k="q" value="440"></td>
+                        <td class="money"><input class="inp" data-k="q" value="430"></td>
+                        <td class="money"><input class="inp" data-k="w" value="25"></td>
+                        <td>引用 产值管理</td><td class="ops"><span class="link">编辑</span></td>
+                      </tr>
+                      <tr data-split="1">
+                        <td class="code">ZB-003</td><td>回款额</td><td><span class="tag">规模</span></td><td>万元</td>
+                        <td class="money"><input class="inp" data-k="target" value="1,500.00"></td>
+                        <td class="money"><input class="inp" data-k="q" value="320"></td>
+                        <td class="money"><input class="inp" data-k="q" value="380"></td>
+                        <td class="money"><input class="inp" data-k="q" value="400"></td>
+                        <td class="money"><input class="inp" data-k="q" value="400"></td>
+                        <td class="money"><input class="inp" data-k="w" value="25"></td>
+                        <td>引用 回款管理</td><td class="ops"><span class="link">编辑</span></td>
+                      </tr>
+                      <tr data-split="1">
+                        <td class="code">ZB-004</td><td>结算额</td><td><span class="tag">规模</span></td><td>万元</td>
+                        <td class="money"><input class="inp" data-k="target" value="1,450.00"></td>
+                        <td class="money"><input class="inp" data-k="q" value="310"></td>
+                        <td class="money"><input class="inp" data-k="q" value="360"></td>
+                        <td class="money"><input class="inp" data-k="q" value="390"></td>
+                        <td class="money"><input class="inp" data-k="q" value="390"></td>
+                        <td class="money"><input class="inp" data-k="w" value="8"></td>
+                        <td>引用 结算管理</td><td class="ops"><span class="link">编辑</span></td>
+                      </tr>
+                      <tr data-split="1">
+                        <td class="code">ZB-005</td><td>新增客户数</td><td><span class="tag">客户</span></td><td>家</td>
+                        <td class="money"><input class="inp" data-k="target" value="24"></td>
+                        <td class="money"><input class="inp" data-k="q" value="6"></td>
+                        <td class="money"><input class="inp" data-k="q" value="6"></td>
+                        <td class="money"><input class="inp" data-k="q" value="6"></td>
+                        <td class="money"><input class="inp" data-k="q" value="6"></td>
+                        <td class="money"><input class="inp" data-k="w" value="4"></td>
+                        <td>引用 客户管理</td><td class="ops"><span class="link">编辑</span></td>
+                      </tr>
+                      <tr data-split="1">
+                        <td class="code">ZB-006</td><td>项目数</td><td><span class="tag">运营</span></td><td>个</td>
+                        <td class="money"><input class="inp" data-k="target" value="86"></td>
+                        <td class="money"><input class="inp" data-k="q" value="20"></td>
+                        <td class="money"><input class="inp" data-k="q" value="22"></td>
+                        <td class="money"><input class="inp" data-k="q" value="22"></td>
+                        <td class="money"><input class="inp" data-k="q" value="22"></td>
+                        <td class="money"><input class="inp" data-k="w" value="4"></td>
+                        <td>引用 生产管理</td><td class="ops"><span class="link">编辑</span></td>
+                      </tr>
+                      <tr data-split="0">
+                        <td class="code">ZB-007</td><td>审图通过率</td><td><span class="tag">效益</span></td><td>%</td>
+                        <td class="money"><input class="inp" data-k="target" value="98.0"></td>
+                        <td class="money">—</td><td class="money">—</td><td class="money">—</td><td class="money">—</td>
+                        <td class="money"><input class="inp" data-k="w" value="2"></td>
+                        <td>引用 生产管理</td><td class="ops"><span class="link">编辑</span></td>
+                      </tr>
+                      <tr data-split="0">
+                        <td class="code">ZB-008</td><td>客户满意度</td><td><span class="tag">效益</span></td><td>分</td>
+                        <td class="money"><input class="inp" data-k="target" value="92.0"></td>
+                        <td class="money">—</td><td class="money">—</td><td class="money">—</td><td class="money">—</td>
+                        <td class="money"><input class="inp" data-k="w" value="1"></td>
+                        <td>引用 客户管理</td><td class="ops"><span class="link">编辑</span></td>
+                      </tr>
+                      <tr data-split="0">
+                        <td class="code">ZB-009</td><td>人均产值</td><td><span class="tag">效益</span></td><td>万元</td>
+                        <td class="money"><input class="inp" data-k="target" value="32.0"></td>
+                        <td class="money">—</td><td class="money">—</td><td class="money">—</td><td class="money">—</td>
+                        <td class="money"><input class="inp" data-k="w" value="1"></td>
+                        <td>引用 产值管理</td><td class="ops"><span class="link">编辑</span></td>
+                      </tr>
+                      <tr data-split="0">
+                        <td class="code">ZB-010</td><td>应收账款周转天数</td><td><span class="tag">效益</span></td><td>天</td>
+                        <td class="money"><input class="inp" data-k="target" value="60"></td>
+                        <td class="money">—</td><td class="money">—</td><td class="money">—</td><td class="money">—</td>
+                        <td class="money"><input class="inp" data-k="w" value="0"></td>
+                        <td>引用 回款管理</td><td class="ops"><span class="link">编辑</span></td>
+                      </tr>
+                      <tr class="sumrow">
+                        <td colspan="9">权重合计</td>
+                        <td class="money" id="wsum">100.0%</td>
+                        <td colspan="2" id="qcheck" class="ok">各季合计等于年度目标</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fcol" style="width:300px;flex:0 0 300px">
+            <div class="card">
+              <div class="card-h">编制信息</div>
+              <div class="card-b" style="padding:4px 14px 12px">
+                <div class="kv"><label>编制人</label><div>杨乾维</div></div>
+                <div class="kv"><label>编制日期</label><div>2026-11-20</div></div>
+                <div class="kv"><label>版本</label><div>v1.2</div></div>
+                <div class="kv"><label>审批状态</label><div><span class="badge ok">已通过</span></div></div>
+                <div class="kv"><label>下达状态</label><div><span class="badge run">执行中</span></div></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-b">
+                <div class="fld"><label>权重校验</label><div class="ro" id="wcheck">合计 100.0%，平衡</div></div>
+                <div class="fld" style="margin-top:12px"><label>指标项数</label><div class="ro">10 项 · 含季度分解 6 项</div></div>
+                <div class="sep"></div>
+                <button class="btn" id="btnSubmit" style="width:100%">提交审批</button>
+                <button class="btn ghost" id="btnDraft" style="width:100%;margin-top:8px">保存草稿</button>
+                <div class="lock" style="margin-top:10px">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+                  审批走审批管理 · SP-2026-0049
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="note" id="wNote">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+          <span id="wNoteTx">权重合计不等于 100.0% 时不可提交审批。</span>
+        </div>
+      </section>
+
+      <!-- ================= 视图 04 计划分解 ================= -->
+      <section class="view" id="v-04">
+        <div class="phead"><h1>计划分解</h1><span class="sub">JH-2026-0001 → 部门承接 · 上下对平</span></div>
+
+        <div class="frow">
+          <div class="card" style="width:380px;flex:0 0 380px">
+            <div class="card-h">上级指标<span class="sub">只读</span></div>
+            <div class="card-b tight">
+              <table class="tbl">
+                <thead>
+                  <tr><th>指标</th><th class="money">目标值</th><th class="money">已分解</th><th style="width:86px">状态</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>合同额</td><td class="money">￥1,800.00 万</td><td class="money" id="up1">￥1,080.00 万</td><td><span class="badge bad" id="up1s">未对平</span></td></tr>
+                  <tr><td>产值</td><td class="money">￥1,620.00 万</td><td class="money">￥1,620.00 万</td><td><span class="badge ok">已对平</span></td></tr>
+                  <tr><td>回款额</td><td class="money">￥1,500.00 万</td><td class="money">￥1,500.00 万</td><td><span class="badge ok">已对平</span></td></tr>
+                  <tr><td>新增客户</td><td class="money">24 家</td><td class="money">24 家</td><td><span class="badge ok">已对平</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card grow" style="min-width:262px">
+            <div class="card-h">分解方式</div>
+            <div class="card-b">
+              <div class="radios" id="modeRadios">
+                <label data-mode="history"><input type="radio" name="fmode" value="history">按历史占比</label>
+                <label class="on" data-mode="capacity"><input type="radio" name="fmode" value="capacity" checked>按产能</label>
+                <label data-mode="headcount"><input type="radio" name="fmode" value="headcount">按人数</label>
+                <label data-mode="manual"><input type="radio" name="fmode" value="manual">手工调整</label>
+              </div>
+              <button class="btn ghost" id="btnTry" style="margin-top:12px">一键试算</button>
+              <div class="sep"></div>
+              <div class="kv"><label>参与分解</label><div>合同额 · 产值 · 回款额 · 新增客户</div></div>
+              <div class="kv"><label>分解层级</label><div>公司级 → 部门级</div></div>
+              <div class="kv"><label>取整精度</label><div>万元 · 保留两位小数</div></div>
+            </div>
+          </div>
+
+          <div class="card" style="width:320px;flex:0 0 320px">
+            <div class="card-h">分解校验</div>
+            <div class="card-b" style="padding:4px 14px 12px">
+              <div class="kv"><label>指标覆盖</label><div>4 / 4</div></div>
+              <div class="kv"><label>占比合计</label><div id="ckPct">合同额 60.0% ｜ 产值 100.0% ｜ 回款额 100.0% ｜ 客户 100.0%</div></div>
+              <div class="kv"><label>差额</label><div class="money" id="ckDiff" style="color:#A34A3A">−￥720.00 万</div></div>
+              <div class="kv"><label>校验结论</label><div><span class="badge bad" id="ckRes">不通过</span></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt">
+          <div class="card-h">分解表<span class="sub">7 条承接记录</span></div>
+          <div class="card-b tight">
+            <div class="tblwrap">
+              <table class="tbl" id="splitTable" style="min-width:900px">
+                <thead>
+                  <tr>
+                    <th style="width:130px">承接部门</th>
+                    <th style="width:76px">责任人</th>
+                    <th style="width:104px">承接指标</th>
+                    <th class="money" style="width:126px">分解目标</th>
+                    <th class="num" style="width:78px">占比</th>
+                    <th style="width:120px">分解依据</th>
+                    <th style="width:92px">状态</th>
+                    <th style="width:76px">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="splitBody">
+                  <tr data-r="0"><td>商务发展部</td><td>赵敏</td><td>合同额</td><td class="money" data-c="val">￥1,080.00 万</td><td class="num" data-c="pct">60.0%</td><td data-c="basis">按产能</td><td><span class="badge bad" data-c="st">未对平</span></td><td><span class="link">调整</span></td></tr>
+                  <tr data-r="1"><td>结构设计一所</td><td>王强</td><td>产值</td><td class="money" data-c="val">￥680.00 万</td><td class="num" data-c="pct">42.0%</td><td data-c="basis">按产能</td><td><span class="badge ok">已对平</span></td><td><span class="link">调整</span></td></tr>
+                  <tr data-r="2"><td>结构设计二所</td><td>李强</td><td>产值</td><td class="money" data-c="val">￥690.00 万</td><td class="num" data-c="pct">42.6%</td><td data-c="basis">按产能</td><td><span class="badge ok">已对平</span></td><td><span class="link">调整</span></td></tr>
+                  <tr data-r="3"><td>技术管理部</td><td>周敏</td><td>产值</td><td class="money" data-c="val">￥250.00 万</td><td class="num" data-c="pct">15.4%</td><td data-c="basis">按产能</td><td><span class="badge ok">已对平</span></td><td><span class="link">调整</span></td></tr>
+                  <tr data-r="4"><td>财务部</td><td>王敏</td><td>回款额</td><td class="money" data-c="val">￥1,500.00 万</td><td class="num" data-c="pct">100.0%</td><td data-c="basis">归口</td><td><span class="badge ok">已对平</span></td><td><span class="link">调整</span></td></tr>
+                  <tr data-r="5"><td>人事部</td><td>孙倩</td><td>人均产值</td><td class="money" data-c="val">32.0 万</td><td class="num" data-c="pct">100.0%</td><td data-c="basis">归口</td><td><span class="badge ok">已对平</span></td><td><span class="link">调整</span></td></tr>
+                  <tr data-r="6"><td>行政部</td><td>陈静</td><td>项目数</td><td class="money" data-c="val">86 个</td><td class="num" data-c="pct">100.0%</td><td data-c="basis">归口</td><td><span class="badge ok">已对平</span></td><td><span class="link">调整</span></td></tr>
+                  <tr class="sumrow">
+                    <td colspan="3">合同额分解合计 <b id="sumDecomp">￥1,080.00 万</b></td>
+                    <td class="money">上级目标 <b>￥1,800.00 万</b></td>
+                    <td colspan="2">差额 <b class="red" id="sumDiff">−￥720.00 万</b></td>
+                    <td colspan="2" class="red" id="sumState">未分解完</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="note" id="splitNote">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+          <span id="splitNoteTx">未分解完的目标不允许下达。</span>
+        </div>
+      </section>
+
+      <!-- ================= 视图 05 计划审批与下达 ================= -->
+      <section class="view" id="v-05">
+        <div class="phead"><h1>计划审批与下达</h1><span class="sub">审批引用 审批管理 · 归档引用 档案管理</span></div>
+
+        <div class="tabgroup">
+          <div class="tabs">
+            <div class="tab on" data-tab="a">待审批 3</div>
+            <div class="tab" data-tab="b">已下达</div>
+          </div>
+
+          <div class="tabpane on" data-pane="a">
+            <div class="card">
+              <div class="card-h">待审批计划<span class="sub">提交至总经理审批</span></div>
+              <div class="card-b tight">
+                <div class="tblwrap">
+                  <table class="tbl" style="min-width:880px">
+                    <thead>
+                      <tr>
+                        <th style="width:126px">计划编号</th>
+                        <th>计划名称</th>
+                        <th style="width:78px">提交人</th>
+                        <th style="width:132px">提交时间</th>
+                        <th style="width:112px">当前节点</th>
+                        <th style="width:90px">状态</th>
+                        <th style="width:110px">操作</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr class="hl">
+                        <td class="code">JH-2026-0049</td><td>2026 年度经营计划（下达申请）</td><td>杨乾维</td><td class="code">2026-12-08 09:12</td><td>总经理审批</td><td><span class="badge run">待审批</span></td>
+                        <td class="ops"><span class="link">审批</span><span class="link">查看</span></td>
+                      </tr>
+                      <tr class="hl">
+                        <td class="code">JH-2026-0051</td><td>结构设计二所 12 月计划</td><td>李强</td><td class="code">2026-12-09 14:30</td><td>总经理审批</td><td><span class="badge run">待审批</span></td>
+                        <td class="ops"><span class="link">审批</span><span class="link">查看</span></td>
+                      </tr>
+                      <tr>
+                        <td class="code">JH-2026-0042</td><td>财务部年度计划调整</td><td>王敏</td><td class="code">2026-12-05 10:05</td><td>已归档</td><td><span class="badge ok">已通过</span></td>
+                        <td class="ops"><span class="link">查看</span></td>
+                      </tr>
+                      <tr>
+                        <td class="code">JH-2026-0038</td><td>行政部 12 月计划</td><td>陈静</td><td class="code">2026-12-04 16:20</td><td>部门审批</td><td><span class="badge bad">已驳回</span></td>
+                        <td class="ops"><span class="link">查看</span></td>
+                      </tr>
+                      <tr class="sumrow"><td colspan="4">待审批 2 · 已通过 1 · 已驳回 1</td><td colspan="3">待我审批 3 · 本期超时 0</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="frow mt">
+              <div class="fcol grow">
+                <div class="card">
+                  <div class="card-h">计划摘要<span class="sub">JH-2026-0049</span></div>
+                  <div class="card-b">
+                    <div class="fgrid c3">
+                      <div class="fld"><label>计划编号</label><div class="ro">JH-2026-0049</div></div>
+                      <div class="fld"><label>计划名称</label><div class="ro">2026 年度经营计划</div></div>
+                      <div class="fld"><label>计划期间</label><div class="ro">2026-01-01 至 2026-12-31</div></div>
+                      <div class="fld"><label>指标数</label><div class="ro">10 项</div></div>
+                      <div class="fld"><label>任务数</label><div class="ro">26 项</div></div>
+                      <div class="fld"><label>编制人</label><div class="ro">杨乾维</div></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-h">指标清单<span class="sub">只读 · 前 5 项</span></div>
+                  <div class="card-b tight">
+                    <table class="tbl">
+                      <thead>
+                        <tr><th>指标名称</th><th class="money" style="width:150px">年度目标</th><th class="money" style="width:90px">权重</th><th style="width:160px">取数来源</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr><td>合同额</td><td class="money">￥1,800.00 万</td><td class="money">30.0%</td><td>引用 合同管理</td></tr>
+                        <tr><td>产值</td><td class="money">￥1,620.00 万</td><td class="money">25.0%</td><td>引用 产值管理</td></tr>
+                        <tr><td>回款额</td><td class="money">￥1,500.00 万</td><td class="money">25.0%</td><td>引用 回款管理</td></tr>
+                        <tr><td>结算额</td><td class="money">￥1,450.00 万</td><td class="money">8.0%</td><td>引用 结算管理</td></tr>
+                        <tr><td>新增客户数</td><td class="money">24 家</td><td class="money">4.0%</td><td>引用 客户管理</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="width:300px;flex:0 0 300px">
+                <div class="card-h">审批信息</div>
+                <div class="card-b">
+                  <div class="kv"><label>审批单号</label><div>SP-2026-0049 <span class="lock">（引用 审批管理）</span></div></div>
+                  <div class="kv"><label>当前节点</label><div>总经理审批</div></div>
+                  <div class="kv"><label>审批人</label><div>杨乾维</div></div>
+                  <div class="fld" style="margin-top:10px">
+                    <label>审批意见</label>
+                    <textarea rows="4" placeholder="填写审批意见"></textarea>
+                  </div>
+                  <button class="btn" id="btnPass" style="width:100%;margin-top:12px">同意</button>
+                  <button class="btn danger" id="btnReject" style="width:100%;margin-top:8px">驳回</button>
+                  <div class="sep"></div>
+                  <div style="font-size:12px;color:#8A8A82;margin-bottom:10px">审批流转</div>
+                  <ul class="tl">
+                    <li><b>编制提交</b><span>杨乾维 · 2026-12-08 09:12</span></li>
+                    <li><b>部门审批 · 已通过</b><span>赵敏 · 2026-12-08 16:40</span></li>
+                    <li><b>总经理审批 · 待处理</b><span>杨乾维 · 当前节点</span></li>
+                    <li><b>归档</b><span>引用 档案管理 · 待生成</span></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tabpane" data-pane="b">
+            <div class="frow">
+              <div class="card grow">
+                <div class="card-h">已下达计划<span class="sub">6 条</span></div>
+                <div class="card-b tight">
+                  <div class="tblwrap">
+                    <table class="tbl fixed">
+                      <thead>
+                        <tr>
+                          <th style="width:118px">计划编号</th>
+                          <th>计划名称</th>
+                          <th style="width:130px">下达时间</th>
+                          <th style="width:82px">下达范围</th>
+                          <th class="num" style="width:88px">接收部门数</th>
+                          <th class="num" style="width:84px">责任人数</th>
+                          <th style="width:80px">状态</th>
+                          <th style="width:92px">操作</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr><td class="code">JH-2026-0001</td><td>2026 年度经营计划</td><td class="code">2026-01-05 10:00</td><td>全公司</td><td class="num">7</td><td class="num">7</td><td><span class="badge ok">已下达</span></td><td class="ops"><span class="link">查看</span><span class="link">撤回</span></td></tr>
+                        <tr><td class="code">JH-2026-0002</td><td>Q4 季度计划</td><td class="code">2026-09-28 15:20</td><td>全公司</td><td class="num">7</td><td class="num">7</td><td><span class="badge ok">已下达</span></td><td class="ops"><span class="link">查看</span><span class="link">撤回</span></td></tr>
+                        <tr><td class="code">JH-2026-0012</td><td>12 月经营计划</td><td class="code">2026-11-28 09:40</td><td>全公司</td><td class="num">7</td><td class="num">7</td><td><span class="badge run">执行中</span></td><td class="ops"><span class="link">查看</span><span class="link mute">撤回</span></td></tr>
+                        <tr><td class="code">JH-2026-0031</td><td>商务发展部年度计划</td><td class="code">2026-01-12 11:15</td><td>指定部门</td><td class="num">1</td><td class="num">4</td><td><span class="badge ok">已下达</span></td><td class="ops"><span class="link">查看</span><span class="link">撤回</span></td></tr>
+                        <tr><td class="code">JH-2026-0032</td><td>结构设计二所年度计划</td><td class="code">2026-01-12 11:20</td><td>指定部门</td><td class="num">1</td><td class="num">6</td><td><span class="badge ok">已下达</span></td><td class="ops"><span class="link">查看</span><span class="link">撤回</span></td></tr>
+                        <tr><td class="code">JH-2026-0041</td><td>技术管理部年度计划</td><td class="code">2026-01-12 11:25</td><td>指定部门</td><td class="num">1</td><td class="num">3</td><td><span class="badge ok">已下达</span></td><td class="ops"><span class="link">查看</span><span class="link">撤回</span></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="width:300px;flex:0 0 300px">
+                <div class="card-h">下达</div>
+                <div class="card-b">
+                  <div class="fld">
+                    <label>下达计划</label>
+                    <select id="issuePlan">
+                      <option value="ok">JH-2026-0012 · 12 月经营计划</option>
+                      <option value="wait">JH-2026-0051 · 结构设计二所 12 月计划</option>
+                    </select>
+                  </div>
+                  <div class="fld" style="margin-top:12px">
+                    <label>下达范围</label>
+                    <div class="radios">
+                      <label data-scope="all"><input type="radio" name="scope" value="all">全公司</label>
+                      <label class="on" data-scope="dept"><input type="radio" name="scope" value="dept" checked>指定部门</label>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px">
+                      <span class="chip">商务发展部</span>
+                      <span class="chip">结构设计一所</span>
+                      <span class="chip">结构设计二所</span>
+                      <span class="chip">技术管理部</span>
+                      <span class="chip">财务部</span>
+                      <span class="chip">人事部</span>
+                      <span class="chip">行政部</span>
+                    </div>
+                  </div>
+                  <div class="fld" style="margin-top:12px"><label>生效时间</label><input type="text" value="2026-12-01"></div>
+                  <div class="fgrid c2" style="margin-top:12px">
+                    <div class="fld"><label>下达到个人</label><select><option>是</option><option>否</option></select></div>
+                    <div class="fld"><label>通知方式</label><select><option>系统消息</option><option>系统消息 + 邮件</option></select></div>
+                  </div>
+                  <button class="btn" id="btnIssue" style="width:100%;margin-top:14px">确认下达</button>
+                  <div class="note" id="issueReason" style="margin-top:10px">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+                    <span id="issueReasonTx">JH-2026-0012 已于 2026-11-28 通过审批（SP-2026-0046），可下达。</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="note">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <span>下达后计划进入执行，目标与责任人变更须走变更流程。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 06 计划模板与指标库 ================= -->
+      <section class="view" id="v-06">
+        <div class="phead"><h1>计划模板与指标库</h1><span class="sub">编制能力沉淀为可复用资产</span></div>
+
+        <div class="tabgroup">
+          <div class="tabs">
+            <div class="tab on" data-tab="a">计划模板</div>
+            <div class="tab" data-tab="b">指标库</div>
+          </div>
+
+          <div class="tabpane on" data-pane="a">
+            <div class="frow">
+              <div class="card grow">
+                <div class="card-h">模板清单<span class="sub">5 个</span></div>
+                <div class="card-b tight">
+                  <div class="tblwrap">
+                    <table class="tbl" style="min-width:760px">
+                      <thead>
+                        <tr>
+                          <th>模板名称</th>
+                          <th style="width:88px">适用层级</th>
+                          <th style="width:88px">计划周期</th>
+                          <th class="num" style="width:96px">预置指标数</th>
+                          <th class="num" style="width:96px">预置任务数</th>
+                          <th class="num" style="width:84px">使用次数</th>
+                          <th style="width:80px">状态</th>
+                          <th style="width:110px">操作</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr class="sel"><td>年度经营计划模板</td><td><span class="tag">公司级</span></td><td>年度</td><td class="num">10</td><td class="num">26</td><td class="num">12</td><td><span class="badge ok">启用</span></td><td class="ops"><span class="link">编辑</span><span class="link">套用</span></td></tr>
+                        <tr><td>季度计划模板</td><td><span class="tag">季度级</span></td><td>季度</td><td class="num">6</td><td class="num">12</td><td class="num">8</td><td><span class="badge ok">启用</span></td><td class="ops"><span class="link">编辑</span><span class="link">套用</span></td></tr>
+                        <tr><td>月度计划模板</td><td><span class="tag">月度级</span></td><td>月度</td><td class="num">6</td><td class="num">38</td><td class="num">15</td><td><span class="badge ok">启用</span></td><td class="ops"><span class="link">编辑</span><span class="link">套用</span></td></tr>
+                        <tr><td>部门年度计划模板</td><td><span class="tag">部门级</span></td><td>年度</td><td class="num">4</td><td class="num">22</td><td class="num">9</td><td><span class="badge ok">启用</span></td><td class="ops"><span class="link">编辑</span><span class="link">套用</span></td></tr>
+                        <tr class="muted"><td>个人月度计划模板</td><td><span class="tag mute">个人级</span></td><td>月度</td><td class="num">5</td><td class="num">9</td><td class="num">6</td><td><span class="badge off">停用</span></td><td class="ops"><span class="link">编辑</span><span class="link">套用</span></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="width:340px;flex:0 0 340px">
+                <div class="card-h">模板</div>
+                <div class="card-b" style="padding:4px 14px 14px">
+                  <div class="kv"><label>模板名称</label><div>年度经营计划模板</div></div>
+                  <div class="kv"><label>适用层级</label><div><span class="tag">公司级</span></div></div>
+                  <div class="kv"><label>计划周期</label><div>年度 · 2026-01-01 至 2026-12-31</div></div>
+                  <div class="kv"><label>默认责任人</label><div>总经理 <span class="lock">（引用 人事管理）</span></div></div>
+                  <div class="kv"><label>状态</label><div><span class="badge ok">启用</span> <span class="lock">v1.2</span></div></div>
+                  <div style="margin-top:8px">
+                    <div style="font-size:12px;color:#8A8A82;margin-bottom:6px">预置指标 6 个</div>
+                    <div style="display:flex;flex-wrap:wrap;gap:6px">
+                      <span class="chip">ZB-001 合同额</span>
+                      <span class="chip">ZB-002 产值</span>
+                      <span class="chip">ZB-003 回款额</span>
+                      <span class="chip">ZB-004 结算额</span>
+                      <span class="chip">ZB-005 新增客户数</span>
+                      <span class="chip">ZB-006 项目数</span>
+                    </div>
+                  </div>
+                  <div style="margin-top:12px">
+                    <div style="font-size:12px;color:#8A8A82;margin-bottom:4px">预置任务骨架 3 条</div>
+                    <div class="kv"><label>① 名称</label><div>年度指标口径确认</div></div>
+                    <div class="kv"><label>② 名称</label><div>季度目标分解至部门</div></div>
+                    <div class="kv"><label>③ 名称</label><div>部门计划对平与下达</div></div>
+                    <div class="kv"><label>责任角色</label><div>总经理 / 部门负责人 / 计划专员</div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tabpane" data-pane="b">
+            <div class="frow">
+              <div class="card grow">
+                <div class="card-h">指标库<span class="sub">10 项 · 取数来源外部模块</span></div>
+                <div class="card-b tight">
+                  <div class="tblwrap">
+                    <table class="tbl fixed">
+                      <thead>
+                        <tr>
+                          <th style="width:70px">指标编码</th>
+                          <th style="width:104px">指标名称</th>
+                          <th style="width:48px">类型</th>
+                          <th style="width:42px">单位</th>
+                          <th style="width:100px">取数来源</th>
+                          <th>计算公式</th>
+                          <th style="width:76px">是否启用</th>
+                          <th style="width:54px">操作</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr class="sel"><td class="code">ZB-001</td><td>合同额</td><td><span class="tag">规模</span></td><td>万元</td><td>引用 合同管理</td><td>期间内合同签订金额合计</td><td><span class="badge ok">启用</span></td><td><span class="link">编辑</span></td></tr>
+                        <tr><td class="code">ZB-002</td><td>产值</td><td><span class="tag">规模</span></td><td>万元</td><td>引用 产值管理</td><td>期间内确认产值合计</td><td><span class="badge ok">启用</span></td><td><span class="link">编辑</span></td></tr>
+                        <tr><td class="code">ZB-003</td><td>回款额</td><td><span class="tag">规模</span></td><td>万元</td><td>引用 回款管理</td><td>期间内到账金额合计</td><td><span class="badge ok">启用</span></td><td><span class="link">编辑</span></td></tr>
+                        <tr><td class="code">ZB-004</td><td>结算额</td><td><span class="tag">规模</span></td><td>万元</td><td>引用 结算管理</td><td>期间内结算确认金额合计</td><td><span class="badge ok">启用</span></td><td><span class="link">编辑</span></td></tr>
+                        <tr><td class="code">ZB-005</td><td>新增客户数</td><td><span class="tag">客户</span></td><td>家</td><td>引用 客户管理</td><td>期间内新建客户数</td><td><span class="badge ok">启用</span></td><td><span class="link">编辑</span></td></tr>
+                        <tr><td class="code">ZB-006</td><td>项目数</td><td><span class="tag">运营</span></td><td>个</td><td>引用 生产管理</td><td>期间内立项项目数</td><td><span class="badge ok">启用</span></td><td><span class="link">编辑</span></td></tr>
+                        <tr><td class="code">ZB-007</td><td>审图通过率</td><td><span class="tag">效益</span></td><td>%</td><td>引用 生产管理</td><td>一次通过审图数 ÷ 审图总数</td><td><span class="badge ok">启用</span></td><td><span class="link">编辑</span></td></tr>
+                        <tr><td class="code">ZB-008</td><td>客户满意度</td><td><span class="tag">效益</span></td><td>分</td><td>引用 客户管理</td><td>满意度调查平均分</td><td><span class="badge ok">启用</span></td><td><span class="link">编辑</span></td></tr>
+                        <tr><td class="code">ZB-009</td><td>人均产值</td><td><span class="tag">效益</span></td><td>万元</td><td>引用 产值管理</td><td>产值合计 ÷ 在岗人数</td><td><span class="badge ok">启用</span></td><td><span class="link">编辑</span></td></tr>
+                        <tr><td class="code">ZB-010</td><td>应收账款周转天数</td><td><span class="tag">效益</span></td><td>天</td><td>引用 回款管理</td><td>平均应收 ÷ 期间回款 × 天数</td><td><span class="badge off">停用</span></td><td><span class="link">编辑</span></td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="width:340px;flex:0 0 340px">
+                <div class="card-h">指标详情<span class="sub">ZB-001</span></div>
+                <div class="card-b" style="padding:4px 14px 14px">
+                  <div class="kv"><label>指标编码</label><div class="code">ZB-001</div></div>
+                  <div class="kv"><label>指标名称</label><div>合同额</div></div>
+                  <div class="kv"><label>指标类型</label><div><span class="tag">规模</span></div></div>
+                  <div class="kv"><label>单位</label><div>万元</div></div>
+                  <div class="kv"><label>取数来源</label><div>引用 合同管理</div></div>
+                  <div class="kv"><label>计算公式</label><div>期间内合同签订金额合计</div></div>
+                  <div class="kv"><label>取值口径</label><div>按合同签订日期归集 · 含税金额</div></div>
+                  <div class="kv"><label>统计周期</label><div>月度 · 累计至当期</div></div>
+                  <div class="kv"><label>责任人</label><div>赵敏 <span class="lock">（引用 人事管理）</span></div></div>
+                  <div class="kv"><label>启用状态</label><div><span class="badge ok">启用</span></div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="note">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              <span>指标实际值由取数来源模块提供，本模块只读引用，不手工修改。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 通用 ---------- */
+  function $(s,r){return (r||document).querySelector(s);}
+  function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+  function setText(id,t){var e=document.getElementById(id);if(e)e.textContent=t;}
+  function money(v){return v.toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function pn(v){v=String(v).replace(/[,，￥%\s]/g,'');var n=parseFloat(v);return isNaN(n)?0:n;}
+  var toastEl=$('#toast'),toastTimer=null;
+  function toast(msg){
+    toastEl.textContent=msg;toastEl.classList.add('on');
+    clearTimeout(toastTimer);toastTimer=setTimeout(function(){toastEl.classList.remove('on');},2200);
+  }
+
+  /* ---------- 左导航切换 ---------- */
+  var navItems=$$('#sideNav .nav-item');
+  navItems.forEach(function(it){
+    it.addEventListener('click',function(){
+      navItems.forEach(function(x){x.classList.remove('on');});
+      it.classList.add('on');
+      var vid=it.getAttribute('data-view');
+      $$('.view').forEach(function(v){v.classList.toggle('on',v.id===vid);});
+      setText('crumbLast',it.getAttribute('data-name'));
+      $('.content').scrollTop=0;
+    });
+  });
+
+  /* ---------- 页签（作用域限定在最近的 .tabgroup） ---------- */
+  $$('.tabgroup').forEach(function(g){
+    $$('.tab',g).forEach(function(t){
+      t.addEventListener('click',function(){
+        $$('.tab',g).forEach(function(x){x.classList.remove('on');});
+        t.classList.add('on');
+        var key=t.getAttribute('data-tab');
+        $$('.tabpane',g).forEach(function(p){p.classList.toggle('on',p.getAttribute('data-pane')===key);});
+      });
+    });
+  });
+
+  /* ---------- 单选组外观联动 ---------- */
+  $$('.radios').forEach(function(g){
+    g.addEventListener('change',function(e){
+      if(!e.target||e.target.type!=='radio')return;
+      $$('label',g).forEach(function(l){l.classList.toggle('on',l.contains(e.target));});
+      if(g.id==='modeRadios'){applyMode(e.target.value);}
+    });
+  });
+
+  /* ---------- 视图 02：计划体系层级树 ---------- */
+  var INFO={
+    n1:{code:'JH-2026-0001',name:'2026 年度经营计划',parent:'—',child:'7 个',period:'2026-01-01 至 2026-12-31',owner:'杨乾维',ver:'v1.2',issue:'2026-01-05 10:00',ind:'10 项',task:'26 项'},
+    n2:{code:'JH-2026-0002',name:'Q4 季度计划',parent:'JH-2026-0001',child:'1 个',period:'2026-Q4',owner:'杨乾维',ver:'v1.1',issue:'2026-09-28 15:20',ind:'6 项',task:'12 项'},
+    n3:{code:'JH-2026-0012',name:'12 月经营计划',parent:'JH-2026-0002',child:'7 个',period:'2026-12',owner:'杨乾维',ver:'v1.0',issue:'2026-11-28 09:40',ind:'6 项',task:'38 项'},
+    n9:{code:'JH-2027-0001',name:'2027 年度经营计划',parent:'—',child:'0 个',period:'2027-01-01 至 2027-12-31',owner:'杨乾维',ver:'v0.1',issue:'未下达',ind:'0 项',task:'0 项'}
+  };
+  var depDef=[
+    ['d1','商务发展部','赵敏','JH-2026-0013','4','6','2026-11-29 10:00'],
+    ['d2','结构设计一所','王强','JH-2026-0014','4','8','2026-11-29 10:05'],
+    ['d3','结构设计二所','李强','JH-2026-0015','4','9','2026-11-29 10:10'],
+    ['d4','技术管理部','周敏','JH-2026-0016','3','5','2026-11-29 10:15'],
+    ['d5','财务部','王敏','JH-2026-0017','3','4','2026-11-29 10:20'],
+    ['d6','人事部','孙倩','JH-2026-0018','2','3','2026-11-30 09:00'],
+    ['d7','行政部','陈静','JH-2026-0019','2','3','2026-11-30 09:10']
+  ];
+  depDef.forEach(function(d,i){
+    INFO[d[0]]={code:d[3],name:d[1]+' 12 月计划',parent:'JH-2026-0012',child:'1 个',period:'2026-12',owner:d[2],ver:'v1.0',issue:d[6],ind:d[4]+' 项',task:d[5]+' 项'};
+    INFO['p'+(i+1)]={code:'JH-2026-00'+(60+i),name:d[1]+' · '+d[2]+' 个人计划',parent:d[3],child:'—',period:'2026-12',owner:d[2],ver:'v1.0',issue:d[6],ind:'5 项',task:'9 项'};
+  });
+  function renderInfo(id){
+    var n=INFO[id];if(!n)return;
+    setText('iCode',n.code);setText('iName',n.name);setText('iParent',n.parent);
+    setText('iChild',n.child);setText('iPeriod',n.period);setText('iOwner',n.owner);
+    setText('iVer',n.ver);setText('iIssue',n.issue);setText('iInd',n.ind);setText('iTask',n.task);
+  }
+  $$('#planTree .tnode').forEach(function(el){
+    el.addEventListener('click',function(){
+      var li=el.parentElement;
+      if(li.querySelector('ul'))li.classList.toggle('closed');
+      $$('#planTree .tnode').forEach(function(n){n.classList.remove('on');});
+      el.classList.add('on');
+      renderInfo(el.getAttribute('data-node'));
+    });
+  });
+
+  /* ---------- 视图 03：编制页实时重算 ---------- */
+  var indBody=document.getElementById('indBody');
+  function calc03(){
+    if(!indBody)return;
+    var wsum=0,qok=true;
+    $$('tr[data-split]',indBody).forEach(function(tr){
+      var tw=tr.querySelector('[data-k="w"]');
+      if(tw)wsum+=pn(tw.value);
+      if(tr.getAttribute('data-split')==='1'){
+        var t=pn(tr.querySelector('[data-k="target"]').value),s=0;
+        $$('[data-k="q"]',tr).forEach(function(i){s+=pn(i.value);});
+        var bad=Math.abs(s-t)>0.005;
+        tr.classList.toggle('qbad',bad);
+        if(bad)qok=false;
+      }
+    });
+    var ws=document.getElementById('wsum');
+    ws.textContent=wsum.toFixed(1)+'%';
+    ws.style.color=(Math.abs(wsum-100)<0.05)?'':'#A34A3A';
+    var qc=document.getElementById('qcheck');
+    qc.textContent=qok?'各季合计等于年度目标':'季度合计与年度目标不一致';
+    qc.className=qok?'ok':'red';
+    var bal=Math.abs(wsum-100)<0.05;
+    setText('wcheck','合计 '+wsum.toFixed(1)+'%，'+(bal?'平衡':'不平衡'));
+    var btn=document.getElementById('btnSubmit');
+    btn.disabled=!bal;
+    var note=document.getElementById('wNote');
+    if(bal){
+      note.classList.remove('red');
+      setText('wNoteTx','权重合计等于 100.0%，可提交审批；提交后进入审批管理（SP-2026-0049）。');
+    }else{
+      note.classList.add('red');
+      setText('wNoteTx','权重合计不等于 100.0% 时不可提交审批，当前合计 '+wsum.toFixed(1)+'%。');
+    }
+  }
+  if(indBody){
+    indBody.addEventListener('input',calc03);
+    indBody.addEventListener('focusout',function(e){
+      var el=e.target;
+      if(!el.classList||!el.classList.contains('inp'))return;
+      var v=pn(el.value),unit=el.closest('tr').children[3].textContent.replace(/\s/g,'');
+      if(el.getAttribute('data-k')==='target'&&unit==='万元'){el.value=money(v);}
+      else{el.value=String(v);}
+    });
+  }
+
+  /* ---------- 视图 04：分解方式与差额重算 ---------- */
+  var MODE_LABEL={capacity:'按产能',history:'按历史占比',headcount:'按人数',manual:'手工调整'};
+  var R4=[
+    {ind:'合同额',unit:'money',base:1800,gui:false,v:{capacity:1080,history:1440,headcount:900}},
+    {ind:'产值',unit:'money',base:1620,gui:false,v:{capacity:680,history:540,headcount:480}},
+    {ind:'产值',unit:'money',base:1620,gui:false,v:{capacity:690,history:560,headcount:520}},
+    {ind:'产值',unit:'money',base:1620,gui:false,v:{capacity:250,history:520,headcount:620}},
+    {ind:'回款额',unit:'money',base:1500,gui:true,v:{capacity:1500,history:1500,headcount:1500}},
+    {ind:'人均产值',unit:'wan',base:32,gui:true,v:{capacity:32,history:32,headcount:32}},
+    {ind:'项目数',unit:'ge',base:86,gui:true,v:{capacity:86,history:86,headcount:86}}
+  ];
+  var cur4=R4.map(function(r){return r.v.capacity;});
+  var curMode='capacity';
+  function valText(r,v){
+    if(r.unit==='money')return '￥'+money(v)+' 万';
+    if(r.unit==='wan')return v.toFixed(1)+' 万';
+    return v+' 个';
+  }
+  function applyMode(mode){
+    curMode=mode;
+    var basisTxt=(mode==='manual')?'手工调整':MODE_LABEL[mode];
+    R4.forEach(function(r,i){
+      var v=(mode==='manual')?cur4[i]:r.v[mode];
+      cur4[i]=v;
+      var tr=document.querySelector('#splitBody tr[data-r="'+i+'"]');
+      if(!tr)return;
+      tr.querySelector('[data-c="val"]').textContent=valText(r,v);
+      tr.querySelector('[data-c="pct"]').textContent=(v/r.base*100).toFixed(1)+'%';
+      tr.querySelector('[data-c="basis"]').textContent=r.gui?'归口':basisTxt;
+    });
+    var csum=0,prod=0;
+    R4.forEach(function(r,i){if(r.ind==='合同额')csum+=cur4[i];if(r.ind==='产值')prod+=cur4[i];});
+    var diff=csum-1800;
+    var diffTx=(diff<0?'−￥'+money(Math.abs(diff)):'￥'+money(diff))+' 万';
+    var clr=(diff===0)?'#5B7C63':'#A34A3A';
+    setText('sumDecomp','￥'+money(csum)+' 万');
+    var sd=document.getElementById('sumDiff');sd.textContent=diffTx;sd.style.color=clr;
+    var ss=document.getElementById('sumState');
+    ss.textContent=(diff<0)?'未分解完':((diff>0)?'超出上级目标':'已对平');ss.style.color=clr;
+    setText('up1','￥'+money(csum)+' 万');
+    var ub=document.getElementById('up1s');
+    ub.textContent=(diff<0)?'未对平':((diff>0)?'超分解':'已对平');
+    ub.className='badge '+((diff===0)?'ok':'bad');
+    var cd=document.getElementById('ckDiff');cd.textContent=diffTx;cd.style.color=clr;
+    var cr=document.getElementById('ckRes');
+    cr.textContent=(diff<0)?'不通过':((diff>0)?'超出上级':'通过');
+    cr.className='badge '+((diff===0)?'ok':'bad');
+    setText('ckPct','合同额 '+(csum/1800*100).toFixed(1)+'% ｜ 产值 '+(prod/1620*100).toFixed(1)+'% ｜ 回款额 100.0% ｜ 客户 100.0%');
+    var note=document.getElementById('splitNote');
+    if(diff<0){note.classList.add('red');setText('splitNoteTx','未分解完的目标不允许下达：合同额差额 '+diffTx+'。');}
+    else{note.classList.remove('red');setText('splitNoteTx','合同额目标已对平，可提交下达。');}
+  }
+
+  /* ---------- 视图 05：下达前置校验 ---------- */
+  var planSel=document.getElementById('issuePlan');
+  function syncIssue(){
+    if(!planSel)return;
+    var wait=planSel.value==='wait';
+    document.getElementById('btnIssue').disabled=wait;
+    var n=document.getElementById('issueReason');
+    if(wait){
+      n.classList.add('red');
+      setText('issueReasonTx','JH-2026-0051 尚未通过审批（SP-2026-0051 · 总经理审批），不可下达。');
+    }else{
+      n.classList.remove('red');
+      setText('issueReasonTx','JH-2026-0012 已于 2026-11-28 通过审批（SP-2026-0046），可下达。');
+    }
+  }
+  if(planSel)planSel.addEventListener('change',syncIssue);
+
+  /* ---------- 动作反馈 ---------- */
+  function on(id,fn){var e=document.getElementById(id);if(e)e.addEventListener('click',fn);}
+  on('btnSubmit',function(){toast('已提交审批 · SP-2026-0049');});
+  on('btnDraft',function(){toast('草稿已保存 · 版本 v1.3');});
+  on('btnAddInd',function(){
+    var tb=document.getElementById('indBody');
+    var n=$$('tr[data-split]',tb).length+1;
+    var code='ZB-'+('00'+n).slice(-3);
+    var tr=document.createElement('tr');
+    tr.setAttribute('data-split','1');
+    tr.innerHTML='<td class="code">'+code+'</td><td>新增指标</td><td><span class="tag">规模</span></td><td>万元</td>'
+      +'<td class="money"><input class="inp" data-k="target" value="0.00"></td>'
+      +'<td class="money"><input class="inp" data-k="q" value="0"></td>'
+      +'<td class="money"><input class="inp" data-k="q" value="0"></td>'
+      +'<td class="money"><input class="inp" data-k="q" value="0"></td>'
+      +'<td class="money"><input class="inp" data-k="q" value="0"></td>'
+      +'<td class="money"><input class="inp" data-k="w" value="0"></td>'
+      +'<td>引用 合同管理</td><td class="ops"><span class="link">编辑</span></td>';
+    tb.insertBefore(tr,tb.querySelector('.sumrow'));
+    calc03();
+    toast('已新增指标行 '+code+'，填写目标与权重后参与校验');
+  });
+  on('btnTry',function(){applyMode(curMode);toast('已按'+MODE_LABEL[curMode]+'口径试算 7 条承接记录');});
+  on('btnPass',function(){toast('审批意见已提交 · 结论 同意');});
+  on('btnReject',function(){toast('已驳回至编制人 赵敏');});
+  on('btnIssue',function(){toast('已下达 · 7 个部门 / 7 名责任人 · 生效 2026-12-01');});
+
+  /* ---------- 初始化 ---------- */
+  calc03();
+  applyMode('capacity');
+  syncIssue();
+  renderInfo('n1');
+})();
+</script>
+</body>
+</html>
