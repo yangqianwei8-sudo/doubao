@@ -54,3 +54,49 @@ export const settlement = {
 } as const
 
 export const deductionRules = { perTimeout: 500, maxRatioPerPeriod: 0.2 } as const
+/* ── 派工工作台（v-11 新建派工 · #dpMask）口径，与原型一致，不得自造 ── */
+
+/** 合同内单次金额：按服务订单号写死，仅作「本次追加」的对照基准，不参与合计 */
+export const dispatchContractAmount: Record<string, number> = {
+  'SO-2026-0031': 9000,
+  'SO-2026-0033': 8000,
+  'SO-2026-0024': 3200,
+  'SO-2026-0028': 1800,
+  'SO-2026-0019': 6000,
+}
+
+/** 不可派工的服务订单（已关闭 / 服务期已过），用于断言下拉只剩 3 项 */
+export const dispatchBlockedOrders = ['SO-2026-0019', 'SO-2026-0028'] as const
+
+/** SLA 四档：响应 / 到场 / 修复（小时），urgent 为加急费（￥） */
+export const dispatchSla = {
+  '预防性保养': { resp: 24, arrive: 24, fix: 48, urgent: 0 },
+  '故障处理': { resp: 4, arrive: 24, fix: 48, urgent: 0 },
+  '紧急到场': { resp: 1, arrive: 1, fix: 8, urgent: 500 },
+  '整改复检': { resp: 24, arrive: 48, fix: 72, urgent: 0 },
+} as const
+
+export type DispatchType = keyof typeof dispatchSla
+
+/** 工程师按供应商过滤，默认选首位 */
+export const dispatchEngineers: Record<string, string[]> = {
+  '精工设备服务部': ['岳工 · 绘图仪维保', '陈工 · 空调与机电'],
+  '四季园林': ['罗工 · 绿植养护', '周工 · 园艺施工'],
+  '安泰消防': ['何工 · 消防检测', '郭工 · 消防维保'],
+  '卓越云服': ['江工 · 网络运维', '许工 · 桌面支持'],
+  '恒达机电工程': ['陈工 · 空调与机电', '刘工 · 配电'],
+}
+
+/** 安全交底固定 4 项，不随服务类型变化，未全勾不得提交 */
+export const dispatchSafety = [
+  '用电安全：断电挂牌、验电后作业',
+  '高处作业：2m 以上系安全带、设监护人',
+  '消防：动火需审批、灭火器就位',
+  '现场保护：地面铺垫、成品遮盖、作业后清场',
+] as const
+
+/** 派工工单号规则：派工台账（#dpTable）最大流水 + 1 */
+export const dispatchNoRule = { prefix: 'DS-2026-', seed: 52, next: 'DS-2026-0053' } as const
+
+/** 超时扣款口径：仅展示承诺，不自动扣减 */
+export const dispatchPenalty = { perHour: 200, cap: 2000, text: '超 1h 扣 ￥200（上限 ￥2,000）' } as const

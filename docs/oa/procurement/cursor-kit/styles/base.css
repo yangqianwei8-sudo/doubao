@@ -1,4 +1,3 @@
-
 *{box-sizing:border-box}
 :root{
  --shell:#EDE9E0;--page:#F5F2EC;--card:#FFFFFF;--card2:#FAF8F4;
@@ -455,3 +454,12 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
 #poItemsBody input, #poItemsBody select { height:28px; }
 #poItems td { padding:6px 8px; vertical-align:middle; }
 #poTable tfoot td { white-space:nowrap; }
+/* v-11 服务派工工作台 */
+#dpItems td, #dpParts td { padding:6px 8px; vertical-align:middle; }
+#dpItemsBody input, #dpPartsBody input, #dpParts tbody input { height:28px; }
+#dpMask .chklist .ck { cursor:pointer; }
+#dpMask .chklist .ck.ok i { color:#fff; background:#5B7C5A; }
+#dpMask .chklist .ck i { color:#8A6A3B; background:#F3ECE0; }
+#dpTable td { white-space:nowrap; }
+#dpTable td:nth-child(8) { white-space:normal; }
+#dpTable td { padding:6px 8px; }

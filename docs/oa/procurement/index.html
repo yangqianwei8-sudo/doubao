@@ -497,6 +497,15 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
 #poItemsBody input, #poItemsBody select { height:28px; }
 #poItems td { padding:6px 8px; vertical-align:middle; }
 #poTable tfoot td { white-space:nowrap; }
+/* v-11 服务派工工作台 */
+#dpItems td, #dpParts td { padding:6px 8px; vertical-align:middle; }
+#dpItemsBody input, #dpPartsBody input, #dpParts tbody input { height:28px; }
+#dpMask .chklist .ck { cursor:pointer; }
+#dpMask .chklist .ck.ok i { color:#fff; background:#5B7C5A; }
+#dpMask .chklist .ck i { color:#8A6A3B; background:#F3ECE0; }
+#dpTable td { white-space:nowrap; }
+#dpTable td:nth-child(8) { white-space:normal; }
+#dpTable td { padding:6px 8px; }
 </style>
 </head>
 <body>
@@ -1946,7 +1955,7 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
       <div class="vh-title">采购订单与派工</div>
       <div class="vh-meta"><span>货物订单跟踪</span><span class="sep">·</span><span>服务订单派工</span><span class="sep">·</span><span>在途金额 ￥346,000</span></div>
     </div>
-    <div class="vh-r"><button class="btn" id="poOpen">新建订单</button><button class="btn">批量催货</button><button class="btn pri">新建派工</button></div>
+    <div class="vh-r"><button class="btn" id="poOpen">新建订单</button><button class="btn">批量催货</button><button class="btn pri" id="dpOpen">新建派工</button></div>
   </div>
 
   <div class="kpis c4">
@@ -2055,7 +2064,7 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
           <div class="card">
             <div class="card-hd">派工记录<div class="hd-r">本月 5 条</div></div>
             <div class="tblwrap">
-              <table class="tbl dense">
+              <table class="tbl dense" id="dpTable">
                 <thead><tr><th>派工单号</th><th>关联服务订单</th><th>服务类型</th><th>派工时间</th><th>要求到场</th><th>实际到场</th><th>工程师</th><th>处理结果</th><th>状态</th></tr></thead>
                 <tbody>
                   <tr><td class="num">DS-2026-0052</td><td class="num">SO-2026-0031</td><td>故障处理</td><td class="num">2026-11-26 14:20</td><td class="num">2026-11-26 18:20</td><td class="num red">2026-11-26 22:20</td><td>岳工</td><td class="mini">更换进纸辊，待复测</td><td><span class="badge bad">响应超时 8h</span></td></tr>
@@ -2083,7 +2092,7 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
               <div class="fld" style="margin-top:12px"><label>工程师</label><select><option selected>岳工 · 绘图仪维保</option><option>陈工 · 机电维保</option></select></div>
               <div class="fld" style="margin-top:12px"><label>服务内容</label><textarea rows="3">进纸辊卡纸，需更换组件并复测走纸精度。</textarea></div>
               <div class="fld" style="margin-top:12px"><label>附件</label><div class="upload" style="padding:10px">上传现场照片 / 检测记录</div></div>
-              <button class="btn pri" style="width:100%;justify-content:center;margin-top:12px">提交派工</button>
+              <button class="btn pri" id="dpQuick" style="width:100%;justify-content:center;margin-top:12px">打开派工工作台</button>
               <div class="mini" style="margin-top:8px">SLA 响应 ≤4h · 到场 ≤24h · 修复 ≤48h</div>
             </div>
           </div>
@@ -4653,6 +4662,116 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
     </aside>
   </div>
 </div>
+<div class="sheet" id="dpMask" hidden>
+  <div class="sheet-hd">
+    <button class="btn ghost" data-dp-close>← 返回派工</button>
+    <div class="sh-title">
+      <b>新建服务派工单</b>
+      <span class="mini">草稿 <em id="dpNo">DS-2026-0053</em> · 提交后 服务商接单 → 到场打卡，SLA 计时以「要求到场」为起点</span>
+    </div>
+    <div class="sh-act">
+      <span class="derr" id="dpErr"></span>
+      <span class="badge">草稿</span>
+      <button class="btn" id="dpSave">保存草稿</button>
+      <button class="btn pri" id="dpSubmit">提交派工</button>
+    </div>
+  </div>
+  <div class="sheet-bd">
+    <div class="sheet-main">
+
+      <section class="card">
+        <div class="card-hd"><span>派工基本信息</span><span class="mini">仅「执行中」且在服务期内的服务订单可派工</span></div>
+        <div class="card-bd">
+          <div class="fields f3">
+            <div class="fld" style="grid-column:span 2"><label>关联服务订单<i class="req">*</i></label><select id="dpOrder"></select></div>
+            <div class="fld"><label>服务类型<i class="req">*</i></label><select id="dpType"><option>预防性保养</option><option selected>故障处理</option><option>紧急到场</option><option>整改复检</option></select></div>
+            <div class="fld"><label>供应商</label><div class="ro" id="dpSup">—</div></div>
+            <div class="fld"><label>合同编号</label><div class="ro" id="dpCt">—</div></div>
+            <div class="fld"><label>服务期</label><div class="ro" id="dpPeriod">—</div></div>
+            <div class="fld"><label>派工时间</label><input id="dpTime" type="datetime-local" value="2026-12-10T09:00"></div>
+            <div class="fld"><label>要求到场<i class="req">*</i></label><input id="dpDue" type="datetime-local" value="2026-12-10T13:00"></div>
+            <div class="fld"><label>服务进度</label><div class="ro" id="dpDone">—</div></div>
+            <div class="fld"><label>工程师<i class="req">*</i></label><select id="dpEngineer"></select></div>
+            <div class="fld"><label>现场地址<i class="req">*</i></label><input id="dpAddr" type="text" value="成都市高新区天府大道北段 1700 号 3F 出图室"></div>
+            <div class="fld"><label>现场联系人<i class="req">*</i></label><input id="dpRecv" type="text" value="王敏"></div>
+            <div class="fld"><label>联系电话<i class="req">*</i></label><input id="dpPhone" type="text" value="138****6621"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>作业项清单</span><span class="mini">合同内作业项不单独计价，作为到场验收依据</span><button class="lk" id="dpAddItem">＋ 添加作业项</button></div>
+        <table class="tbl dense" id="dpItems">
+          <thead><tr><th style="width:38px">#</th><th>作业项</th><th style="width:240px">标准要求</th><th style="width:52px">操作</th></tr></thead>
+          <tbody id="dpItemsBody"></tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>备件与材料</span><span class="mini">超出合同包干的部分计入本次追加，走变更或下期结算</span><button class="lk" id="dpPartAdd">＋ 添加备件</button></div>
+        <table class="tbl dense" id="dpParts">
+          <thead><tr><th style="width:38px">#</th><th>名称 / 规格</th><th style="width:66px">数量</th><th style="width:100px">单价</th><th style="width:100px" class="money">金额</th><th style="width:52px">操作</th></tr></thead>
+          <tbody id="dpPartBody"></tbody>
+          <tfoot><tr><td colspan="4" class="money">备件材料合计</td><td class="money" id="dpPartSum">￥0</td><td></td></tr></tfoot>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>到场与作业要求</span><span class="mini">未完成安全交底的派工不得放行进场</span></div>
+        <div class="card-bd">
+          <div class="fld"><label>作业内容 / 故障描述<i class="req">*</i></label><textarea id="dpContent" rows="3" placeholder="如：进纸辊卡纸，需更换组件并复测走纸精度（不少于 10 字）"></textarea></div>
+          <div class="fields f3" style="margin-top:12px">
+            <div class="fld"><label>可作业窗口</label><select id="dpWindow"><option>工作日 09:00–18:00</option><option>工作日 18:00–22:00（加班）</option><option>周末 09:00–18:00</option><option>不限（紧急）</option></select></div>
+            <div class="fld"><label>进场证件</label><select id="dpPass"><option>工牌 + 身份证</option><option>工牌 + 身份证 + 健康证</option><option>工牌 + 身份证 + 特种作业证</option></select></div>
+            <div class="fld"><label>验收方式</label><select id="dpAccept"><option>服务确认单 + 现场签认</option><option>服务确认单 + 复测记录</option><option>服务确认单 + 第三方检测</option></select></div>
+          </div>
+          <div class="divider"></div>
+          <div class="mini" style="margin-bottom:8px">安全交底（点击勾选，未勾选项拦截提交）</div>
+          <div class="chklist" id="dpSafe">
+            <div class="ck" data-safe="1"><i>!</i><span>用电安全：断电挂牌、验电后作业</span></div>
+            <div class="ck" data-safe="1"><i>!</i><span>高处作业：2m 以上系安全带、设监护人</span></div>
+            <div class="ck" data-safe="1"><i>!</i><span>消防：动火需审批、灭火器就位</span></div>
+            <div class="ck" data-safe="1"><i>!</i><span>现场保护：地面铺垫、成品遮盖、作业后清场</span></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="sheet-side">
+      <section class="card">
+        <div class="card-hd"><span>费用与结算</span><span class="mini">服务类</span></div>
+        <div class="card-bd">
+          <div class="kvline"><span>合同内单次金额</span><b id="dpContractAmt">—</b></div>
+          <div class="kvline"><span>备件与材料</span><b id="dpPartAmt">￥0</b></div>
+          <div class="kvline"><span>加急费</span><b id="dpUrgentAmt">￥0</b></div>
+          <div class="divider"></div>
+          <div class="kvline"><span>本次追加合计</span><b class="money" id="dpExtra">￥0</b></div>
+          <div class="cap" id="dpCap">零元整</div>
+          <div class="divider"></div>
+          <div class="kvline"><span>SLA 承诺</span><b id="dpSla">响应 ≤4h · 到场 ≤24h</b></div>
+          <div class="kvline"><span>超时扣款</span><b class="red" id="dpPenalty">超 1h 扣 ￥200（上限 ￥2,000）</b></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>审批流</span><span class="mini">3 节点</span></div>
+        <div class="card-bd">
+          <div class="tl">
+            <div class="tl-it done"><span class="tl-dot"></span><div><div class="tl-t">调度派工 · 王敏</div><div class="tl-m">行政管理部 · 当前节点</div></div></div>
+            <div class="tl-it cur"><span class="tl-dot"></span><div><div class="tl-t">服务商接单</div><div class="tl-m">工程师确认到场时间 · 超时自动升级</div></div></div>
+            <div class="tl-it"><span class="tl-dot"></span><div><div class="tl-t">到场打卡</div><div class="tl-m">SLA 计时开始 · 服务确认单留痕</div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>提交校验</span><span class="hd-r" id="dpChkCnt">0/7</span></div>
+        <div class="card-bd"><div class="chklist" id="dpChkList"></div></div>
+      </section>
+    </aside>
+  </div>
+</div>
 <script>
 (function(){
   "use strict";
@@ -6130,6 +6249,407 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
 
     checks();
   })();
+})();
+/* ===== 新建服务派工（v-11 服务订单与派工 → 页头「新建派工」） ===== */
+(function(){
+  var sheet=document.getElementById('dpMask');
+  if(!sheet) return;
+  var pane=document.querySelector('#v-11 .pane[data-pane="svc"]');
+  if(!pane) return;
+
+  var E={
+    no:document.getElementById('dpNo'),
+    order:document.getElementById('dpOrder'),
+    type:document.getElementById('dpType'),
+    sup:document.getElementById('dpSup'),
+    ct:document.getElementById('dpCt'),
+    period:document.getElementById('dpPeriod'),
+    time:document.getElementById('dpTime'),
+    due:document.getElementById('dpDue'),
+    done:document.getElementById('dpDone'),
+    eng:document.getElementById('dpEngineer'),
+    addr:document.getElementById('dpAddr'),
+    recv:document.getElementById('dpRecv'),
+    phone:document.getElementById('dpPhone'),
+    window:document.getElementById('dpWindow'),
+    pass:document.getElementById('dpPass'),
+    accept:document.getElementById('dpAccept'),
+    content:document.getElementById('dpContent'),
+    items:document.getElementById('dpItemsBody'),
+    addItem:document.getElementById('dpAddItem'),
+    parts:document.getElementById('dpPartBody'),
+    partAdd:document.getElementById('dpPartAdd'),
+    partSum:document.getElementById('dpPartSum'),
+    contractAmt:document.getElementById('dpContractAmt'),
+    partAmt:document.getElementById('dpPartAmt'),
+    urgentAmt:document.getElementById('dpUrgentAmt'),
+    extra:document.getElementById('dpExtra'),
+    cap:document.getElementById('dpCap'),
+    sla:document.getElementById('dpSla'),
+    penalty:document.getElementById('dpPenalty'),
+    safe:document.getElementById('dpSafe'),
+    chkList:document.getElementById('dpChkList'),
+    chkCnt:document.getElementById('dpChkCnt'),
+    err:document.getElementById('dpErr'),
+    save:document.getElementById('dpSave'),
+    submit:document.getElementById('dpSubmit')
+  };
+
+  var AMT={'SO-2026-0031':9000,'SO-2026-0033':8000,'SO-2026-0024':3200,'SO-2026-0028':1800,'SO-2026-0019':6000};
+  var ENG={
+    '精工设备服务部':['岳工 · 绘图仪维保','陈工 · 机电维保'],
+    '四季园林':['罗工 · 绿植养护','周工 · 绿化施工'],
+    '安泰消防':['何工 · 消防设施','郭工 · 消防检测'],
+    '卓越云服':['江工 · 网络运维','许工 · 桌面运维'],
+    '恒达机电工程':['陈工 · 机电维保']
+  };
+  var SLA={
+    '预防性保养':{resp:24,arrive:24,fix:48,urgent:0},
+    '故障处理':{resp:4,arrive:24,fix:48,urgent:0},
+    '紧急到场':{resp:1,arrive:1,fix:8,urgent:500},
+    '整改复检':{resp:24,arrive:48,fix:72,urgent:0}
+  };
+  var today='2026-12-10';
+  var dueAuto=true;
+
+  function money(n){ return '￥'+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2}); }
+  function num(t){ return Number(String(t).replace(/[^\d.\-]/g,''))||0; }
+  function dpRmb(n){
+    n=Math.round(Number(n||0)*100)/100;
+    if(!n) return '零元整';
+    var D=['零','壹','贰','叁','肆','伍','陆','柒','捌','玖'], U=['','拾','佰','仟'], G=['','万','亿'];
+    var s=Math.round(n*100), jiao=Math.floor(s/10)%10, fen=s%10, yuan=Math.floor(s/100);
+    var out='', gi=0;
+    while(yuan>0){
+      var part=yuan%10000, ps='', zero=false;
+      for(var i=0;i<4;i++){
+        var dig=part%10;
+        if(dig===0){ if(ps!=='') zero=true; }
+        else { ps=D[dig]+U[i]+(zero?'零':'')+ps; zero=false; }
+        part=Math.floor(part/10);
+      }
+      if(ps) out=ps+G[gi]+out;
+      gi++; yuan=Math.floor(yuan/10000);
+    }
+    out=out||'零';
+    if(jiao===0&&fen===0) return out+'元整';
+    return out+'元'+(jiao?D[jiao]+'角':'')+(fen?D[fen]+'分':'');
+  }
+  function fmt(dt){ return dt?String(dt).replace('T',' '):''; }
+  function pad2(n){ return String(n).padStart(2,'0'); }
+  function addHours(dt,h){
+    var d=new Date(dt); if(isNaN(d)) return dt;
+    d.setTime(d.getTime()+h*3600000);
+    return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes());
+  }
+
+  /* 服务订单读取（状态 + 服务期决定能不能派工） */
+  function soRows(){
+    var tbl=pane.querySelector('.col .card table');
+    if(!tbl) return [];
+    return [].map.call(tbl.querySelectorAll('tbody tr'),function(tr){
+      var b=tr.querySelector('td.two b'), sp=tr.querySelector('td.two span');
+      var bd=tr.querySelector('.badge');
+      return {
+        no:(tr.children[0].textContent||'').trim(),
+        name:b?b.textContent.trim():'',
+        sub:sp?sp.textContent.trim():'',
+        sup:(tr.children[2].textContent||'').trim(),
+        ct:(tr.children[3].textContent||'').trim(),
+        period:(tr.children[4].textContent||'').trim(),
+        freq:(tr.children[5].textContent||'').trim(),
+        done:(tr.children[6].textContent||'').trim(),
+        sla:(tr.children[7].textContent||'').trim(),
+        status:bd?bd.textContent.trim():''
+      };
+    });
+  }
+  function endDate(period){
+    var m=/至\s*(\d{4}-\d{2}-\d{2})/.exec(period||'');
+    return m?m[1]:'';
+  }
+  function usable(r){
+    if(/关闭|终止/.test(r.status)) return false;
+    var e=endDate(r.period);
+    return !e||e>=today;
+  }
+
+  function fillOrders(){
+    var rows=soRows().filter(usable);
+    E.order.innerHTML=rows.map(function(r){
+      return '<option value="'+r.no+'">'+r.no+' · '+r.name+'</option>';
+    }).join('')||'<option value="">无可用服务订单</option>';
+  }
+
+  function fillEngineer(){
+    var sup=E.sup.textContent.trim();
+    var list=ENG[sup]||['待指派'];
+    E.eng.innerHTML=list.map(function(n){ return '<option>'+n+'</option>'; }).join('');
+  }
+
+  function applyOrder(){
+    var v=E.order.value;
+    var r=soRows().filter(function(x){ return x.no===v; })[0];
+    if(!r){
+      E.sup.textContent='—'; E.ct.textContent='—'; E.period.textContent='—'; E.done.textContent='—';
+      E.contractAmt.textContent='—'; fillEngineer(); recalc(); return;
+    }
+    E.sup.textContent=r.sup;
+    E.ct.textContent=r.ct;
+    E.period.textContent=r.period;
+    E.done.textContent=r.done+' · '+r.freq+'（SLA '+r.sla+'）';
+    E.contractAmt.textContent=money(AMT[v]||0);
+    fillEngineer();
+    fillItems(r);
+    recalc();
+  }
+
+  /* 作业项：按服务订单类型给默认清单 */
+  function itemsFor(r){
+    var t=E.type.value;
+    if(/绘图仪/.test(r.name)) return [['进纸机构检查与组件更换','卡纸率 ≤1/500 张，走纸精度 ±0.1mm'],['走纸精度复测','A0 连续 20 张无偏移'],['保养记录与现场签认','服务确认单签字留档']];
+    if(/绿植/.test(r.name)) return [['病株更换与修剪','枯黄率 ≤5%'],['水肥与虫害处理','无虫害复发'],['现场清场','无泥土杂物遗留']];
+    if(/消防/.test(r.name)) return [['探测器与主机联动测试','报警响应 ≤10s'],['疏散指示与应急照明','全部点亮'],['检测报告出具','3 个工作日内']];
+    if(/网络/.test(r.name)) return [['核心交换机巡检','端口无 CRC 错误'],['链路与备份策略核对','备份成功率 100%'],['巡检报告','当日提交']];
+    if(/空调/.test(r.name)) return [['滤网清洗与冷媒检测','出风温差 8–12℃'],['排水与电气检查','无渗漏、无过热']];
+    return [['常规检查','按合同服务标准执行']];
+  }
+  function fillItems(r){
+    E.items.innerHTML='';
+    itemsFor(r).forEach(function(x){ addItem(x[0],x[1]); });
+  }
+  function addItem(n,s){
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td class="num pi-idx"></td>'+
+      '<td><input class="dp-i-name" type="text" value="'+(n||'')+'" placeholder="如：走纸精度复测"></td>'+
+      '<td><input class="dp-i-std" type="text" value="'+(s||'')+'" placeholder="验收标准 / 合格判据"></td>'+
+      '<td><button class="lk dp-i-del">删除</button></td>';
+    tr.querySelector('.dp-i-del').addEventListener('click',function(){
+      if(E.items.children.length<=1) return;
+      tr.remove(); renum(); checks();
+    });
+    E.items.appendChild(tr);
+    renum(); checks();
+  }
+  function renum(){
+    [].forEach.call(E.items.children,function(tr,i){ tr.querySelector('.pi-idx').textContent=(i+1); });
+  }
+
+  function addPart(n,q,p){
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td class="num pi-idx"></td>'+
+      '<td><input class="dp-p-name" type="text" value="'+(n||'')+'" placeholder="备件名称 / 规格"></td>'+
+      '<td><input class="dp-p-qty" type="number" min="0" step="1" value="'+(q!=null?q:1)+'"></td>'+
+      '<td><input class="dp-p-price" type="number" min="0" step="0.01" value="'+(p!=null?p:0)+'"></td>'+
+      '<td class="money dp-p-amt">￥0</td>'+
+      '<td><button class="lk dp-p-del">删除</button></td>';
+    tr.querySelectorAll('input').forEach(function(el){ el.addEventListener('input',recalc); });
+    tr.querySelector('.dp-p-del').addEventListener('click',function(){ tr.remove(); recalc(); });
+    E.parts.appendChild(tr);
+    [].forEach.call(E.parts.children,function(t,i){ t.querySelector('.pi-idx').textContent=(i+1); });
+  }
+
+  function partTotal(){
+    var sum=0;
+    [].forEach.call(E.parts.children,function(tr){
+      var q=num(tr.querySelector('.dp-p-qty').value), p=num(tr.querySelector('.dp-p-price').value);
+      var a=Math.round(q*p*100)/100;
+      tr.querySelector('.dp-p-amt').textContent=money(a);
+      sum+=a;
+    });
+    return Math.round(sum*100)/100;
+  }
+
+  function safeOk(){
+    var all=E.safe.querySelectorAll('.ck');
+    var on=E.safe.querySelectorAll('.ck.ok');
+    return all.length>0&&all.length===on.length;
+  }
+
+  function recalc(){
+    var parts=partTotal();
+    var t=SLA[E.type.value]||SLA['故障处理'];
+    var urgent=t.urgent;
+    E.partSum.textContent=money(parts);
+    E.partAmt.textContent=money(parts);
+    E.urgentAmt.textContent=money(urgent);
+    var extra=Math.round((parts+urgent)*100)/100;
+    E.extra.textContent=money(extra);
+    E.cap.textContent=dpRmb(extra);
+    E.sla.textContent='响应 ≤'+t.resp+'h · 到场 ≤'+t.arrive+'h · 修复 ≤'+t.fix+'h';
+    E.penalty.textContent='超 1h 扣 ￥200（上限 ￥2,000）';
+    if(dueAuto&&E.time.value) E.due.value=addHours(E.time.value,t.arrive);
+    checks();
+  }
+
+  function issues(){
+    var out=[];
+    var r=soRows().filter(function(x){ return x.no===E.order.value; })[0];
+    var t1=E.time.value, t2=E.due.value;
+    out.push([!!E.order.value&&!!r,'已选择可派工的服务订单','请选择执行中的服务订单']);
+    out.push([!!E.eng.value,'工程师已指派','请指派到场工程师']);
+    out.push([!!t2&&(!t1||new Date(t2)>=new Date(t1)),'要求到场不早于派工时间','要求到场须晚于派工时间']);
+    out.push([!!E.addr.value.trim()&&!!E.recv.value.trim()&&!!E.phone.value.trim(),'地址 / 联系人 / 电话已填','请补全现场地址、联系人与电话']);
+    out.push([E.content.value.trim().length>=10,'作业内容已描述（≥10 字）','请描述故障现象或作业内容（≥10 字）']);
+    var n=0; [].forEach.call(E.items.children,function(tr){ if(tr.querySelector('.dp-i-name').value.trim()) n++; });
+    out.push([n>0,'作业项 ≥ 1 条','请至少填写一条作业项']);
+    out.push([safeOk(),'安全交底 4 项已确认','请逐项确认安全交底']);
+    return out;
+  }
+  function checks(){
+    var list=issues(), ok=list.filter(function(x){ return x[0]; }).length;
+    E.chkList.innerHTML=list.map(function(x){
+      return '<div class="ck'+(x[0]?' ok':'')+'"><i>'+(x[0]?'✓':'!')+'</i><span>'+x[1]+'</span></div>';
+    }).join('');
+    E.chkCnt.textContent=ok+'/'+list.length;
+    if(ok===list.length) E.err.textContent='';
+    return ok===list.length;
+  }
+
+  function nextNo(){
+    var max=0, re=/^DS-2026-(\d{4})$/;
+    var rows=dispatchRows();
+    rows.forEach(function(tr){
+      var m=re.exec((tr.children[0].textContent||'').trim());
+      if(m&&+m[1]>max) max=+m[1];
+    });
+    return 'DS-2026-'+String(max+1).padStart(4,'0');
+  }
+  function dispatchRows(){
+    var tbls=pane.querySelectorAll('table');
+    var dt=tbls[1];
+    return dt?[].slice.call(dt.querySelectorAll('tbody tr')):[];
+  }
+
+  function open(pre){
+    if(pre&&pre.preventDefault){ pre=null; }
+    E.err.textContent='';
+    E.content.value='';
+    E.addr.value='成都市高新区天府大道北段 1700 号 3F 出图室';
+    E.recv.value='王敏'; E.phone.value='138****6621';
+    E.time.value='2026-12-10T09:00';
+    dueAuto=true;
+    E.type.value='故障处理';
+    E.window.value='工作日 09:00–18:00';
+    E.pass.value='工牌 + 身份证';
+    E.accept.value='服务确认单 + 现场签认';
+    [].forEach.call(E.safe.querySelectorAll('.ck'),function(ck){ ck.classList.remove('ok'); ck.querySelector('i').textContent='!'; });
+    fillOrders();
+    E.no.textContent=nextNo();
+    E.parts.innerHTML=''; addPart('',1,0);
+    applyOrder();
+    recalc();
+    if(pre){
+      if(pre.type){ E.type.value=pre.type; }
+      if(pre.content){ E.content.value=pre.content; }
+      if(pre.addr){ E.addr.value=pre.addr; }
+      if(pre.eng){ [].forEach.call(E.eng.options,function(o){ if(o.text===pre.eng) E.eng.value=pre.eng; }); }
+      recalc(); checks();
+    }
+    var b=sheet.querySelector('.badge'); if(b){ b.textContent='草稿'; b.className='badge'; }
+    sheet.hidden=false; document.body.classList.add('masked');
+    setTimeout(function(){ try{ E.content.focus({preventScroll:true}); }catch(e){} },30);
+  }
+  function close(){ sheet.hidden=true; document.body.classList.remove('masked'); }
+
+  function toast(msg){
+    var host=document.querySelector('#v-11 .view-head');
+    if(!host||!host.parentNode) return;
+    var old=document.getElementById('dpToast'); if(old) old.remove();
+    var d=document.createElement('div'); d.className='note'; d.id='dpToast';
+    d.innerHTML='<span>'+msg+'</span>';
+    host.parentNode.insertBefore(d,host.nextSibling);
+    setTimeout(function(){ if(d.parentNode) d.remove(); },5200);
+  }
+
+  /* 绑定 */
+  var openBtn=document.getElementById('dpOpen');
+  if(openBtn) openBtn.addEventListener('click',open);
+  var quick=document.getElementById('dpQuick');
+  if(quick) quick.addEventListener('click',function(){
+    var a=pane.querySelector('aside .card'), pre={};
+    if(a){
+      var sels=a.querySelectorAll('select'), ta=a.querySelector('textarea'), ros=a.querySelectorAll('.ro');
+      if(sels[0]) pre.type=sels[0].value;
+      if(sels[1]) pre.eng=sels[1].value;
+      if(ta&&ta.value.trim()) pre.content=ta.value.trim();
+      if(ros[2]) pre.addr=ros[2].textContent.trim();
+    }
+    open(pre);
+  });
+
+  [].forEach.call(sheet.querySelectorAll('[data-dp-close]'),function(b){ b.addEventListener('click',close); });
+  sheet.addEventListener('click',function(e){ if(e.target===sheet) close(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!sheet.hidden) close(); });
+
+  E.order.addEventListener('change',applyOrder);
+  E.type.addEventListener('change',function(){ recalc(); });
+  E.time.addEventListener('change',function(){ dueAuto=true; recalc(); });
+  E.due.addEventListener('change',function(){ dueAuto=false; checks(); });
+  E.addr.addEventListener('input',checks);
+  E.recv.addEventListener('input',checks);
+  E.phone.addEventListener('input',checks);
+  E.content.addEventListener('input',checks);
+  E.eng.addEventListener('change',checks);
+  E.addItem.addEventListener('click',function(){ addItem('',''); });
+  E.partAdd.addEventListener('click',function(){ addPart('',1,0); recalc(); });
+
+  [].forEach.call(E.safe.querySelectorAll('.ck'),function(ck){
+    ck.addEventListener('click',function(){
+      ck.classList.toggle('ok');
+      ck.querySelector('i').textContent=ck.classList.contains('ok')?'✓':'!';
+      checks();
+    });
+  });
+
+  E.save.addEventListener('click',function(){
+    var b=sheet.querySelector('.badge');
+    if(b){ b.textContent='草稿已保存'; b.className='badge wait'; }
+    E.err.textContent='草稿 '+nextNo()+' 已保存，可稍后继续';
+    setTimeout(function(){ E.err.textContent=''; },2600);
+  });
+
+  E.submit.addEventListener('click',function(){
+    if(!checks()){
+      var bad=issues().filter(function(x){ return !x[0]; })[0];
+      E.err.textContent=(bad&&bad[2]?bad[2]:'请补全必填项');
+      return;
+    }
+    var no=nextNo(), type=E.type.value;
+    var sup=E.sup.textContent.trim();
+    var eng=E.eng.value;
+    var t1=fmt(E.time.value), t2=fmt(E.due.value);
+    var firstItem=E.items.querySelector('.dp-i-name').value.trim();
+
+    var tbl=pane.querySelectorAll('table')[1];
+    var tb=tbl?tbl.querySelector('tbody'):null;
+    if(tb){
+      var tr=document.createElement('tr');
+      tr.className='rownew';
+      tr.innerHTML='<td class="num">'+no+'</td>'+
+        '<td class="num">'+E.order.value+'</td>'+
+        '<td>'+type+'</td>'+
+        '<td class="num">'+t1+'</td>'+
+        '<td class="num">'+t2+'</td>'+
+        '<td class="num">—</td>'+
+        '<td>'+eng.replace(/\s*·.*$/,'')+'</td>'+
+        '<td class="mini">待接单 · 已通知 '+sup+'</td>'+
+        '<td><span class="badge wait">待接单</span></td>';
+      tb.insertBefore(tr,tb.firstChild);
+    }
+
+    /* 派工记录卡头计数 */
+    [].forEach.call(pane.querySelectorAll('.card-hd .hd-r'),function(el){
+      var m=/(\d+)\s*条/.exec(el.textContent||'');
+      if(m&&/本月/.test(el.textContent)) el.textContent='本月 '+(parseInt(m[1],10)+1)+' 条';
+    });
+
+    var extra=num(E.extra.textContent);
+    toast('派工单 '+no+' 已提交 · '+type+' · '+E.order.value+' · 要求到场 '+t2+(extra>0?(' · 追加 '+money(extra)):'')+' · '+eng.replace(/\s*·.*$/,'')+' 已接单待确认');
+    close();
+  });
+
+  recalc();
 })();
 </script>
 </body>
