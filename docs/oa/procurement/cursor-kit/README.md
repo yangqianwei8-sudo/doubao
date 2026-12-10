@@ -1,6 +1,8 @@
-# 采购管理 · Cursor 开发规格包（v1.5 / 20 屏）
+# 采购管理 · Cursor 开发规格包（v1.6 / 20 屏 + 3 弹窗）
 
-把这份 <650KB 的规格包丢给 Cursor，它不需要读 330KB 原型也能“完全照着做”。
+把这份 <700KB 的规格包丢给 Cursor，它不需要读 330KB 原型也能“完全照着做”。
+
+v1.6 变更：`v-09` 页头「新建合同」落地为弹窗（`spec/modal-ct.html` + `#ctMask`），不再 `data-goto` 跳 v-10：17 字段三列、供应商仅取「在用」名录、类型联动编号前缀（PC/FA）与金额/期限标签、付款计划按金额与付款方式自动生成、必填校验、提交插入台账「待审批」行并联动页脚合计 / 分页 / KPI 合同总额 / 右栏摘要；`v-09` 台账表改 `table-layout:fixed` 重排列宽（82/92/56/72/70/52/96/66/70/66/70），服务期·交货期列改 `.w` 允许折行；`docs/rules-business.md` 增第 17 节，`docs/tasks.md` 增「合同专项」。
 
 v1.5 变更：`v-07` 页头「新增供应商」落地（`spec/modal-sv.html` + `#svMask`）：必填名称/信用代码/联系人/电话、品类随类别联动、编码与准入单号预览、服务类追加资质；提交插入台账「待准入」行并回填「准入申请」页签（`#apNotice`）；`v-07` 台账表改 `table-layout:fixed` 并重排列宽；`base.css` 新增 `.subblock` 修复画像卡与下卡片重叠；`docs/rules-business.md` 增第 16 节。
 
@@ -21,6 +23,7 @@ cursor-kit/
 ├─ spec/v-01..v-20.md               # 每屏页签数 / KPI / 表格列数 / 验收点
 ├─ spec/modal-ni.html               # 新增目录条目弹窗（#niMask，位于 .app 之外）
 ├─ spec/modal-sv.html               # 新增供应商弹窗（#svMask，位于 .app 之外）
+├─ spec/modal-ct.html               # 新建合同弹窗（#ctMask，位于 .app 之外）
 ├─ mocks/                           # 固定样例数据（单号金额跨屏同源）
 │   └─ catalog.ts                   # 采购分类树 / 目录条目 / 变更单（采购对象唯一来源）
 ├─ docs/assumptions.md              # 四批假设口径（考核权重、容差、分期、分类编码…）

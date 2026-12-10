@@ -1,4 +1,5 @@
-/* 交互真相：由 采购管理-高保真原型.html 唯一 <script> 原样抽出（v1.5 口径），禁止修改 */
+/* 交互真相：由 采购管理-高保真原型.html 唯一 <script> 原样抽出（v1.6 口径，含 #ctMask 新建合同），禁止修改 */
+
 (function(){
   "use strict";
   var host=document.getElementById('viewHost');
@@ -528,6 +529,164 @@
       apSubmit.disabled=true; apSubmit.textContent='已提交审批';
     });
 
+    reset();
+  })();
+  /* ===== 新建采购合同（v-09 页头 → 弹窗 → 台账） ===== */
+  (function(){
+    var mask=document.getElementById('ctMask');
+    if(!mask) return;
+    var btn=document.getElementById('ctOpen');
+    var E={};
+    ['name','type','sup','no','src','sign','amt','pay','tax','from','to','bond','check','owner','dept','plan','memo','err','submit','amtLb','fromLb','toLb']
+      .forEach(function(k){ E[k]=document.getElementById('ct'+k.charAt(0).toUpperCase()+k.slice(1)); });
+    if(!E.name||!E.submit) return;
+
+    var TYPE={goods:{n:'货物类',c:'goods',p:'PC'},svc:{n:'服务类',c:'svc',p:'PC'},fa:{n:'框架协议',c:'fa',p:'FA'}};
+
+    function money(n){ return '￥'+Number(n||0).toLocaleString('en-US'); }
+    function num(t){ return Number(String(t).replace(/[^\d.]/g,''))||0; }
+    function prefix(){ return (TYPE[E.type.value]||TYPE.goods).p; }
+
+    function nextNo(){
+      var pre=prefix(), max=0, re=new RegExp('^'+pre+'-2026-(\\d{4})$');
+      document.querySelectorAll('#ctTable tbody tr').forEach(function(tr){
+        var m=re.exec(tr.children[0].textContent.trim());
+        if(m&&+m[1]>max) max=+m[1];
+      });
+      return pre+'-2026-'+String(max+1).padStart(4,'0');
+    }
+    function fillSup(){
+      var out=[];
+      document.querySelectorAll('#supTable tbody tr').forEach(function(tr){
+        var b=tr.querySelector('td.two b'), st=tr.querySelector('.badge');
+        var nm=b?b.textContent.trim():'';
+        if(nm&&st&&/在用/.test(st.textContent)&&out.indexOf(nm)<0) out.push(nm);
+      });
+      document.querySelectorAll('#ctTable tbody tr').forEach(function(tr){
+        var nm=(tr.children[3].textContent||'').trim();
+        if(nm&&out.indexOf(nm)<0) out.push(nm);
+      });
+      E.sup.innerHTML=out.map(function(n){return '<option>'+n+'</option>';}).join('');
+    }
+    function plan(){
+      var amt=Number(E.amt.value||0);
+      if(!amt){ E.plan.textContent='—'; return; }
+      var p=E.pay.value, t='';
+      if(p==='预付 30%') t='① 合同生效后预付 30%　'+money(amt*0.3)+'\n② 到货验收合格后付 70%　'+money(amt*0.7);
+      else if(p==='分期（3:4:3）') t='① 合同生效后 30%　'+money(amt*0.3)+'\n② 到货验收付 40%　'+money(amt*0.4)+'\n③ 终验合格付 30%　'+money(amt*0.3);
+      else if(p==='季度结算') t='按季度均分 4 期，每期 '+money(amt/4)+'，凭服务考核单结算';
+      else if(p==='月结 30 天') t='按月据实结算，账期 30 天，累计不超过 '+money(amt);
+      else t='验收合格后 30 日内一次付清 '+money(amt);
+      E.plan.textContent=t;
+    }
+    function syncType(){
+      var t=TYPE[E.type.value]||TYPE.goods;
+      E.no.textContent=nextNo();
+      E.amtLb.innerHTML=(t.c==='fa'?'框架额度（含税）':'合同金额（含税）')+'<i class="req">*</i>';
+      E.fromLb.textContent=(t.c==='fa'?'框架有效期（起）':(t.c==='svc'?'服务期（起）':'交货准备期（起）'));
+      E.toLb.textContent=(t.c==='fa'?'框架有效期（止）':(t.c==='svc'?'服务期（止）':'交货日'));
+      plan();
+    }
+    function open(){
+      E.err.textContent='';
+      fillSup(); syncType();
+      mask.hidden=false; document.body.classList.add('masked');
+      setTimeout(function(){ E.name.focus(); },30);
+    }
+    function close(){ mask.hidden=true; document.body.classList.remove('masked'); }
+
+    if(btn) btn.addEventListener('click',open);
+    mask.querySelectorAll('[data-ct-close]').forEach(function(b){ b.addEventListener('click',close); });
+    mask.addEventListener('click',function(e){ if(e.target===mask) close(); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!mask.hidden) close(); });
+    E.type.addEventListener('change',syncType);
+    E.pay.addEventListener('change',plan);
+    E.amt.addEventListener('input',plan);
+
+    E.submit.addEventListener('click',function(){
+      var nm=E.name.value.trim(), sup=E.sup.value, amt=Number(E.amt.value||0);
+      if(!nm){ E.err.textContent='请填写合同名称'; E.name.focus(); return; }
+      if(!sup){ E.err.textContent='请选择供应商'; E.sup.focus(); return; }
+      if(!(amt>0)){ E.err.textContent='请填写正确的合同金额'; E.amt.focus(); return; }
+      var to=E.to.value, from=E.from.value;
+      if(!to){ E.err.textContent='请填写期限止 / 交货日'; E.to.focus(); return; }
+
+      var t=TYPE[E.type.value]||TYPE.goods, no=nextNo(), pay=E.pay.value, sign=E.sign.value||'—';
+      var period=(t.c==='goods') ? '交货期 '+to : (from+' 至 '+to);
+      var supShort=(E.src.value||'').split(' · ')[0];
+
+      var tr=document.createElement('tr');
+      tr.className='rownew';
+      tr.innerHTML='<td class="num">'+no+'</td>'+
+        '<td class="two"><b>'+nm+'</b><span>'+(supShort==='不关联'?'直接起草':supShort)+' · '+pay+'</span></td>'+
+        '<td><span class="type '+t.c+'">'+t.n+'</span></td>'+
+        '<td>'+sup+'</td>'+
+        '<td class="money">'+money(amt)+'</td>'+
+        '<td>'+pay+'</td>'+
+        '<td class="w">'+period+'</td>'+
+        '<td class="num">'+sign+'</td>'+
+        '<td><span class="prog"><span class="bar grey"><i style="width:0%"></i></span><em>0%</em></span></td>'+
+        '<td><span class="badge wait">待审批</span></td>'+
+        '<td><button class="lk">查看</button></td>';
+      var tb=document.querySelector('#ctTable tbody');
+      tb.insertBefore(tr,tb.firstChild);
+
+      /* 选中新行 + 摘要联动 */
+      function selectRow(){
+        document.querySelectorAll('#ctTable tbody tr').forEach(function(r){ r.classList.toggle('sel',r===tr); });
+        var kv=document.querySelector('#v-09 .aside .card .kv');
+        if(kv) kv.innerHTML='<dt>合同编号</dt><dd>'+no+'</dd><dt>供应商</dt><dd>'+sup+'</dd>'+
+          '<dt>合同金额</dt><dd>'+money(amt)+'</dd><dt>付款方式</dt><dd>'+pay+'</dd>'+
+          '<dt>签订日期</dt><dd>'+(sign==='—'?'待签署':sign)+'</dd>'+
+          '<dt>关联单号</dt><dd class="mini">'+(supShort==='不关联'?'直接起草':supShort)+'</dd>';
+        var hd=document.querySelector('#v-09 .aside .card .card-hd .hd-r');
+        if(hd) hd.innerHTML='<span class="type '+t.c+'">'+t.n+'</span>';
+      }
+      tr.addEventListener('click',selectRow);
+      selectRow();
+
+      /* 页脚重算 */
+      var rows=document.querySelectorAll('#ctTable tbody tr'), sum=0, g=0, s=0, f=0;
+      rows.forEach(function(r){
+        var v=num(r.children[4].textContent), c=r.children[2].textContent;
+        sum+=v;
+        if(/货物/.test(c)) g+=v; else if(/服务/.test(c)) s+=v; else f+=v;
+      });
+      var tf=document.querySelector('#ctTable tfoot tr');
+      if(tf){
+        tf.children[0].textContent='本页合计 '+rows.length+' 份';
+        tf.children[1].textContent=money(sum);
+        tf.children[2].textContent='货物 '+money(g)+' · 服务 '+money(s)+' · 框架 '+money(f);
+      }
+      var pg=document.querySelector('#v-09 .pager span');
+      if(pg) pg.textContent='共 '+(17+(rows.length-7))+' 份 · 每页 10 条';
+
+      /* 页头与 KPI 合同总额 */
+      var kpi=document.querySelectorAll('#v-09 .kpi')[3];
+      if(kpi){
+        var kv2=kpi.querySelector('.k-v');
+        var old=num(kv2.textContent);
+        kv2.textContent=money(old+amt);
+      }
+      var metas=document.querySelectorAll('#v-09 .vh-meta span');
+      metas.forEach(function(sp){
+        if(/合同总额/.test(sp.textContent)){
+          var o=num(sp.textContent);
+          sp.textContent='合同总额 '+money(o+amt);
+        }
+      });
+
+      close(); reset();
+    });
+
+    function reset(){
+      E.name.value=''; E.amt.value=''; E.memo.value='';
+      E.sign.value='2026-12-10'; E.from.value='2026-12-10'; E.to.value='2026-12-31';
+      E.type.value='goods'; E.pay.value='预付 30%'; E.tax.value='13%';
+      E.bond.value='不收取'; E.check.value='到货验收（数量 + 外观 + 参数）';
+      E.err.textContent='';
+      plan();
+    }
     reset();
   })();
 })();

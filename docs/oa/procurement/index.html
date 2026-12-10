@@ -1596,7 +1596,7 @@ body.masked{overflow:hidden}</style>
       <div class="vh-title">采购合同台账</div>
       <div class="vh-meta"><span>本模块起草 · 签署 · 变更 · 归档</span><span class="sep">·</span><span>合同总额 ￥486,000</span><span class="sep">·</span><span>关联项目合同 HT-2026-0112</span></div>
     </div>
-    <div class="vh-r"><button class="btn">导出合同清单</button><button class="btn pri" data-goto="v-10">新建合同</button></div>
+    <div class="vh-r"><button class="btn">导出合同清单</button><button class="btn pri" id="ctOpen">新建合同</button></div>
   </div>
 
   <div class="kpis c4">
@@ -1623,16 +1623,16 @@ body.masked{overflow:hidden}</style>
   <div class="withside s320">
     <div class="card">
       <div class="tblwrap">
-        <table class="tbl dense" style="table-layout:fixed">
-          <thead><tr><th style="width:88px">合同编号</th><th style="width:92px">合同名称</th><th style="width:58px">类型</th><th style="width:78px">供应商</th><th class="money" style="width:68px">合同金额</th><th style="width:56px">付款方式</th><th style="width:92px">服务期 / 交货期</th><th style="width:72px">签订日期</th><th style="width:82px">履约进度</th><th style="width:70px">状态</th><th style="width:64px">操作</th></tr></thead>
+        <table class="tbl dense" id="ctTable" style="table-layout:fixed">
+          <thead><tr><th style="width:82px">合同编号</th><th style="width:92px">合同名称</th><th style="width:56px">类型</th><th style="width:72px">供应商</th><th class="money" style="width:70px">合同金额</th><th style="width:52px">付款方式</th><th style="width:96px">服务期/交货期</th><th style="width:66px">签订日期</th><th style="width:70px">履约进度</th><th style="width:66px">状态</th><th style="width:70px">操作</th></tr></thead>
           <tbody>
             <tr class="sel"><td class="num">PC-2026-0038</td><td class="two"><b>绘图仪年度维保服务合同</b><span>季度结算 · 年度总包</span></td><td><span class="type svc">服务类</span></td><td>精工设备服务部</td><td class="money">￥36,000</td><td>季度结算</td><td class="w">2026-01-01 至 2026-12-31</td><td class="num">2026-01-01</td><td><span class="prog"><span class="bar"><i style="width:75%"></i></span><em>75%</em></span></td><td><span class="badge run">执行中</span></td><td><button class="lk" data-goto="v-10">查看</button><button class="lk mut">变更</button></td></tr>
-            <tr><td class="num">PC-2026-0042</td><td class="two"><b>审图软件年度授权合同</b><span>50 节点 · 网络许可</span></td><td><span class="type goods">货物类</span></td><td>卓越云服</td><td class="money">￥81,500</td><td>预付 30%</td><td class="num">交货期 2026-12-05</td><td class="num">—</td><td><span class="prog"><span class="bar grey"><i style="width:0%"></i></span><em>0%</em></span></td><td><span class="badge run">待签署</span></td><td><button class="lk" data-goto="v-10">签署</button></td></tr>
-            <tr><td class="num">FA-2026-0007</td><td class="two"><b>办公耗材年度框架协议</b><span>框架内多次下单</span></td><td><span class="type fa">框架协议</span></td><td>成都文印耗材有限公司</td><td class="money">￥120,000</td><td>月结 30 天</td><td class="w">2026-01-01 至 2026-12-31</td><td class="num">2026-01-01</td><td><span class="prog"><span class="bar"><i style="width:46%"></i></span><em>额度占用 46%</em></span></td><td><span class="badge run">执行中</span></td><td><button class="lk" data-goto="v-10">查看</button></td></tr>
+            <tr><td class="num">PC-2026-0042</td><td class="two"><b>审图软件年度授权合同</b><span>50 节点 · 网络许可</span></td><td><span class="type goods">货物类</span></td><td>卓越云服</td><td class="money">￥81,500</td><td>预付 30%</td><td class="w">交货期 2026-12-05</td><td class="num">—</td><td><span class="prog"><span class="bar grey"><i style="width:0%"></i></span><em>0%</em></span></td><td><span class="badge run">待签署</span></td><td><button class="lk" data-goto="v-10">签署</button></td></tr>
+            <tr><td class="num">FA-2026-0007</td><td class="two"><b>办公耗材年度框架协议</b><span>框架内多次下单</span></td><td><span class="type fa">框架协议</span></td><td>成都文印耗材有限公司</td><td class="money">￥120,000</td><td>月结 30 天</td><td class="w">2026-01-01 至 2026-12-31</td><td class="num">2026-01-01</td><td><span class="prog"><span class="bar"><i style="width:46%"></i></span><em>46%</em></span></td><td><span class="badge run">执行中</span></td><td><button class="lk" data-goto="v-10">查看</button></td></tr>
             <tr><td class="num">PC-2026-0031</td><td class="two"><b>空调维保服务合同</b><span>季度保养 2 次</span></td><td><span class="type svc">服务类</span></td><td>恒达机电工程</td><td class="money">￥12,000</td><td>按期</td><td class="w">2026-01-01 至 2026-06-30</td><td class="num">2026-01-01</td><td><span class="prog"><span class="bar green"><i style="width:100%"></i></span><em>100%</em></span></td><td><span class="badge off">已归档</span></td><td><button class="lk mut">查看</button></td></tr>
-            <tr><td class="num">PC-2026-0027</td><td class="two"><b>结构计算工作站采购合同</b><span>2 台 · 含安装</span></td><td><span class="type goods">货物类</span></td><td>成都联创电子</td><td class="money">￥54,600</td><td>分期</td><td class="num">交货期 2026-12-15</td><td class="num">2026-11-20</td><td><span class="prog"><span class="bar"><i style="width:20%"></i></span><em>20%</em></span></td><td><span class="badge run">执行中</span></td><td><button class="lk">查看</button><button class="lk mut">变更</button></td></tr>
-            <tr><td class="num">PC-2026-0019</td><td class="two"><b>办公家具采购合同</b><span>防静电工作台 · 工位屏风</span></td><td><span class="type goods">货物类</span></td><td>维海办公家具</td><td class="money">￥41,200</td><td>分期</td><td class="num">交货期 2026-08-20</td><td class="num">2026-07-25</td><td><span class="prog"><span class="bar green"><i style="width:100%"></i></span><em>100%</em></span></td><td><span class="badge ok">已完成</span></td><td><button class="lk">查看</button></td></tr>
-            <tr><td class="num">PC-2026-0022</td><td class="two"><b>绿植养护服务合同</b><span>月度 1 次 · 42 盆</span></td><td><span class="type svc">服务类</span></td><td>四季园林</td><td class="money">￥9,600</td><td>按季</td><td class="num red">2026-03-01 至 2026-11-30</td><td class="num">2026-03-01</td><td><span class="prog"><span class="bar"><i style="width:90%"></i></span><em>90%</em></span></td><td><span class="badge bad">即将到期</span></td><td><button class="lk">查看</button></td></tr>
+            <tr><td class="num">PC-2026-0027</td><td class="two"><b>结构计算工作站采购合同</b><span>2 台 · 含安装</span></td><td><span class="type goods">货物类</span></td><td>成都联创电子</td><td class="money">￥54,600</td><td>分期</td><td class="w">交货期 2026-12-15</td><td class="num">2026-11-20</td><td><span class="prog"><span class="bar"><i style="width:20%"></i></span><em>20%</em></span></td><td><span class="badge run">执行中</span></td><td><button class="lk">查看</button><button class="lk mut">变更</button></td></tr>
+            <tr><td class="num">PC-2026-0019</td><td class="two"><b>办公家具采购合同</b><span>防静电工作台 · 工位屏风</span></td><td><span class="type goods">货物类</span></td><td>维海办公家具</td><td class="money">￥41,200</td><td>分期</td><td class="w">交货期 2026-08-20</td><td class="num">2026-07-25</td><td><span class="prog"><span class="bar green"><i style="width:100%"></i></span><em>100%</em></span></td><td><span class="badge ok">已完成</span></td><td><button class="lk">查看</button></td></tr>
+            <tr><td class="num">PC-2026-0022</td><td class="two"><b>绿植养护服务合同</b><span>月度 1 次 · 42 盆</span></td><td><span class="type svc">服务类</span></td><td>四季园林</td><td class="money">￥9,600</td><td>按季</td><td class="w red">2026-03-01 至 2026-11-30</td><td class="num">2026-03-01</td><td><span class="prog"><span class="bar"><i style="width:90%"></i></span><em>90%</em></span></td><td><span class="badge bad">即将到期</span></td><td><button class="lk">查看</button></td></tr>
           </tbody>
           <tfoot><tr><td colspan="4">本页合计 7 份</td><td class="money">￥354,900</td><td colspan="6" class="mini" style="font-weight:400">货物 ￥177,300 · 服务 ￥57,600 · 框架 ￥120,000</td></tr></tfoot>
         </table>
@@ -4279,6 +4279,35 @@ body.masked{overflow:hidden}</style>
   </div>
 </div>
 
+<div class="mask" id="ctMask" hidden>
+  <div class="dlg" role="dialog" aria-label="新建采购合同">
+    <div class="dlg-hd"><b>新建采购合同</b><span class="mini">提交后生成待审批合同 · 法务复核 + 总经理签批 · 签署后进入执行</span><button class="dlg-x" data-ct-close title="关闭">×</button></div>
+    <div class="dlg-bd">
+      <div class="note"><span>合同金额、付款方式与期限直接影响付款计划与履约考核；供应商只能从「在用」名录中选，待准入供应商不可签约。框架协议按额度管理，不锁单笔数量。</span></div>
+      <div class="fields f3">
+        <div class="fld"><label>合同名称<i class="req">*</i></label><input id="ctName" type="text" placeholder="如 结构计算工作站采购合同"></div>
+        <div class="fld"><label>合同类型</label><select id="ctType"><option value="goods">货物类</option><option value="svc">服务类</option><option value="fa">框架协议</option></select></div>
+        <div class="fld"><label>供应商<i class="req">*</i></label><select id="ctSup"></select></div>
+        <div class="fld"><label>合同编号（审批通过后生成）</label><div class="ro" id="ctNo">PC-2026-0043</div></div>
+        <div class="fld"><label>关联采购申请 / 订单</label><select id="ctSrc"><option>SO-2026-0032 · 结构计算工作站 ×2</option><option>SO-2026-0026 · 绘图仪维保年度总包</option><option>SO-2026-0018 · 办公耗材框架</option><option>不关联（直接起草）</option></select></div>
+        <div class="fld"><label>签订日期</label><input id="ctSign" type="date" value="2026-12-10"></div>
+        <div class="fld"><label id="ctAmtLb">合同金额（含税）<i class="req">*</i></label><div class="unit"><span>￥</span><input id="ctAmt" type="number" min="0" step="100" placeholder="填写总额"></div></div>
+        <div class="fld"><label>付款方式</label><select id="ctPay"><option>预付 30%</option><option>分期（3:4:3）</option><option>季度结算</option><option>月结 30 天</option><option>验收后一次付清</option></select></div>
+        <div class="fld"><label>税率</label><select id="ctTax"><option>13%</option><option>9%</option><option>6%</option><option>3%</option><option>免税</option></select></div>
+        <div class="fld"><label id="ctFromLb">期限（起）</label><input id="ctFrom" type="date" value="2026-12-10"></div>
+        <div class="fld"><label id="ctToLb">期限（止 / 交货日）</label><input id="ctTo" type="date" value="2026-12-31"></div>
+        <div class="fld"><label>履约保证金</label><select id="ctBond"><option>不收取</option><option>合同额 5%</option><option>合同额 10%</option></select></div>
+        <div class="fld"><label>验收标准</label><select id="ctCheck"><option>到货验收（数量 + 外观 + 参数）</option><option>抽检 + 试运行 7 天</option><option>服务考核（SLA 达成率 ≥ 90%）</option></select></div>
+        <div class="fld"><label>经办人</label><select id="ctOwner"><option>王敏</option><option>李强</option><option>陈立</option></select></div>
+        <div class="fld"><label>所属部门</label><select id="ctDept"><option>行政管理部</option><option>设计咨询部</option><option>研发中心</option></select></div>
+        <div class="fld" style="grid-column:span 3"><label>付款计划（按金额与付款方式自动生成）</label><div class="ro" id="ctPlan" style="white-space:pre-line;line-height:1.75">—</div></div>
+        <div class="fld" style="grid-column:span 3"><label>合同要点</label><textarea id="ctMemo" rows="2" placeholder="记录交付范围、违约责任、验收与罚则要点"></textarea></div>
+      </div>
+    </div>
+    <div class="dlg-ft"><span class="derr" id="ctErr"></span><button class="btn" data-ct-close>取消</button><button class="btn pri" id="ctSubmit">提交合同审批</button></div>
+  </div>
+</div>
+
 <script>
 (function(){
   "use strict";
@@ -4809,6 +4838,164 @@ body.masked{overflow:hidden}</style>
       apSubmit.disabled=true; apSubmit.textContent='已提交审批';
     });
 
+    reset();
+  })();
+  /* ===== 新建采购合同（v-09 页头 → 弹窗 → 台账） ===== */
+  (function(){
+    var mask=document.getElementById('ctMask');
+    if(!mask) return;
+    var btn=document.getElementById('ctOpen');
+    var E={};
+    ['name','type','sup','no','src','sign','amt','pay','tax','from','to','bond','check','owner','dept','plan','memo','err','submit','amtLb','fromLb','toLb']
+      .forEach(function(k){ E[k]=document.getElementById('ct'+k.charAt(0).toUpperCase()+k.slice(1)); });
+    if(!E.name||!E.submit) return;
+
+    var TYPE={goods:{n:'货物类',c:'goods',p:'PC'},svc:{n:'服务类',c:'svc',p:'PC'},fa:{n:'框架协议',c:'fa',p:'FA'}};
+
+    function money(n){ return '￥'+Number(n||0).toLocaleString('en-US'); }
+    function num(t){ return Number(String(t).replace(/[^\d.]/g,''))||0; }
+    function prefix(){ return (TYPE[E.type.value]||TYPE.goods).p; }
+
+    function nextNo(){
+      var pre=prefix(), max=0, re=new RegExp('^'+pre+'-2026-(\\d{4})$');
+      document.querySelectorAll('#ctTable tbody tr').forEach(function(tr){
+        var m=re.exec(tr.children[0].textContent.trim());
+        if(m&&+m[1]>max) max=+m[1];
+      });
+      return pre+'-2026-'+String(max+1).padStart(4,'0');
+    }
+    function fillSup(){
+      var out=[];
+      document.querySelectorAll('#supTable tbody tr').forEach(function(tr){
+        var b=tr.querySelector('td.two b'), st=tr.querySelector('.badge');
+        var nm=b?b.textContent.trim():'';
+        if(nm&&st&&/在用/.test(st.textContent)&&out.indexOf(nm)<0) out.push(nm);
+      });
+      document.querySelectorAll('#ctTable tbody tr').forEach(function(tr){
+        var nm=(tr.children[3].textContent||'').trim();
+        if(nm&&out.indexOf(nm)<0) out.push(nm);
+      });
+      E.sup.innerHTML=out.map(function(n){return '<option>'+n+'</option>';}).join('');
+    }
+    function plan(){
+      var amt=Number(E.amt.value||0);
+      if(!amt){ E.plan.textContent='—'; return; }
+      var p=E.pay.value, t='';
+      if(p==='预付 30%') t='① 合同生效后预付 30%　'+money(amt*0.3)+'\n② 到货验收合格后付 70%　'+money(amt*0.7);
+      else if(p==='分期（3:4:3）') t='① 合同生效后 30%　'+money(amt*0.3)+'\n② 到货验收付 40%　'+money(amt*0.4)+'\n③ 终验合格付 30%　'+money(amt*0.3);
+      else if(p==='季度结算') t='按季度均分 4 期，每期 '+money(amt/4)+'，凭服务考核单结算';
+      else if(p==='月结 30 天') t='按月据实结算，账期 30 天，累计不超过 '+money(amt);
+      else t='验收合格后 30 日内一次付清 '+money(amt);
+      E.plan.textContent=t;
+    }
+    function syncType(){
+      var t=TYPE[E.type.value]||TYPE.goods;
+      E.no.textContent=nextNo();
+      E.amtLb.innerHTML=(t.c==='fa'?'框架额度（含税）':'合同金额（含税）')+'<i class="req">*</i>';
+      E.fromLb.textContent=(t.c==='fa'?'框架有效期（起）':(t.c==='svc'?'服务期（起）':'交货准备期（起）'));
+      E.toLb.textContent=(t.c==='fa'?'框架有效期（止）':(t.c==='svc'?'服务期（止）':'交货日'));
+      plan();
+    }
+    function open(){
+      E.err.textContent='';
+      fillSup(); syncType();
+      mask.hidden=false; document.body.classList.add('masked');
+      setTimeout(function(){ E.name.focus(); },30);
+    }
+    function close(){ mask.hidden=true; document.body.classList.remove('masked'); }
+
+    if(btn) btn.addEventListener('click',open);
+    mask.querySelectorAll('[data-ct-close]').forEach(function(b){ b.addEventListener('click',close); });
+    mask.addEventListener('click',function(e){ if(e.target===mask) close(); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!mask.hidden) close(); });
+    E.type.addEventListener('change',syncType);
+    E.pay.addEventListener('change',plan);
+    E.amt.addEventListener('input',plan);
+
+    E.submit.addEventListener('click',function(){
+      var nm=E.name.value.trim(), sup=E.sup.value, amt=Number(E.amt.value||0);
+      if(!nm){ E.err.textContent='请填写合同名称'; E.name.focus(); return; }
+      if(!sup){ E.err.textContent='请选择供应商'; E.sup.focus(); return; }
+      if(!(amt>0)){ E.err.textContent='请填写正确的合同金额'; E.amt.focus(); return; }
+      var to=E.to.value, from=E.from.value;
+      if(!to){ E.err.textContent='请填写期限止 / 交货日'; E.to.focus(); return; }
+
+      var t=TYPE[E.type.value]||TYPE.goods, no=nextNo(), pay=E.pay.value, sign=E.sign.value||'—';
+      var period=(t.c==='goods') ? '交货期 '+to : (from+' 至 '+to);
+      var supShort=(E.src.value||'').split(' · ')[0];
+
+      var tr=document.createElement('tr');
+      tr.className='rownew';
+      tr.innerHTML='<td class="num">'+no+'</td>'+
+        '<td class="two"><b>'+nm+'</b><span>'+(supShort==='不关联'?'直接起草':supShort)+' · '+pay+'</span></td>'+
+        '<td><span class="type '+t.c+'">'+t.n+'</span></td>'+
+        '<td>'+sup+'</td>'+
+        '<td class="money">'+money(amt)+'</td>'+
+        '<td>'+pay+'</td>'+
+        '<td class="w">'+period+'</td>'+
+        '<td class="num">'+sign+'</td>'+
+        '<td><span class="prog"><span class="bar grey"><i style="width:0%"></i></span><em>0%</em></span></td>'+
+        '<td><span class="badge wait">待审批</span></td>'+
+        '<td><button class="lk">查看</button></td>';
+      var tb=document.querySelector('#ctTable tbody');
+      tb.insertBefore(tr,tb.firstChild);
+
+      /* 选中新行 + 摘要联动 */
+      function selectRow(){
+        document.querySelectorAll('#ctTable tbody tr').forEach(function(r){ r.classList.toggle('sel',r===tr); });
+        var kv=document.querySelector('#v-09 .aside .card .kv');
+        if(kv) kv.innerHTML='<dt>合同编号</dt><dd>'+no+'</dd><dt>供应商</dt><dd>'+sup+'</dd>'+
+          '<dt>合同金额</dt><dd>'+money(amt)+'</dd><dt>付款方式</dt><dd>'+pay+'</dd>'+
+          '<dt>签订日期</dt><dd>'+(sign==='—'?'待签署':sign)+'</dd>'+
+          '<dt>关联单号</dt><dd class="mini">'+(supShort==='不关联'?'直接起草':supShort)+'</dd>';
+        var hd=document.querySelector('#v-09 .aside .card .card-hd .hd-r');
+        if(hd) hd.innerHTML='<span class="type '+t.c+'">'+t.n+'</span>';
+      }
+      tr.addEventListener('click',selectRow);
+      selectRow();
+
+      /* 页脚重算 */
+      var rows=document.querySelectorAll('#ctTable tbody tr'), sum=0, g=0, s=0, f=0;
+      rows.forEach(function(r){
+        var v=num(r.children[4].textContent), c=r.children[2].textContent;
+        sum+=v;
+        if(/货物/.test(c)) g+=v; else if(/服务/.test(c)) s+=v; else f+=v;
+      });
+      var tf=document.querySelector('#ctTable tfoot tr');
+      if(tf){
+        tf.children[0].textContent='本页合计 '+rows.length+' 份';
+        tf.children[1].textContent=money(sum);
+        tf.children[2].textContent='货物 '+money(g)+' · 服务 '+money(s)+' · 框架 '+money(f);
+      }
+      var pg=document.querySelector('#v-09 .pager span');
+      if(pg) pg.textContent='共 '+(17+(rows.length-7))+' 份 · 每页 10 条';
+
+      /* 页头与 KPI 合同总额 */
+      var kpi=document.querySelectorAll('#v-09 .kpi')[3];
+      if(kpi){
+        var kv2=kpi.querySelector('.k-v');
+        var old=num(kv2.textContent);
+        kv2.textContent=money(old+amt);
+      }
+      var metas=document.querySelectorAll('#v-09 .vh-meta span');
+      metas.forEach(function(sp){
+        if(/合同总额/.test(sp.textContent)){
+          var o=num(sp.textContent);
+          sp.textContent='合同总额 '+money(o+amt);
+        }
+      });
+
+      close(); reset();
+    });
+
+    function reset(){
+      E.name.value=''; E.amt.value=''; E.memo.value='';
+      E.sign.value='2026-12-10'; E.from.value='2026-12-10'; E.to.value='2026-12-31';
+      E.type.value='goods'; E.pay.value='预付 30%'; E.tax.value='13%';
+      E.bond.value='不收取'; E.check.value='到货验收（数量 + 外观 + 参数）';
+      E.err.textContent='';
+      plan();
+    }
     reset();
   })();
 })();
