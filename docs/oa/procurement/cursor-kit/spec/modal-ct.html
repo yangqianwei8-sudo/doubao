@@ -1,4 +1,4 @@
-<!-- 结构真相：新建采购合同 · 全屏起草工作台（#ctMask.sheet），position:fixed;inset:0，位于 .app 之外；由原型原样截取（v1.7），禁止改动类名 -->
+<!-- 结构真相：新建采购合同 · 全屏起草工作台（#ctMask.sheet），position:fixed;inset:0，位于 .app 之外；由原型原样截取（v1.8），禁止改动类名 -->
 <div class="sheet" id="ctMask" hidden>
   <div class="sheet-hd">
     <button class="btn ghost" data-ct-close>← 返回台账</button>
@@ -14,7 +14,7 @@
     </div>
   </div>
   <div class="sheet-bd">
-    <div class="sheet-main">
+        <div class="sheet-main">
 
       <section class="card">
         <div class="card-hd"><span>合同基本信息</span><span class="mini">供应商只能从「在用」名录选择，待准入与审批中不可签约</span></div>
@@ -38,7 +38,24 @@
       </section>
 
       <section class="card">
-        <div class="card-hd"><span>合同明细</span><span class="mini">金额 = 数量 × 单价（含税），随改随算</span><button class="lk" id="ctAddRow">＋ 添加明细</button></div>
+        <div class="card-hd"><span>签约双方</span><span class="mini">甲方取企业档案且不可改；乙方资料取自准入档案，须与营业执照一致</span></div>
+        <div class="card-bd">
+          <div class="fields f3">
+            <div class="fld"><label>甲方（我方）</label><div class="ro">四川维海科技有限公司</div></div>
+            <div class="fld"><label>甲方统一社会信用代码</label><div class="ro">91510100MA6C8X2L4T</div></div>
+            <div class="fld"><label>甲方签署人</label><select id="ctSigner1"><option>杨乾维 · 总经理</option><option>王敏 · 行政管理部</option></select></div>
+            <div class="fld"><label>乙方（供应商）</label><div class="ro" id="ctSup2">—</div></div>
+            <div class="fld"><label>乙方统一社会信用代码</label><div class="ro" id="ctSupCode">—</div></div>
+            <div class="fld"><label>乙方法定代表人</label><input id="ctLegal" type="text" placeholder="按营业执照填写"></div>
+            <div class="fld"><label>乙方开户银行</label><input id="ctBank" type="text" placeholder="如 中国银行成都高新支行"></div>
+            <div class="fld"><label>乙方银行账号</label><input id="ctAcct" type="text" placeholder="对公账户"></div>
+            <div class="fld"><label>乙方注册地址</label><input id="ctAddr" type="text" placeholder="按营业执照填写"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>合同明细</span><span class="mini">金额 = 数量 × 单价（含税），随改随算</span><button class="lk" id="ctFromOrder">从关联订单带入</button><button class="lk" id="ctAddRow">＋ 添加明细</button></div>
         <table class="tbl dense" id="ctItems">
           <thead><tr><th style="width:34px">#</th><th>品名 / 服务项</th><th style="width:176px">规格型号</th><th style="width:62px">单位</th><th style="width:62px" class="num">数量</th><th style="width:108px" class="money">单价（含税）</th><th style="width:78px">税率</th><th style="width:112px" class="money">含税金额</th><th style="width:62px">操作</th></tr></thead>
           <tbody id="ctItemsBody"></tbody>
@@ -56,19 +73,21 @@
       </section>
 
       <section class="card">
-        <div class="card-hd"><span>合同条款</span><span class="mini">勾选的标准条款随合同正文下发，未勾选不写入</span></div>
+        <div class="card-hd"><span>合同条款与正文</span><span class="mini">勾选条款自动写入正文，正文可手工修订</span><select id="ctTpl" style="width:190px;height:30px"><option value="goods">货物采购标准模板</option><option value="svc">服务采购标准模板</option><option value="fa">框架协议模板</option></select><button class="lk" id="ctRegen">重新生成正文</button></div>
         <div class="card-bd">
-          <div class="fields f3">
-            <label class="chk"><input type="checkbox" checked> 保密条款（项目数据不外泄）</label>
-            <label class="chk"><input type="checkbox" checked> 知识产权归属甲方</label>
-            <label class="chk"><input type="checkbox" checked> 廉洁与反商业贿赂</label>
-            <label class="chk"><input type="checkbox"> 逾期违约金按日 0.05%</label>
-            <label class="chk"><input type="checkbox"> 不可抗力免责</label>
-            <label class="chk"><input type="checkbox"> 质保期 12 个月</label>
+          <div class="fields f3" id="ctClause">
+            <label class="chk"><input type="checkbox" data-cl="party" checked> 保密条款（项目数据不外泄）</label>
+            <label class="chk"><input type="checkbox" data-cl="ip" checked> 知识产权归属甲方</label>
+            <label class="chk"><input type="checkbox" data-cl="clean" checked> 廉洁与反商业贿赂</label>
+            <label class="chk"><input type="checkbox" data-cl="penalty"> 逾期违约金按日 0.05%</label>
+            <label class="chk"><input type="checkbox" data-cl="force"> 不可抗力免责</label>
+            <label class="chk"><input type="checkbox" data-cl="warranty"> 质保期 12 个月</label>
           </div>
-          <div class="fld" style="margin-top:12px;width:auto"><label>补充约定 / 违约与罚则</label><textarea id="ctMemo" rows="3" placeholder="记录交付范围、验收方式、违约责任与罚则要点"></textarea></div>
+          <div class="fld" style="margin-top:12px;width:auto"><label>补充约定 / 违约与罚则</label><textarea id="ctMemo" rows="2" placeholder="记录交付范围、验收方式、违约责任与罚则要点"></textarea></div>
+          <div class="fld" style="margin-top:12px;width:auto"><label>合同正文（自动生成，可编辑）<span class="mini" id="ctBodyTip"></span></label><textarea id="ctBody" rows="18" style="height:520px;line-height:1.85;resize:vertical" placeholder="选择模板后自动生成正文"></textarea></div>
           <div class="fld" style="margin-top:12px;width:auto"><label>随合同归档</label>
-            <div class="chklist"><div class="ck ok"><i>·</i><span>SO-2026-0032 · 报价单（3 家比价）· 王敏 上传 · 2026-12-08</span></div><div class="ck ok"><i>·</i><span>成都文印耗材有限公司 · 营业执照与一般纳税人资格 · 准入已核验</span></div></div>
+            <div class="chklist" id="ctFiles"></div>
+            <button class="btn" id="ctAddFile" style="margin-top:8px">＋ 添加附件</button>
           </div>
         </div>
       </section>

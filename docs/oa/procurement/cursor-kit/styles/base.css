@@ -1,4 +1,4 @@
-/* 唯一视觉真相：由 采购管理-高保真原型.html 原样抽出（v1.7 / 20 屏 + 新增条目·新增供应商弹窗 + 全屏合同起草工作台），禁止修改 */
+/* 唯一视觉真相：由 采购管理-高保真原型.html 原样抽出（v1.8 / 20 屏 + 两弹窗 + 全屏合同起草工作台），禁止修改 */
 *{box-sizing:border-box}
 :root{
  --shell:#EDE9E0;--page:#F5F2EC;--card:#FFFFFF;--card2:#FAF8F4;
@@ -435,4 +435,8 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
 .chklist{display:flex;flex-direction:column;gap:7px;font-size:12px}
 .chklist .ck{display:flex;align-items:flex-start;gap:7px;color:var(--bad);line-height:1.45}
 .chklist .ck.ok{color:var(--ok)}
-.chklist .ck i{font-style:normal;flex:0 0 11px;width:11px;font-weight:600}
+.chklist .ck i{font-style:normal;flex:0 0 11px;width:11px;font-weight:600}.sheet .card-hd .lk+.lk{margin-left:10px}
+.sheet .card-hd select{height:30px;font-size:12.5px}
+.sheet .chklist .lk{height:auto;padding:0 2px;font-size:11.5px;line-height:1.2}
+#ctClause .chk{height:30px;font-size:12.5px}
+.sheet .card-bd>.fld+.fld{margin-top:12px}
