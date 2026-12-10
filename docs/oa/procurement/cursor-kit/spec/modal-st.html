@@ -1,0 +1,94 @@
+<div class="sheet" id="stMask" hidden>
+  <div class="sheet-hd">
+    <button class="btn ghost" data-st-close>← 返回台账</button>
+    <div class="sh-title">
+      <b>合同结算</b>
+      <span class="mini"><em id="stNo">—</em> · <span id="stName">—</span> · <span id="stSup">—</span></span>
+    </div>
+    <div class="sh-act">
+      <span class="derr" id="stErr"></span>
+      <span class="badge" id="stState">执行中</span>
+      <button class="btn" id="stSave">保存结算草稿</button>
+      <button class="btn pri" id="stSubmit">提交结算</button>
+    </div>
+  </div>
+  <div class="sheet-bd">
+    <div class="sheet-main">
+
+      <section class="card">
+        <div class="card-hd"><span>合同概要</span><span class="mini">结算以合同、验收单、发票三单匹配为准</span></div>
+        <div class="card-bd">
+          <div class="fields f4">
+            <div class="fld"><label>合同编号</label><div class="ro" id="stNo2">—</div></div>
+            <div class="fld"><label>合同金额（含税）</label><div class="ro" id="stAmt">—</div></div>
+            <div class="fld"><label>付款方式</label><div class="ro" id="stPay">—</div></div>
+            <div class="fld"><label>服务期 / 交货</label><div class="ro" id="stPeriod">—</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>结算期次</span><span class="mini">按期结算，本次结算金额可改；验收单与发票为付款前置</span></div>
+        <table class="tbl dense" id="stTable">
+          <thead><tr><th style="width:44px">期次</th><th style="width:104px" class="money">应付</th><th style="width:104px" class="money">已付</th><th style="width:124px">本次结算</th><th>结算条件</th><th style="width:120px">验收单号</th><th style="width:120px">发票号</th><th style="width:72px">状态</th></tr></thead>
+          <tbody id="stBody"></tbody>
+          <tfoot><tr><td class="money">合计</td><td class="money" id="stDue">—</td><td class="money" id="stPaid">—</td><td class="money" id="stNow">—</td><td colspan="2" class="mini" id="stTip">—</td><td colspan="2"></td></tr></tfoot>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>扣款与质保</span><span class="mini">扣款须有考核单或违约通知支撑，质保金到期释放</span></div>
+        <div class="card-bd">
+          <div class="fields f4">
+            <div class="fld"><label>考核扣款</label><div class="unit"><span>￥</span><input id="stDeduct" type="number" min="0" step="100" value="0"></div></div>
+            <div class="fld"><label>逾期违约金</label><div class="unit"><span>￥</span><input id="stPenalty" type="number" min="0" step="100" value="0"></div></div>
+            <div class="fld"><label>质保金留存</label><div class="unit"><span>￥</span><input id="stRetain" type="number" min="0" step="100" value="0"></div></div>
+            <div class="fld"><label>本次实付</label><div class="ro" id="stNet">—</div></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="sheet-side">
+      <div class="card">
+        <div class="card-hd"><span>结算汇总</span><span class="mini" id="stSeq">第 1 次结算</span></div>
+        <div class="card-bd">
+          <div class="kv2">
+            <div><span>合同金额</span><b id="stK1">—</b></div>
+            <div><span>累计已付</span><b id="stK2">—</b></div>
+            <div><span>本次结算</span><b id="stK3">—</b></div>
+            <div><span>扣款合计</span><b id="stK4">—</b></div>
+            <div class="big"><span>本次实付</span><b id="stK5">—</b></div>
+          </div>
+          <div class="cap"><span>大写</span><em id="stCap">零元整</em></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><span>三单匹配</span><span class="mini">差 ≤ 2% 可结算</span></div>
+        <div class="card-bd">
+          <div class="kv2">
+            <div><span>合同金额</span><b id="stM1">—</b></div>
+            <div><span>验收金额</span><b id="stM2">—</b></div>
+            <div><span>发票金额</span><b id="stM3">—</b></div>
+            <div class="big"><span>差异</span><b id="stM4">—</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><span>结算审批</span><span class="mini">3 节点</span></div>
+        <div class="card-bd">
+          <div class="tl">
+            <div class="tl-it done"><span class="tl-dot"></span><div class="tl-t">经办结算 · 王敏</div><div class="tl-m">行政管理部 · 当前节点</div></div>
+            <div class="tl-it cur"><span class="tl-dot"></span><div class="tl-t">财务复核</div><div class="tl-m">三单匹配、扣款与质保</div></div>
+            <div class="tl-it"><span class="tl-dot"></span><div class="tl-t">总经理签批</div><div class="tl-m">本次实付 ≥ ￥50,000 必经</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><span>提交校验</span><span class="mini" id="stChkCnt">0/4</span></div>
+        <div class="card-bd"><div class="chklist" id="stChkList"></div></div>
+      </div>
+    </aside>
+  </div>
+</div>

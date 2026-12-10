@@ -1,5 +1,3 @@
-/* 交互真相：由 采购管理-高保真原型.html 唯一 <script> 原样抽出（v1.8 口径，含 #ctMask 全屏合同工作台），禁止修改 */
-
 (function(){
   "use strict";
   var host=document.getElementById('viewHost');
@@ -531,17 +529,17 @@
 
     reset();
   })();
-      /* ===== 新建采购合同（v-09 页头 → 全屏起草工作台 → 台账） ===== */
+        /* ===== 新建采购合同（v-09 页头 → 全屏起草工作台 → 台账） ===== */
   (function(){
     var sheet=document.getElementById('ctMask');
     if(!sheet) return;
     var btn=document.getElementById('ctOpen');
     var E={};
-    ['name','type','sup','supInfo','sup2','supCode','legal','bank','acct','addr','signer1','no','no2','to','toLb','src','sign','tax','bond','check','owner','dept','memo','itemsBody','planBody','sum','net','taxAmt','gross','cap','err','submit','save','addRow','fromOrder','planReset','planSum','planTip','checkList','chkCnt','typeTag','tpl','regen','body','bodyTip','files','addFile']
+    ['name','type','sup','supInfo','sup2','supCode','legal','bank','acct','addr','signer1','no','no2','to','toLb','src','sign','tax','bond','check','owner','dept','memo','itemsBody','planBody','sum','net','taxAmt','gross','cap','err','submit','save','addRow','fromOrder','planReset','planSum','planTip','checkList','chkCnt','typeTag','text','copies','files','fileTip','addFile']
       .forEach(function(k){ E[k]=document.getElementById('ct'+k.charAt(0).toUpperCase()+k.slice(1)); });
 
     var TYPE={goods:{n:'货物类',c:'goods',p:'PC'},svc:{n:'服务类',c:'svc',p:'PC'},fa:{n:'框架协议',c:'fa',p:'FA'}};
-    var ME={n:'四川维海科技有限公司',code:'91510100MA6C8X2L4T',addr:'成都市高新区天府大道北段 1700 号'};
+    var ME={n:'四川维海科技有限公司',code:'91510100MA6C8X2L4T'};
     var SUP={
       '成都文印耗材有限公司':{code:'91510100MA6C1P7X2B',addr:'成都市武侯区科华北路 62 号 3 栋 5 层',legal:'张建国',bank:'中国银行成都高新支行',acct:'1260 0188 0090 1234',ct:'张伟 · 028-8512 3344 · A 级'},
       '精工设备服务部':{code:'91510100MA6C2K9Y31',addr:'成都市金牛区蜀汉路 289 号',legal:'李海平',bank:'建设银行成都金牛支行',acct:'5100 1536 0080 5021',ct:'李海 · 028-8663 7712 · A 级'},
@@ -563,8 +561,9 @@
       {n:'配套安装与调试',s:'现场安装 · 参数校准 · 培训',u:'项',q:1,p:0,r:'13%'}
     ];
     var FILES=[
-      {n:'SO-2026-0032 · 报价单（3 家比价）',m:'王敏 上传 · 2026-12-08'},
-      {n:'营业执照与一般纳税人资格',m:'准入已核验 · 2026-11-20'}
+      {t:'正本',n:'合同正本（双方盖章扫描件）',m:'待上传'},
+      {t:'报价单',n:'SO-2026-0032 · 报价单（3 家比价）',m:'王敏 上传 · 2026-12-08 · PDF 2.1MB'},
+      {t:'资质',n:'营业执照与一般纳税人资格',m:'准入已核验 · 2026-11-20'}
     ];
 
     function money(n){ return '￥'+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2}); }
@@ -605,7 +604,6 @@
       E.bank.value=d?d.bank:'';
       E.acct.value=d?d.acct:'';
       E.addr.value=d?d.addr:'';
-      refreshBody();
       checks();
     }
     function dateAdd(base,days){
@@ -616,7 +614,6 @@
       return d.getFullYear()+'-'+m+'-'+dd;
     }
 
-    /* ---- 明细 ---- */
     function rowHTML(d){
       return '<td class="num ci-idx"></td>'+
         '<td><input class="ci-name" type="text" value="'+(d?d.n:'')+'" placeholder="品名 / 服务项"></td>'+
@@ -684,7 +681,6 @@
       return out;
     }
 
-    /* ---- 付款计划 ---- */
     function renderPlan(){
       var t=totals(), p=pay();
       var rows=PLANS[p]||PLANS['预付 30%'], sign=E.sign.value||'2026-12-10';
@@ -707,7 +703,7 @@
           E.planSum.textContent=sum+'%';
           E.planTip.textContent=(Math.round(sum)===100?'比例合计 100%，可提交':'比例合计 '+sum+'%，须调整为 100%');
           E.planTip.style.color=(Math.round(sum)===100?'':'var(--bad)');
-          refreshBody(); checks();
+          checks();
         });
       });
       var sum=0;
@@ -727,88 +723,23 @@
       var i=0;
       E.itemsBody.querySelectorAll('tr').forEach(function(tr){ tr.querySelector('.ci-idx').textContent=(++i); });
       renderPlan();
-      refreshBody();
       checks();
     }
 
-    /* ---- 正文 ---- */
-    function clOn(k){ var x=document.querySelector('#ctClause input[data-cl="'+k+'"]'); return !!(x&&x.checked); }
-    function bodyText(){
-      var t=TYPE[E.type.value]||TYPE.goods, tt=totals(), cap=rmb(tt.gross);
-      var items=[];
-      E.itemsBody.querySelectorAll('tr').forEach(function(tr,i){
-        var n=tr.querySelector('.ci-name').value.trim()||'（待填写）';
-        var s=tr.querySelector('.ci-spec').value.trim();
-        var u=tr.querySelector('.ci-unit').value.trim();
-        var q=tr.querySelector('.ci-qty').value;
-        items.push('  '+(i+1)+'. '+n+(s?'（'+s+'）':'')+'　数量 '+q+' '+(u||'')+'　单价（含税）'+money(num(tr.querySelector('.ci-price').value))+'　金额 '+money(lineAmt(tr)));
-      });
-      var plans=[];
-      E.planBody.querySelectorAll('tr').forEach(function(tr){
-        plans.push('  '+tr.children[0].textContent+'. '+tr.querySelector('.pl-pct').value+'%　'+tr.querySelector('.pl-amt').textContent+'　'+tr.children[3].textContent+'（计划 '+tr.children[4].textContent+' 前）');
-      });
-      var cl=[];
-      if(clOn('party')) cl.push('  1. 保密：双方对本合同内容、技术资料与项目数据负有保密义务，未经对方书面同意不得向第三方披露。');
-      if(clOn('ip')) cl.push('  2. 知识产权：本项目形成的成果与资料，其知识产权归甲方所有；乙方享有署名与案例引用权（须脱敏）。');
-      if(clOn('clean')) cl.push('  3. 廉洁：双方不得以任何形式给予或收受回扣、礼金及其他不当利益，违反者甲方可单方解除合同。');
-      if(clOn('penalty')) cl.push('  4. 逾期：乙方逾期交付的，每逾期一日按合同总额 0.05% 支付违约金，累计不超过合同总额 5%。');
-      if(clOn('force')) cl.push('  5. 不可抗力：因不可抗力导致不能履行的，受影响方应在 5 个工作日内书面通知并提供证明，双方协商顺延或解除。');
-      if(clOn('warranty')) cl.push('  6. 质保：自验收合格之日起 12 个月，质保期内非人为故障由乙方免费维修或更换。');
-      var L=[];
-      L.push('甲方：'+ME.n+'（统一社会信用代码 '+ME.code+'）');
-      L.push('乙方：'+(E.sup.value||'（待选定供应商）')+'（统一社会信用代码 '+(E.supCode.textContent||'—')+'）');
-      L.push('合同编号：'+(E.no2.textContent||'—')+'　　签订地点：成都市高新区　　签订日期：'+(E.sign.value||'—'));
-      L.push('');
-      L.push('一、合同标的与范围');
-      if(items.length) items.forEach(function(x){ L.push(x); });
-      else L.push('  （待填写合同明细）');
-      L.push('');
-      L.push('二、合同金额');
-      L.push('  本合同含税总额为人民币 '+money(tt.gross)+'（大写：'+cap+'），其中不含税 '+money(tt.net)+'，税额 '+money(tt.tax)+'。');
-      L.push('');
-      L.push('三、付款方式与节点');
-      L.push('  付款方式：'+pay()+'。');
-      if(plans.length) plans.forEach(function(x){ L.push(x); });
-      L.push('');
-      L.push('四、交付与验收');
-      L.push('  交付期限：'+((t.c==='goods')?'交货日 '+(E.to.value||'—'):(E.sign.value||'—')+' 至 '+(E.to.value||'—'))+'。');
-      L.push('  验收标准：'+(E.check.value||'到货验收（数量 + 外观 + 参数）')+'；验收不合格的，乙方应在 7 个工作日内整改后复验。');
-      L.push('');
-      L.push('五、交付资料与质保');
-      L.push('  乙方应随货提供服务清单、合格证明与操作手册；'+(clOn('warranty')?'质保期 12 个月，自验收合格之日起算。':'质保按双方另行约定执行。'));
-      L.push('');
-      L.push('六、违约责任与争议解决');
-      L.push('  任何一方违约应赔偿对方因此遭受的直接损失；'+(clOn('penalty')?'逾期违约金按日 0.05% 计。':'')+'争议由双方协商，协商不成提交合同签订地人民法院诉讼解决。');
-      L.push('');
-      L.push('七、其他约定');
-      if(cl.length) cl.forEach(function(x){ L.push(x); });
-      else L.push('  1. 本合同未尽事宜由双方另行签订补充协议。');
-      if(E.memo.value.trim()) L.push('  补充：'+E.memo.value.trim());
-      L.push('');
-      L.push('甲方（盖章）：'+ME.n+'　　授权代表：'+((E.signer1&&E.signer1.value)?E.signer1.value.split(' · ')[0]:'—'));
-      L.push('乙方（盖章）：'+(E.sup.value||'—')+'　　授权代表：'+(E.legal.value||'—'));
-      L.push('开户银行：'+(E.bank.value||'—')+'　　账号：'+(E.acct.value||'—')+'　　地址：'+(E.addr.value||'—'));
-      return L.join('\n');
-    }
-    function refreshBody(){
-      if(!E.body) return;
-      if(E.body.dataset.edited==='1'){ return; }
-      E.body.value=bodyText();
-      if(E.bodyTip) E.bodyTip.textContent=' · 已随明细、条款与金额自动更新';
-    }
-
-    /* ---- 附件 ---- */
     function renderFiles(){
       if(!E.files) return;
       E.files.innerHTML=FILES.map(function(f,i){
-        return '<div class="ck ok"><i>·</i><span>'+f.n+' · '+f.m+'</span><button class="lk mut" data-fi="'+i+'" style="margin-left:8px">移除</button></div>';
-      }).join('')||'<div class="ck"><i>!</i><span>暂无附件，建议上传报价单与营业执照</span></div>';
+        var wait=/待上传/.test(f.m);
+        return '<div class="ck'+(wait?'':' ok')+'"><i>'+(wait?'!':'✓')+'</i><span><b style="font-weight:600">'+f.t+'</b>　'+f.n+' · '+f.m+'</span><button class="lk mut" data-fi="'+i+'" style="margin-left:8px">移除</button></div>';
+      }).join('');
+      var ok=FILES.some(function(f){ return f.t==='正本'&&!/待上传/.test(f.m); });
+      if(E.fileTip) E.fileTip.textContent=ok?' · 合同正本已上传':' · 合同正本待上传';
       E.files.querySelectorAll('[data-fi]').forEach(function(b){
-        b.addEventListener('click',function(){ FILES.splice(+b.getAttribute('data-fi'),1); renderFiles(); });
+        b.addEventListener('click',function(){ FILES.splice(+b.getAttribute('data-fi'),1); renderFiles(); checks(); });
       });
+      checks();
     }
 
-    /* ---- 校验 ---- */
     function planPct(){
       var sum=0;
       E.planBody.querySelectorAll('.pl-pct').forEach(function(x){ sum+=num(x.value); });
@@ -823,7 +754,7 @@
       out.push([!!E.sign.value,'签订日期已填写']);
       out.push([!!E.to.value,'期限（止）/ 交货日已填写']);
       out.push([!!E.bank.value.trim()&&!!E.acct.value.trim(),'乙方开户行与账号已填']);
-      out.push([(E.body.value||'').trim().length>=60,'合同正文已生成（≥ 60 字）']);
+      out.push([FILES.some(function(f){ return f.t==='正本'&&!/待上传/.test(f.m); }),'合同正本已上传']);
       return out;
     }
     function checks(){
@@ -842,7 +773,6 @@
       if(E.no2) E.no2.textContent=no;
       if(E.toLb) E.toLb.textContent=(t.c==='fa'?'框架有效期（止）':(t.c==='svc'?'服务期（止）':'交货日'));
       E.typeTag.innerHTML='<span class="type '+t.c+'">'+t.n+'</span>';
-      if(E.tpl) E.tpl.value=t.c;
       var hint=document.getElementById('ctPlanHint');
       if(hint) hint.textContent=(t.c==='fa'?'框架协议按额度管理，付款计划为额度使用节奏':'按付款方式自动生成，比例可改，合计须 100%');
       recalc();
@@ -859,14 +789,18 @@
       E.name.value=''; E.memo.value='';
       E.sign.value='2026-12-10'; E.to.value='2027-01-09';
       E.type.value='goods'; E.tax.value='13%';
+      var ps=document.getElementById('ctPay'); if(ps) ps.value='预付 30%';
       E.bond.value='不收取'; E.check.value='到货验收（数量 + 外观 + 参数）';
       E.err.textContent='';
       E.itemsBody.innerHTML='';
       DEF.forEach(function(d){ addRow(d); });
-      if(E.body){ E.body.dataset.edited='0'; }
-      if(E.bodyTip) E.bodyTip.textContent='';
+      FILES=[
+        {t:'正本',n:'合同正本（双方盖章扫描件）',m:'待上传'},
+        {t:'报价单',n:'SO-2026-0032 · 报价单（3 家比价）',m:'王敏 上传 · 2026-12-08 · PDF 2.1MB'},
+        {t:'资质',n:'营业执照与一般纳税人资格',m:'准入已核验 · 2026-11-20'}
+      ];
       var b=sheet.querySelector('.badge'); if(b){ b.textContent='草稿'; b.className='badge'; }
-      syncType();
+      syncType(); renderFiles();
     }
 
     if(btn) btn.addEventListener('click',open);
@@ -874,17 +808,13 @@
     document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!sheet.hidden) close(); });
     E.type.addEventListener('change',syncType);
     E.name.addEventListener('input',checks);
-    E.to.addEventListener('change',function(){ refreshBody(); checks(); });
+    E.to.addEventListener('change',checks);
     E.sup.addEventListener('change',fillParty);
-    E.sign.addEventListener('change',function(){ renderPlan(); refreshBody(); checks(); });
-    E.tpl.addEventListener('change',function(){ if(E.body){ E.body.dataset.edited='0'; } refreshBody(); });
-    E.regen.addEventListener('click',function(){ if(E.body){ E.body.dataset.edited='0'; } refreshBody(); if(E.bodyTip) E.bodyTip.textContent=' · 已重新生成'; });
-    E.body.addEventListener('input',function(){ E.body.dataset.edited='1'; if(E.bodyTip) E.bodyTip.textContent=' · 已手工修订，点「重新生成正文」可恢复模板'; checks(); });
-    E.memo.addEventListener('input',function(){ if(E.body&&E.body.dataset.edited!=='1') refreshBody(); });
-    ['legal','bank','acct','addr'].forEach(function(k){ if(E[k]) E[k].addEventListener('input',function(){ if(E.body&&E.body.dataset.edited!=='1') refreshBody(); checks(); }); });
-    document.querySelectorAll('#ctClause input[data-cl]').forEach(function(x){
-      x.addEventListener('change',function(){ if(E.body&&E.body.dataset.edited!=='1') refreshBody(); });
-    });
+    var paySel=document.getElementById('ctPay');
+    if(paySel) paySel.addEventListener('change',function(){ renderPlan(); checks(); });
+    E.sign.addEventListener('change',function(){ renderPlan(); checks(); });
+    E.memo.addEventListener('input',checks);
+    ['legal','bank','acct','addr'].forEach(function(k){ if(E[k]) E[k].addEventListener('input',checks); });
     E.addRow.addEventListener('click',function(){ addRow(null); });
     E.fromOrder.addEventListener('click',function(){
       var src=(E.src.value||'').split(' · ')[0];
@@ -894,9 +824,11 @@
       E.itemsBody.innerHTML='';
       set.forEach(function(d){ addRow(d); });
     });
-    E.planReset.addEventListener('click',function(){ renderPlan(); refreshBody(); checks(); });
+    E.planReset.addEventListener('click',function(){ renderPlan(); checks(); });
     E.addFile.addEventListener('click',function(){
-      FILES.push({n:'补充附件 '+(FILES.length+1)+'（扫描件 / 条款附件）',m:'待上传 · 王敏'});
+      var wait=FILES.filter(function(f){ return f.t==='正本'&&/待上传/.test(f.m); })[0];
+      if(wait){ wait.m='王敏 上传 · 2026-12-10 · PDF 4.2MB'; }
+      else { FILES.push({t:'补充',n:'补充附件 '+(FILES.length+1)+'（补充协议 / 条款扫描件）',m:'王敏 上传 · 2026-12-10'}); }
       renderFiles();
     });
     E.save.addEventListener('click',function(){
@@ -926,7 +858,6 @@
         '<td><span class="type '+tp.c+'">'+tp.n+'</span></td>'+
         '<td>'+E.sup.value+'</td>'+
         '<td class="money">'+money(amt)+'</td>'+
-        '<td>'+p+'</td>'+
         '<td class="w">'+period+'</td>'+
         '<td class="num">'+sign+'</td>'+
         '<td><span class="prog"><span class="bar grey"><i style="width:0%"></i></span><em>0%</em></span></td>'+
@@ -977,4 +908,266 @@
 
     reset();
   })();
+
+  /* ===== 合同结算（v-09 行内「结算」→ 结算工作台 → 回写台账） ===== */
+  (function(){
+    var sheet=document.getElementById('stMask');
+    if(!sheet) return;
+    var E={};
+    ['no','name','sup','no2','amt','pay','period','body','due','paid','now','tip','deduct','penalty','retain','net','k1','k2','k3','k4','k5','cap','m1','m2','m3','m4','chkCnt','chkList','err','submit','save','state','seq']
+      .forEach(function(k){ E[k]=document.getElementById('st'+k.charAt(0).toUpperCase()+k.slice(1)); });
+
+    var PLANS={
+      '预付 30%':[[30,'合同生效后 7 个工作日内支付'],[70,'到货验收合格后 15 个工作日内支付']],
+      '分期（3:4:3）':[[30,'合同生效后 7 个工作日内支付'],[40,'到货验收合格后支付'],[30,'质保期满 12 个月后支付']],
+      '季度结算':[[25,'第一季度服务考核通过后'],[25,'第二季度服务考核通过后'],[25,'第三季度服务考核通过后'],[25,'第四季度服务考核通过后']],
+      '月结 30 天':[[100,'按月据实结算，账期 30 天']],
+      '验收后一次付清':[[100,'验收合格后 30 日内一次付清']]
+    };
+    var curTr=null, rows=[], seq=1;
+
+    function money(n){ return '￥'+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2}); }
+    function num(t){ return Number(String(t).replace(/[^\d.\-]/g,''))||0; }
+    function rmb(n){
+      n=Math.round(Number(n||0)*100)/100;
+      if(!n) return '零元整';
+      var D=['零','壹','贰','叁','肆','伍','陆','柒','捌','玖'], U=['','拾','佰','仟'], G=['','万','亿'];
+      var s=Math.round(n*100), jiao=Math.floor(s/10)%10, fen=s%10, yuan=Math.floor(s/100);
+      var out='', gi=0;
+      while(yuan>0){
+        var part=yuan%10000, ps='', zero=false;
+        for(var i=0;i<4;i++){
+          var dig=part%10;
+          if(dig===0){ if(ps!=='') zero=true; }
+          else { ps=D[dig]+U[i]+(zero?'零':'')+ps; zero=false; }
+          part=Math.floor(part/10);
+        }
+        if(ps!=='') out=ps+G[gi]+out;
+        yuan=Math.floor(yuan/10000); gi++;
+      }
+      out=(out||'')+'元';
+      if(!jiao&&!fen) out+='整';
+      else { if(jiao) out+=D[jiao]+'角'; if(fen) out+=D[fen]+'分'; }
+      return out;
+    }
+    function planKey(p){
+      if(/预付/.test(p)) return '预付 30%';
+      if(/季度|按季/.test(p)) return '季度结算';
+      if(/月结/.test(p)) return '月结 30 天';
+      if(/分期/.test(p)) return '分期（3:4:3）';
+      if(/一次/.test(p)) return '验收后一次付清';
+      return '预付 30%';
+    }
+
+    function buildRows(pay, amt, pct){
+      var def=PLANS[planKey(pay)]||PLANS['预付 30%'];
+      var paidTotal=Math.round(amt*(pct||0)/100*100)/100, remain=paidTotal, out=[];
+      def.forEach(function(r,i){
+        var due=Math.round(amt*r[0]/100*100)/100;
+        var paid=Math.min(due, Math.max(0, remain));
+        remain=Math.round((remain-paid)*100)/100;
+        out.push({i:i+1,pct:r[0],cond:r[1],due:due,paid:paid,now:0,
+          ys:/生效后/.test(r[1])?'—':'',fp:'',done:paid>=due});
+      });
+      var first=out.filter(function(x){ return !x.done; })[0];
+      if(first) first.now=Math.round((first.due-first.paid)*100)/100;
+      return out;
+    }
+
+    function render(){
+      E.body.innerHTML=rows.map(function(r,idx){
+        var st=r.paid>=r.due?'已结清':(num(r.now)>0?'待付款':'待结算');
+        var cl=r.paid>=r.due?'run':(num(r.now)>0?'wait':'');
+        return '<tr><td class="num">'+r.i+'</td>'+
+          '<td class="money">'+money(r.due)+'</td>'+
+          '<td class="money">'+money(r.paid)+'</td>'+
+          '<td><input class="num st-now" type="number" min="0" step="100" value="'+r.now+'"></td>'+
+          '<td>'+r.cond+'</td>'+
+          '<td><input class="st-ys" type="text" value="'+r.ys+'" placeholder="'+(/生效后/.test(r.cond)?'无需验收':'填写验收单号')+'"></td>'+
+          '<td><input class="st-fp" type="text" value="'+r.fp+'" placeholder="填写发票号"></td>'+
+          '<td><span class="badge '+cl+'">'+st+'</span></td></tr>';
+      }).join('');
+      E.body.querySelectorAll('tr').forEach(function(tr,idx){
+        tr.querySelector('.st-now').addEventListener('input',function(){ rows[idx].now=num(this.value); calc(); });
+        tr.querySelector('.st-ys').addEventListener('input',function(){ rows[idx].ys=this.value; calc(); });
+        tr.querySelector('.st-fp').addEventListener('input',function(){ rows[idx].fp=this.value; calc(); });
+      });
+      calc();
+    }
+
+    function calc(){
+      var dueSum=0, paidSum=0, nowSum=0;
+      rows.forEach(function(r){ dueSum+=r.due; paidSum+=r.paid; nowSum+=num(r.now); });
+      var ded=num(E.deduct.value), pen=num(E.penalty.value), ret=num(E.retain.value);
+      var net=Math.round((nowSum-ded-pen-ret)*100)/100;
+      var amt=num(E.amt.getAttribute('data-v')||0);
+
+      E.due.textContent=money(dueSum);
+      E.paid.textContent=money(paidSum);
+      E.now.textContent=money(nowSum);
+      E.k1.textContent=money(amt);
+      E.k2.textContent=money(paidSum);
+      E.k3.textContent=money(nowSum);
+      E.k4.textContent=money(ded+pen+ret);
+      E.k5.textContent=money(net);
+      E.net.textContent=money(net);
+      if(E.cap) E.cap.textContent=rmb(net);
+
+      var recv=Math.round((paidSum+nowSum)*100)/100;
+      E.m1.textContent=money(amt);
+      E.m2.textContent=money(recv);
+      E.m3.textContent=money(recv);
+      var diff=Math.round((amt-recv)*100)/100;
+      var rate=amt?Math.abs(diff)/amt*100:0;
+      E.m4.textContent=money(diff)+(rate<=2?' · 匹配':' · 差 '+rate.toFixed(1)+'%');
+      E.m4.style.color=(rate<=2?'var(--ok)':'var(--bad)');
+      E.tip.textContent=(rate<=2?'三单匹配通过，差异在 2% 内':'差异超 2%，财务将驳回');
+      E.tip.style.color=(rate<=2?'':'var(--bad)');
+      checks();
+    }
+
+    function issues(){
+      var nowSum=0, needYs=true, needFp=true;
+      rows.forEach(function(r){
+        var n=num(r.now); nowSum+=n;
+        if(n>0&&!/生效后/.test(r.cond)&&(!r.ys||r.ys==='—')) needYs=false;
+        if(n>0&&!r.fp) needFp=false;
+      });
+      var ded=num(E.deduct.value), pen=num(E.penalty.value), ret=num(E.retain.value);
+      var net=Math.round((nowSum-ded-pen-ret)*100)/100;
+      var out=[];
+      out.push([nowSum>0,'本次结算金额大于 0']);
+      out.push([needYs,'验收期次已填验收单号']);
+      out.push([needFp,'已填发票号']);
+      out.push([net>0,'本次实付大于 0']);
+      return out;
+    }
+    function checks(){
+      var list=issues(), ok=list.filter(function(x){ return x[0]; }).length;
+      E.chkList.innerHTML=list.map(function(x){
+        return '<div class="ck'+(x[0]?' ok':'')+'"><i>'+(x[0]?'✓':'!')+'</i><span>'+x[1]+'</span></div>';
+      }).join('');
+      if(E.chkCnt) E.chkCnt.textContent=ok+'/'+list.length;
+      return ok===list.length;
+    }
+
+    function open(tr){
+      curTr=tr;
+      var no=(tr.children[0].textContent||'').trim();
+      var nm=tr.querySelector('td.two b')?tr.querySelector('td.two b').textContent.trim():'';
+      var sup=(tr.children[3].textContent||'').trim();
+      var amt=num(tr.children[4].textContent);
+      var period=(tr.children[5].textContent||'').trim();
+      var spanEl=tr.querySelector('td.two span');
+      var pay=(spanEl?(spanEl.textContent.split('·')[0]||'').trim():'')||'预付 30%';
+      var pct=parseInt(((tr.querySelector('.prog em')||{}).textContent||'0'),10)||0;
+      var state=(tr.querySelector('.badge')||{}).textContent||'';
+      E.no.textContent=no; E.name.textContent=nm; E.sup.textContent=sup;
+      E.no2.textContent=no; E.pay.textContent=pay; E.period.textContent=period;
+      E.amt.textContent=money(amt); E.amt.setAttribute('data-v',amt);
+      E.state.textContent=state||'执行中';
+      E.seq.textContent='第 '+(pct>=100?'—':Math.max(1,Math.round(pct/25)+1))+' 次结算';
+      E.deduct.value='0'; E.penalty.value='0'; E.retain.value='0'; E.err.textContent='';
+      rows=buildRows(pay, amt, pct);
+      render();
+      sheet.hidden=false; document.body.classList.add('masked');
+    }
+    function close(){ sheet.hidden=true; document.body.classList.remove('masked'); }
+
+    function toast(msg){
+      var host=document.querySelector('#v-09 .view-head');
+      if(!host||!host.parentNode) return;
+      var old=document.getElementById('stToast'); if(old) old.remove();
+      var d=document.createElement('div'); d.className='note'; d.id='stToast';
+      d.innerHTML='<span>'+msg+'</span>';
+      host.parentNode.insertBefore(d,host.nextSibling);
+      setTimeout(function(){ if(d.parentNode) d.remove(); },5200);
+    }
+    function setKv(label,val){
+      document.querySelectorAll('#v-09 .aside .kvline').forEach(function(l){
+        var s=l.querySelector('span'), b=l.querySelector('b');
+        if(s&&b&&s.textContent.trim()===label) b.textContent=val;
+      });
+    }
+    function kvVal(label){
+      var v=0;
+      document.querySelectorAll('#v-09 .aside .kvline').forEach(function(l){
+        var s=l.querySelector('span'), b=l.querySelector('b');
+        if(s&&b&&s.textContent.trim()===label) v=num(b.textContent);
+      });
+      return v;
+    }
+
+    E.submit.addEventListener('click',function(){
+      if(!checks()){
+        E.err.textContent='未通过：'+issues().filter(function(x){ return !x[0]; })[0][1];
+        return;
+      }
+      var amt=num(E.amt.getAttribute('data-v')||0);
+      var paidSum=0, nowSum=0;
+      rows.forEach(function(r){ paidSum+=r.paid; nowSum+=num(r.now); });
+      var ded=num(E.deduct.value), pen=num(E.penalty.value), ret=num(E.retain.value);
+      var net=Math.round((nowSum-ded-pen-ret)*100)/100;
+      var after=Math.round((paidSum+nowSum)*100)/100;
+      var pct=Math.min(100, Math.round(after/amt*100));
+      var no='JS-2026-'+String(seq).padStart(4,'0'); seq++;
+
+      if(curTr){
+        var bar=curTr.querySelector('.prog .bar i'), em=curTr.querySelector('.prog em');
+        if(bar) bar.style.width=pct+'%';
+        if(em) em.textContent=pct+'%';
+        var badge=curTr.querySelector('.badge');
+        if(badge){
+          if(pct>=100){ badge.className='badge done'; badge.textContent='已完成'; }
+          else if(/待签署/.test(badge.textContent)){ /* 保持待签署 */ }
+          else { badge.className='badge run'; badge.textContent='执行中'; }
+        }
+      }
+      setKv('合同已付款', money(kvVal('合同已付款')+net));
+      setKv('待结算', money(Math.max(0, Math.round((amt-after)*100)/100)));
+      if(ded+pen>0) setKv('考核扣款', money(kvVal('考核扣款')+ded+pen));
+
+      toast('已提交结算 <b>'+no+'</b> · 本次实付 '+money(net)+'（结算 '+money(nowSum)+'，扣款 '+money(ded+pen+ret)+'）· 财务复核 → 总经理签批');
+      close();
+    });
+
+    E.save.addEventListener('click',function(){
+      E.err.textContent='结算草稿已保存（本次结算 '+E.k3.textContent+'），可稍后继续';
+      setTimeout(function(){ E.err.textContent=''; },2600);
+    });
+
+    sheet.querySelectorAll('[data-st-close]').forEach(function(b){ b.addEventListener('click',close); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!sheet.hidden) close(); });
+    ['deduct','penalty','retain'].forEach(function(k){ if(E[k]) E[k].addEventListener('input',calc); });
+
+    /* 台账每行注入「结算」按钮 */
+    function decorate(){
+      var tb=document.querySelector('#ctTable tbody');
+      if(!tb) return;
+      tb.querySelectorAll('tr').forEach(function(tr){
+        var td=tr.lastElementChild;
+        if(!td) return;
+        td.classList.add('ops');
+        if(!td.querySelector('.st-open')){
+          var b=document.createElement('button');
+          b.className='lk st-open';
+          b.textContent='结算';
+          td.appendChild(b);
+        }
+      });
+    }
+    decorate();
+    var tb2=document.querySelector('#ctTable tbody');
+    if(tb2&&window.MutationObserver){
+      new MutationObserver(function(){ decorate(); }).observe(tb2,{childList:true});
+    }
+    document.addEventListener('click',function(e){
+      var b=e.target.closest?e.target.closest('.st-open'):null;
+      if(!b) return;
+      e.preventDefault();
+      var tr=b.closest('tr');
+      if(tr) open(tr);
+    });
+  })();
 })();
+</script>

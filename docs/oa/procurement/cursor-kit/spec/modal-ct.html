@@ -1,4 +1,3 @@
-<!-- 结构真相：新建采购合同 · 全屏起草工作台（#ctMask.sheet），position:fixed;inset:0，位于 .app 之外；由原型原样截取（v1.8），禁止改动类名 -->
 <div class="sheet" id="ctMask" hidden>
   <div class="sheet-hd">
     <button class="btn ghost" data-ct-close>← 返回台账</button>
@@ -65,6 +64,12 @@
 
       <section class="card">
         <div class="card-hd"><span>付款计划</span><span class="mini" id="ctPlanHint">按付款方式自动生成，比例可改，合计须 100%</span><button class="lk" id="ctPlanReset">按付款方式重算</button></div>
+        <div class="card-bd" style="padding-bottom:0">
+          <div class="fields f3">
+            <div class="fld"><label>付款方式<i class="req">*</i></label><select id="ctPay"><option>预付 30%</option><option>分期（3:4:3）</option><option>季度结算</option><option>月结 30 天</option><option>验收后一次付清</option></select></div>
+            <div class="fld" style="grid-column:span 2"><label>账期与罚则</label><div class="ro">按合同约定节点付款 · 逾期按日 0.05% 计违约金 · 结算须三单匹配</div></div>
+          </div>
+        </div>
         <table class="tbl dense" id="ctPlan">
           <thead><tr><th style="width:52px">期次</th><th style="width:76px" class="num">比例</th><th style="width:120px" class="money">金额</th><th>付款条件</th><th style="width:136px">计划日期</th></tr></thead>
           <tbody id="ctPlanBody"></tbody>
@@ -72,23 +77,22 @@
         </table>
       </section>
 
-      <section class="card">
-        <div class="card-hd"><span>合同条款与正文</span><span class="mini">勾选条款自动写入正文，正文可手工修订</span><select id="ctTpl" style="width:190px;height:30px"><option value="goods">货物采购标准模板</option><option value="svc">服务采购标准模板</option><option value="fa">框架协议模板</option></select><button class="lk" id="ctRegen">重新生成正文</button></div>
+            <section class="card">
+        <div class="card-hd"><span>合同文本与附件</span><span class="mini">合同正本、补充协议、报价单、资质统一走附件归档，正文不在系统内编辑</span></div>
         <div class="card-bd">
-          <div class="fields f3" id="ctClause">
-            <label class="chk"><input type="checkbox" data-cl="party" checked> 保密条款（项目数据不外泄）</label>
-            <label class="chk"><input type="checkbox" data-cl="ip" checked> 知识产权归属甲方</label>
-            <label class="chk"><input type="checkbox" data-cl="clean" checked> 廉洁与反商业贿赂</label>
-            <label class="chk"><input type="checkbox" data-cl="penalty"> 逾期违约金按日 0.05%</label>
-            <label class="chk"><input type="checkbox" data-cl="force"> 不可抗力免责</label>
-            <label class="chk"><input type="checkbox" data-cl="warranty"> 质保期 12 个月</label>
+          <div class="fields f3">
+            <div class="fld"><label>合同文本形式</label><select id="ctText"><option>纸质签署后扫描上传</option><option>电子签章（法大大）</option><option>对方模板（法务已审）</option></select></div>
+            <div class="fld"><label>正本份数</label><select id="ctCopies"><option>一式贰份</option><option>一式肆份</option></select></div>
+            <div class="fld"><label>归档位置</label><div class="ro">合同档案库 / 2026 / 采购</div></div>
           </div>
-          <div class="fld" style="margin-top:12px;width:auto"><label>补充约定 / 违约与罚则</label><textarea id="ctMemo" rows="2" placeholder="记录交付范围、验收方式、违约责任与罚则要点"></textarea></div>
-          <div class="fld" style="margin-top:12px;width:auto"><label>合同正文（自动生成，可编辑）<span class="mini" id="ctBodyTip"></span></label><textarea id="ctBody" rows="18" style="height:520px;line-height:1.85;resize:vertical" placeholder="选择模板后自动生成正文"></textarea></div>
-          <div class="fld" style="margin-top:12px;width:auto"><label>随合同归档</label>
+          <div class="fld" style="margin-top:14px;width:auto"><label>附件清单<span class="mini" id="ctFileTip"></span></label>
             <div class="chklist" id="ctFiles"></div>
-            <button class="btn" id="ctAddFile" style="margin-top:8px">＋ 添加附件</button>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
+              <button class="btn" id="ctAddFile">＋ 上传附件</button>
+              <span class="mini">支持 PDF / JPG，单份 ≤ 20MB；合同正本与报价单为提交必传</span>
+            </div>
           </div>
+          <div class="fld" style="margin-top:14px;width:auto"><label>补充约定 / 违约与罚则</label><textarea id="ctMemo" rows="2" placeholder="记录交付范围、验收方式、违约责任与罚则要点（与合同附件冲突时以合同正本为准）"></textarea></div>
         </div>
       </section>
 
@@ -121,6 +125,101 @@
       <div class="card">
         <div class="card-hd"><span>提交校验</span><span class="mini" id="ctChkCnt">0/5</span></div>
         <div class="card-bd"><div class="chklist" id="ctCheckList"></div></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="sheet" id="stMask" hidden>
+  <div class="sheet-hd">
+    <button class="btn ghost" data-st-close>← 返回台账</button>
+    <div class="sh-title">
+      <b>合同结算</b>
+      <span class="mini"><em id="stNo">—</em> · <span id="stName">—</span> · <span id="stSup">—</span></span>
+    </div>
+    <div class="sh-act">
+      <span class="derr" id="stErr"></span>
+      <span class="badge" id="stState">执行中</span>
+      <button class="btn" id="stSave">保存结算草稿</button>
+      <button class="btn pri" id="stSubmit">提交结算</button>
+    </div>
+  </div>
+  <div class="sheet-bd">
+    <div class="sheet-main">
+
+      <section class="card">
+        <div class="card-hd"><span>合同概要</span><span class="mini">结算以合同、验收单、发票三单匹配为准</span></div>
+        <div class="card-bd">
+          <div class="fields f4">
+            <div class="fld"><label>合同编号</label><div class="ro" id="stNo2">—</div></div>
+            <div class="fld"><label>合同金额（含税）</label><div class="ro" id="stAmt">—</div></div>
+            <div class="fld"><label>付款方式</label><div class="ro" id="stPay">—</div></div>
+            <div class="fld"><label>服务期 / 交货</label><div class="ro" id="stPeriod">—</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>结算期次</span><span class="mini">按期结算，本次结算金额可改；验收单与发票为付款前置</span></div>
+        <table class="tbl dense" id="stTable">
+          <thead><tr><th style="width:44px">期次</th><th style="width:104px" class="money">应付</th><th style="width:104px" class="money">已付</th><th style="width:124px">本次结算</th><th>结算条件</th><th style="width:120px">验收单号</th><th style="width:120px">发票号</th><th style="width:72px">状态</th></tr></thead>
+          <tbody id="stBody"></tbody>
+          <tfoot><tr><td class="money">合计</td><td class="money" id="stDue">—</td><td class="money" id="stPaid">—</td><td class="money" id="stNow">—</td><td colspan="2" class="mini" id="stTip">—</td><td colspan="2"></td></tr></tfoot>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>扣款与质保</span><span class="mini">扣款须有考核单或违约通知支撑，质保金到期释放</span></div>
+        <div class="card-bd">
+          <div class="fields f4">
+            <div class="fld"><label>考核扣款</label><div class="unit"><span>￥</span><input id="stDeduct" type="number" min="0" step="100" value="0"></div></div>
+            <div class="fld"><label>逾期违约金</label><div class="unit"><span>￥</span><input id="stPenalty" type="number" min="0" step="100" value="0"></div></div>
+            <div class="fld"><label>质保金留存</label><div class="unit"><span>￥</span><input id="stRetain" type="number" min="0" step="100" value="0"></div></div>
+            <div class="fld"><label>本次实付</label><div class="ro" id="stNet">—</div></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="sheet-side">
+      <div class="card">
+        <div class="card-hd"><span>结算汇总</span><span class="mini" id="stSeq">第 1 次结算</span></div>
+        <div class="card-bd">
+          <div class="kv2">
+            <div><span>合同金额</span><b id="stK1">—</b></div>
+            <div><span>累计已付</span><b id="stK2">—</b></div>
+            <div><span>本次结算</span><b id="stK3">—</b></div>
+            <div><span>扣款合计</span><b id="stK4">—</b></div>
+            <div class="big"><span>本次实付</span><b id="stK5">—</b></div>
+          </div>
+          <div class="cap"><span>大写</span><em id="stCap">零元整</em></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><span>三单匹配</span><span class="mini">差 ≤ 2% 可结算</span></div>
+        <div class="card-bd">
+          <div class="kv2">
+            <div><span>合同金额</span><b id="stM1">—</b></div>
+            <div><span>验收金额</span><b id="stM2">—</b></div>
+            <div><span>发票金额</span><b id="stM3">—</b></div>
+            <div class="big"><span>差异</span><b id="stM4">—</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><span>结算审批</span><span class="mini">3 节点</span></div>
+        <div class="card-bd">
+          <div class="tl">
+            <div class="tl-it done"><span class="tl-dot"></span><div class="tl-t">经办结算 · 王敏</div><div class="tl-m">行政管理部 · 当前节点</div></div>
+            <div class="tl-it cur"><span class="tl-dot"></span><div class="tl-t">财务复核</div><div class="tl-m">三单匹配、扣款与质保</div></div>
+            <div class="tl-it"><span class="tl-dot"></span><div class="tl-t">总经理签批</div><div class="tl-m">本次实付 ≥ ￥50,000 必经</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><span>提交校验</span><span class="mini" id="stChkCnt">0/4</span></div>
+        <div class="card-bd"><div class="chklist" id="stChkList"></div></div>
       </div>
     </aside>
   </div>
