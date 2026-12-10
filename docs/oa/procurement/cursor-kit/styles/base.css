@@ -1,4 +1,4 @@
-/* 唯一视觉真相：由 采购管理-高保真原型.html 原样抽出（v1.6 / 20 屏 + 新增条目·新增供应商·新建合同三弹窗口径），禁止修改 */
+/* 唯一视觉真相：由 采购管理-高保真原型.html 原样抽出（v1.7 / 20 屏 + 新增条目·新增供应商弹窗 + 全屏合同起草工作台），禁止修改 */
 *{box-sizing:border-box}
 :root{
  --shell:#EDE9E0;--page:#F5F2EC;--card:#FFFFFF;--card2:#FAF8F4;
@@ -406,4 +406,33 @@ input[readonly],.ro{background:var(--card2);color:var(--ink2)}
 .swline{display:flex;align-items:center;gap:8px;height:34px}
 tr.rownew{background:#FBF6EC}
 tr.rownew td{color:var(--ink)}
-body.masked{overflow:hidden}
+body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全屏） */
+.sheet{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;background:var(--page)}
+.sheet[hidden]{display:none}
+.sheet-hd{display:flex;align-items:center;gap:14px;height:54px;padding:0 20px;background:var(--shell);border-bottom:1px solid var(--line);flex:0 0 auto}
+.sh-title{display:flex;flex-direction:column;gap:1px;min-width:0}
+.sh-title b{font-size:15px;color:var(--ink)}
+.sh-title em{font-style:normal;color:var(--ink2);font-weight:600}
+.sh-act{margin-left:auto;display:flex;align-items:center;gap:8px}
+.sh-act .derr{margin-right:2px}
+.sheet-bd{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;padding:16px 20px 20px;overflow:auto;align-items:start}
+.sheet-main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.sheet-side{display:flex;flex-direction:column;gap:14px;position:sticky;top:0}
+.sheet .card-hd .lk{margin-left:auto}
+.sheet .tbl td{padding:6px 10px;vertical-align:middle}
+.sheet .tbl input,.sheet .tbl select{height:30px;font-size:12.5px;padding:0 8px;width:100%}
+.sheet .fields .fld{width:auto}
+.sheet .fields .fld .ro{width:100%}
+.sheet .tbl input[type=number]{text-align:right}
+.sheet .tbl tfoot td{padding-top:10px;border-top:1px solid var(--line);font-weight:600}
+.kv2{display:flex;flex-direction:column;gap:9px}
+.kv2>div{display:flex;align-items:baseline;justify-content:space-between;font-size:12.5px;color:var(--muted)}
+.kv2>div b{font-size:13.5px;color:var(--ink);font-variant-numeric:tabular-nums}
+.kv2>div.big{padding-top:9px;border-top:1px solid var(--divide)}
+.kv2>div.big b{font-size:20px;color:var(--copper-d)}
+.cap{display:flex;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--divide);font-size:11.5px;color:var(--muted);line-height:1.6}
+.cap em{font-style:normal;color:var(--ink2)}
+.chklist{display:flex;flex-direction:column;gap:7px;font-size:12px}
+.chklist .ck{display:flex;align-items:flex-start;gap:7px;color:var(--bad);line-height:1.45}
+.chklist .ck.ok{color:var(--ok)}
+.chklist .ck i{font-style:normal;flex:0 0 11px;width:11px;font-weight:600}

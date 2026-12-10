@@ -1,29 +1,108 @@
-<!-- 结构真相：新建合同弹窗（#ctMask），位于 .app 之外、body 末尾；由原型原样截取（v1.6），禁止改动类名 -->
-<div class="mask" id="ctMask" hidden>
-  <div class="dlg" role="dialog" aria-label="新建采购合同">
-    <div class="dlg-hd"><b>新建采购合同</b><span class="mini">提交后生成待审批合同 · 法务复核 + 总经理签批 · 签署后进入执行</span><button class="dlg-x" data-ct-close title="关闭">×</button></div>
-    <div class="dlg-bd">
-      <div class="note"><span>合同金额、付款方式与期限直接影响付款计划与履约考核；供应商只能从「在用」名录中选，待准入供应商不可签约。框架协议按额度管理，不锁单笔数量。</span></div>
-      <div class="fields f3">
-        <div class="fld"><label>合同名称<i class="req">*</i></label><input id="ctName" type="text" placeholder="如 结构计算工作站采购合同"></div>
-        <div class="fld"><label>合同类型</label><select id="ctType"><option value="goods">货物类</option><option value="svc">服务类</option><option value="fa">框架协议</option></select></div>
-        <div class="fld"><label>供应商<i class="req">*</i></label><select id="ctSup"></select></div>
-        <div class="fld"><label>合同编号（审批通过后生成）</label><div class="ro" id="ctNo">PC-2026-0043</div></div>
-        <div class="fld"><label>关联采购申请 / 订单</label><select id="ctSrc"><option>SO-2026-0032 · 结构计算工作站 ×2</option><option>SO-2026-0026 · 绘图仪维保年度总包</option><option>SO-2026-0018 · 办公耗材框架</option><option>不关联（直接起草）</option></select></div>
-        <div class="fld"><label>签订日期</label><input id="ctSign" type="date" value="2026-12-10"></div>
-        <div class="fld"><label id="ctAmtLb">合同金额（含税）<i class="req">*</i></label><div class="unit"><span>￥</span><input id="ctAmt" type="number" min="0" step="100" placeholder="填写总额"></div></div>
-        <div class="fld"><label>付款方式</label><select id="ctPay"><option>预付 30%</option><option>分期（3:4:3）</option><option>季度结算</option><option>月结 30 天</option><option>验收后一次付清</option></select></div>
-        <div class="fld"><label>税率</label><select id="ctTax"><option>13%</option><option>9%</option><option>6%</option><option>3%</option><option>免税</option></select></div>
-        <div class="fld"><label id="ctFromLb">期限（起）</label><input id="ctFrom" type="date" value="2026-12-10"></div>
-        <div class="fld"><label id="ctToLb">期限（止 / 交货日）</label><input id="ctTo" type="date" value="2026-12-31"></div>
-        <div class="fld"><label>履约保证金</label><select id="ctBond"><option>不收取</option><option>合同额 5%</option><option>合同额 10%</option></select></div>
-        <div class="fld"><label>验收标准</label><select id="ctCheck"><option>到货验收（数量 + 外观 + 参数）</option><option>抽检 + 试运行 7 天</option><option>服务考核（SLA 达成率 ≥ 90%）</option></select></div>
-        <div class="fld"><label>经办人</label><select id="ctOwner"><option>王敏</option><option>李强</option><option>陈立</option></select></div>
-        <div class="fld"><label>所属部门</label><select id="ctDept"><option>行政管理部</option><option>设计咨询部</option><option>研发中心</option></select></div>
-        <div class="fld" style="grid-column:span 3"><label>付款计划（按金额与付款方式自动生成）</label><div class="ro" id="ctPlan" style="white-space:pre-line;line-height:1.75">—</div></div>
-        <div class="fld" style="grid-column:span 3"><label>合同要点</label><textarea id="ctMemo" rows="2" placeholder="记录交付范围、违约责任、验收与罚则要点"></textarea></div>
-      </div>
+<!-- 结构真相：新建采购合同 · 全屏起草工作台（#ctMask.sheet），position:fixed;inset:0，位于 .app 之外；由原型原样截取（v1.7），禁止改动类名 -->
+<div class="sheet" id="ctMask" hidden>
+  <div class="sheet-hd">
+    <button class="btn ghost" data-ct-close>← 返回台账</button>
+    <div class="sh-title">
+      <b>新建采购合同</b>
+      <span class="mini">草稿 <em id="ctNo">PC-2026-0043</em> · 提交后走部门审核 → 法务复核 → 财务复核 → 总经理签批，通过后下发正式编号</span>
     </div>
-    <div class="dlg-ft"><span class="derr" id="ctErr"></span><button class="btn" data-ct-close>取消</button><button class="btn pri" id="ctSubmit">提交合同审批</button></div>
+    <div class="sh-act">
+      <span class="derr" id="ctErr"></span>
+      <span class="badge">草稿</span>
+      <button class="btn" id="ctSave">保存草稿</button>
+      <button class="btn pri" id="ctSubmit">提交审批</button>
+    </div>
+  </div>
+  <div class="sheet-bd">
+    <div class="sheet-main">
+
+      <section class="card">
+        <div class="card-hd"><span>合同基本信息</span><span class="mini">供应商只能从「在用」名录选择，待准入与审批中不可签约</span></div>
+        <div class="card-bd">
+          <div class="fields f3">
+            <div class="fld" style="grid-column:span 2"><label>合同名称<i class="req">*</i></label><input id="ctName" type="text" placeholder="如 结构计算工作站采购合同"></div>
+            <div class="fld"><label>合同类型</label><select id="ctType"><option value="goods">货物类</option><option value="svc">服务类</option><option value="fa">框架协议</option></select></div>
+            <div class="fld"><label>供应商<i class="req">*</i></label><select id="ctSup"></select></div>
+            <div class="fld"><label>供应商联系人</label><div class="ro" id="ctSupInfo">—</div></div>
+            <div class="fld"><label>关联采购申请 / 订单</label><select id="ctSrc"><option>SO-2026-0032 · 结构计算工作站 ×2</option><option>SO-2026-0026 · 绘图仪维保年度总包</option><option>SO-2026-0018 · 办公耗材框架</option><option>不关联（直接起草）</option></select></div>
+            <div class="fld"><label>签订日期</label><input id="ctSign" type="date" value="2026-12-10"></div>
+            <div class="fld"><label id="ctToLb">期限（止 / 交货日）</label><input id="ctTo" type="date" value="2026-12-31"></div>
+            <div class="fld"><label>经办人</label><select id="ctOwner"><option>王敏</option><option>李强</option><option>陈立</option></select></div>
+            <div class="fld"><label>所属部门</label><select id="ctDept"><option>行政管理部</option><option>设计咨询部</option><option>研发中心</option></select></div>
+            <div class="fld"><label>履约保证金</label><select id="ctBond"><option>不收取</option><option>合同额 5%</option><option>合同额 10%</option></select></div>
+            <div class="fld"><label>默认税率</label><select id="ctTax"><option>13%</option><option>9%</option><option>6%</option><option>3%</option><option>免税</option></select></div>
+            <div class="fld" style="grid-column:span 2"><label>验收标准</label><select id="ctCheck"><option>到货验收（数量 + 外观 + 参数）</option><option>抽检 + 试运行 7 天</option><option>服务考核（SLA 达成率 ≥ 90%）</option></select></div>
+            <div class="fld"><label>合同编号（审批通过后生成）</label><div class="ro" id="ctNo2">—</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>合同明细</span><span class="mini">金额 = 数量 × 单价（含税），随改随算</span><button class="lk" id="ctAddRow">＋ 添加明细</button></div>
+        <table class="tbl dense" id="ctItems">
+          <thead><tr><th style="width:34px">#</th><th>品名 / 服务项</th><th style="width:176px">规格型号</th><th style="width:62px">单位</th><th style="width:62px" class="num">数量</th><th style="width:108px" class="money">单价（含税）</th><th style="width:78px">税率</th><th style="width:112px" class="money">含税金额</th><th style="width:62px">操作</th></tr></thead>
+          <tbody id="ctItemsBody"></tbody>
+          <tfoot><tr><td colspan="7" class="money">明细合计（含税）</td><td class="money" id="ctSum">￥0</td><td></td></tr></tfoot>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>付款计划</span><span class="mini" id="ctPlanHint">按付款方式自动生成，比例可改，合计须 100%</span><button class="lk" id="ctPlanReset">按付款方式重算</button></div>
+        <table class="tbl dense" id="ctPlan">
+          <thead><tr><th style="width:52px">期次</th><th style="width:76px" class="num">比例</th><th style="width:120px" class="money">金额</th><th>付款条件</th><th style="width:136px">计划日期</th></tr></thead>
+          <tbody id="ctPlanBody"></tbody>
+          <tfoot><tr><td colspan="2" class="money">合计比例</td><td class="money" id="ctPlanSum">0%</td><td colspan="2" class="mini" id="ctPlanTip">—</td></tr></tfoot>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>合同条款</span><span class="mini">勾选的标准条款随合同正文下发，未勾选不写入</span></div>
+        <div class="card-bd">
+          <div class="fields f3">
+            <label class="chk"><input type="checkbox" checked> 保密条款（项目数据不外泄）</label>
+            <label class="chk"><input type="checkbox" checked> 知识产权归属甲方</label>
+            <label class="chk"><input type="checkbox" checked> 廉洁与反商业贿赂</label>
+            <label class="chk"><input type="checkbox"> 逾期违约金按日 0.05%</label>
+            <label class="chk"><input type="checkbox"> 不可抗力免责</label>
+            <label class="chk"><input type="checkbox"> 质保期 12 个月</label>
+          </div>
+          <div class="fld" style="margin-top:12px;width:auto"><label>补充约定 / 违约与罚则</label><textarea id="ctMemo" rows="3" placeholder="记录交付范围、验收方式、违约责任与罚则要点"></textarea></div>
+          <div class="fld" style="margin-top:12px;width:auto"><label>随合同归档</label>
+            <div class="chklist"><div class="ck ok"><i>·</i><span>SO-2026-0032 · 报价单（3 家比价）· 王敏 上传 · 2026-12-08</span></div><div class="ck ok"><i>·</i><span>成都文印耗材有限公司 · 营业执照与一般纳税人资格 · 准入已核验</span></div></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="sheet-side">
+      <div class="card">
+        <div class="card-hd"><span>金额汇总</span><span class="hd-r" id="ctTypeTag"><span class="type goods">货物类</span></span></div>
+        <div class="card-bd">
+          <div class="kv2">
+            <div><span>不含税金额</span><b id="ctNet">￥0</b></div>
+            <div><span>税额</span><b id="ctTaxAmt">￥0</b></div>
+            <div class="big"><span>含税合计</span><b id="ctGross">￥0</b></div>
+          </div>
+          <div class="cap"><span>大写</span><em id="ctCap">零元整</em></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><span>审批流</span><span class="mini">5 节点</span></div>
+        <div class="card-bd">
+          <div class="tl">
+            <div class="tl-it done"><span class="tl-dot"></span><div class="tl-t">经办起草 · 王敏</div><div class="tl-m">行政管理部 · 当前节点</div></div>
+            <div class="tl-it cur"><span class="tl-dot"></span><div class="tl-t">部门负责人审核</div><div class="tl-m">提交后进入 · 时限 24 小时</div></div>
+            <div class="tl-it"><span class="tl-dot"></span><div class="tl-t">法务复核</div><div class="tl-m">条款、违约、知识产权</div></div>
+            <div class="tl-it"><span class="tl-dot"></span><div class="tl-t">财务复核</div><div class="tl-m">预算占用与付款计划</div></div>
+            <div class="tl-it"><span class="tl-dot"></span><div class="tl-t">总经理签批</div><div class="tl-m">合同额 ≥ ￥100,000 必经</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><span>提交校验</span><span class="mini" id="ctChkCnt">0/5</span></div>
+        <div class="card-bd"><div class="chklist" id="ctCheckList"></div></div>
+      </div>
+    </aside>
   </div>
 </div>
