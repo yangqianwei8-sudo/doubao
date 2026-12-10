@@ -4,7 +4,7 @@
       <div class="vh-title">采购订单与派工</div>
       <div class="vh-meta"><span>货物订单跟踪</span><span class="sep">·</span><span>服务订单派工</span><span class="sep">·</span><span>在途金额 ￥346,000</span></div>
     </div>
-    <div class="vh-r"><button class="btn">批量催货</button><button class="btn pri">新建派工</button></div>
+    <div class="vh-r"><button class="btn" id="poOpen">新建订单</button><button class="btn">批量催货</button><button class="btn pri">新建派工</button></div>
   </div>
 
   <div class="kpis c4">
@@ -37,9 +37,9 @@
 
           <div class="card">
             <div class="tblwrap">
-              <table class="tbl dense" style="table-layout:fixed">
-                <thead><tr><th style="width:90px">订单号</th><th style="width:88px">采购内容</th><th style="width:80px">供应商</th><th style="width:82px">合同编号</th><th class="money" style="width:60px">金额</th><th style="width:72px">下单日期</th><th style="width:72px">约定到货</th><th style="width:72px">实际到货</th><th style="width:62px">到货进度</th><th style="width:80px">状态</th><th style="width:50px">操作</th></tr></thead>
-                <tbody>
+              <table class="tbl dense" id="poTable" style="table-layout:fixed">
+                <thead><tr><th style="width:90px">订单号</th><th style="width:96px">采购内容</th><th style="width:86px">供应商</th><th style="width:74px">合同编号</th><th class="money" style="width:70px">金额</th><th style="width:70px">下单日期</th><th style="width:70px">约定到货</th><th style="width:70px">实际到货</th><th style="width:88px">到货进度</th><th style="width:88px">状态</th><th style="width:44px">操作</th></tr></thead>
+                <tbody id="poBody">
                   <tr><td class="num">PO-2026-0132</td><td class="two"><b>大幅面工程复印纸 A0</b><span>80g 卷装 · 20 箱</span></td><td>成都文印耗材有限公司</td><td class="num">FA-2026-0007</td><td class="money">￥28,600</td><td class="num">2026-11-12</td><td class="num">2026-11-22</td><td class="num">2026-11-22</td><td><span class="prog"><span class="bar"><i style="width:66%"></i></span><em>2/3</em></span></td><td><span class="badge run">部分到货</span></td><td><button class="lk" data-goto="v-12">跟踪</button></td></tr>
                   <tr><td class="num">PO-2026-0125</td><td class="two"><b>绘图仪维修配件</b><span>进纸辊组件 · 2 套</span></td><td>精工设备服务部</td><td class="num">PC-2026-0038</td><td class="money">￥8,400</td><td class="num">2026-11-08</td><td class="num">2026-11-18</td><td class="num red">—</td><td><span class="prog"><span class="bar red"><i style="width:0%"></i></span><em>0/2</em></span></td><td><span class="badge bad">逾期 3 天</span></td><td><button class="lk bad">催货</button></td></tr>
                   <tr><td class="num">PO-2026-0121</td><td class="two"><b>图形工作站内存条</b><span>32G DDR5 · 8 条</span></td><td>卓越云服</td><td class="num">PC-2026-0027</td><td class="money">￥4,600</td><td class="num">2026-11-05</td><td class="num">2026-11-15</td><td class="num red">—</td><td><span class="prog"><span class="bar red"><i style="width:0%"></i></span><em>0/8</em></span></td><td><span class="badge bad">逾期 8 天</span></td><td><button class="lk bad">催货</button></td></tr>

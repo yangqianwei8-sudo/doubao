@@ -1,0 +1,94 @@
+<div class="sheet" id="poMask" hidden>
+  <div class="sheet-hd">
+    <button class="btn ghost" data-po-close>← 返回订单</button>
+    <div class="sh-title">
+      <b>新建货物采购订单</b>
+      <span class="mini">草稿 <em id="poNo">PO-2026-0135</em> · 提交后走 部门负责人 → 采购主管 → 财务备案，通过后向供应商下单</span>
+    </div>
+    <div class="sh-act">
+      <span class="derr" id="poErr"></span>
+      <span class="badge">草稿</span>
+      <button class="btn" id="poSave">保存草稿</button>
+      <button class="btn pri" id="poSubmit">提交订单</button>
+    </div>
+  </div>
+  <div class="sheet-bd">
+    <div class="sheet-main">
+
+      <section class="card">
+        <div class="card-hd"><span>订单基本信息</span><span class="mini">订单须挂合同或采购申请；框架协议按目录下单，明细金额不得超额度</span></div>
+        <div class="card-bd">
+          <div class="fields f3">
+            <div class="fld" style="grid-column:span 2"><label>订单名称<i class="req">*</i></label><input id="poName" type="text" placeholder="如：结构计算工作站 2 台（结构二所）"></div>
+            <div class="fld"><label>采购类型</label><div class="ro">货物类 · 采购订单</div></div>
+            <div class="fld"><label>关联合同</label><select id="poContract"></select></div>
+            <div class="fld"><label>关联采购申请</label><select id="poReq"><option>不关联</option><option>REQ-2026-0118 · 结构计算工作站（结构二所）</option><option>REQ-2026-0112 · 大幅面工程复印纸（行政）</option><option>REQ-2026-0104 · 审图软件年度授权（技术管理部）</option></select></div>
+            <div class="fld"><label>供应商<i class="req">*</i></label><select id="poSup"></select></div>
+            <div class="fld"><label>下单日期</label><input id="poDate" type="date" value="2026-12-10"></div>
+            <div class="fld"><label>约定到货<i class="req">*</i></label><input id="poDue" type="date" value="2026-12-20"></div>
+            <div class="fld"><label>加急</label><select id="poUrgent"><option>否</option><option>是（48 小时送达，加急费另计）</option></select></div>
+            <div class="fld" style="grid-column:span 3"><label>订单备注</label><input id="poMemo" type="text" placeholder="包装、随货单据、卸货与就位要求等"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>采购内容</span><span class="mini">金额 = 数量 × 单价（含税），随改随算</span><button class="lk" id="poFromContract">从合同带入</button><button class="lk" id="poAddRow">＋ 添加明细</button></div>
+        <table class="tbl dense" id="poItems">
+          <thead><tr><th style="width:38px">#</th><th>品名 / 采购内容</th><th style="width:200px">规格型号</th><th style="width:58px">单位</th><th style="width:66px">数量</th><th style="width:100px">单价（含税）</th><th style="width:78px">税率</th><th style="width:100px" class="money">含税金额</th><th style="width:52px">操作</th></tr></thead>
+          <tbody id="poItemsBody"></tbody>
+          <tfoot><tr><td colspan="7" class="money">明细合计（含税）</td><td class="money" id="poSum">￥0</td><td></td></tr></tfoot>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>交货与收货</span><span class="mini">约定到货日 +3 天未到即触发逾期预警，抄送采购主管</span></div>
+        <div class="card-bd">
+          <div class="fields f3">
+            <div class="fld" style="grid-column:span 2"><label>交货地点<i class="req">*</i></label><input id="poPlace" type="text" value="成都市高新区天府大道北段 1700 号 12F 物资库"></div>
+            <div class="fld"><label>运输方式</label><select id="poShip"><option>供应商送货上门</option><option>快递 / 物流（到付）</option><option>我方自提</option></select></div>
+            <div class="fld"><label>收货人<i class="req">*</i></label><input id="poRecv" type="text" value="王敏"></div>
+            <div class="fld"><label>联系电话<i class="req">*</i></label><input id="poPhone" type="text" value="138****6621"></div>
+            <div class="fld"><label>验收标准</label><select id="poCheck"><option>数量 + 外观 + 参数（默认）</option><option>抽检（≥30%）</option><option>全检（精密设备）</option></select></div>
+            <div class="fld"><label>发票要求</label><select id="poInv"><option>增值税专用发票 13%</option><option>增值税专用发票 6%</option><option>增值税普通发票</option></select></div>
+            <div class="fld"><label>付款方式</label><div class="ro" id="poPayRo">预付 30% · 到货验收后付 70%</div></div>
+            <div class="fld"><label>随货单据</label><div class="ro">合同复印件 · 送货单 · 合格证 · 保修卡</div></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="sheet-side">
+      <div class="card">
+        <div class="card-hd"><span>金额汇总</span><span class="mini" id="poTypeTag">货物类</span></div>
+        <div class="card-bd">
+          <div class="kvline"><span>不含税金额</span><b id="poNet">￥0</b></div>
+          <div class="kvline"><span>税额</span><b id="poTax">￥0</b></div>
+          <div class="divider"></div>
+          <div class="kvline"><span>含税合计</span><b id="poGross" style="font-size:19px;color:var(--copper)">￥0</b></div>
+          <div class="cap" id="poCap">零元整</div>
+          <div class="divider"></div>
+          <div class="kvline"><span>框架额度占用</span><b id="poQuota">—</b></div>
+          <div class="kvline"><span>本单预付</span><b id="poPre">—</b></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span>审批流</span><span class="mini">3 节点</span></div>
+        <div class="card-bd">
+          <div class="tl">
+            <div class="tl-it done"><span class="tl-dot"></span><div class="tl-t">经办下单 · 王敏</div><div class="tl-m">行政管理部 · 当前节点</div></div>
+            <div class="tl-it cur"><span class="tl-dot"></span><div class="tl-t">采购主管复核</div><div class="tl-m">预算占用 · 合同价一致性</div></div>
+            <div class="tl-it"><span class="tl-dot"></span><div class="tl-t">财务备案</div><div class="tl-m">金额 ≥ ￥50,000 加签总经理</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span>提交校验</span><span class="mini" id="poChkCnt">0/6</span></div>
+        <div class="card-bd"><div class="chklist" id="poChkList"></div></div>
+      </div>
+    </aside>
+  </div>
+</div>

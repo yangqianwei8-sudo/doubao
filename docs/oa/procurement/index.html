@@ -490,7 +490,14 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
 #stTable td input{width:100%;box-sizing:border-box}
 #stTable td .st-now,#stTable td .st-ys,#stTable td .st-fp{height:30px;font-size:12.5px}
 #stTable td .st-now{text-align:right}
-#stTable td .st-ys,#stTable td .st-fp{text-align:left}</style>
+#stTable td .st-ys,#stTable td .st-fp{text-align:left}/* v-11 货物订单表与订单工作台收口 */
+#poTable .badge, #poTable .prog, #poTable td.ops { white-space:nowrap; }
+#poTable td.two b { line-height:1.35; }
+#poItems td .mini-i { color:#7a7f85; }
+#poItemsBody input, #poItemsBody select { height:28px; }
+#poItems td { padding:6px 8px; vertical-align:middle; }
+#poTable tfoot td { white-space:nowrap; }
+</style>
 </head>
 <body>
 <div class="app">
@@ -1939,7 +1946,7 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
       <div class="vh-title">采购订单与派工</div>
       <div class="vh-meta"><span>货物订单跟踪</span><span class="sep">·</span><span>服务订单派工</span><span class="sep">·</span><span>在途金额 ￥346,000</span></div>
     </div>
-    <div class="vh-r"><button class="btn">批量催货</button><button class="btn pri">新建派工</button></div>
+    <div class="vh-r"><button class="btn" id="poOpen">新建订单</button><button class="btn">批量催货</button><button class="btn pri">新建派工</button></div>
   </div>
 
   <div class="kpis c4">
@@ -1972,9 +1979,9 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
 
           <div class="card">
             <div class="tblwrap">
-              <table class="tbl dense" style="table-layout:fixed">
-                <thead><tr><th style="width:90px">订单号</th><th style="width:88px">采购内容</th><th style="width:80px">供应商</th><th style="width:82px">合同编号</th><th class="money" style="width:60px">金额</th><th style="width:72px">下单日期</th><th style="width:72px">约定到货</th><th style="width:72px">实际到货</th><th style="width:62px">到货进度</th><th style="width:80px">状态</th><th style="width:50px">操作</th></tr></thead>
-                <tbody>
+              <table class="tbl dense" id="poTable" style="table-layout:fixed">
+                <thead><tr><th style="width:90px">订单号</th><th style="width:96px">采购内容</th><th style="width:86px">供应商</th><th style="width:74px">合同编号</th><th class="money" style="width:70px">金额</th><th style="width:70px">下单日期</th><th style="width:70px">约定到货</th><th style="width:70px">实际到货</th><th style="width:88px">到货进度</th><th style="width:88px">状态</th><th style="width:44px">操作</th></tr></thead>
+                <tbody id="poBody">
                   <tr><td class="num">PO-2026-0132</td><td class="two"><b>大幅面工程复印纸 A0</b><span>80g 卷装 · 20 箱</span></td><td>成都文印耗材有限公司</td><td class="num">FA-2026-0007</td><td class="money">￥28,600</td><td class="num">2026-11-12</td><td class="num">2026-11-22</td><td class="num">2026-11-22</td><td><span class="prog"><span class="bar"><i style="width:66%"></i></span><em>2/3</em></span></td><td><span class="badge run">部分到货</span></td><td><button class="lk" data-goto="v-12">跟踪</button></td></tr>
                   <tr><td class="num">PO-2026-0125</td><td class="two"><b>绘图仪维修配件</b><span>进纸辊组件 · 2 套</span></td><td>精工设备服务部</td><td class="num">PC-2026-0038</td><td class="money">￥8,400</td><td class="num">2026-11-08</td><td class="num">2026-11-18</td><td class="num red">—</td><td><span class="prog"><span class="bar red"><i style="width:0%"></i></span><em>0/2</em></span></td><td><span class="badge bad">逾期 3 天</span></td><td><button class="lk bad">催货</button></td></tr>
                   <tr><td class="num">PO-2026-0121</td><td class="two"><b>图形工作站内存条</b><span>32G DDR5 · 8 条</span></td><td>卓越云服</td><td class="num">PC-2026-0027</td><td class="money">￥4,600</td><td class="num">2026-11-05</td><td class="num">2026-11-15</td><td class="num red">—</td><td><span class="prog"><span class="bar red"><i style="width:0%"></i></span><em>0/8</em></span></td><td><span class="badge bad">逾期 8 天</span></td><td><button class="lk bad">催货</button></td></tr>
@@ -4552,6 +4559,100 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
     </aside>
   </div>
 </div>
+<div class="sheet" id="poMask" hidden>
+  <div class="sheet-hd">
+    <button class="btn ghost" data-po-close>← 返回订单</button>
+    <div class="sh-title">
+      <b>新建货物采购订单</b>
+      <span class="mini">草稿 <em id="poNo">PO-2026-0135</em> · 提交后走 部门负责人 → 采购主管 → 财务备案，通过后向供应商下单</span>
+    </div>
+    <div class="sh-act">
+      <span class="derr" id="poErr"></span>
+      <span class="badge">草稿</span>
+      <button class="btn" id="poSave">保存草稿</button>
+      <button class="btn pri" id="poSubmit">提交订单</button>
+    </div>
+  </div>
+  <div class="sheet-bd">
+    <div class="sheet-main">
+
+      <section class="card">
+        <div class="card-hd"><span>订单基本信息</span><span class="mini">订单须挂合同或采购申请；框架协议按目录下单，明细金额不得超额度</span></div>
+        <div class="card-bd">
+          <div class="fields f3">
+            <div class="fld" style="grid-column:span 2"><label>订单名称<i class="req">*</i></label><input id="poName" type="text" placeholder="如：结构计算工作站 2 台（结构二所）"></div>
+            <div class="fld"><label>采购类型</label><div class="ro">货物类 · 采购订单</div></div>
+            <div class="fld"><label>关联合同</label><select id="poContract"></select></div>
+            <div class="fld"><label>关联采购申请</label><select id="poReq"><option>不关联</option><option>REQ-2026-0118 · 结构计算工作站（结构二所）</option><option>REQ-2026-0112 · 大幅面工程复印纸（行政）</option><option>REQ-2026-0104 · 审图软件年度授权（技术管理部）</option></select></div>
+            <div class="fld"><label>供应商<i class="req">*</i></label><select id="poSup"></select></div>
+            <div class="fld"><label>下单日期</label><input id="poDate" type="date" value="2026-12-10"></div>
+            <div class="fld"><label>约定到货<i class="req">*</i></label><input id="poDue" type="date" value="2026-12-20"></div>
+            <div class="fld"><label>加急</label><select id="poUrgent"><option>否</option><option>是（48 小时送达，加急费另计）</option></select></div>
+            <div class="fld" style="grid-column:span 3"><label>订单备注</label><input id="poMemo" type="text" placeholder="包装、随货单据、卸货与就位要求等"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>采购内容</span><span class="mini">金额 = 数量 × 单价（含税），随改随算</span><button class="lk" id="poFromContract">从合同带入</button><button class="lk" id="poAddRow">＋ 添加明细</button></div>
+        <table class="tbl dense" id="poItems">
+          <thead><tr><th style="width:38px">#</th><th>品名 / 采购内容</th><th style="width:200px">规格型号</th><th style="width:58px">单位</th><th style="width:66px">数量</th><th style="width:100px">单价（含税）</th><th style="width:78px">税率</th><th style="width:100px" class="money">含税金额</th><th style="width:52px">操作</th></tr></thead>
+          <tbody id="poItemsBody"></tbody>
+          <tfoot><tr><td colspan="7" class="money">明细合计（含税）</td><td class="money" id="poSum">￥0</td><td></td></tr></tfoot>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>交货与收货</span><span class="mini">约定到货日 +3 天未到即触发逾期预警，抄送采购主管</span></div>
+        <div class="card-bd">
+          <div class="fields f3">
+            <div class="fld" style="grid-column:span 2"><label>交货地点<i class="req">*</i></label><input id="poPlace" type="text" value="成都市高新区天府大道北段 1700 号 12F 物资库"></div>
+            <div class="fld"><label>运输方式</label><select id="poShip"><option>供应商送货上门</option><option>快递 / 物流（到付）</option><option>我方自提</option></select></div>
+            <div class="fld"><label>收货人<i class="req">*</i></label><input id="poRecv" type="text" value="王敏"></div>
+            <div class="fld"><label>联系电话<i class="req">*</i></label><input id="poPhone" type="text" value="138****6621"></div>
+            <div class="fld"><label>验收标准</label><select id="poCheck"><option>数量 + 外观 + 参数（默认）</option><option>抽检（≥30%）</option><option>全检（精密设备）</option></select></div>
+            <div class="fld"><label>发票要求</label><select id="poInv"><option>增值税专用发票 13%</option><option>增值税专用发票 6%</option><option>增值税普通发票</option></select></div>
+            <div class="fld"><label>付款方式</label><div class="ro" id="poPayRo">预付 30% · 到货验收后付 70%</div></div>
+            <div class="fld"><label>随货单据</label><div class="ro">合同复印件 · 送货单 · 合格证 · 保修卡</div></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="sheet-side">
+      <div class="card">
+        <div class="card-hd"><span>金额汇总</span><span class="mini" id="poTypeTag">货物类</span></div>
+        <div class="card-bd">
+          <div class="kvline"><span>不含税金额</span><b id="poNet">￥0</b></div>
+          <div class="kvline"><span>税额</span><b id="poTax">￥0</b></div>
+          <div class="divider"></div>
+          <div class="kvline"><span>含税合计</span><b id="poGross" style="font-size:19px;color:var(--copper)">￥0</b></div>
+          <div class="cap" id="poCap">零元整</div>
+          <div class="divider"></div>
+          <div class="kvline"><span>框架额度占用</span><b id="poQuota">—</b></div>
+          <div class="kvline"><span>本单预付</span><b id="poPre">—</b></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span>审批流</span><span class="mini">3 节点</span></div>
+        <div class="card-bd">
+          <div class="tl">
+            <div class="tl-it done"><span class="tl-dot"></span><div class="tl-t">经办下单 · 王敏</div><div class="tl-m">行政管理部 · 当前节点</div></div>
+            <div class="tl-it cur"><span class="tl-dot"></span><div class="tl-t">采购主管复核</div><div class="tl-m">预算占用 · 合同价一致性</div></div>
+            <div class="tl-it"><span class="tl-dot"></span><div class="tl-t">财务备案</div><div class="tl-m">金额 ≥ ￥50,000 加签总经理</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><span>提交校验</span><span class="mini" id="poChkCnt">0/6</span></div>
+        <div class="card-bd"><div class="chklist" id="poChkList"></div></div>
+      </div>
+    </aside>
+  </div>
+</div>
 <script>
 (function(){
   "use strict";
@@ -5268,6 +5369,7 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
       E.planTip.style.color=(Math.round(sum)===100?'':'var(--bad)');
     }
 
+
     function recalc(){
       var t=totals();
       E.sum.textContent=money(t.gross);
@@ -5742,6 +5844,291 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
       var tr=b.closest('tr');
       if(tr) open(tr);
     });
+  })();
+  /* ===== 新建货物采购订单（v-11 页头 → 全屏订单工作台 → 订单表） ===== */
+  (function(){
+    var sheet=document.getElementById('poMask');
+    if(!sheet) return;
+    var E={};
+    ['name','no','contract','req','sup','date','due','urgent','memo','itemsBody','sum','net','tax','gross','cap','quota','pre','err','save','submit','addRow','fromContract','place','recv','phone','ship','check','inv','payRo','chkList','chkCnt','typeTag']
+      .forEach(function(k){ E[k]=document.getElementById('po'+k.charAt(0).toUpperCase()+k.slice(1)); });
+
+    var TEMPLATES={
+      'FA-2026-0007':{sup:'成都文印耗材有限公司',pay:'月结 30 天',rows:[{n:'大幅面工程复印纸 A0',s:'80g 卷装 · 914mm',u:'箱',q:20,p:1430,r:'13%'}]},
+      'PC-2026-0027':{sup:'成都联创电子',pay:'分期（3:4:3）',rows:[{n:'结构计算工作站',s:'塔式 32 核 · 128G · 2TB',u:'台',q:2,p:27300,r:'13%'}]},
+      'PC-2026-0042':{sup:'卓越云服',pay:'验收后一次付清',rows:[{n:'审图软件年度授权',s:'50 节点 · 1 年',u:'套',q:1,p:81500,r:'6%'}]},
+      'PC-2026-0038':{sup:'精工设备服务部',pay:'季度结算',rows:[{n:'绘图仪进纸辊组件',s:'原厂配件 · 含安装',u:'套',q:2,p:4200,r:'13%'}]},
+      'PC-2026-0019':{sup:'维海办公家具',pay:'分期（3:4:3）',rows:[{n:'防静电工作台 1.8m',s:'双人位 · 含接地',u:'张',q:1,p:3200,r:'13%'}]},
+      'PC-2026-0022':{sup:'四季园林',pay:'按季',rows:[{n:'绿植养护物料',s:'营养土 · 花盆 · 药剂',u:'批',q:1,p:2400,r:'6%'}]}
+    };
+
+    function money(n){ return '￥'+Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2}); }
+    function num(t){ return Number(String(t).replace(/[^\d.\-]/g,''))||0; }
+    function rmb(n){
+      n=Math.round(Number(n||0)*100)/100;
+      if(!n) return '零元整';
+      var D=['零','壹','贰','叁','肆','伍','陆','柒','捌','玖'], U=['','拾','佰','仟'], G=['','万','亿'];
+      var s=Math.round(n*100), jiao=Math.floor(s/10)%10, fen=s%10, yuan=Math.floor(s/100);
+      var out='', gi=0;
+      while(yuan>0){
+        var part=yuan%10000, ps='', zero=false;
+        for(var i=0;i<4;i++){
+          var dig=part%10;
+          if(dig===0){ if(ps!=='') zero=true; }
+          else { ps=D[dig]+U[i]+(zero?'零':'')+ps; zero=false; }
+          part=Math.floor(part/10);
+        }
+        if(ps!=='') out=ps+G[gi]+out;
+        yuan=Math.floor(yuan/10000); gi++;
+      }
+      out=(out||'')+'元';
+      if(!jiao&&!fen) out+='整';
+      else { if(jiao) out+=D[jiao]+'角'; if(fen) out+=D[fen]+'分'; }
+      return out;
+    }
+    function rows(){ return Array.prototype.slice.call(document.querySelectorAll('#ctTable tbody tr')); }
+
+    function nextNo(){
+      var max=0, re=/^PO-2026-(\d{4})$/;
+      document.querySelectorAll('#poTable tbody tr').forEach(function(tr){
+        var m=re.exec((tr.children[0].textContent||'').trim());
+        if(m&&+m[1]>max) max=+m[1];
+      });
+      return 'PO-2026-'+String(max+1).padStart(4,'0');
+    }
+
+    function fillSelects(){
+      var opts=['<option value="">不关联（直接下单）</option>'], seen={};
+      rows().forEach(function(tr){
+        var no=(tr.children[0].textContent||'').trim();
+        var nm=tr.querySelector('td.two b')?tr.querySelector('td.two b').textContent.trim():'';
+        if(!no||seen[no]) return;
+        seen[no]=1;
+        opts.push('<option value="'+no+'">'+no+' · '+nm+'</option>');
+      });
+      E.contract.innerHTML=opts.join('');
+
+      var sups=[], s2={};
+      document.querySelectorAll('#supTable tbody tr').forEach(function(tr){
+        var b=tr.querySelector('td.two b'), st=tr.querySelector('.badge');
+        var nm=b?b.textContent.trim():'';
+        if(nm&&st&&/在用/.test(st.textContent)&&!s2[nm]){ s2[nm]=1; sups.push(nm); }
+      });
+      rows().forEach(function(tr){
+        var nm=(tr.children[3].textContent||'').trim();
+        if(nm&&!s2[nm]){ s2[nm]=1; sups.push(nm); }
+      });
+      E.sup.innerHTML=sups.map(function(n){ return '<option>'+n+'</option>'; }).join('');
+    }
+
+    function rowHTML(d){
+      return '<td class="num pi-idx"></td>'+
+        '<td><input class="pi-name" type="text" value="'+(d?d.n:'')+'" placeholder="品名 / 采购内容"></td>'+
+        '<td><input class="pi-spec" type="text" value="'+(d?d.s:'')+'" placeholder="规格型号"></td>'+
+        '<td><input class="pi-unit" type="text" value="'+(d?d.u:'')+'" placeholder="单位"></td>'+
+        '<td><input class="pi-qty" type="number" min="0" step="1" value="'+(d?d.q:1)+'"></td>'+
+        '<td><input class="pi-price" type="number" min="0" step="10" value="'+(d?d.p:0)+'"></td>'+
+        '<td><select class="pi-tax">'+['13%','9%','6%','3%','免税'].map(function(t){
+            return '<option'+(d&&d.r===t?' selected':'')+'>'+t+'</option>'; }).join('')+'</select></td>'+
+        '<td class="money pi-amt">￥0</td>'+
+        '<td><button class="lk mut pi-del">删除</button></td>';
+    }
+    function addRow(d){
+      var tr=document.createElement('tr');
+      tr.innerHTML=rowHTML(d);
+      E.itemsBody.appendChild(tr);
+      tr.querySelectorAll('input,select').forEach(function(el){
+        el.addEventListener('input',recalc);
+        el.addEventListener('change',recalc);
+      });
+      tr.querySelector('.pi-del').addEventListener('click',function(){
+        if(E.itemsBody.children.length<=1) return;
+        tr.remove(); recalc();
+      });
+      recalc();
+      return tr;
+    }
+    function totals(){
+      var gross=0, net=0;
+      E.itemsBody.querySelectorAll('tr').forEach(function(tr){
+        var q=num(tr.querySelector('.pi-qty').value), p=num(tr.querySelector('.pi-price').value);
+        var a=Math.round(q*p*100)/100;
+        var t=tr.querySelector('.pi-tax').value;
+        var r=t==='免税'?0:parseFloat(t)/100||0;
+        tr.querySelector('.pi-amt').textContent=money(a);
+        gross+=a; net+=a/(1+r);
+      });
+      return {gross:Math.round(gross*100)/100, net:Math.round(net*100)/100, tax:Math.round((gross-net)*100)/100};
+    }
+    function preRate(){
+      var t=E.payRo.textContent;
+      if(/预付 30%/.test(t)) return 0.3;
+      if(/分期/.test(t)) return 0.3;
+      return 0;
+    }
+    function recalc(){
+      var t=totals();
+      E.sum.textContent=money(t.gross);
+      E.net.textContent=money(t.net);
+      E.tax.textContent=money(t.tax);
+      E.gross.textContent=money(t.gross);
+      E.cap.textContent=rmb(t.gross);
+      var i=0;
+      E.itemsBody.querySelectorAll('tr').forEach(function(tr){ tr.querySelector('.pi-idx').textContent=(++i); });
+      E.quota.textContent=(E.contract.value==='FA-2026-0007')?('已用 '+money(t.gross)+' / ￥120,000'):'—';
+      E.pre.textContent=money(t.gross*preRate());
+      checks();
+    }
+
+    function issues(){
+      var t=totals(), out=[];
+      var qty=0;
+      E.itemsBody.querySelectorAll('.pi-qty').forEach(function(x){ qty+=num(x.value); });
+      out.push([!!E.name.value.trim(),'订单名称已填写','请填写订单名称']);
+      out.push([!!E.sup.value,'已选择在用供应商','请选择在用供应商']);
+      out.push([t.gross>0,'明细金额大于 0','明细金额须大于 0']);
+      out.push([!!E.due.value,'约定到货日期已填写','请填写约定到货日期']);
+      out.push([!!E.place.value.trim()&&!!E.recv.value.trim()&&!!E.phone.value.trim(),'交货地点 / 收货人 / 电话已填','请补全交货地点、收货人、电话']);
+      out.push([!!E.contract.value||E.req.value!=='不关联','已关联合同或采购申请','请关联合同或采购申请']);
+      out._qty=qty;
+      return out;
+    }
+    function checks(){
+      var list=issues(), ok=list.filter(function(x){ return x[0]; }).length;
+      E.chkList.innerHTML=list.map(function(x){
+        return '<div class="ck'+(x[0]?' ok':'')+'"><i>'+(x[0]?'✓':'!')+'</i><span>'+x[1]+'</span></div>';
+      }).join('');
+      E.chkCnt.textContent=ok+'/'+list.length; if(ok===list.length) E.err.textContent='';
+      return ok===list.length;
+    }
+
+    function applyContract(){
+      var v=E.contract.value, tpl=TEMPLATES[v];
+      if(tpl){
+        E.sup.value=tpl.sup;
+        E.payRo.textContent=tpl.pay+' · 按合同节点付款';
+        E.itemsBody.innerHTML='';
+        tpl.rows.forEach(function(d){ addRow(d); });
+        var r0=tpl.rows[0];
+        E.name.value=r0.n+' '+r0.q+' '+r0.u;
+      }else{
+        E.payRo.textContent='预付 30% · 到货验收后付 70%';
+      }
+      recalc();
+    }
+
+    function open(){
+      E.err.textContent='';
+      E.name.value=''; E.memo.value='';
+      E.date.value='2026-12-10'; E.due.value='2026-12-20';
+      E.urgent.value='否'; E.inv.value='增值税专用发票 13%';
+      E.place.value='成都市高新区天府大道北段 1700 号 12F 物资库';
+      E.recv.value='王敏'; E.phone.value='138****6621';
+      E.contract.value=''; E.req.value='不关联';
+      fillSelects();
+      E.itemsBody.innerHTML='';
+      addRow(null); addRow(null);
+      E.no.textContent=nextNo();
+      E.payRo.textContent='预付 30% · 到货验收后付 70%';
+      var b=sheet.querySelector('.badge'); if(b){ b.textContent='草稿'; b.className='badge'; }
+      recalc();
+      sheet.hidden=false; document.body.classList.add('masked');
+      setTimeout(function(){ E.name.focus(); },30);
+    }
+    function close(){ sheet.hidden=true; document.body.classList.remove('masked'); }
+
+    function toast(msg){
+      var host=document.querySelector('#v-11 .view-head');
+      if(!host||!host.parentNode) return;
+      var old=document.getElementById('poToast'); if(old) old.remove();
+      var d=document.createElement('div'); d.className='note'; d.id='poToast';
+      d.innerHTML='<span>'+msg+'</span>';
+      host.parentNode.insertBefore(d,host.nextSibling);
+      setTimeout(function(){ if(d.parentNode) d.remove(); },5200);
+    }
+
+    var btn=document.getElementById('poOpen');
+    if(btn) btn.addEventListener('click',open);
+    sheet.querySelectorAll('[data-po-close]').forEach(function(b){ b.addEventListener('click',close); });
+    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!sheet.hidden) close(); });
+    E.contract.addEventListener('change',applyContract);
+    E.name.addEventListener('input',checks);
+    E.due.addEventListener('change',checks);
+    E.sup.addEventListener('change',checks);
+    E.place.addEventListener('input',checks);
+    E.recv.addEventListener('input',checks);
+    E.phone.addEventListener('input',checks);
+    E.req.addEventListener('change',checks);
+    E.addRow.addEventListener('click',function(){ addRow(null); });
+    E.fromContract.addEventListener('click',applyContract);
+    E.save.addEventListener('click',function(){
+      var b=sheet.querySelector('.badge');
+      if(b){ b.textContent='草稿已保存'; b.className='badge wait'; }
+      E.err.textContent='草稿 '+nextNo()+' 已保存，可稍后继续';
+      setTimeout(function(){ E.err.textContent=''; },2600);
+    });
+
+    E.submit.addEventListener('click',function(){
+      if(!checks()){
+        var bad=issues().filter(function(x){ return !x[0]; })[0]; E.err.textContent=(bad&&bad[2]?bad[2]:'请补全必填项');
+        return;
+      }
+      var t=totals(), no=nextNo();
+      var qty=0;
+      E.itemsBody.querySelectorAll('.pi-qty').forEach(function(x){ qty+=num(x.value); });
+      var first=E.itemsBody.querySelector('tr');
+      var nm=first.querySelector('.pi-name').value.trim();
+      var spec=first.querySelector('.pi-spec').value.trim();
+      var unit=first.querySelector('.pi-unit').value.trim();
+      var cnt=E.itemsBody.children.length;
+      var desc=(spec||(qty+' '+unit))+(cnt>1?'（共 '+cnt+' 项）':'');
+      var ct=E.contract.value||'—';
+      var date=E.date.value||'2026-12-10';
+
+      var tr=document.createElement('tr');
+      tr.className='rownew';
+      tr.innerHTML='<td class="num">'+no+'</td>'+
+        '<td class="two"><b>'+E.name.value.trim()+'</b><span>'+desc+'</span></td>'+
+        '<td>'+E.sup.value+'</td>'+
+        '<td class="num">'+ct+'</td>'+
+        '<td class="money">'+money(t.gross)+'</td>'+
+        '<td class="num">'+date+'</td>'+
+        '<td class="num">'+E.due.value+'</td>'+
+        '<td class="num">—</td>'+
+        '<td><span class="prog"><span class="bar grey"><i style="width:0%"></i></span><em>0/'+qty+'</em></span></td>'+
+        '<td><span class="badge wait">在途</span></td>'+
+        '<td><button class="lk" data-goto="v-12">跟踪</button></td>';
+      var tb=document.getElementById('poBody');
+      tb.insertBefore(tr,tb.firstChild);
+
+      /* KPI：货物在途 +1、在途金额累加 */
+      var k1=document.querySelector('#v-11 .kpi .k-v');
+      if(k1) k1.innerHTML=(num(k1.textContent)+1)+' <small>单</small>';
+      var kpis=document.querySelectorAll('#v-11 .kpi .k-v');
+      if(kpis[3]) kpis[3].textContent=money(num(kpis[3].textContent)+t.gross);
+      document.querySelectorAll('#v-11 .vh-meta span').forEach(function(sp){
+        if(/在途金额/.test(sp.textContent)) sp.textContent='在途金额 '+money(num(sp.textContent)+t.gross);
+      });
+
+      /* 页脚与分页 */
+      var rows2=document.querySelectorAll('#poTable tbody tr');
+      var footSum=0;
+      rows2.forEach(function(r){ footSum+=num(r.children[4].textContent); });
+      var tf=document.querySelector('#poTable tfoot tr');
+      if(tf){
+        tf.children[0].textContent='本页合计 '+rows2.length+' 单';
+        tf.children[1].textContent=money(footSum);
+      }
+      var pg=document.querySelector('#v-11 .pane[data-pane="goods"] .pager span');
+      if(pg) pg.textContent='共 '+(9+(rows2.length-7))+' 单 · 每页 10 条';
+      var cntEl=document.querySelector('#v-11 .tab[data-tab="goods"] .cnt');
+      if(cntEl) cntEl.textContent=String(9+(rows2.length-7));
+
+      toast('订单 <b>'+no+'</b> 已提交 · '+money(t.gross)+' · '+desc+' · 由 采购主管 复核后向 '+E.sup.value+' 下单');
+      close();
+    });
+
+    checks();
   })();
 })();
 </script>

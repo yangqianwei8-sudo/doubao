@@ -1,3 +1,4 @@
+
 *{box-sizing:border-box}
 :root{
  --shell:#EDE9E0;--page:#F5F2EC;--card:#FFFFFF;--card2:#FAF8F4;
@@ -447,4 +448,10 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
 #stTable td input{width:100%;box-sizing:border-box}
 #stTable td .st-now,#stTable td .st-ys,#stTable td .st-fp{height:30px;font-size:12.5px}
 #stTable td .st-now{text-align:right}
-#stTable td .st-ys,#stTable td .st-fp{text-align:left}
+#stTable td .st-ys,#stTable td .st-fp{text-align:left}/* v-11 货物订单表与订单工作台收口 */
+#poTable .badge, #poTable .prog, #poTable td.ops { white-space:nowrap; }
+#poTable td.two b { line-height:1.35; }
+#poItems td .mini-i { color:#7a7f85; }
+#poItemsBody input, #poItemsBody select { height:28px; }
+#poItems td { padding:6px 8px; vertical-align:middle; }
+#poTable tfoot td { white-space:nowrap; }
