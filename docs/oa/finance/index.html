@@ -585,6 +585,10 @@ body{
   .mini-list .d{color:var(--ink3);font-variant-numeric:tabular-nums;white-space:nowrap}
   .mini-list .t{flex:1;min-width:0;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .mini-list .m{color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap}
+  /* ---------- 税务计提与申报（v-25） ---------- */
+  #v-25 .tabpane[data-pane="acc"] .tbl tbody tr{cursor:pointer}
+  #v-25 .tbl tbody tr.tax-on td{background:#FBF7F1}
+  #v-25 .tbl tbody tr.tax-on td:first-child{box-shadow:inset 3px 0 0 var(--copper);color:var(--ink)}
 </style>
 </head>
 <body>
@@ -5381,7 +5385,7 @@ body{
                 <div class="card">
                   <div class="card-h">
                     <h2>税种与计提</h2><span class="hint">2026-12 · 7 个税种</span>
-                    <div class="right"><span class="badge doing">待计提 1</span></div>
+                    <div class="right"><span class="badge doing" id="taxPendBadge">待计提 1</span></div>
                   </div>
                   <div class="tblwrap">
                     <table class="tbl dense">
@@ -5397,14 +5401,14 @@ body{
                         </tr>
                       </thead>
                       <tbody>
-                        <tr>
+                        <tr data-base="销项 ￥72,900.00 − 进项 ￥62,400.00 = 应纳 ￥10,500.00">
                           <td>增值税</td>
                           <td>销项 72,900.00 − 进项 62,400.00</td>
                           <td class="money">6%</td>
                           <td class="money">￥10,500.00</td>
                           <td>记-2026-1140</td>
                           <td><span class="badge ok">已计提</span></td>
-                          <td class="op"><a class="link" data-msg="查看计提凭证 记-2026-1140">查看</a></td>
+                          <td class="op"><a class="link">查看</a></td>
                         </tr>
                         <tr>
                           <td>城建税</td>
@@ -5413,7 +5417,7 @@ body{
                           <td class="money">￥735.00</td>
                           <td>记-2026-1141</td>
                           <td><span class="badge ok">已计提</span></td>
-                          <td class="op"><a class="link" data-msg="查看计提凭证 记-2026-1141">查看</a></td>
+                          <td class="op"><a class="link">查看</a></td>
                         </tr>
                         <tr>
                           <td>教育费附加</td>
@@ -5422,7 +5426,7 @@ body{
                           <td class="money">￥315.00</td>
                           <td>记-2026-1141</td>
                           <td><span class="badge ok">已计提</span></td>
-                          <td class="op"><a class="link" data-msg="查看计提凭证 记-2026-1141">查看</a></td>
+                          <td class="op"><a class="link">查看</a></td>
                         </tr>
                         <tr>
                           <td>地方教育附加</td>
@@ -5431,7 +5435,7 @@ body{
                           <td class="money">￥210.00</td>
                           <td>记-2026-1141</td>
                           <td><span class="badge ok">已计提</span></td>
-                          <td class="op"><a class="link" data-msg="查看计提凭证 记-2026-1141">查看</a></td>
+                          <td class="op"><a class="link">查看</a></td>
                         </tr>
                         <tr>
                           <td>企业所得税</td>
@@ -5440,7 +5444,7 @@ body{
                           <td class="money">￥82,685.00</td>
                           <td>记-2026-1142</td>
                           <td><span class="badge ok">已计提</span></td>
-                          <td class="op"><a class="link" data-msg="查看计提凭证 记-2026-1142">查看</a></td>
+                          <td class="op"><a class="link">查看</a></td>
                         </tr>
                         <tr>
                           <td>个人所得税 <span class="tag plain">代扣代缴</span></td>
@@ -5449,7 +5453,7 @@ body{
                           <td class="money">￥1,050.00</td>
                           <td>记-2026-1143</td>
                           <td><span class="badge ok">已计提</span></td>
-                          <td class="op"><a class="link" data-msg="查看代扣代缴凭证 记-2026-1143">查看</a></td>
+                          <td class="op"><a class="link">查看</a></td>
                         </tr>
                         <tr class="tr-pending">
                           <td>印花税</td>
@@ -5458,7 +5462,7 @@ body{
                           <td class="money">￥1,100.00</td>
                           <td class="muted">—</td>
                           <td><span class="badge doing">未计提</span></td>
-                          <td class="op"><a class="link" data-msg="已生成印花税计提凭证 记-2026-1144">计提</a></td>
+                          <td class="op"><a class="link">计提</a></td>
                         </tr>
                       </tbody>
                       <tfoot>
@@ -5472,30 +5476,30 @@ body{
                   </div>
                   <div class="card-f">
                     <span>计提依据：2026-12 销项 ￥72,900.00 / 进项 ￥62,400.00</span>
-                    <div class="right"><span class="badge ok">已生成凭证 6 张</span></div>
+                    <div class="right"><span class="badge ok" id="taxVchBadge">已生成凭证 6 张</span></div>
                   </div>
                 </div>
               </div>
               <div class="colstack">
                 <div class="card">
-                  <div class="card-h"><h2>计提卡</h2><span class="hint">城建税 · 2026-12</span></div>
+                  <div class="card-h"><h2>计提卡</h2><span class="hint" id="taxCardSub">城建税 · 2026-12</span></div>
                   <div class="card-b">
                     <div class="fldgrid c2">
-                      <div class="fld"><label>税种</label><div class="ctl">城建税</div></div>
-                      <div class="fld"><label>税率</label><div class="ctl" style="justify-content:flex-end">7%</div></div>
+                      <div class="fld"><label>税种</label><div class="ctl" id="taxName">城建税</div></div>
+                      <div class="fld"><label>税率</label><div class="ctl" id="taxRate" style="justify-content:flex-end">7%</div></div>
                     </div>
                     <div class="fld" style="margin-top:12px">
                       <label>计税依据</label>
-                      <div class="ctl" style="height:auto;padding:8px 10px;white-space:normal;line-height:1.7">销项 ￥72,900.00 − 进项 ￥62,400.00 = 应纳 ￥10,500.00</div>
+                      <div class="ctl" style="height:auto;padding:8px 10px;white-space:normal;line-height:1.7" id="taxBase">销项 ￥72,900.00 − 进项 ￥62,400.00 = 应纳 ￥10,500.00</div>
                     </div>
                     <div class="fld" style="margin-top:12px">
                       <label>应计提</label>
-                      <div class="ctl" style="justify-content:flex-end;font-weight:600">￥735.00</div>
+                      <div class="ctl" id="taxAmt" style="justify-content:flex-end;font-weight:600">￥735.00</div>
                     </div>
-                    <div class="fldrow" style="margin-top:6px"><span class="k">凭证号</span><span class="v">记-2026-1141</span></div>
-                    <div class="fldrow"><span class="k">计提人</span><span class="v">陈静 · 2026-12-09 15:06</span></div>
-                    <div class="fldrow"><span class="k">记账状态</span><span class="v copper">已记账</span></div>
-                    <button class="btn primary block" type="button" style="margin-top:14px" data-msg="已生成计提凭证 记-2026-1141">生成计提凭证</button>
+                    <div class="fldrow" style="margin-top:6px"><span class="k">凭证号</span><span class="v" id="taxNo">记-2026-1141</span></div>
+                    <div class="fldrow"><span class="k">计提人</span><span class="v" id="taxBy">陈静 · 2026-12-09 15:06</span></div>
+                    <div class="fldrow"><span class="k">记账状态</span><span class="v copper" id="taxState">已记账</span></div>
+                    <button class="btn primary block" type="button" style="margin-top:14px" id="taxGenBtn">生成计提凭证</button>
                   </div>
                 </div>
                 <div class="card">
@@ -5516,7 +5520,7 @@ body{
               <div class="card">
                 <div class="card-h">
                   <h2>申报记录</h2><span class="hint">2026-11 ~ 2026-12 · 6 条</span>
-                  <div class="right"><span class="badge doing">待申报 1</span></div>
+                  <div class="right"><span class="badge doing" id="declPendBadge">待申报 1</span></div>
                 </div>
                 <div class="tblwrap">
                   <table class="tbl compact">
@@ -5537,43 +5541,43 @@ body{
                         <td>2026-12</td><td>增值税</td><td class="money">￥10,500.00</td>
                         <td>2026-12-09</td><td class="muted">—</td><td class="muted">—</td>
                         <td><span class="badge doing">待申报</span></td>
-                        <td class="op"><a class="link" data-msg="已登记 2026-12 增值税申报结果">登记</a></td>
+                        <td class="op"><a class="link">登记</a></td>
                       </tr>
                       <tr>
                         <td>2026-12</td><td>城建税</td><td class="money">￥735.00</td>
                         <td>2026-12-09</td><td>2026-12-09</td><td>缴-2026-0088</td>
                         <td><span class="badge paid">已缴款</span></td>
-                        <td class="op"><a class="link" data-msg="查看缴款凭证 缴-2026-0088">查看</a></td>
+                        <td class="op"><a class="link">查看</a></td>
                       </tr>
                       <tr>
                         <td>2026-12</td><td>教育费附加</td><td class="money">￥315.00</td>
                         <td>2026-12-09</td><td class="muted">—</td><td class="muted">—</td>
                         <td><span class="badge ok">已申报</span></td>
-                        <td class="op"><a class="link" data-msg="已登记 教育费附加 缴款结果">登记</a></td>
+                        <td class="op"><a class="link">登记</a></td>
                       </tr>
                       <tr>
                         <td>2026-12</td><td>地方教育附加</td><td class="money">￥210.00</td>
                         <td>2026-12-09</td><td class="muted">—</td><td class="muted">—</td>
                         <td><span class="badge ok">已申报</span></td>
-                        <td class="op"><a class="link" data-msg="已登记 地方教育附加 缴款结果">登记</a></td>
+                        <td class="op"><a class="link">登记</a></td>
                       </tr>
                       <tr>
                         <td>2026-12</td><td>企业所得税（季度预缴）</td><td class="money">￥82,685.00</td>
                         <td>2026-12-09</td><td class="muted">—</td><td class="muted">—</td>
                         <td><span class="badge ok">已申报</span></td>
-                        <td class="op"><a class="link" data-msg="已登记 企业所得税 缴款结果">登记</a></td>
+                        <td class="op"><a class="link">登记</a></td>
                       </tr>
                       <tr>
                         <td>2026-12</td><td>个人所得税（代扣代缴）</td><td class="money">￥1,050.00</td>
                         <td>2026-12-09</td><td class="muted">—</td><td class="muted">—</td>
                         <td><span class="badge ok">已申报</span></td>
-                        <td class="op"><a class="link" data-msg="已登记 个人所得税 缴款结果">登记</a></td>
+                        <td class="op"><a class="link">登记</a></td>
                       </tr>
                     </tbody>
                   </table>
                 </div>
                 <div class="card-f">
-                  <span>共 6 条 · 待申报 1 条</span>
+                  <span id="declFoot">共 6 条 · 待申报 1 条</span>
                   <div class="right"><span class="ref">申报与缴款在税务系统执行，本页登记结果</span></div>
                 </div>
               </div>
@@ -7792,6 +7796,159 @@ body{
     if (first) markRow(first);
     refresh();
   })();
+
+/* ---------- v-25 税务计提与申报：操作列联动 ---------- */
+(function () {
+  var view = document.getElementById('v-25');
+  if (!view) return;
+
+  var toastEl = document.getElementById('toast');
+  var toastTimer = null;
+  function tip(msg) {
+    if (!toastEl || !msg) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 2400);
+  }
+  function $(id) { return document.getElementById(id); }
+  function txt(n) { return (n && n.textContent ? n.textContent : '').trim(); }
+  function clean(s) {
+    return String(s).replace(/\s+/g, ' ').replace(/（代扣代缴）/g, '').replace(/代扣代缴/g, '').trim();
+  }
+
+  var tbl = view.querySelector('.tabpane[data-pane="acc"] table.tbl');
+  var decl = view.querySelector('.tabpane[data-pane="decl"] table.tbl');
+  var pendBadge = $('taxPendBadge');
+  var vchBadge = $('taxVchBadge');
+  var btn = $('taxGenBtn');
+  var cur = null;
+
+  function rowsOf() { return tbl ? tbl.querySelectorAll('tbody tr') : []; }
+  function pendingCount() {
+    var rs = rowsOf(), n = 0;
+    for (var i = 0; i < rs.length; i++) if (txt(rs[i].children[5]).indexOf('未') === 0) n++;
+    return n;
+  }
+
+  function select(tr, silent) {
+    if (!tbl || !tr) return;
+    var rs = rowsOf();
+    for (var i = 0; i < rs.length; i++) rs[i].classList.toggle('tax-on', rs[i] === tr);
+    cur = tr;
+
+    var c = tr.children;
+    var name = clean(c[0].childNodes[0].nodeValue);
+    var base = tr.getAttribute('data-base') || txt(c[1]);
+    var pending = txt(c[5]).indexOf('未') === 0;
+    var no = txt(c[4]);
+
+    if ($('taxCardSub')) $('taxCardSub').textContent = name + ' · 2026-12';
+    if ($('taxName')) $('taxName').textContent = name;
+    if ($('taxRate')) $('taxRate').textContent = txt(c[2]);
+    if ($('taxBase')) $('taxBase').textContent = base;
+    if ($('taxAmt')) $('taxAmt').textContent = txt(c[3]);
+    if ($('taxNo')) {
+      $('taxNo').textContent = pending ? '待生成' : no;
+      $('taxNo').className = pending ? 'v muted' : 'v';
+    }
+    if ($('taxBy')) $('taxBy').textContent = pending ? '陈静 · 待生成' : '陈静 · 2026-12-09 15:06';
+    if ($('taxState')) {
+      $('taxState').textContent = pending ? '待生成凭证' : '已记账';
+      $('taxState').className = pending ? 'v' : 'v copper';
+    }
+    if (btn) {
+      btn.textContent = pending ? '生成计提凭证' : '查看计提凭证';
+      btn.classList.toggle('primary', pending);
+    }
+    if (!silent) {
+      tip(pending
+        ? '已载入「' + name + '」计提，点击「生成计提凭证」入账'
+        : '已载入「' + name + '」计提凭证 ' + no);
+    }
+  }
+
+  if (tbl) {
+    tbl.addEventListener('click', function (e) {
+      var tr = e.target.closest('tbody tr');
+      if (!tr) return;
+      var a = e.target.closest('a.link');
+      if (a && a.textContent.trim() === '计提') {
+        select(tr, true);
+        tip('已载入「' + clean(tr.children[0].childNodes[0].nodeValue) + '」计提，点击右侧「生成计提凭证」入账');
+        return;
+      }
+      select(tr);
+    });
+    var first = rowsOf()[0];
+    if (first) select(first, true);
+  }
+
+  if (btn) {
+    btn.addEventListener('click', function () {
+      if (!cur) return;
+      var c = cur.children;
+      var name = clean(c[0].childNodes[0].nodeValue);
+      if (txt(c[5]).indexOf('未') !== 0) {
+        tip(name + ' 计提凭证 ' + txt(c[4]) + ' 已生成，可在「凭证审核与记账」查看');
+        return;
+      }
+      c[4].textContent = '记-2026-1144';
+      c[4].className = '';
+      c[5].innerHTML = '<span class="badge ok">已计提</span>';
+      c[6].innerHTML = '<a class="link">查看</a>';
+
+      var left = pendingCount();
+      if (pendBadge) {
+        if (left > 0) {
+          pendBadge.textContent = '待计提 ' + left;
+        } else {
+          pendBadge.textContent = '已全部计提';
+          pendBadge.className = 'badge ok';
+        }
+      }
+      if (vchBadge) vchBadge.textContent = '已生成凭证 ' + (7 - left) + ' 张';
+      tip(name + ' 计提凭证 记-2026-1144 已生成并入账，应纳合计不变');
+      select(cur, true);
+    });
+  }
+
+  if (decl) {
+    decl.addEventListener('click', function (e) {
+      var a = e.target.closest('a.link');
+      if (!a) return;
+      var tr = a.closest('tbody tr');
+      if (!tr) return;
+      var c = tr.children, name = txt(c[1]);
+      if (a.textContent.trim() === '查看') {
+        tip('缴款凭证 ' + txt(c[5]) + ' · ' + name + ' ￥' + txt(c[2]).replace('￥', ''));
+        return;
+      }
+      c[4].textContent = '2026-12-12';
+      c[4].className = '';
+      c[5].textContent = '缴-2026-0089';
+      c[5].className = '';
+      c[6].innerHTML = '<span class="badge paid">已缴款</span>';
+      c[7].innerHTML = '<a class="link">查看</a>';
+
+      var rs = decl.querySelectorAll('tbody tr'), left = 0;
+      for (var i = 0; i < rs.length; i++) {
+        if (txt(rs[i].children[6]).indexOf('待') === 0) left++;
+      }
+      var db = $('declPendBadge'), df = $('declFoot');
+      if (db) {
+        if (left > 0) {
+          db.textContent = '待申报 ' + left;
+        } else {
+          db.textContent = '已全部申报';
+          db.className = 'badge ok';
+        }
+      }
+      if (df) df.textContent = '共 ' + rs.length + ' 条 · 待申报 ' + left + ' 条';
+      tip(name + ' 申报与缴款结果已登记，缴款凭证 缴-2026-0089');
+    });
+  }
+})();
 </script>
 </body>
 </html>
