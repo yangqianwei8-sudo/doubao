@@ -2,9 +2,9 @@
   <div class="view-head">
     <div class="vh-l">
       <div class="vh-title">采购合同台账</div>
-      <div class="vh-meta"><span>本模块起草 · 签署 · 变更 · 归档</span><span class="sep">·</span><span>合同总额 ￥486,000</span><span class="sep">·</span><span>关联项目合同 HT-2026-0112</span></div>
+      <div class="vh-meta"><span>本模块起草 · 签署 · 变更 · 归档 · 结算</span><span class="sep">·</span><span>合同总额 ￥486,000</span><span class="sep">·</span><span>关联项目合同 HT-2026-0112</span><span class="sep">·</span><span style="color:var(--copper)">v1.9</span></div>
     </div>
-    <div class="vh-r"><button class="btn">导出合同清单</button><button class="btn pri" id="ctOpen">新建合同</button></div>
+    <div class="vh-r"><button class="btn" id="stAsideOpen">发起结算</button><button class="btn">导出合同清单</button><button class="btn pri" id="ctOpen">新建合同</button></div>
   </div>
 
   <div class="kpis c4">
@@ -67,6 +67,11 @@
           <div class="kvline"><span>合同已付款</span><b>￥17,000</b></div>
           <div class="kvline"><span>待结算</span><b>￥8,500</b></div>
           <div class="kvline"><span>考核扣款</span><b class="red">￥500</b></div>
+          <div class="divider"></div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <button class="btn pri" id="stAsideBtn">按所选合同结算</button>
+            <span class="mini">按付款方式分期结算</span>
+          </div>
         </div>
       </div>
       <div class="card">

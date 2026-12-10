@@ -1063,7 +1063,7 @@
       var pct=parseInt(((tr.querySelector('.prog em')||{}).textContent||'0'),10)||0;
       var state=(tr.querySelector('.badge')||{}).textContent||'';
       E.no.textContent=no; E.name.textContent=nm; E.sup.textContent=sup;
-      E.no2.textContent=no; E.pay.textContent=pay; E.period.textContent=period;
+      E.no2.textContent=no; E.pay.textContent=(PLANS[pay]?pay:planKey(pay)+'（按合同默认）'); E.period.textContent=period;
       E.amt.textContent=money(amt); E.amt.setAttribute('data-v',amt);
       E.state.textContent=state||'执行中';
       E.seq.textContent='第 '+(pct>=100?'—':Math.max(1,Math.round(pct/25)+1))+' 次结算';
@@ -1154,6 +1154,13 @@
           b.textContent='结算';
           td.appendChild(b);
         }
+        if(!tr.dataset.selb){
+          tr.dataset.selb='1';
+          tr.addEventListener('click',function(e){
+            if(e.target.closest('.lk')) return;
+            tb.querySelectorAll('tr').forEach(function(r){ r.classList.toggle('sel',r===tr); });
+          });
+        }
       });
     }
     decorate();
@@ -1161,6 +1168,18 @@
     if(tb2&&window.MutationObserver){
       new MutationObserver(function(){ decorate(); }).observe(tb2,{childList:true});
     }
+    function currentRow(){
+      var tb=document.querySelector('#ctTable tbody');
+      if(!tb) return null;
+      return tb.querySelector('tr.sel')||tb.querySelector('tr');
+    }
+    ['stAsideOpen','stAsideBtn'].forEach(function(id){
+      var b=document.getElementById(id);
+      if(b) b.addEventListener('click',function(){
+        var tr=currentRow();
+        if(tr) open(tr);
+      });
+    });
     document.addEventListener('click',function(e){
       var b=e.target.closest?e.target.closest('.st-open'):null;
       if(!b) return;

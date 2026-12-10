@@ -483,6 +483,8 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
 #ctClause .chk{height:30px;font-size:12.5px}
 .sheet .card-bd>.fld+.fld{margin-top:12px}
 #ctTable td.ops{white-space:nowrap}
+.view-head{flex-wrap:wrap;row-gap:8px}
+.view-head .vh-meta{flex-wrap:wrap;row-gap:2px}
 #ctTable td.ops .lk{margin-right:6px}
 #ctTable td.ops .lk:last-child{margin-right:0}
 #stTable td input{width:100%;box-sizing:border-box}
@@ -1634,9 +1636,9 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
   <div class="view-head">
     <div class="vh-l">
       <div class="vh-title">采购合同台账</div>
-      <div class="vh-meta"><span>本模块起草 · 签署 · 变更 · 归档</span><span class="sep">·</span><span>合同总额 ￥486,000</span><span class="sep">·</span><span>关联项目合同 HT-2026-0112</span></div>
+      <div class="vh-meta"><span>本模块起草 · 签署 · 变更 · 归档 · 结算</span><span class="sep">·</span><span>合同总额 ￥486,000</span><span class="sep">·</span><span>关联项目合同 HT-2026-0112</span><span class="sep">·</span><span style="color:var(--copper)">v1.9</span></div>
     </div>
-    <div class="vh-r"><button class="btn">导出合同清单</button><button class="btn pri" id="ctOpen">新建合同</button></div>
+    <div class="vh-r"><button class="btn" id="stAsideOpen">发起结算</button><button class="btn">导出合同清单</button><button class="btn pri" id="ctOpen">新建合同</button></div>
   </div>
 
   <div class="kpis c4">
@@ -1699,6 +1701,11 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
           <div class="kvline"><span>合同已付款</span><b>￥17,000</b></div>
           <div class="kvline"><span>待结算</span><b>￥8,500</b></div>
           <div class="kvline"><span>考核扣款</span><b class="red">￥500</b></div>
+          <div class="divider"></div>
+          <div style="display:flex;align-items:center;gap:10px">
+            <button class="btn pri" id="stAsideBtn">按所选合同结算</button>
+            <span class="mini">按付款方式分期结算</span>
+          </div>
         </div>
       </div>
       <div class="card">
@@ -5611,7 +5618,7 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
       var pct=parseInt(((tr.querySelector('.prog em')||{}).textContent||'0'),10)||0;
       var state=(tr.querySelector('.badge')||{}).textContent||'';
       E.no.textContent=no; E.name.textContent=nm; E.sup.textContent=sup;
-      E.no2.textContent=no; E.pay.textContent=pay; E.period.textContent=period;
+      E.no2.textContent=no; E.pay.textContent=(PLANS[pay]?pay:planKey(pay)+'（按合同默认）'); E.period.textContent=period;
       E.amt.textContent=money(amt); E.amt.setAttribute('data-v',amt);
       E.state.textContent=state||'执行中';
       E.seq.textContent='第 '+(pct>=100?'—':Math.max(1,Math.round(pct/25)+1))+' 次结算';
@@ -5702,6 +5709,13 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
           b.textContent='结算';
           td.appendChild(b);
         }
+        if(!tr.dataset.selb){
+          tr.dataset.selb='1';
+          tr.addEventListener('click',function(e){
+            if(e.target.closest('.lk')) return;
+            tb.querySelectorAll('tr').forEach(function(r){ r.classList.toggle('sel',r===tr); });
+          });
+        }
       });
     }
     decorate();
@@ -5709,6 +5723,18 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
     if(tb2&&window.MutationObserver){
       new MutationObserver(function(){ decorate(); }).observe(tb2,{childList:true});
     }
+    function currentRow(){
+      var tb=document.querySelector('#ctTable tbody');
+      if(!tb) return null;
+      return tb.querySelector('tr.sel')||tb.querySelector('tr');
+    }
+    ['stAsideOpen','stAsideBtn'].forEach(function(id){
+      var b=document.getElementById(id);
+      if(b) b.addEventListener('click',function(){
+        var tr=currentRow();
+        if(tr) open(tr);
+      });
+    });
     document.addEventListener('click',function(e){
       var b=e.target.closest?e.target.closest('.st-open'):null;
       if(!b) return;

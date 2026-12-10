@@ -440,6 +440,8 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
 #ctClause .chk{height:30px;font-size:12.5px}
 .sheet .card-bd>.fld+.fld{margin-top:12px}
 #ctTable td.ops{white-space:nowrap}
+.view-head{flex-wrap:wrap;row-gap:8px}
+.view-head .vh-meta{flex-wrap:wrap;row-gap:2px}
 #ctTable td.ops .lk{margin-right:6px}
 #ctTable td.ops .lk:last-child{margin-right:0}
 #stTable td input{width:100%;box-sizing:border-box}
