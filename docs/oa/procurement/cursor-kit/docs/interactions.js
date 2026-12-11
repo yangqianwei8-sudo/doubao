@@ -221,18 +221,6 @@
     });
   });
 
-  /* 付款确认 → 回填记账凭证（只读引用） */
-  var payBtn=document.getElementById('payConfirm');
-  if(payBtn){
-    payBtn.addEventListener('click',function(){
-      var v=document.getElementById('payVoucher'),d=document.getElementById('payDone');
-      if(v)v.hidden=false;
-      if(d)d.hidden=false;
-      payBtn.disabled=true;
-      payBtn.textContent='已登记';
-    });
-  }
-
   /* 满意度方点 */
   document.querySelectorAll('.dots').forEach(function(g){
     g.querySelectorAll('.dot').forEach(function(dt,i){
@@ -2479,4 +2467,224 @@
   [].forEach.call(sheet.querySelectorAll('[data-sl-close]'),function(b){ b.addEventListener('click',close); });
   sheet.addEventListener('click',function(e){ if(e.target===sheet) close(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!sheet.hidden) close(); });
+})();
+
+
+/* ── 付款管理 · 付款登记（#peMask）：登记即记账，含记账凭证要素 ── */
+(function(){
+  "use strict";
+  var mask=document.getElementById('peMask');
+  if(!mask) return;
+  var E={};
+  ['peHdMeta','peHdTag','peNo','peSup','peCt','pePer','peDuePaid','peCap','peDate','peAmt','peWay','peAcc','pePayee','peSerial','peDed','peDedType','peMemo','peEntryBody','peSumDr','peSumCr','peBalHint','peVNo','peVDate','pePeriod','peAtt','peChecker','peBizNo','peBookSt','peSideDr','peSideCr','peSideDiff','peApAfter','peBankAfter','peCntAfter','peChkCnt','peChkList','peErr','peSubmit','peDraft','peAddLine','peToast'].forEach(function(id){E[id]=document.getElementById(id);});
+
+  var TODAY='2026-12-11';
+  var DATA={
+    '421':{key:'421',no:'FK-2026-0421',sup:'精工设备服务部',ct:'PC-2026-0038',per:'第 3 期（2026 Q3）',due:8500,paid:0,payee:'建设银行 ****3186',appr:'2026-11-20',tag:'待执行',tagCls:'run'},
+    '422':{key:'422',no:'FK-2026-0422',sup:'卓越云服',ct:'PC-2026-0042',per:'第 2 期',due:27166,paid:0,payee:'招商银行 ****7742',appr:'2026-12-01',tag:'待审批',tagCls:'wait'}
+  };
+  var cur=null, vseq=113, manual=[], lastDr=0, lastCr=0;
+
+  function num(v){var n=parseFloat(v);return isFinite(n)?n:0;}
+  function money(n){return '￥'+Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function money0(n){return '￥'+Number(n||0).toLocaleString('zh-CN',{maximumFractionDigits:2});}
+  function toast(msg){
+    E.peToast.innerHTML=msg; E.peToast.classList.add('on');
+    clearTimeout(toast._t); toast._t=setTimeout(function(){E.peToast.classList.remove('on');},4800);
+  }
+  function attCount(){ return 3; }
+
+  function baseRows(){
+    var amt=num(E.peAmt.value), ded=num(E.peDed.value);
+    var isBill=E.peAcc.value.indexOf('票据')>=0;
+    var bank=isBill?{code:'1002.02',name:'银行存款—票据户'}:{code:'1002.01',name:'银行存款—基本户'};
+    var rows=[
+      {code:'2202.01',name:'应付账款—外部单位',aux:cur.sup+' · '+cur.ct,dr:amt+ded,cr:0},
+      {code:bank.code,name:bank.name,aux:'账户 '+E.peAcc.value,dr:0,cr:amt}
+    ];
+    if(ded>0){rows.push({code:'2241.01',name:'其他应付款—'+E.peDedType.value,aux:cur.sup,dr:0,cr:ded});}
+    return rows;
+  }
+
+  function render(){
+    var rows=baseRows(), h='';
+    rows.forEach(function(r,i){
+      h+='<tr><td class="n">'+(i+1)+'</td>'
+        +'<td><input class="txt" value="'+r.code+'" readonly></td>'
+        +'<td class="mini">'+r.name+'</td>'
+        +'<td class="mini">'+r.aux+'</td>'
+        +'<td class="n"><input type="number" step="0.01" min="0" data-dr="'+i+'" value="'+r.dr.toFixed(2)+'"></td>'
+        +'<td class="n"><input type="number" step="0.01" min="0" data-cr="'+i+'" value="'+r.cr.toFixed(2)+'"></td>'
+        +'<td></td></tr>';
+    });
+    manual.forEach(function(m,mi){
+      h+='<tr><td class="n">'+(rows.length+mi+1)+'</td>'
+        +'<td><input class="txt" value="'+m.code+'" data-mcode="'+mi+'"></td>'
+        +'<td><input class="txt" value="'+m.name+'" data-mname="'+mi+'"></td>'
+        +'<td class="mini">手工分录</td>'
+        +'<td class="n"><input type="number" step="0.01" min="0" data-dr="m'+mi+'" data-mi="'+mi+'" value="'+(m.dr?m.dr.toFixed(2):'')+'"></td>'
+        +'<td class="n"><input type="number" step="0.01" min="0" data-cr="m'+mi+'" data-mi="'+mi+'" value="'+(m.cr?m.cr.toFixed(2):'')+'"></td>'
+        +'<td><button class="lk" data-pedel="'+mi+'" title="删除该行">×</button></td></tr>';
+    });
+    E.peEntryBody.innerHTML=h;
+    sum();
+  }
+
+  function sum(){
+    var dr=0, cr=0;
+    E.peEntryBody.querySelectorAll('[data-dr]').forEach(function(x){dr+=num(x.value);});
+    E.peEntryBody.querySelectorAll('[data-cr]').forEach(function(x){cr+=num(x.value);});
+    lastDr=Math.round(dr*100)/100; lastCr=Math.round(cr*100)/100;
+    var diff=Math.round((lastDr-lastCr)*100)/100;
+    E.peSumDr.textContent=money(lastDr); E.peSumCr.textContent=money(lastCr);
+    E.peSideDr.textContent=money(lastDr); E.peSideCr.textContent=money(lastCr);
+    E.peSideDiff.textContent=money(Math.abs(diff));
+    E.peSideDiff.className=diff===0?'pe-ok':'pe-bad';
+    E.peBalHint.textContent=diff===0?'借贷平衡 · 差额 ￥0.00':'借贷不平 · 差额 '+money(Math.abs(diff))+'，差额不为 0 不可记账';
+    E.peBalHint.className='hint'+(diff===0?'':' red');
+    updateSide();
+    check();
+  }
+
+  function updateSide(){
+    var amt=num(E.peAmt.value), ded=num(E.peDed.value);
+    E.peApAfter.textContent=money(124500-amt-ded);
+    E.peBankAfter.textContent=money(1292500-amt);
+    E.peCntAfter.textContent='9 → 10 笔';
+    E.peAtt.textContent=attCount()+' 张';
+  }
+
+  function check(){
+    if(!cur) return false;
+    var amt=num(E.peAmt.value), cap=cur.due-cur.paid, ded=num(E.peDed.value);
+    var pd=E.peDate.value||'', pm=pd.slice(0,7), period=E.pePeriod.value;
+    var diff=Math.round((lastDr-lastCr)*100)/100;
+    var memo=E.peMemo.value.trim();
+    var list=[
+      {ok:amt>0&&amt<=cap,t:'付款金额 '+money(amt)+' ≤ 可付上限 '+money(cap),bad:'付款金额须大于 0 且不超过可付上限'},
+      {ok:/^\d{16,24}$/.test(E.peSerial.value.trim()),t:'银行流水号 16–24 位数字',bad:'银行流水号未填或位数不符'},
+      {ok:pd>=cur.appr&&pd<=TODAY,t:'付款日期在审批通过日之后、今天之前',bad:'付款日期不在 '+cur.appr+' ~ '+TODAY+' 区间'},
+      {ok:period===pm&&period!=='2026-10',t:'会计期间 '+period+' 与付款日期同月、未结账',bad:'会计期间须与付款日期同月且未结账'},
+      {ok:diff===0,t:'借贷平衡（借 '+money(lastDr)+' = 贷 '+money(lastCr)+'）',bad:'借贷不平，差额 '+money(Math.abs(diff))},
+      {ok:attCount()>=3,t:'附件 '+attCount()+' 张（发票 / 结算单 / 回单）',bad:'附件不足 3 张（发票 / 结算单 / 回单）'},
+      {ok:memo.length>=10,t:'凭证摘要 '+memo.length+' 字（≥10）',bad:'凭证摘要少于 10 字'},
+      {ok:true,t:'收款账户与合同备案一致',bad:'收款账户与合同备案不一致'}
+    ];
+    var okN=0, h='';
+    list.forEach(function(c){
+      if(c.ok) okN++;
+      h+='<div class="ck'+(c.ok?' ok':'')+'"><i>'+(c.ok?'✓':'·')+'</i><span>'+(c.ok?c.t:c.bad)+'</span></div>';
+    });
+    E.peChkList.innerHTML=h;
+    E.peChkCnt.textContent=okN+' / '+list.length;
+    if(okN<list.length){ E.peErr.textContent=''; } else { E.peErr.textContent=''; }
+    return okN===list.length;
+  }
+
+  function open(key){
+    var d=DATA[key]; if(!d) return;
+    if(d.done){ toast('该笔已付款并记账，如需更正请在财务侧走红冲'); return; }
+    cur=d; manual=[];
+    E.peHdMeta.textContent=d.no+' · '+d.sup+' · 应付 '+money(d.due);
+    E.peHdTag.textContent=d.tag; E.peHdTag.className='badge '+d.tagCls;
+    E.peNo.textContent=d.no; E.peSup.textContent=d.sup; E.peCt.textContent=d.ct; E.pePer.textContent=d.per;
+    E.peDuePaid.textContent=money(d.due)+' / '+money(d.paid);
+    E.peCap.textContent=money(d.due-d.paid);
+    E.pePayee.textContent=d.payee;
+    E.peBizNo.textContent=d.no;
+    E.peDate.value=TODAY; E.peVDate.textContent=TODAY;
+    E.peAmt.value=String(d.due); E.peDed.value='0'; E.peSerial.value='';
+    E.peMemo.value='支付 '+d.ct+' 第 '+(d.per.match(/\d+/)||[''])[0]+' 期'+((d.ct.indexOf('PC-2026-00')===0)?'服务费':'货款');
+    E.pePeriod.value='2026-12'; E.peBookSt.textContent='待确认 → 已记账'; E.peBookSt.className='pe-ok';
+    E.peVNo.textContent='记-2026-'+(vseq<1000?('000'+vseq).slice(-4):vseq);
+    E.peErr.textContent='';
+    mask.hidden=false; document.body.classList.add('masked');
+    render();
+    setTimeout(function(){try{E.peSerial.focus();}catch(e){}},60);
+  }
+
+  function close(){
+    mask.hidden=true; document.body.classList.remove('masked'); cur=null;
+  }
+
+  function submit(){
+    if(!cur) return;
+    if(!check()){
+      E.peErr.textContent='记账校验未通过，请补齐红字项后再提交';
+      E.peToast.innerHTML=''; return;
+    }
+    var key=cur.key, amt=num(E.peAmt.value), ded=num(E.peDed.value);
+    var tr=document.getElementById('peRow'+key);
+    if(tr) tr=tr.closest('tr');
+    var bankNo=(E.peAcc.value.match(/\*+\d+/)||[''])[0];
+    if(tr){
+      var td=tr.children;
+      td[4].innerHTML=money0(amt);
+      td[5].innerHTML=money0(amt);
+      td[6].textContent=E.peWay.value;
+      td[7].textContent=bankNo;
+      td[8].textContent=E.peSerial.value.trim();
+      td[9].textContent=E.peDate.value;
+      td[11].innerHTML='<span class="badge ok">已付款</span>';
+      td[12].innerHTML='<button class="lk">回单</button>';
+    }
+    var kc=document.getElementById('pmKpiCnt'), ka=document.getElementById('pmKpiAmt');
+    if(kc){var n=parseInt(kc.textContent,10); if(isFinite(n)&&n>0) kc.textContent=String(n-1);}
+    if(ka) ka.textContent='￥115,500';
+    var pg=document.querySelector('#v-15 [data-pane="t2"] .pager span');
+    if(pg) pg.textContent='共 5 笔 · 待执行 0 笔';
+    var vno='记-2026-'+(vseq<1000?('000'+vseq).slice(-4):vseq);
+    vseq++;
+    DATA[key].done=true;
+    var msg='已付款并记账：<b>'+vno+'</b> · 借 应付账款 '+money(amt+ded)+' / 贷 银行存款 '+money(amt)
+      +(ded>0?' / 贷 其他应付款 '+money(ded):'')+' · '+cur.sup+' · 已过账至总账';
+    close();
+    toast(msg);
+  }
+
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-pe]');
+    if(b){
+      e.preventDefault();
+      if(b.classList.contains('mut')){ toast('该笔仍在付款审批中，审批通过后才能登记付款'); return; }
+      open(b.getAttribute('data-pe')); return;
+    }
+    if(e.target.closest('[data-pe-close]')){ close(); return; }
+    var del=e.target.closest('[data-pedel]');
+    if(del){ manual.splice(parseInt(del.getAttribute('data-pedel'),10),1); render(); return; }
+  });
+
+  E.peEntryBody.addEventListener('input',function(e){
+    var t=e.target;
+    if(t.dataset.mi!==undefined){
+      var mi=parseInt(t.dataset.mi,10);
+      if(manual[mi]){ manual[mi].dr=num(t.dataset.dr!==undefined?t.value:manual[mi].dr); manual[mi].cr=num(t.dataset.cr!==undefined?t.value:manual[mi].cr); }
+    }
+    if(t.dataset.mcode!==undefined){ manual[parseInt(t.dataset.mcode,10)].code=t.value; }
+    if(t.dataset.mname!==undefined){ manual[parseInt(t.dataset.mname,10)].name=t.value; }
+    sum();
+  });
+
+  E.peAmt.addEventListener('input',function(){ if(cur){ render(); } });
+  E.peDed.addEventListener('input',function(){ if(cur){ render(); } });
+  E.peAcc.addEventListener('change',function(){ if(cur){ render(); } });
+  E.peDedType.addEventListener('change',function(){ if(cur){ render(); } });
+  E.peDate.addEventListener('change',function(){
+    E.peVDate.textContent=E.peDate.value;
+    var m=(E.peDate.value||'').slice(0,7);
+    var opt=[].filter.call(E.pePeriod.options,function(o){return o.value===m&&!o.disabled;})[0];
+    if(opt) E.pePeriod.value=m;
+    check();
+  });
+  E.pePeriod.addEventListener('change',function(){ check(); });
+  E.peMemo.addEventListener('input',function(){ check(); });
+  E.peSerial.addEventListener('input',function(){ check(); });
+  E.peAddLine.addEventListener('click',function(){
+    if(!cur) return;
+    manual.push({code:'6602.01',name:'管理费用—办公费',dr:0,cr:0});
+    render();
+  });
+  E.peSubmit.addEventListener('click',submit);
+  E.peDraft.addEventListener('click',function(){ if(!cur) return; close(); toast('付款登记已存草稿，凭证号未占用，可稍后继续'); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!mask.hidden) close(); });
 })();

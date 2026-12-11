@@ -1,0 +1,94 @@
+<div class="mask" id="peMask" hidden>
+  <div class="dlg dlg-pay" role="dialog" aria-label="付款登记">
+    <div class="dlg-hd">
+      <b>付款登记</b>
+      <span class="mini" id="peHdMeta">FK-2026-0421 · 精工设备服务部 · 应付 ￥8,500</span>
+      <span class="badge run" id="peHdTag">待执行</span>
+      <button class="dlg-x" data-pe-close title="关闭">×</button>
+    </div>
+    <div class="dlg-bd">
+      <div class="note" style="margin-bottom:12px"><span class="nk">记账口径</span><span>登记即记账：确认付款后同步生成记账凭证并过账，凭证号与总账同源；凭证不可修改，更正走红冲。</span></div>
+      <div class="pe-grid">
+        <div>
+          <div class="pe-sec">
+            <div class="sh">付款要素<em>带 * 为必填，金额与流水号以银行回单为准</em></div>
+            <div class="fields f4">
+              <div class="fld"><label>付款单号</label><div class="ro" id="peNo">FK-2026-0421</div></div>
+              <div class="fld"><label>供应商</label><div class="ro" id="peSup">精工设备服务部</div></div>
+              <div class="fld"><label>关联合同</label><div class="ro" id="peCt">PC-2026-0038</div></div>
+              <div class="fld"><label>付款期次</label><div class="ro" id="pePer">第 3 期（2026 Q3）</div></div>
+              <div class="fld"><label>应付 / 已付</label><div class="ro" id="peDuePaid">￥8,500 / ￥0</div></div>
+              <div class="fld"><label>本次可付上限</label><div class="ro b" id="peCap">￥8,500</div></div>
+              <div class="fld"><label>付款日期<i class="req">*</i></label><input type="date" id="peDate" value="2026-12-11"></div>
+              <div class="fld"><label>本次付款金额<i class="req">*</i></label><input type="number" id="peAmt" value="8500" step="0.01" min="0"></div>
+              <div class="fld"><label>付款方式<i class="req">*</i></label><select id="peWay"><option>银行转账</option><option>承兑汇票</option><option>网银批量</option></select></div>
+              <div class="fld"><label>付款账户<i class="req">*</i></label><select id="peAcc"><option>基本户 ****8821</option><option>票据户 ****6612</option></select></div>
+              <div class="fld"><label>收款账户</label><div class="ro" id="pePayee">建设银行 ****3186 · 与合同备案一致</div></div>
+              <div class="fld"><label>银行流水号<i class="req">*</i></label><input type="text" id="peSerial" placeholder="16–24 位数字" maxlength="24"></div>
+              <div class="fld"><label>代扣款（质保金 / 罚款）</label><input type="number" id="peDed" value="0" step="0.01" min="0"></div>
+              <div class="fld"><label>代扣性质</label><select id="peDedType"><option>质保金</option><option>考核罚款</option><option>违约金</option></select></div>
+              <div class="fld"><label>回单附件<i class="req">*</i></label><div class="upload" id="peFile" style="padding:7px;font-size:11.5px">回单-PK20261211.pdf <b>186KB</b></div></div>
+              <div class="fld"><label>凭证摘要<i class="req">*</i></label><input type="text" id="peMemo" value="支付 PC-2026-0038 第3期服务费"></div>
+            </div>
+          </div>
+
+          <div class="pe-sec">
+            <div class="sh">记账凭证 · 会计分录<em>借应付、贷银行；有代扣时贷记其他应付款</em><button class="lk" id="peAddLine">＋ 添加分录行</button></div>
+            <table class="pe-tbl">
+              <colgroup><col style="width:30px"><col style="width:96px"><col style="width:auto"><col style="width:132px"><col style="width:92px"><col style="width:92px"><col style="width:30px"></colgroup>
+              <thead><tr><th class="n">行</th><th>科目编码</th><th>科目名称</th><th>辅助核算</th><th class="n">借方</th><th class="n">贷方</th><th></th></tr></thead>
+              <tbody id="peEntryBody"></tbody>
+              <tfoot><tr><td class="n">合</td><td colspan="3">合计（人民币）</td><td class="n" id="peSumDr">￥8,500.00</td><td class="n" id="peSumCr">￥8,500.00</td><td></td></tr></tfoot>
+            </table>
+            <div class="hint" id="peBalHint" style="margin-top:6px">借贷平衡 · 差额 ￥0.00</div>
+          </div>
+
+          <div class="pe-sec" style="margin-bottom:0">
+            <div class="sh">记账凭证要素<em>凭证号自动连续，过账后进入总账</em></div>
+            <div class="pe-vhead">
+              <div><label>凭证字号</label><b id="peVNo">记-2026-0113</b></div>
+              <div><label>凭证类别</label><b>记账凭证</b></div>
+              <div><label>凭证日期</label><b id="peVDate">2026-12-11</b></div>
+              <div><label>会计期间</label><select id="pePeriod"><option value="2026-10" disabled>2026-10 期（已结账）</option><option value="2026-11">2026-11 期（未结账）</option><option value="2026-12" selected>2026-12 期（未结账）</option></select></div>
+              <div><label>附件张数</label><b id="peAtt">3 张</b></div>
+              <div><label>制单人</label><b>王敏（采购执行）</b></div>
+              <div><label>审核人</label><select id="peChecker"><option>李静（财务主管）</option><option>周明（财务经理）</option></select></div>
+              <div><label>记账人</label><b>系统自动过账</b></div>
+              <div><label>业务单据</label><b id="peBizNo">FK-2026-0421</b></div>
+              <div><label>来源模块</label><b>采购管理 · 付款执行</b></div>
+              <div><label>过账规则</label><b>借应付 / 贷银行</b></div>
+              <div><label>记账状态</label><b id="peBookSt" class="pe-ok">待确认 → 已记账</b></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pe-side">
+          <div class="card">
+            <div class="card-hd">凭证试算<span class="hd-r">实时</span></div>
+            <div class="card-bd">
+              <div class="pe-bal"><span>借方合计</span><b id="peSideDr">￥8,500.00</b></div>
+              <div class="pe-bal"><span>贷方合计</span><b id="peSideCr">￥8,500.00</b></div>
+              <div class="pe-bal total"><span>差额</span><b id="peSideDiff" class="pe-ok">￥0.00</b></div>
+              <div class="divider"></div>
+              <div class="kvline"><span>应付账款余额</span><b id="peApAfter">￥116,000.00</b></div>
+              <div class="kvline"><span>银行存款余额</span><b id="peBankAfter">￥1,284,000.00</b></div>
+              <div class="kvline"><span>本月付款笔数</span><b id="peCntAfter">9 → 10 笔</b></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd">记账校验<span class="hd-r" id="peChkCnt">0 / 8</span></div>
+            <div class="card-bd"><div class="chklist" id="peChkList"></div></div>
+          </div>
+          <div class="note"><span class="nk">提示</span><span>已结账期间不可记账；会计期间须与付款日期同月。</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="dlg-ft">
+      <span class="derr" id="peErr"></span>
+      <button class="btn" data-pe-close>取消</button>
+      <button class="btn" id="peDraft">暂存草稿</button>
+      <button class="btn pri" id="peSubmit">确认付款并记账</button>
+    </div>
+  </div>
+</div>
+<div class="pe-toast" id="peToast"></div>

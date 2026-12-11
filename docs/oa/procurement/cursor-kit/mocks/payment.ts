@@ -82,3 +82,34 @@ export const payNoRule = { prefix: 'FK-2026-', seed: 423, next: 'FK-2026-0424' }
 
 /** 审批流加签门槛 */
 export const payApproveEscalate = 50000 as const
+
+/** 付款执行登记（v-15 页签 2）：登记即记账，字段口径见契约 23 */
+export const payRegistry = [
+  {
+    key: '421', no: 'FK-2026-0421', sup: '精工设备服务部', ct: 'PC-2026-0038',
+    period: '第 3 期（2026 Q3）', due: 8500, paid: 0,
+    payee: '招商银行 ****3186', approvedAt: '2026-11-20', status: '待执行',
+  },
+  {
+    key: '422', no: 'FK-2026-0422', sup: '卓越云服', ct: 'PC-2026-0042',
+    period: '第 2 期', due: 27166, paid: 0,
+    payee: '中国银行 ****4402', approvedAt: '2026-12-01', status: '待审批',
+  },
+] as const
+
+/** 记账凭证规则：借应付 / 贷银行，代扣贷记其他应付款（契约 23.3–23.7） */
+export const voucherRules = {
+  debitPayable: { code: '2202.01', name: '应付账款—外部单位' },
+  creditBank: [
+    { code: '1002.01', name: '银行存款—基本户', account: '基本户 ****8821' },
+    { code: '1002.02', name: '银行存款—票据户', account: '票据户 ****6612' },
+  ],
+  creditDeduction: { code: '2241.01', name: '其他应付款' },
+  closedPeriods: ['2026-10'],
+  openPeriods: ['2026-11', '2026-12'],
+  attachments: 3,
+  voucherNo: { prefix: '记-2026-', seed: 113 },
+  maker: '王敏（采购执行）',
+  checkers: ['李静（财务主管）', '周明（财务经理）'],
+  poster: '系统自动过账',
+} as const

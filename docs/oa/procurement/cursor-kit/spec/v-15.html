@@ -2,7 +2,7 @@
   <div class="view-head">
     <div class="vh-l">
       <div class="vh-title">付款管理<span class="badge wait">账期 30 天</span></div>
-      <div class="vh-meta"><span>申请 → 审批 → 执行登记 → 供应商对账</span><span class="sep">·</span><span>记账凭证由财务管理回填（只读引用）</span></div>
+      <div class="vh-meta"><span>申请 → 审批 → 执行登记 → 供应商对账</span><span class="sep">·</span><span>付款登记即记账：确认付款时同步生成记账凭证</span></div>
     </div>
     <div class="vh-r">
       <button class="btn">导出付款清单</button>
@@ -139,14 +139,14 @@
       <div class="withside s300">
         <div class="col" style="display:contents">
           <div class="card" style="grid-column:1 / -1">
-            <div class="card-hd">付款执行<span class="hd-r">付款后回填流水号与记账凭证</span></div>
+            <div class="card-hd">付款执行<span class="hd-r">登记即记账 · 自动生成记账凭证<button class="lk" id="peOpen" data-pe="421" style="margin-left:10px">＋ 付款登记</button></span></div>
             <div class="card-bd flush">
               <div class="tblwrap">
                 <table class="tbl dense">
                   <thead><tr>
                     <th style="width:86px">付款单号</th>
-                    <th style="width:48px">类型</th>
-                    <th style="width:70px">供应商</th>
+                    <th style="width:44px">类型</th>
+                    <th style="width:68px">供应商</th>
                     <th style="width:60px">应付金额</th>
                     <th style="width:60px">已付金额</th>
                     <th style="width:60px">本次付款</th>
@@ -181,35 +181,18 @@
                       <td>FK-2026-0421</td><td><span class="type svc">服务</span></td><td>精工设备</td>
                       <td class="money">￥8,500</td><td class="money">￥0</td><td class="money">—</td>
                       <td>—</td><td>—</td><td>—</td><td>—</td><td>王敏</td>
-                      <td><span class="badge run">待执行</span></td><td><button class="lk">登记</button></td>
+                      <td><span class="badge run">待执行</span></td><td><button class="lk" id="peRow421" data-pe="421">登记</button></td>
                     </tr>
                     <tr>
                       <td>FK-2026-0422</td><td><span class="type goods">货物</span></td><td>卓越云服</td>
                       <td class="money">￥27,166</td><td class="money">￥0</td><td class="money">—</td>
                       <td>—</td><td>—</td><td>—</td><td>—</td><td>王敏</td>
-                      <td><span class="badge wait">待审批</span></td><td><button class="lk mut">登记</button></td>
+                      <td><span class="badge wait">待审批</span></td><td><button class="lk mut" data-pe="422">登记</button></td>
                     </tr>
                   </tbody>
                 </table>
               </div>
               <div class="pager"><span>共 5 笔 · 待执行 1 笔</span><div class="pg"><button>1</button></div></div>
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-hd">付款登记<span class="hd-r">FK-2026-0421 · ￥8,500</span></div>
-            <div class="card-bd">
-              <div class="fields f4">
-                <div class="fld"><label>付款日期</label><div class="ro">2026-11-28</div></div>
-                <div class="fld"><label>本次付款</label><div class="ro b">￥8,500</div></div>
-                <div class="fld"><label>付款方式</label><select><option>银行转账</option><option>承兑汇票</option></select></div>
-                <div class="fld"><label>付款账户</label><select><option>基本户 ****8821</option><option>票据户 ****6612</option></select></div>
-                <div class="fld"><label>银行流水号</label><input type="text" placeholder="银行回单流水号"></div>
-                <div class="fld"><label>回单</label><div class="upload" style="padding:8px">上传回单 <b>PDF / JPG</b></div></div>
-              </div>
-              <div class="kvline" id="payVoucher" hidden><span>记账凭证</span><b>记-2026-1132（引用 财务管理）</b></div>
-              <div class="kvline" id="payDone" hidden><span>付款状态</span><b class="green">已付款 · 回单已归档</b></div>
-              <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px"><button class="btn">取消</button><button class="btn pri" id="payConfirm">确认付款</button></div>
             </div>
           </div>
         </div>
@@ -234,7 +217,7 @@
             <div class="card-bd">
               <div class="kvline"><span>基本户</span><b>****8821</b></div>
               <div class="kvline"><span>票据户</span><b>****6612</b></div>
-              <div class="hint" style="margin-top:8px">付款账户由本模块维护，记账由财务管理完成。</div>
+              <div class="hint" style="margin-top:8px">付款登记即记账：凭证与总账同源，更正需走红冲流程。</div>
             </div>
           </div>
         </div>
