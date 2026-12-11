@@ -1,0 +1,2403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440">
+<title>商机管理 · 线索与商机建档</title>
+<!--
+  ============== 本批统一口径假设（代码注释，非页面文案） ==============
+  1. 阶段与默认成交概率映射：初步接触 20% / 需求确认 40% / 方案报价 60% / 商务谈判 80% / 赢单 100% / 输单 0%。
+     推进阶段按映射自动带出概率，商机档案阶段条按当前阶段高亮。
+  2. 加权金额 = 商机金额 × 成交概率，十进制四舍五入保留两位小数；金额、概率、加权金额三者同屏出现。
+  3. 线索评分权重：需求明确度 25 / 预算明确度 20 / 决策人可触达 25 / 时间紧迫度 15 / 项目规模 15，满分 100；
+     5 格点阵每格 20 分，评分 ≥ 80 标记「优先」。
+  4. 停滞判定：商机连续 21 天无推进动作标记停滞并在列表标红；本周预计成交 = 预计成交日期落在本周一至周日区间内。
+  5. 线索时限：分配后 3 个工作日未跟进标记超时；分配后 30 天未跟进标记待回收；待分配超 3 天标红。
+  6. 赢单率 = 本年赢单数 ÷（赢单数 + 输单数）= 18 ÷ 44 = 40.9%；平均成交周期 68 天；
+     平均商机金额 = ￥18,000,000.00 ÷ 18 = ￥1,000,000.00。
+  7. 全年统一口径：线索 128、转商机 62、报价 28、投标 12、赢单 18（￥18,000,000.00）、输单 26、在途 18（￥8,642,000.00）。
+  8. 本模块只读引用：客户档案（客户管理）、合同（合同管理）、回款（回款管理）、生产排期（生产管理）、
+     用印（用印管理）、风险（风险管理）、诉讼（诉讼管理）、发票与保证金（财务管理）、审批（审批管理）、人员部门（人事管理）。
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --shell:#EDE9E0;
+  --paper:#F5F2EC;
+  --card:#FFFFFF;
+  --card2:#FAF8F4;
+  --ink:#22272B;
+  --ink2:#3D444A;
+  --muted:#8A8A82;
+  --dis:#9CA3AF;
+  --copper:#B08A5A;
+  --copper-d:#8B6A3F;
+  --line:#E3DDD1;
+  --line2:#EDE9E0;
+  --thead:#FAF8F4;
+  --win:#5B7C63;
+  --lost:#A34A3A;
+  --sd:0 1px 2px rgba(34,39,43,.06);
+}
+html,body{height:100%}
+body{
+  font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:13px;line-height:1.5;color:var(--ink);background:var(--shell);
+  overflow:hidden;-webkit-font-smoothing:antialiased;
+}
+.app{display:flex;height:100vh;min-width:1280px}
+
+/* ============ 左侧导航 240px ============ */
+.side{width:240px;flex:0 0 240px;background:var(--paper);border-right:1px solid var(--line);display:flex;flex-direction:column}
+.brand{height:56px;flex:0 0 56px;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600;letter-spacing:.2px}
+.brand .bdot{width:8px;height:8px;background:var(--copper);border-radius:2px;flex:0 0 8px}
+#sideNav{flex:1;overflow-y:auto;padding:10px 0 16px}
+.nav-root{display:flex;align-items:center;gap:8px;height:34px;padding:0 16px;font-size:13px;font-weight:600;color:var(--ink)}
+.nav-root svg{color:var(--copper-d)}
+.nav-group{margin-top:2px}
+.nav-gtitle{padding:10px 16px 6px 34px;font-size:12px;color:var(--muted);letter-spacing:.2px}
+.nav-item{display:flex;align-items:center;gap:9px;height:34px;padding:0 16px 0 34px;font-size:13px;color:var(--ink2);cursor:pointer;border-left:2px solid transparent;user-select:none}
+.nav-item:hover{background:#EFEBE2}
+.nav-item.active{background:#F0EAE0;border-left-color:var(--copper);color:var(--copper-d);font-weight:600}
+.nav-item svg{flex:0 0 16px;color:var(--ink2)}
+.nav-item.active svg{color:var(--copper-d)}
+
+/* ============ 主区与顶栏 ============ */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--paper)}
+.topbar{height:56px;flex:0 0 56px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.crumb{font-size:12px;color:var(--muted);display:flex;align-items:center}
+.crumb i{font-style:normal;margin:0 8px;color:#CFC9BC}
+.crumb b{font-size:13px;font-weight:600;color:var(--ink)}
+.tools{display:flex;align-items:center;gap:14px}
+.period{font-size:12px;color:var(--ink2);border:1px solid var(--line);background:var(--card2);border-radius:4px;padding:5px 9px}
+.todo{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--copper-d);border:1px solid #E0D3BE;background:#FBF7F0;border-radius:4px;padding:5px 9px}
+.todo b{font-weight:600;font-variant-numeric:tabular-nums}
+.iconbtn{width:28px;height:28px;border:1px solid var(--line);border-radius:4px;background:#fff;display:inline-flex;align-items:center;justify-content:center;color:var(--ink2);cursor:pointer;position:relative}
+.iconbtn:hover{background:var(--card2)}
+.iconbtn .dot{position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--lost)}
+.who{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink)}
+.who em{font-style:normal;color:var(--muted)}
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 20px 28px}
+
+/* ============ 页头 ============ */
+.view{display:none}
+.view.active{display:block}
+.pg{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px}
+.pg h1{font-size:16px;font-weight:600}
+.pg .sub{font-size:12px;color:var(--muted)}
+.pg-r{display:flex;align-items:center;gap:8px}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.layout.s300{grid-template-columns:minmax(0,1fr) 300px}
+.layout.s340{grid-template-columns:minmax(0,1fr) 340px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.mt12{margin-top:12px}
+
+/* ============ 卡片 ============ */
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:var(--sd)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line2);min-height:42px}
+.card-h h2{font-size:14px;font-weight:600}
+.card-h .h-sub{font-size:12px;color:var(--muted);font-weight:400}
+.card-b{padding:12px 14px}
+.card-b.flush{padding:0}
+.tblwrap{overflow-x:auto;border-radius:0 0 6px 6px}
+
+/* ============ KPI ============ */
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.kpis.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:6px;box-shadow:var(--sd);padding:12px 14px;min-width:0}
+.kpi[data-goto]{cursor:pointer}
+.kpi[data-goto]:hover{border-color:var(--copper);background:#FDFBF7}
+.kpi .kpi-l{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .kpi-v{font-size:19px;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.2px}
+.kpi .kpi-v.m{font-size:16px}
+.kpi .kpi-s{font-size:12px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ============ 表格 ============ */
+.tbl{width:100%;border-collapse:collapse;font-size:13px;background:#fff}
+.tbl thead th{background:var(--thead);font-size:13px;font-weight:500;color:var(--ink2);text-align:left;padding:0 12px;height:38px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl tbody td{height:42px;padding:0 12px;border-bottom:1px solid var(--line2);color:var(--ink);white-space:nowrap;vertical-align:middle}
+.tbl tbody tr:hover td{background:var(--thead)}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl td.r,.tbl th.r{text-align:right}
+.tbl.dense thead th,.tbl.dense tbody td{padding:0 10px}
+.money{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.mono{font-variant-numeric:tabular-nums;letter-spacing:0}
+.tbl .mid{color:var(--ink2)}
+.sumrow td{background:var(--card2);border-top:1px solid var(--line);font-weight:600;color:var(--ink2);height:40px;padding:0 12px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tbl.dense .sumrow td{padding:0 10px}
+.sumrow td.r{text-align:right}
+.tr-cu td{background:#FBF3E6}
+.tr-cu td:first-child{box-shadow:inset 2px 0 0 var(--copper)}
+.tr-red td{background:#FCF4F2}
+.tr-red td:first-child{box-shadow:inset 2px 0 0 var(--lost)}
+.tr-win td{background:#F5F8F5}
+.tr-win td:first-child{box-shadow:inset 2px 0 0 var(--win)}
+.tr-gray td{color:var(--dis)}
+.tr-gray .money{color:var(--dis)}
+.tt{display:inline-block;font-size:12px;color:var(--copper-d);cursor:pointer}
+.tt:hover{text-decoration:underline}
+
+/* ============ 状态与标签 ============ */
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink2);white-space:nowrap}
+.badge::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:0 0 6px}
+.badge.wait{color:var(--ink2)}
+.badge.run{color:var(--copper)}
+.badge.done{color:var(--win)}
+.badge.bad{color:var(--lost)}
+.badge.off{color:var(--dis)}
+.tag{display:inline-block;font-size:12px;line-height:18px;padding:0 7px;border:1px solid var(--line);border-radius:4px;color:var(--ink2);background:#fff;white-space:nowrap}
+.tag.s1{color:#8A8A82;border-color:#D9D5CA}
+.tag.s2{color:#3D444A;border-color:#CFC9BC}
+.tag.s3{color:#B08A5A;border-color:#DCC7A8}
+.tag.s4{color:#8B6A3F;border-color:#CBB08A}
+.tag.s5{color:#5B7C63;border-color:#C3D2C6}
+.tag.s6{color:#A34A3A;border-color:#DCC0B8}
+.tag.pri{color:var(--copper-d);border-color:var(--copper);background:#FBF4EA;font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);border:1px solid var(--line);background:#fff;border-radius:4px;padding:5px 9px;white-space:nowrap}
+.chip:hover{background:var(--card2)}
+.chip .cx{color:var(--dis)}
+.avatar{display:inline-flex;align-items:center;justify-content:center;font-weight:600;flex:0 0 auto}
+.avatar.c{width:30px;height:30px;border-radius:4px;background:#F0EAE0;color:var(--copper-d);font-size:13px}
+.avatar.c.lg{width:44px;height:44px;font-size:16px;border-radius:6px}
+.avatar.p{width:24px;height:24px;border-radius:50%;background:#EFE9DD;color:var(--copper-d);font-size:12px}
+
+/* ============ 进度条 / 概率 ============ */
+.bar{height:6px;background:var(--line2);border-radius:3px;overflow:hidden;min-width:40px}
+.bar > i{display:block;height:100%;background:var(--copper);border-radius:3px}
+.prob{display:inline-flex;align-items:center;gap:8px;min-width:92px}
+.prob .pb{width:46px;height:4px;background:var(--line2);border-radius:2px;overflow:hidden;flex:0 0 46px}
+.prob .pb > i{display:block;height:100%;background:var(--copper)}
+.prob .pv{font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+
+/* ============ 页签 ============ */
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tab{padding:9px 0 10px;font-size:13px;color:var(--ink2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;user-select:none;white-space:nowrap}
+.tab:hover{color:var(--copper-d)}
+.tab.active{color:var(--copper-d);border-bottom-color:var(--copper);font-weight:600}
+.tabgroup > .tpanel{display:none}
+.tabgroup > .tpanel.active{display:block}
+
+/* ============ 表单 ============ */
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fld > label{font-size:12px;color:var(--muted);line-height:1.3}
+.fld .ctl,.fld input,.fld select,.fld textarea{
+  width:100%;height:34px;border:1px solid var(--line);border-radius:4px;background:#fff;
+  padding:0 9px;font-size:13px;font-family:inherit;color:var(--ink);outline:none;
+}
+.fld select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#8A8A82 50%),linear-gradient(135deg,#8A8A82 50%,transparent 50%);background-position:calc(100% - 14px) 14px,calc(100% - 9px) 14px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:26px}
+.fld textarea{height:auto;min-height:64px;padding:8px 9px;line-height:1.55;resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--copper)}
+.fld input[readonly]{background:var(--card2);color:var(--ink2)}
+.fld input[disabled],.fld select[disabled]{background:#F2F0EB;color:var(--dis);cursor:not-allowed}
+.fld .hint{font-size:12px;color:var(--muted);line-height:1.5;min-height:0}
+.fld .hint.warn{color:var(--lost)}
+.fg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px}
+.fg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fg .span2{grid-column:span 2}
+.fg .span3{grid-column:span 3}
+.fset{padding:14px 0 0;border-top:1px solid var(--line2);margin-top:14px}
+.fset:first-child{border-top:0;padding-top:0;margin-top:0}
+.fset-h{font-size:14px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.fset-h .st{font-size:12px;font-weight:400;color:var(--muted)}
+.radio{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink2);cursor:pointer;height:34px}
+.radio input{width:14px;height:14px;accent-color:var(--copper)}
+.person{display:flex;align-items:center;gap:8px;height:34px;border:1px solid var(--line);border-radius:4px;padding:0 9px;background:#fff;cursor:pointer}
+.person .nm{font-size:13px;color:var(--ink)}
+.person .dp{font-size:12px;color:var(--muted)}
+.person .ar{margin-left:auto;color:var(--muted)}
+.inputgrp{display:flex;align-items:stretch;height:34px;border:1px solid var(--line);border-radius:4px;background:#fff;overflow:hidden}
+.inputgrp > span{display:flex;align-items:center;padding:0 8px;font-size:13px;color:var(--muted);background:var(--card2);border-right:1px solid var(--line2)}
+.inputgrp > input{border:0;border-radius:0;height:100%;flex:1;min-width:0;padding:0 9px;font-size:13px;font-family:inherit;color:var(--ink);outline:none;background:transparent;font-variant-numeric:tabular-nums}
+.inputgrp > input:focus{box-shadow:inset 0 0 0 1px var(--copper)}
+.inputgrp.ro{background:var(--card2)}
+.inputgrp.ro > input{color:var(--ink2)}
+
+/* ============ 按钮 ============ */
+.btn{height:32px;padding:0 13px;border:1px solid var(--line);border-radius:4px;background:#fff;color:var(--ink2);font-size:13px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--card2)}
+.btn.pri{background:var(--copper);border-color:var(--copper);color:#fff}
+.btn.pri:hover{background:var(--copper-d);border-color:var(--copper-d)}
+.btn.sm{height:26px;padding:0 9px;font-size:12px}
+.btn.lnk{border:0;background:none;color:var(--copper-d);padding:0 3px;height:auto;font-size:12px}
+.btn.lnk:hover{text-decoration:underline}
+.btn[disabled]{background:#F2F0EB;border-color:var(--line2);color:var(--dis);cursor:not-allowed}
+.btn[disabled]:hover{background:#F2F0EB}
+
+/* ============ 时间轴 ============ */
+.tl{position:relative;padding-left:16px}
+.tl::before{content:"";position:absolute;left:3px;top:5px;bottom:5px;width:1px;background:var(--line)}
+.tl-i{position:relative;padding-bottom:14px}
+.tl-i:last-child{padding-bottom:0}
+.tl-i::before{content:"";position:absolute;left:-16px;top:4px;width:7px;height:7px;border-radius:50%;background:#fff;border:1px solid var(--copper);box-sizing:border-box}
+.tl-i.done::before{background:var(--copper-d);border-color:var(--copper-d)}
+.tl-i .tl-t{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tl-i .tl-h{font-size:12px;color:var(--ink);font-weight:600;margin-top:1px}
+.tl-i .tl-c{font-size:12px;color:var(--ink2);margin-top:2px;line-height:1.55;white-space:normal}
+
+/* ============ 只读提示位 / 锁 ============ */
+.lock{display:flex;gap:8px;align-items:flex-start;font-size:12px;color:var(--muted);background:var(--card2);border:1px dashed var(--line);border-radius:4px;padding:8px 10px;line-height:1.55}
+.lock svg{flex:0 0 13px;margin-top:2px;color:var(--muted)}
+.lock b{color:var(--ink2);font-weight:600}
+.note{font-size:12px;color:var(--muted);line-height:1.6}
+
+/* ============ 漏斗 ============ */
+.funnel{display:flex;flex-direction:column;gap:9px;padding:2px 0}
+.fn{position:relative;display:flex;align-items:center;min-height:36px}
+.fn-b{height:36px;display:flex;align-items:center;padding:0 11px;font-size:12px;color:var(--ink2);background:#FAF8F4;border:1px solid var(--line);border-left:3px solid var(--c,#8A8A82);border-radius:4px;white-space:nowrap;overflow:hidden}
+.fn-b b{font-weight:600;color:var(--ink);margin-right:8px}
+.fn-m{position:absolute;right:0;display:flex;align-items:baseline;gap:14px;font-size:12px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.fn-m .cnt{color:var(--ink);font-weight:600}
+.fn-m .amt{min-width:118px;text-align:right}
+
+/* ============ 阶段条 ============ */
+.stagebar{display:flex;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.sb{flex:1;position:relative;padding:13px 12px 11px;border-right:1px solid var(--line2);min-width:0}
+.sb:last-child{border-right:0}
+.sb::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--line2)}
+.sb .sbn{font-size:12px;color:var(--dis);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb .sbd{font-size:11px;color:var(--dis);margin-top:3px;font-variant-numeric:tabular-nums}
+.sb.done::before{background:var(--copper-d)}
+.sb.done .sbn{color:var(--copper-d);font-weight:600}
+.sb.done .sbd{color:var(--muted)}
+.sb.cur{background:#FDFAF4;box-shadow:inset 0 0 0 1px var(--copper)}
+.sb.cur::before{background:var(--copper)}
+.sb.cur .sbn{color:var(--copper-d);font-weight:600}
+.sb.cur .sbd{color:var(--copper)}
+
+/* ============ 看板 ============ */
+.kanban{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;min-width:1020px}
+.kcol{background:var(--card2);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;min-width:0}
+.kcol-h{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid var(--line);font-size:12px;font-weight:600;color:var(--ink2)}
+.kcol-h .kn{color:var(--muted);font-weight:400;font-variant-numeric:tabular-nums}
+.kcol-b{padding:8px;display:flex;flex-direction:column;gap:8px}
+.kcard{background:#fff;border:1px solid var(--line);border-radius:4px;padding:8px 10px;box-shadow:var(--sd);cursor:pointer}
+.kcard:hover{border-color:var(--copper)}
+.kcard.sel{border-color:var(--copper);box-shadow:0 0 0 1px var(--copper)}
+.kcard.stop{border-top:2px solid var(--lost)}
+.kcard h4{font-size:12px;font-weight:600;line-height:1.45;color:var(--ink);white-space:normal}
+.kcard .kc-c{font-size:11px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kcard .kc-m{font-size:13px;font-weight:600;margin-top:6px;font-variant-numeric:tabular-nums}
+.kcard .kc-p{margin-top:6px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 6px}
+.kcard .kc-p .prob{min-width:0}
+.kcard .kc-p .prob .pb{width:58px;flex:0 0 58px}
+.kcard .kc-w{flex:0 0 100%;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.kcard .kc-f{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:7px;padding-top:6px;border-top:1px dashed var(--line2);font-size:11px;color:var(--muted)}
+.kcol-f{margin-top:auto;padding:6px 10px 8px;font-size:11px;color:var(--muted);text-align:center;border-top:1px dashed var(--line)}
+.selbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:#FDFAF4;border:1px solid #E6D7C1;border-radius:4px;padding:8px 11px;font-size:12px;color:var(--ink2);margin-bottom:12px}
+.selbar b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+
+/* ============ 线索评分点阵 ============ */
+.leadscore{display:inline-flex;align-items:center;gap:3px;vertical-align:middle}
+.leadscore i{display:block;width:6px;height:6px;border-radius:1px;background:var(--line)}
+.leadscore i.on{background:var(--copper)}
+.leadscore.hi i.on{background:var(--copper-d)}
+.leadscore .sn{font-size:11px;color:var(--muted);margin-left:4px;font-variant-numeric:tabular-nums}
+
+/* ============ 环形 ============ */
+.donut{width:76px;height:76px;border-radius:50%;position:relative;flex:0 0 76px;background:conic-gradient(#B08A5A 0 9.4%,#3D444A 9.4% 36%,#5B7C63 36% 84.4%,#9CA3AF 84.4% 100%)}
+.donut::after{content:"";position:absolute;inset:13px;border-radius:50%;background:#fff}
+.donut em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:12px;color:var(--ink2);z-index:1;font-variant-numeric:tabular-nums}
+.prob-legend{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--ink2);min-width:0}
+.legend{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--ink2);min-width:0}
+.legend div{display:flex;align-items:center;gap:6px}
+.legend i{width:7px;height:7px;border-radius:1px;flex:0 0 7px}
+.legend .lv{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* ============ 小表 ============ */
+.minitbl{width:100%;border-collapse:collapse;font-size:12px}
+.minitbl th{font-weight:500;color:var(--muted);text-align:left;padding:0 0 6px;font-size:12px}
+.minitbl td{padding:5px 0;color:var(--ink2);border-bottom:1px solid var(--line2);white-space:nowrap}
+.minitbl tr:last-child td{border-bottom:0}
+.minitbl td.r,.minitbl th.r{text-align:right}
+.minitbl td.r{font-variant-numeric:tabular-nums}
+.minitbl .bar{margin-top:4px}
+.minitbl .src{display:flex;flex-direction:column;gap:0;min-width:0}
+.minitbl .dw{display:flex;align-items:baseline;gap:8px}
+.minitbl .dw span{color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 42px;text-align:right}
+
+/* ============ 柱图 ============ */
+.chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 10px;align-items:end}
+.ch-l{font-size:10px;color:var(--ink2);text-align:center;font-variant-numeric:tabular-nums;align-self:end;padding-bottom:6px;white-space:nowrap}
+.ch-bars{height:132px;display:flex;align-items:flex-end;justify-content:center;gap:7px;border-bottom:1px solid var(--line);padding-bottom:0}
+.cb{width:22px;position:relative;border-radius:2px 2px 0 0;display:flex;align-items:flex-start;justify-content:center}
+.cb.a{background:var(--copper)}
+.cb.b{background:var(--copper-d)}
+.cb i{font-style:normal;font-size:10px;color:#fff;margin-top:3px;font-variant-numeric:tabular-nums}
+.ch-x{font-size:11px;color:var(--muted);text-align:center;padding-top:7px;font-variant-numeric:tabular-nums}
+.chart-legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-bottom:10px}
+.chart-legend span{display:inline-flex;align-items:center;gap:6px}
+.chart-legend i{width:8px;height:8px;border-radius:1px}
+
+/* ============ 清单 / 树 / 字典 ============ */
+.checklist{display:flex;flex-direction:column;gap:8px}
+.checklist .ci{display:flex;gap:8px;font-size:12px;color:var(--ink2);line-height:1.5;align-items:flex-start}
+.checklist .ci::before{content:"";flex:0 0 12px;height:12px;margin-top:2px;border:1px solid var(--line);border-radius:2px;background:#fff}
+.checklist .ci.on::before{background:var(--copper);border-color:var(--copper)}
+.dlist{display:flex;flex-direction:column;gap:7px;font-size:12px;color:var(--ink2)}
+.dlist div{display:flex;align-items:center;gap:7px}
+.dlist i{width:4px;height:4px;border-radius:1px;background:#CFC9BC;flex:0 0 4px}
+.tree{font-size:13px}
+.tree .tn{position:relative;padding:7px 0 7px 16px;margin-left:7px;border-left:1px solid var(--line)}
+.tree .tn:first-child{border-left:0;margin-left:0;padding-left:0}
+.tree .tn::before{content:"";position:absolute;left:-1px;top:19px;width:11px;height:1px;background:var(--line)}
+.tree .tn:first-child::before{display:none}
+.tree .tn .tnm{font-size:13px;color:var(--ink);font-weight:600}
+.tree .tn .tmt{font-size:12px;color:var(--muted);margin-top:2px;line-height:1.55;white-space:normal}
+.tree .tn .tmt .tag{margin-left:6px}
+
+/* ============ 档案头 ============ */
+.oh{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:14px 16px}
+.oh-l{display:flex;gap:12px;min-width:0}
+.oh-i{min-width:0}
+.oh-t{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.oh-t h2{font-size:16px;font-weight:600}
+.oh-m{font-size:12px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.oh-m .sp{color:#CFC9BC}
+.oh-r{display:flex;align-items:center;gap:8px;flex:0 0 auto;padding-top:2px}
+.kv{display:grid;grid-template-columns:86px minmax(0,1fr);gap:9px 12px;font-size:12px;align-items:baseline}
+.kv dt{color:var(--muted);white-space:nowrap}
+.kv dd{color:var(--ink2);white-space:normal}
+.kv.wide{grid-template-columns:96px minmax(0,1fr)}
+.block-title{font-size:12px;color:var(--muted);margin:0 0 9px}
+.owner-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line2);font-size:12px}
+.owner-row:last-child{border-bottom:0}
+.owner-row .ol{color:var(--muted)}
+.owner-row .ov{color:var(--ink2);display:flex;align-items:center;gap:6px;text-align:right}
+.cmp{display:flex;flex-direction:column;gap:10px}
+.cpgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cpgrid .cmp{background:var(--card2);border:1px solid var(--line);border-radius:6px;padding:12px 14px;gap:6px}
+.cpgrid .cmp .dlist{margin:-2px 0 4px}
+.cmp .cmp-h{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cmp .cmp-h b{font-size:13px}
+.cmp .cmp-r{font-size:12px;color:var(--ink2);line-height:1.6}
+.cmp .cmp-r em{font-style:normal;color:var(--muted);margin-right:4px}
+.files{display:flex;flex-wrap:wrap;gap:8px}
+.sel-hint{font-size:12px;color:var(--copper-d)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= 左侧导航 ================= -->
+  <aside class="side">
+    <div class="brand"><span class="bdot"></span>维海 · 智能化信息平台</div>
+    <nav id="sideNav">
+      <div class="nav-root">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 5.5h11M2.5 10.5h11M6 2.5v11M10.5 2.5v11" stroke-linecap="round"/></svg>
+        商机管理
+      </div>
+      <div class="nav-group" data-group="lead">
+        <div class="nav-gtitle">线索与商机建档</div>
+
+        <div class="nav-item active" data-view="v-01">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="2.5" width="4.6" height="4.6" rx=".8"/><rect x="8.9" y="2.5" width="4.6" height="4.6" rx=".8"/><rect x="2.5" y="8.9" width="4.6" height="4.6" rx=".8"/><rect x="8.9" y="8.9" width="4.6" height="4.6" rx=".8"/></svg>
+          商机工作台
+        </div>
+        <div class="nav-item" data-view="v-02">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 9.5V3.5a1 1 0 011-1h9a1 1 0 011 1v6" stroke-linecap="round"/><path d="M2.5 9.5h3l1 2h3l1-2h3v3a1 1 0 01-1 1h-9a1 1 0 01-1-1v-3z" stroke-linejoin="round"/></svg>
+          线索池
+        </div>
+        <div class="nav-item" data-view="v-03">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="5.5" cy="6" r="2.2"/><path d="M2 13c0-1.9 1.6-3.2 3.5-3.2S9 11.1 9 13" stroke-linecap="round"/><path d="M11 5.2h3M11 8h3M11 10.8h2" stroke-linecap="round"/></svg>
+          线索分配与培育
+        </div>
+        <div class="nav-item" data-view="v-04">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 8h8" stroke-linecap="round"/><path d="M8 4.5L11.5 8 8 11.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 3v10" stroke-linecap="round"/></svg>
+          线索转商机
+        </div>
+        <div class="nav-item" data-view="v-05">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 4h11M2.5 8h11M2.5 12h7" stroke-linecap="round"/></svg>
+          商机列表与漏斗
+        </div>
+        <div class="nav-item" data-view="v-06">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 2.5h6l3 3v8a1 1 0 01-1 1h-8a1 1 0 01-1-1v-10a1 1 0 011-1z" stroke-linejoin="round"/><path d="M9.2 2.6V5.6h3" stroke-linejoin="round"/><path d="M5.5 9h5M5.5 11.4h3.4" stroke-linecap="round"/></svg>
+          商机档案
+        </div>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- ================= 主区 ================= -->
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">
+        商机管理<i>/</i>线索与商机建档<i>/</i><b id="crumbNow">商机工作台</b>
+      </div>
+      <div class="tools">
+        <span class="period">2026 年度</span>
+        <span class="todo">待跟进 <b>18</b></span>
+        <span class="iconbtn" title="通知">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6.6a4 4 0 118 0c0 2.4.8 3.6 1.4 4.2H2.6C3.2 10.2 4 9 4 6.6z" stroke-linejoin="round"/><path d="M6.5 13a1.6 1.6 0 003 0" stroke-linecap="round"/></svg>
+          <span class="dot"></span>
+        </span>
+        <div class="who">
+          <span class="avatar p">赵</span>
+          <div>赵敏 <em>商务发展部 · 客户经理</em></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ========================= 视图 01 商机工作台 ========================= -->
+      <section class="view active" id="v-01">
+        <div class="pg">
+          <h1>商机工作台</h1>
+          <div class="pg-r"><span class="sub">统计区间 2026-01-01 至 2026-12-11 · 口径：本年</span></div>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi" data-goto="v-02">
+            <div class="kpi-l">本年线索</div>
+            <div class="kpi-v">128</div>
+            <div class="kpi-s">待分配 12 · 已失效 20</div>
+          </div>
+          <div class="kpi" data-goto="v-05">
+            <div class="kpi-l">在途商机</div>
+            <div class="kpi-v">18</div>
+            <div class="kpi-s">本周预计成交 2 个</div>
+          </div>
+          <div class="kpi" data-goto="v-05">
+            <div class="kpi-l">在途金额</div>
+            <div class="kpi-v m">￥8,642,000.00</div>
+            <div class="kpi-s">占商机总额 34.8%</div>
+          </div>
+          <div class="kpi" data-goto="v-05">
+            <div class="kpi-l">本年赢单</div>
+            <div class="kpi-v">18 个</div>
+            <div class="kpi-s">￥18,000,000.00</div>
+          </div>
+          <div class="kpi" data-goto="v-05">
+            <div class="kpi-l">赢单率</div>
+            <div class="kpi-v">40.9%</div>
+            <div class="kpi-s">赢单 18 / 输单 26</div>
+          </div>
+          <div class="kpi" data-goto="v-05">
+            <div class="kpi-l">平均成交周期</div>
+            <div class="kpi-v">68 天</div>
+            <div class="kpi-s">均单 ￥1,000,000.00</div>
+          </div>
+        </div>
+
+        <div class="layout">
+          <div class="card">
+            <div class="card-h">
+              <h2>商机漏斗</h2>
+              <span class="h-sub">本年在途与已成交全量折算</span>
+            </div>
+            <div class="card-b">
+              <div class="funnel">
+                <div class="fn">
+                  <div class="fn-b" style="width:70%;--c:#8A8A82"><b>线索</b>128 条</div>
+                  <div class="fn-m"><span class="cnt">128</span><span class="amt">—</span></div>
+                </div>
+                <div class="fn">
+                  <div class="fn-b" style="width:58%;--c:#3D444A"><b>商机</b>62 个</div>
+                  <div class="fn-m"><span class="cnt">62</span><span class="amt">￥24,860,000.00</span></div>
+                </div>
+                <div class="fn">
+                  <div class="fn-b" style="width:46%;--c:#B08A5A"><b>报价</b>28 个</div>
+                  <div class="fn-m"><span class="cnt">28</span><span class="amt">￥12,400,000.00</span></div>
+                </div>
+                <div class="fn">
+                  <div class="fn-b" style="width:36%;--c:#8B6A3F"><b>投标</b>12 个</div>
+                  <div class="fn-m"><span class="cnt">12</span><span class="amt">￥6,860,000.00</span></div>
+                </div>
+                <div class="fn">
+                  <div class="fn-b" style="width:28%;--c:#5B7C63"><b>赢单</b>18 个</div>
+                  <div class="fn-m"><span class="cnt">18</span><span class="amt">￥18,000,000.00</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="card">
+            <div class="card-h"><h2>近期关键节点</h2><span class="h-sub">3 条</span></div>
+            <div class="card-b">
+              <div class="tl">
+                <div class="tl-i">
+                  <div class="tl-t">2026-12-12</div>
+                  <div class="tl-h">SJ-2026-0102 报价待审批</div>
+                  <div class="tl-c"><span class="badge run">待审批</span> SP-2026-0049（引用 审批管理）</div>
+                </div>
+                <div class="tl-i">
+                  <div class="tl-t">2026-12-18</div>
+                  <div class="tl-h">TB-2026-0018 12-18 开标</div>
+                  <div class="tl-c"><span class="badge wait">待开标</span> 某区教育局教学楼结构优化</div>
+                </div>
+                <div class="tl-i">
+                  <div class="tl-t">2026-12-18</div>
+                  <div class="tl-h">SJ-2026-0098 合同拟签中</div>
+                  <div class="tl-c"><span class="badge run">拟签</span> HT-2026-0112（引用 合同管理）</div>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="card mt12">
+          <div class="card-h">
+            <h2>我的在途商机</h2>
+            <span class="h-sub">按预计成交日期升序</span>
+          </div>
+          <div class="tblwrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th>商机编号</th>
+                  <th>商机名称</th>
+                  <th>客户</th>
+                  <th class="r">金额</th>
+                  <th>阶段</th>
+                  <th>概率</th>
+                  <th class="r">加权金额</th>
+                  <th>预计成交</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="tr-cu">
+                  <td class="mono">SJ-2026-0098</td>
+                  <td>某学校教学楼结构优化</td>
+                  <td class="mid">某区教育局</td>
+                  <td class="money">￥628,000.00</td>
+                  <td><span class="tag s4">商务谈判</span></td>
+                  <td><span class="prob"><span class="pb"><i style="width:80%"></i></span><span class="pv">80%</span></span></td>
+                  <td class="money">￥502,400.00</td>
+                  <td class="mono">2026-12-18</td>
+                  <td><span class="tt" data-goto="v-06">查看</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">SJ-2026-0102</td>
+                  <td>世豪广场三期施工图审图</td>
+                  <td class="mid">世豪置业</td>
+                  <td class="money">￥1,286,000.00</td>
+                  <td><span class="tag s3">方案报价</span></td>
+                  <td><span class="prob"><span class="pb"><i style="width:60%"></i></span><span class="pv">60%</span></span></td>
+                  <td class="money">￥771,600.00</td>
+                  <td class="mono">2026-12-25</td>
+                  <td><span class="tt" data-goto="v-06">查看</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">SJ-2026-0115</td>
+                  <td>成都某医院门诊楼审图</td>
+                  <td class="mid">成都某医院</td>
+                  <td class="money">￥486,000.00</td>
+                  <td><span class="tag s2">需求确认</span></td>
+                  <td><span class="prob"><span class="pb"><i style="width:40%"></i></span><span class="pv">40%</span></span></td>
+                  <td class="money">￥194,400.00</td>
+                  <td class="mono">2027-01-15</td>
+                  <td><span class="tt" data-goto="v-06">查看</span></td>
+                </tr>
+                <tr class="tr-red">
+                  <td class="mono">SJ-2026-0121</td>
+                  <td>某园区厂房结构优化</td>
+                  <td class="mid">某工业园区管委会</td>
+                  <td class="money">￥320,000.00</td>
+                  <td><span class="tag s1">初步接触</span></td>
+                  <td><span class="prob"><span class="pb"><i style="width:20%"></i></span><span class="pv">20%</span></span></td>
+                  <td class="money">￥64,000.00</td>
+                  <td class="mono">2027-02-28</td>
+                  <td><span class="tt" data-goto="v-06">查看</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">SJ-2026-0108</td>
+                  <td>某写字楼幕墙结构复核</td>
+                  <td class="mid">某置业集团</td>
+                  <td class="money">￥420,000.00</td>
+                  <td><span class="tag s3">方案报价</span></td>
+                  <td><span class="prob"><span class="pb"><i style="width:60%"></i></span><span class="pv">60%</span></span></td>
+                  <td class="money">￥252,000.00</td>
+                  <td class="mono">2027-01-08</td>
+                  <td><span class="tt" data-goto="v-06">查看</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="layout mt12">
+          <div class="card">
+            <div class="card-h">
+              <h2>近 6 月赢单金额与赢单数</h2>
+              <span class="h-sub">2026-07 至 2026-12</span>
+            </div>
+            <div class="card-b">
+              <div class="chart-legend">
+                <span><i style="background:var(--copper)"></i>赢单金额</span>
+                <span><i style="background:var(--copper-d)"></i>赢单数</span>
+              </div>
+              <div class="chart">
+                <div class="ch-l">￥1,860,000.00</div>
+                <div class="ch-l">￥2,420,000.00</div>
+                <div class="ch-l">￥3,060,000.00</div>
+                <div class="ch-l">￥2,880,000.00</div>
+                <div class="ch-l">￥3,940,000.00</div>
+                <div class="ch-l">￥3,840,000.00</div>
+
+                <div class="ch-bars"><div class="cb a" style="height:47%"></div><div class="cb b" style="height:50%"><i>2</i></div></div>
+                <div class="ch-bars"><div class="cb a" style="height:61%"></div><div class="cb b" style="height:50%"><i>2</i></div></div>
+                <div class="ch-bars"><div class="cb a" style="height:78%"></div><div class="cb b" style="height:75%"><i>3</i></div></div>
+                <div class="ch-bars"><div class="cb a" style="height:73%"></div><div class="cb b" style="height:75%"><i>3</i></div></div>
+                <div class="ch-bars"><div class="cb a" style="height:100%"></div><div class="cb b" style="height:100%"><i>4</i></div></div>
+                <div class="ch-bars"><div class="cb a" style="height:97%"></div><div class="cb b" style="height:100%"><i>4</i></div></div>
+
+                <div class="ch-x">2026-07</div>
+                <div class="ch-x">2026-08</div>
+                <div class="ch-x">2026-09</div>
+                <div class="ch-x">2026-10</div>
+                <div class="ch-x">2026-11</div>
+                <div class="ch-x">2026-12</div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="card">
+            <div class="card-h"><h2>待跟进线索</h2><span class="h-sub">共 18 条</span></div>
+            <div class="card-b">
+              <table class="minitbl">
+                <thead><tr><th>线索</th><th class="r">超时</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div>XS-2026-0231 某中学加固改造咨询</div>
+                      <div class="note">2026-12-09 分配 · 客户转介绍</div>
+                    </td>
+                    <td class="r">2 天</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div style="color:var(--lost)">XS-2026-0224 商业综合体消防改造咨询</div>
+                      <div class="note">2026-12-03 分配 · 官网咨询</div>
+                    </td>
+                    <td class="r" style="color:var(--lost);font-weight:600">8 天</td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div>XS-2026-0219 某住宅项目结构复核</div>
+                      <div class="note">2026-12-06 分配 · 展会</div>
+                    </td>
+                    <td class="r">5 天</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ========================= 视图 02 线索池 ========================= -->
+      <section class="view" id="v-02">
+        <div class="pg">
+          <h1>线索池</h1>
+          <div class="pg-r">
+            <span class="sub">共 128 条 · 待分配 12 条</span>
+            <button class="btn">登记线索</button>
+            <button class="btn pri">批量分配</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px">
+          <div class="card-b">
+            <div class="fg" style="grid-template-columns:repeat(6,minmax(0,1fr))">
+              <div class="fld">
+                <label>线索来源</label>
+                <select>
+                  <option>全部</option>
+                  <option>客户转介绍</option>
+                  <option>公开招标</option>
+                  <option>官网咨询</option>
+                  <option>展会</option>
+                  <option>老客户复购</option>
+                  <option>陌生拜访</option>
+                  <option>合作伙伴推荐</option>
+                  <option>其他</option>
+                </select>
+              </div>
+              <div class="fld">
+                <label>线索状态</label>
+                <select>
+                  <option>全部</option>
+                  <option>待分配</option>
+                  <option>跟进中</option>
+                  <option>已转商机</option>
+                  <option>已培育</option>
+                  <option>已失效</option>
+                </select>
+              </div>
+              <div class="fld">
+                <label>行业</label>
+                <select>
+                  <option>全部</option>
+                  <option>教育</option>
+                  <option>医疗</option>
+                  <option>商业地产</option>
+                  <option>住宅开发</option>
+                  <option>工业厂房</option>
+                  <option>物流仓储</option>
+                </select>
+              </div>
+              <div class="fld">
+                <label>区域</label>
+                <select>
+                  <option>全部</option>
+                  <option>成都 · 高新区</option>
+                  <option>成都 · 武侯区</option>
+                  <option>成都 · 双流区</option>
+                  <option>成都 · 龙泉驿区</option>
+                  <option>绵阳</option>
+                  <option>德阳</option>
+                </select>
+              </div>
+              <div class="fld">
+                <label>分配人</label>
+                <select>
+                  <option>全部</option>
+                  <option>赵敏</option>
+                  <option>李强</option>
+                  <option>王强</option>
+                  <option>周敏</option>
+                  <option>未分配</option>
+                </select>
+              </div>
+              <div class="fld">
+                <label>登记时间</label>
+                <select>
+                  <option>近 30 天</option>
+                  <option>本月</option>
+                  <option>本季</option>
+                  <option>本年</option>
+                  <option>自定义</option>
+                </select>
+              </div>
+            </div>
+            <div class="row" style="margin-top:12px">
+              <button class="btn pri">查询</button>
+              <button class="btn">重置</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="tblwrap">
+            <table class="tbl dense">
+              <thead>
+                <tr>
+                  <th>线索编号</th>
+                  <th>线索名称</th>
+                  <th>客户或单位</th>
+                  <th>联系人</th>
+                  <th>联系电话</th>
+                  <th>来源</th>
+                  <th>线索评分</th>
+                  <th class="r">预估金额</th>
+                  <th>分配人</th>
+                  <th>状态</th>
+                  <th>登记时间</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="tr-cu">
+                  <td class="mono">XS-2026-0231</td>
+                  <td>某中学加固改造咨询 <span class="tag pri">优先</span></td>
+                  <td class="mid">某区教育局</td>
+                  <td>王主任</td>
+                  <td class="mono">138****3345</td>
+                  <td><span class="tag">客户转介绍</span></td>
+                  <td><span class="leadscore hi"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></td>
+                  <td class="money">￥320,000.00</td>
+                  <td>—</td>
+                  <td><span class="badge run">待分配</span></td>
+                  <td class="mono">2026-12-09</td>
+                  <td><span class="tt">分配</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">XS-2026-0230</td>
+                  <td>某医院门诊楼加固咨询</td>
+                  <td class="mid">成都某医院</td>
+                  <td>张主任</td>
+                  <td class="mono">135****7789</td>
+                  <td><span class="tag">公开招标</span></td>
+                  <td><span class="leadscore"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></td>
+                  <td class="money">￥240,000.00</td>
+                  <td>赵敏</td>
+                  <td><span class="badge run">跟进中</span></td>
+                  <td class="mono">2026-12-09</td>
+                  <td><span class="tt">跟进</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">XS-2026-0228</td>
+                  <td>某园区厂房结构优化</td>
+                  <td class="mid">某工业园区管委会</td>
+                  <td>李工</td>
+                  <td class="mono">139****8812</td>
+                  <td><span class="tag">公开招标</span></td>
+                  <td><span class="leadscore"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></td>
+                  <td class="money">￥186,000.00</td>
+                  <td>赵敏</td>
+                  <td><span class="badge run">跟进中</span></td>
+                  <td class="mono">2026-12-06</td>
+                  <td><span class="tt">跟进</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">XS-2026-0226</td>
+                  <td>某物流园仓库结构复核</td>
+                  <td class="mid">某物流有限公司</td>
+                  <td>周工</td>
+                  <td class="mono">138****4412</td>
+                  <td><span class="tag">老客户复购</span></td>
+                  <td><span class="leadscore hi"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></td>
+                  <td class="money">￥180,000.00</td>
+                  <td>赵敏</td>
+                  <td><span class="badge run">跟进中</span></td>
+                  <td class="mono">2026-12-05</td>
+                  <td><span class="tt">跟进</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">XS-2026-0221</td>
+                  <td>某写字楼幕墙改造咨询</td>
+                  <td class="mid">某置业集团</td>
+                  <td>吴经理</td>
+                  <td class="mono">139****6620</td>
+                  <td><span class="tag">合作伙伴推荐</span></td>
+                  <td><span class="leadscore hi"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></td>
+                  <td class="money">￥420,000.00</td>
+                  <td>李强</td>
+                  <td><span class="badge run">跟进中</span></td>
+                  <td class="mono">2026-12-02</td>
+                  <td><span class="tt">跟进</span></td>
+                </tr>
+                <tr class="tr-gray">
+                  <td class="mono">XS-2026-0218</td>
+                  <td>某学校体育馆屋盖咨询</td>
+                  <td class="mid">某区教育局</td>
+                  <td>王主任</td>
+                  <td class="mono">138****3345</td>
+                  <td><span class="tag">公开招标</span></td>
+                  <td><span class="leadscore"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></td>
+                  <td class="money">￥96,000.00</td>
+                  <td>王强</td>
+                  <td><span class="badge off">已失效</span></td>
+                  <td class="mono">2026-11-30</td>
+                  <td><span class="tt">查看</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">XS-2026-0215</td>
+                  <td>住宅项目审图询价</td>
+                  <td class="mid">某某置业</td>
+                  <td>刘敏</td>
+                  <td class="mono">137****5566</td>
+                  <td><span class="tag">官网咨询</span></td>
+                  <td><span class="leadscore"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></td>
+                  <td class="money">￥86,000.00</td>
+                  <td>王强</td>
+                  <td><span class="badge done">已转商机</span></td>
+                  <td class="mono">2026-11-28</td>
+                  <td><span class="tt">查看</span></td>
+                </tr>
+                <tr class="tr-cu">
+                  <td class="mono">XS-2026-0210</td>
+                  <td>某产业园厂房加固设计</td>
+                  <td class="mid">某工业园区管委会</td>
+                  <td>李工</td>
+                  <td class="mono">139****8812</td>
+                  <td><span class="tag">展会</span></td>
+                  <td><span class="leadscore"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></td>
+                  <td class="money">￥248,000.00</td>
+                  <td>—</td>
+                  <td><span class="badge run">待分配</span></td>
+                  <td class="mono">2026-11-26</td>
+                  <td><span class="tt">分配</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">XS-2026-0207</td>
+                  <td>某住宅项目结构优化</td>
+                  <td class="mid">某建设集团</td>
+                  <td>郑工</td>
+                  <td class="mono">137****9903</td>
+                  <td><span class="tag">陌生拜访</span></td>
+                  <td><span class="leadscore"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></td>
+                  <td class="money">￥560,000.00</td>
+                  <td>王强</td>
+                  <td><span class="badge run">跟进中</span></td>
+                  <td class="mono">2026-11-22</td>
+                  <td><span class="tt">跟进</span></td>
+                </tr>
+                <tr>
+                  <td class="mono">XS-2026-0202</td>
+                  <td>商业综合体优化</td>
+                  <td class="mid">某商业地产</td>
+                  <td>陈经理</td>
+                  <td class="mono">136****2210</td>
+                  <td><span class="tag">展会</span></td>
+                  <td><span class="leadscore hi"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></td>
+                  <td class="money">￥640,000.00</td>
+                  <td>赵敏</td>
+                  <td><span class="badge wait">已培育</span></td>
+                  <td class="mono">2026-11-15</td>
+                  <td><span class="tt">转商机</span></td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr class="sumrow">
+                  <td colspan="2">线索 128</td>
+                  <td colspan="2">待分配 12</td>
+                  <td colspan="2">跟进中 34</td>
+                  <td colspan="2" class="r">￥32,860,000.00</td>
+                  <td colspan="2">已转商机 62</td>
+                  <td colspan="2">已失效 20</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <div class="layout s300 mt12">
+          <div class="card">
+            <div class="card-h"><h2>来源分布</h2><span class="h-sub">条数 / 占比</span></div>
+            <div class="card-b">
+              <table class="minitbl">
+                <thead><tr><th>来源</th><th class="r">条数</th><th class="r">占比</th></tr></thead>
+                <tbody>
+                  <tr><td><div class="src">客户转介绍<div class="bar"><i style="width:20.3%"></i></div></div></td><td class="r">26</td><td class="r">20.3%</td></tr>
+                  <tr><td><div class="src">公开招标<div class="bar"><i style="width:17.2%"></i></div></div></td><td class="r">22</td><td class="r">17.2%</td></tr>
+                  <tr><td><div class="src">官网咨询<div class="bar"><i style="width:14.1%"></i></div></div></td><td class="r">18</td><td class="r">14.1%</td></tr>
+                  <tr><td><div class="src">展会<div class="bar"><i style="width:12.5%"></i></div></div></td><td class="r">16</td><td class="r">12.5%</td></tr>
+                  <tr><td><div class="src">老客户复购<div class="bar"><i style="width:10.9%"></i></div></div></td><td class="r">14</td><td class="r">10.9%</td></tr>
+                  <tr><td><div class="src">陌生拜访<div class="bar"><i style="width:9.4%"></i></div></div></td><td class="r">12</td><td class="r">9.4%</td></tr>
+                  <tr><td><div class="src">合作伙伴推荐<div class="bar"><i style="width:8.6%"></i></div></div></td><td class="r">11</td><td class="r">8.6%</td></tr>
+                  <tr><td><div class="src">其他<div class="bar"><i style="width:7%"></i></div></div></td><td class="r">9</td><td class="r">7.0%</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <aside class="col">
+            <div class="card">
+              <div class="card-h"><h2>线索状态构成</h2><span class="h-sub">128 条</span></div>
+              <div class="card-b" style="display:flex;gap:14px;align-items:center">
+                <div class="donut"><em>128</em></div>
+                <div class="legend">
+                  <div><i style="background:#B08A5A"></i>待分配<span class="lv">12</span></div>
+                  <div><i style="background:#3D444A"></i>跟进中<span class="lv">34</span></div>
+                  <div><i style="background:#5B7C63"></i>已转商机<span class="lv">62</span></div>
+                  <div><i style="background:#9CA3AF"></i>已失效<span class="lv">20</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="lock">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.2" y="7" width="9.6" height="6.4" rx="1"/><path d="M5.6 7V5.2a2.4 2.4 0 014.8 0V7"/></svg>
+              <div>线索 30 天未跟进自动标记为待回收，回收后进入公共线索池重新分配。</div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ========================= 视图 03 线索分配与培育 ========================= -->
+      <section class="view" id="v-03">
+        <div class="pg">
+          <h1>线索分配与培育</h1>
+          <div class="pg-r"><span class="sub">待分配 12 条 · 培育池 21 条</span></div>
+        </div>
+
+        <div class="tabgroup">
+          <div class="tabs">
+            <div class="tab active" data-tab="assign">分配管理</div>
+            <div class="tab" data-tab="cultivate">培育池</div>
+          </div>
+
+          <div class="tpanel active" data-panel="assign">
+            <div class="card" style="margin-bottom:12px">
+              <div class="tblwrap">
+                <table class="tbl dense">
+                  <thead>
+                    <tr>
+                      <th>线索编号</th>
+                      <th>线索名称</th>
+                      <th>来源</th>
+                      <th class="r">预估金额</th>
+                      <th>评分</th>
+                      <th>待分配时长</th>
+                      <th>建议分配人</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="tr-red">
+                      <td class="mono">XS-2026-0231</td>
+                      <td>某中学加固改造咨询 <span class="tag pri">优先</span></td>
+                      <td><span class="tag">客户转介绍</span></td>
+                      <td class="money">￥320,000.00</td>
+                      <td><span class="leadscore hi"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></td>
+                      <td>4 天</td>
+                      <td>赵敏</td>
+                      <td><span class="tt">分配</span> <span class="tt">标记无效</span></td>
+                    </tr>
+                    <tr class="tr-red">
+                      <td class="mono">XS-2026-0229</td>
+                      <td>某住宅项目审图询价</td>
+                      <td><span class="tag">官网咨询</span></td>
+                      <td class="money">￥86,000.00</td>
+                      <td><span class="leadscore"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></td>
+                      <td>5 天</td>
+                      <td>李强</td>
+                      <td><span class="tt">分配</span> <span class="tt">标记无效</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">XS-2026-0225</td>
+                      <td>某商业综合体优化</td>
+                      <td><span class="tag">合作伙伴推荐</span></td>
+                      <td class="money">￥640,000.00</td>
+                      <td><span class="leadscore hi"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></td>
+                      <td>1 天</td>
+                      <td>赵敏</td>
+                      <td><span class="tt">分配</span> <span class="tt">标记无效</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">XS-2026-0227</td>
+                      <td>某医院综合楼咨询</td>
+                      <td><span class="tag">公开招标</span></td>
+                      <td class="money">￥240,000.00</td>
+                      <td><span class="leadscore"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></td>
+                      <td>1 天</td>
+                      <td>周敏</td>
+                      <td><span class="tt">分配</span> <span class="tt">标记无效</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">XS-2026-0222</td>
+                      <td>某学校加固改造</td>
+                      <td><span class="tag">客户转介绍</span></td>
+                      <td class="money">￥132,000.00</td>
+                      <td><span class="leadscore"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></td>
+                      <td>3 天</td>
+                      <td>王强</td>
+                      <td><span class="tt">分配</span> <span class="tt">标记无效</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">XS-2026-0210</td>
+                      <td>某产业园厂房加固设计</td>
+                      <td><span class="tag">展会</span></td>
+                      <td class="money">￥248,000.00</td>
+                      <td><span class="leadscore"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></td>
+                      <td>2 天</td>
+                      <td>王强</td>
+                      <td><span class="tt">分配</span> <span class="tt">标记无效</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><h2>分配办理</h2><span class="h-sub">XS-2026-0231 · 某中学加固改造咨询</span></div>
+              <div class="card-b">
+                <div style="display:grid;grid-template-columns:320px minmax(0,1fr);gap:22px">
+                  <div>
+                    <div class="block-title">线索信息</div>
+                    <dl class="kv">
+                      <dt>线索编号</dt><dd class="mono">XS-2026-0231</dd>
+                      <dt>线索名称</dt><dd>某中学加固改造咨询</dd>
+                      <dt>来源</dt><dd>客户转介绍</dd>
+                      <dt>联系人</dt><dd>王主任 · 138****3345</dd>
+                      <dt>需求摘要</dt><dd>教学楼为 1998 年砖混结构，拟做抗震加固，需结构复核与施工图优化。</dd>
+                    </dl>
+                  </div>
+                  <div>
+                    <div class="block-title">分配信息</div>
+                    <div class="fg two">
+                      <div class="fld">
+                        <label>分配人</label>
+                        <div class="person"><span class="avatar p">赵</span><span class="nm">赵敏</span><span class="dp">商务发展部</span><span class="ar">▾</span></div>
+                      </div>
+                      <div class="fld">
+                        <label>跟进时限</label>
+                        <input value="3 个工作日（2026-12-16 前）" readonly>
+                      </div>
+                      <div class="fld span2">
+                        <label>分配说明</label>
+                        <textarea style="min-height:56px">客户为教育局，属年度框架内客户，按学校类项目优先响应；首次跟进需确认加固范围与暑期施工窗口。</textarea>
+                      </div>
+                      <div class="fld span2">
+                        <label>无效原因</label>
+                        <select id="invalidReason">
+                          <option value="">标记无效时必选</option>
+                          <option>无实际需求</option>
+                          <option>预算不足</option>
+                          <option>已选竞品</option>
+                          <option>联系不上</option>
+                        </select>
+                        <div class="hint" id="assignMsg"></div>
+                      </div>
+                    </div>
+                    <div class="row" style="margin-top:14px">
+                      <button class="btn pri" id="btnAssign">确认分配</button>
+                      <button class="btn" id="btnInvalid">标记无效</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="tpanel" data-panel="cultivate">
+            <div class="card">
+              <div class="tblwrap">
+                <table class="tbl dense">
+                  <thead>
+                    <tr>
+                      <th>线索编号</th>
+                      <th>线索名称</th>
+                      <th>需求类型</th>
+                      <th>培育阶段</th>
+                      <th>最近跟进</th>
+                      <th>下次跟进</th>
+                      <th>负责人</th>
+                      <th>状态</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="mono">XS-2026-0202</td>
+                      <td>商业综合体优化</td>
+                      <td>结构优化</td>
+                      <td><span class="tag s3">预算确认</span></td>
+                      <td class="mono">2026-11-28</td>
+                      <td class="mono">2026-12-15</td>
+                      <td>赵敏</td>
+                      <td><span class="badge run">培育中</span></td>
+                      <td><span class="tt">记录跟进</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">XS-2026-0206</td>
+                      <td>某住宅项目审图</td>
+                      <td>施工图审图</td>
+                      <td><span class="tag s1">初步接触</span></td>
+                      <td class="mono">2026-12-01</td>
+                      <td class="mono">2026-12-16</td>
+                      <td>王强</td>
+                      <td><span class="badge run">培育中</span></td>
+                      <td><span class="tt">记录跟进</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">XS-2026-0212</td>
+                      <td>某学校加固改造</td>
+                      <td>结果优化</td>
+                      <td><span class="tag s2">需求了解</span></td>
+                      <td class="mono">2026-11-25</td>
+                      <td class="mono">2026-12-14</td>
+                      <td>李强</td>
+                      <td><span class="badge run">培育中</span></td>
+                      <td><span class="tt">记录跟进</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">XS-2026-0216</td>
+                      <td>某园区厂房优化</td>
+                      <td>结构优化</td>
+                      <td><span class="tag s1">时机未到</span></td>
+                      <td class="mono">2026-11-18</td>
+                      <td class="mono">2027-01-10</td>
+                      <td>周敏</td>
+                      <td><span class="badge off">暂缓</span></td>
+                      <td><span class="tt">记录跟进</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">XS-2026-0219</td>
+                      <td>某住宅项目结构复核</td>
+                      <td>过程咨询</td>
+                      <td><span class="tag s3">预算确认</span></td>
+                      <td class="mono">2026-12-02</td>
+                      <td class="mono">2026-12-17</td>
+                      <td>赵敏</td>
+                      <td><span class="badge run">培育中</span></td>
+                      <td><span class="tt">记录跟进</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">XS-2026-0223</td>
+                      <td>某商业综合体消防配合</td>
+                      <td>过程优化</td>
+                      <td><span class="tag s2">需求了解</span></td>
+                      <td class="mono">2026-11-20</td>
+                      <td class="mono">2026-12-19</td>
+                      <td>王强</td>
+                      <td><span class="badge run">培育中</span></td>
+                      <td><span class="tt">记录跟进</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="layout mt12" style="grid-template-columns:300px 320px minmax(0,1fr)">
+          <div class="card">
+            <div class="card-h"><h2>线索评分规则</h2><span class="h-sub">满分 100</span></div>
+            <div class="card-b">
+              <table class="minitbl">
+                <thead><tr><th>评分维度</th><th class="r">权重</th></tr></thead>
+                <tbody>
+                  <tr><td>需求明确度</td><td class="r">25</td></tr>
+                  <tr><td>预算明确度</td><td class="r">20</td></tr>
+                  <tr><td>决策人可触达</td><td class="r">25</td></tr>
+                  <tr><td>时间紧迫度</td><td class="r">15</td></tr>
+                  <tr><td>项目规模</td><td class="r">15</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><h2>无效原因字典</h2><span class="h-sub">4 项</span></div>
+            <div class="card-b">
+              <div class="dlist">
+                <div><i></i>无实际需求</div>
+                <div><i></i>预算不足</div>
+                <div><i></i>已选竞品</div>
+                <div><i></i>联系不上</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lock">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.2" y="7" width="9.6" height="6.4" rx="1"/><path d="M5.6 7V5.2a2.4 2.4 0 014.8 0V7"/></svg>
+            <div>线索评分按 5 个维度累加，满分 100，每 20 分对应点阵一格，评分 ≥ 80 标记「优先」；分配后线索归属唯一负责人，变更需重新分配并留痕。</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================= 视图 04 线索转商机 ========================= -->
+      <section class="view" id="v-04">
+        <div class="pg">
+          <h1>线索转商机</h1>
+          <div class="pg-r"><span class="sub">当前线索 XS-2026-0231 · 待分配转跟进</span></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:380px minmax(0,1fr);gap:16px;align-items:start">
+          <div class="card">
+            <div class="card-h"><h2>线索信息</h2><span class="tag pri">优先</span></div>
+            <div class="card-b">
+              <dl class="kv wide">
+                <dt>线索编号</dt><dd class="mono">XS-2026-0231</dd>
+                <dt>线索名称</dt><dd>某中学加固改造咨询</dd>
+                <dt>来源</dt><dd>客户转介绍</dd>
+                <dt>联系人</dt><dd>王主任</dd>
+                <dt>联系电话</dt><dd class="mono">138****3345</dd>
+                <dt>需求摘要</dt><dd>教学楼为 1998 年砖混结构，拟做抗震加固，需结构复核与施工图优化，计划 2027 年暑期施工。</dd>
+                <dt>预估金额</dt><dd class="money" style="text-align:left">￥320,000.00</dd>
+                <dt>线索评分</dt><dd><span class="leadscore hi"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></span></dd>
+              </dl>
+            </div>
+            <div class="card-h" style="border-top:1px solid var(--line2)"><h2>跟进记录</h2><span class="h-sub">3 条</span></div>
+            <div class="card-b">
+              <div class="tl">
+                <div class="tl-i done">
+                  <div class="tl-t">2026-12-10</div>
+                  <div class="tl-h">现场踏勘预约</div>
+                  <div class="tl-c">拟 12-15 上午看现场，需校方提供原结构施工图。</div>
+                </div>
+                <div class="tl-i done">
+                  <div class="tl-t">2026-12-09</div>
+                  <div class="tl-h">电话沟通</div>
+                  <div class="tl-c">确认加固范围为一至三号教学楼，暑期施工窗口 45 天。</div>
+                </div>
+                <div class="tl-i done">
+                  <div class="tl-t">2026-12-09</div>
+                  <div class="tl-h">线索登记</div>
+                  <div class="tl-c">客户转介绍登记，来源人：某建设集团 郑工。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-b">
+              <div class="fset">
+                <div class="fset-h">基础信息</div>
+                <div class="fg">
+                  <div class="fld span2">
+                    <label>商机名称</label>
+                    <input value="某中学教学楼加固改造设计优化">
+                  </div>
+                  <div class="fld">
+                    <label>客户联系人</label>
+                    <input value="王主任">
+                  </div>
+                  <div class="fld span2">
+                    <label>关联客户</label>
+                    <select>
+                      <option>某区教育局 KH-2025-0031（引用 客户管理）</option>
+                      <option>某工业园区管委会 KH-2026-0071（引用 客户管理）</option>
+                      <option>成都某医院 KH-2026-0052（引用 客户管理）</option>
+                    </select>
+                  </div>
+                  <div class="fld">
+                    <label>商机类型</label>
+                    <select>
+                      <option>施工图审图</option>
+                      <option selected>结构优化</option>
+                      <option>过程咨询</option>
+                      <option>结果优化</option>
+                      <option>组合服务</option>
+                    </select>
+                  </div>
+                  <div class="fld">
+                    <label>所属行业</label>
+                    <select>
+                      <option selected>教育</option>
+                      <option>医疗</option>
+                      <option>商业地产</option>
+                      <option>住宅开发</option>
+                      <option>工业厂房</option>
+                    </select>
+                  </div>
+                  <div class="fld">
+                    <label>所属区域</label>
+                    <select>
+                      <option selected>成都 · 武侯区</option>
+                      <option>成都 · 高新区</option>
+                      <option>成都 · 双流区</option>
+                      <option>绵阳</option>
+                    </select>
+                  </div>
+                  <div class="fld">
+                    <label>客户档案</label>
+                    <div style="display:flex;align-items:center;gap:8px;height:34px">
+                      <button class="btn" disabled style="flex:0 0 auto">新建客户档案</button>
+                      <span class="hint" style="margin:0">客户建档在客户管理</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="fset">
+                <div class="fset-h">商务信息</div>
+                <div class="fg">
+                  <div class="fld">
+                    <label>预估金额</label>
+                    <div class="inputgrp"><span>￥</span><input id="f-amt" value="320,000.00"></div>
+                  </div>
+                  <div class="fld">
+                    <label>预计成交日期</label>
+                    <input value="2026-12-31">
+                  </div>
+                  <div class="fld">
+                    <label>成交概率</label>
+                    <input value="20%" readonly>
+                  </div>
+                  <div class="fld">
+                    <label>加权金额</label>
+                    <div class="inputgrp ro"><span>￥</span><input id="f-wt" value="64,000.00" readonly></div>
+                  </div>
+                  <div class="fld">
+                    <label>商机来源</label>
+                    <input value="客户转介绍" readonly>
+                  </div>
+                  <div class="fld">
+                    <label>商机负责人</label>
+                    <div class="person"><span class="avatar p">赵</span><span class="nm">赵敏</span><span class="dp">商务发展部</span><span class="ar">▾</span></div>
+                  </div>
+                  <div class="fld span3">
+                    <label>协作人</label>
+                    <div class="row" style="height:34px">
+                      <span class="chip"><span class="avatar p" style="width:18px;height:18px;font-size:11px">李</span>李强 · 结构设计二所<span class="cx">×</span></span>
+                      <span class="chip"><span class="avatar p" style="width:18px;height:18px;font-size:11px">周</span>周敏 · 技术管理部<span class="cx">×</span></span>
+                      <span class="chip" style="border-style:dashed;color:var(--muted)">+ 添加协作人</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="fset">
+                <div class="fset-h">竞争信息</div>
+                <div class="fg">
+                  <div class="fld">
+                    <label>是否已有供应商</label>
+                    <div class="row" style="height:34px">
+                      <label class="radio"><input type="radio" name="hasVendor" checked>是</label>
+                      <label class="radio"><input type="radio" name="hasVendor">否</label>
+                    </div>
+                  </div>
+                  <div class="fld span2">
+                    <label>已知竞争对手</label>
+                    <div class="row" style="height:34px">
+                      <span class="chip">某省级建筑设计院<span class="cx">×</span></span>
+                      <span class="chip" style="border-style:dashed;color:var(--muted)">+ 添加竞争对手</span>
+                    </div>
+                  </div>
+                  <div class="fld span2">
+                    <label>我方优势</label>
+                    <textarea>同类学校加固项目 4 个，加固方案与审图一体交付；驻场响应 24 小时；可在暑期窗口内完成复核与出图。</textarea>
+                  </div>
+                  <div class="fld">
+                    <label>主要障碍</label>
+                    <textarea>客户要求报价下浮 6%；原结构图纸缺失，需补测。</textarea>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row" style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line2)">
+                <button class="btn pri" id="btnConvert">转为商机</button>
+                <button class="btn">暂不转化</button>
+                <span class="sel-hint" id="convertMsg"></span>
+              </div>
+              <div class="lock" style="margin-top:12px">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.2" y="7" width="9.6" height="6.4" rx="1"/><path d="M5.6 7V5.2a2.4 2.4 0 014.8 0V7"/></svg>
+                <div>转化后线索状态变为「已转商机」，原线索记录保留可追溯；商机编号由系统生成，客户与负责人不允许为空。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========================= 视图 05 商机列表与漏斗 ========================= -->
+      <section class="view" id="v-05">
+        <div class="pg">
+          <h1>商机列表与漏斗</h1>
+          <div class="pg-r"><span class="sub">商机 62 个 · 在途 18 个 · 加权 ￥14,916,000.00</span></div>
+        </div>
+
+        <div class="tabgroup">
+          <div class="tabs">
+            <div class="tab active" data-tab="list">列表视图</div>
+            <div class="tab" data-tab="board">看板视图</div>
+          </div>
+
+          <div class="tpanel active" data-panel="list">
+            <div class="card" style="margin-bottom:12px">
+              <div class="card-b">
+                <div class="fg" style="grid-template-columns:repeat(6,minmax(0,1fr))">
+                  <div class="fld">
+                    <label>阶段</label>
+                    <select>
+                      <option>全部</option>
+                      <option>初步接触</option>
+                      <option>需求确认</option>
+                      <option>方案报价</option>
+                      <option>商务谈判</option>
+                      <option>赢单</option>
+                      <option>输单</option>
+                    </select>
+                  </div>
+                  <div class="fld">
+                    <label>负责人</label>
+                    <select>
+                      <option>全部</option>
+                      <option>赵敏</option>
+                      <option>李强</option>
+                      <option>王强</option>
+                      <option>周敏</option>
+                    </select>
+                  </div>
+                  <div class="fld">
+                    <label>部门</label>
+                    <select>
+                      <option>全部</option>
+                      <option>商务发展部</option>
+                      <option>结构设计一所</option>
+                      <option>结构设计二所</option>
+                      <option>技术管理部</option>
+                    </select>
+                  </div>
+                  <div class="fld">
+                    <label>金额区间</label>
+                    <select>
+                      <option>全部</option>
+                      <option>￥500,000.00 以下</option>
+                      <option>￥500,000.00–￥1,000,000.00</option>
+                      <option>￥1,000,000.00 以上</option>
+                    </select>
+                  </div>
+                  <div class="fld">
+                    <label>预计成交月份</label>
+                    <select>
+                      <option>全部</option>
+                      <option>2026-12</option>
+                      <option>2027-01</option>
+                      <option>2027-02</option>
+                      <option>2027-03</option>
+                    </select>
+                  </div>
+                  <div class="fld">
+                    <label>是否停滞</label>
+                    <select>
+                      <option>全部</option>
+                      <option>停滞</option>
+                      <option>正常</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="row" style="margin-top:12px">
+                  <button class="btn pri">查询</button>
+                  <button class="btn">重置</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="tblwrap">
+                <table class="tbl dense">
+                  <thead>
+                    <tr>
+                      <th>商机编号</th>
+                      <th>商机名称</th>
+                      <th>客户</th>
+                      <th class="r">金额</th>
+                      <th>阶段</th>
+                      <th>概率</th>
+                      <th class="r">加权金额</th>
+                      <th>预计成交</th>
+                      <th>停滞天数</th>
+                      <th>负责人</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr class="tr-cu">
+                      <td class="mono">SJ-2026-0098</td>
+                      <td>某学校教学楼结构优化</td>
+                      <td class="mid">某区教育局</td>
+                      <td class="money">￥628,000.00</td>
+                      <td><span class="tag s4">商务谈判</span></td>
+                      <td><span class="prob"><span class="pb"><i style="width:80%"></i></span><span class="pv">80%</span></span></td>
+                      <td class="money">￥502,400.00</td>
+                      <td class="mono">2026-12-18</td>
+                      <td>5 天</td>
+                      <td>赵敏</td>
+                      <td><span class="tt" data-goto="v-06">查看</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">SJ-2026-0102</td>
+                      <td>世豪广场三期施工图审图</td>
+                      <td class="mid">世豪置业</td>
+                      <td class="money">￥1,286,000.00</td>
+                      <td><span class="tag s3">方案报价</span></td>
+                      <td><span class="prob"><span class="pb"><i style="width:60%"></i></span><span class="pv">60%</span></span></td>
+                      <td class="money">￥771,600.00</td>
+                      <td class="mono">2026-12-25</td>
+                      <td>3 天</td>
+                      <td>赵敏</td>
+                      <td><span class="tt" data-goto="v-06">查看</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">SJ-2026-0119</td>
+                      <td>某医院综合楼过程咨询</td>
+                      <td class="mid">成都某医院</td>
+                      <td class="money">￥680,000.00</td>
+                      <td><span class="tag s4">商务谈判</span></td>
+                      <td><span class="prob"><span class="pb"><i style="width:80%"></i></span><span class="pv">80%</span></span></td>
+                      <td class="money">￥544,000.00</td>
+                      <td class="mono">2026-12-18</td>
+                      <td>2 天</td>
+                      <td>赵敏</td>
+                      <td><span class="tt" data-goto="v-06">查看</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">SJ-2026-0115</td>
+                      <td>成都某医院门诊楼审图</td>
+                      <td class="mid">成都某医院</td>
+                      <td class="money">￥486,000.00</td>
+                      <td><span class="tag s2">需求确认</span></td>
+                      <td><span class="prob"><span class="pb"><i style="width:40%"></i></span><span class="pv">40%</span></span></td>
+                      <td class="money">￥194,400.00</td>
+                      <td class="mono">2027-01-15</td>
+                      <td>12 天</td>
+                      <td>李强</td>
+                      <td><span class="tt" data-goto="v-06">查看</span></td>
+                    </tr>
+                    <tr class="tr-red">
+                      <td class="mono">SJ-2026-0121</td>
+                      <td>某园区厂房结构优化</td>
+                      <td class="mid">某工业园区管委会</td>
+                      <td class="money">￥320,000.00</td>
+                      <td><span class="tag s1">初步接触</span></td>
+                      <td><span class="prob"><span class="pb"><i style="width:20%"></i></span><span class="pv">20%</span></span></td>
+                      <td class="money">￥64,000.00</td>
+                      <td class="mono">2027-02-28</td>
+                      <td style="color:var(--lost);font-weight:600">21 天</td>
+                      <td>王强</td>
+                      <td><span class="tt" data-goto="v-06">查看</span></td>
+                    </tr>
+                    <tr class="tr-win">
+                      <td class="mono">SJ-2026-0088</td>
+                      <td>某建设集团住宅项目</td>
+                      <td class="mid">某建设集团</td>
+                      <td class="money">￥1,120,000.00</td>
+                      <td><span class="tag s5">赢单</span></td>
+                      <td><span class="prob"><span class="pb"><i style="width:100%"></i></span><span class="pv">100%</span></span></td>
+                      <td class="money">￥1,120,000.00</td>
+                      <td class="mono">2026-10-30</td>
+                      <td>—</td>
+                      <td>赵敏</td>
+                      <td><span class="tt" data-goto="v-06">查看</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">SJ-2026-0108</td>
+                      <td>某写字楼幕墙结构复核</td>
+                      <td class="mid">某置业集团</td>
+                      <td class="money">￥420,000.00</td>
+                      <td><span class="tag s3">方案报价</span></td>
+                      <td><span class="prob"><span class="pb"><i style="width:60%"></i></span><span class="pv">60%</span></span></td>
+                      <td class="money">￥252,000.00</td>
+                      <td class="mono">2027-01-08</td>
+                      <td>9 天</td>
+                      <td>李强</td>
+                      <td><span class="tt" data-goto="v-06">查看</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">SJ-2026-0130</td>
+                      <td>某中学加固改造设计优化</td>
+                      <td class="mid">某区教育局</td>
+                      <td class="money">￥320,000.00</td>
+                      <td><span class="tag s2">需求确认</span></td>
+                      <td><span class="prob"><span class="pb"><i style="width:40%"></i></span><span class="pv">40%</span></span></td>
+                      <td class="money">￥128,000.00</td>
+                      <td class="mono">2027-01-20</td>
+                      <td>6 天</td>
+                      <td>周敏</td>
+                      <td><span class="tt" data-goto="v-06">查看</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">SJ-2026-0076</td>
+                      <td>某物流园结构优化</td>
+                      <td class="mid">某物流有限公司</td>
+                      <td class="money">￥560,000.00</td>
+                      <td><span class="tag s6">输单</span></td>
+                      <td><span class="prob"><span class="pb"><i style="width:0%"></i></span><span class="pv">0%</span></span></td>
+                      <td class="money">￥0.00</td>
+                      <td class="mono">2026-11-20</td>
+                      <td>—</td>
+                      <td>王强</td>
+                      <td><span class="tt" data-goto="v-06">查看</span></td>
+                    </tr>
+                    <tr>
+                      <td class="mono">SJ-2026-0064</td>
+                      <td>某住宅项目精细化审图</td>
+                      <td class="mid">某某置业</td>
+                      <td class="money">￥286,000.00</td>
+                      <td><span class="tag s5">赢单</span></td>
+                      <td><span class="prob"><span class="pb"><i style="width:100%"></i></span><span class="pv">100%</span></span></td>
+                      <td class="money">￥286,000.00</td>
+                      <td class="mono">2026-09-28</td>
+                      <td>—</td>
+                      <td>赵敏</td>
+                      <td><span class="tt" data-goto="v-06">查看</span></td>
+                    </tr>
+                  </tbody>
+                  <tfoot>
+                    <tr class="sumrow">
+                      <td>商机 62</td>
+                      <td colspan="2">在途 18 个</td>
+                      <td class="r">￥24,860,000.00</td>
+                      <td colspan="2">报价 28 · 投标 12</td>
+                      <td class="r">￥14,916,000.00</td>
+                      <td colspan="4">赢单 18 · 输单 26</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="tpanel" data-panel="board">
+            <div class="selbar">
+              <span>已选商机</span>
+              <b id="selName">SJ-2026-0102 世豪广场三期施工图审图</b>
+              <span>金额 <b id="selAmt">￥1,286,000.00</b></span>
+              <span>概率 <b id="selP">60%</b></span>
+              <span>加权 <b id="selW">￥771,600.00</b></span>
+              <span>负责人 <b id="selO">赵敏</b></span>
+              <span>预计成交 <b id="selD">2026-12-25</b></span>
+            </div>
+
+            <div class="tblwrap">
+              <div class="kanban">
+                <div class="kcol">
+                  <div class="kcol-h">初步接触<span class="kn">6</span></div>
+                  <div class="kcol-b">
+                    <div class="kcard stop" data-n="SJ-2026-0121 某园区厂房结构优化" data-a="￥320,000.00" data-p="20%" data-w="￥64,000.00" data-o="王强" data-d="2027-02-28">
+                      <h4>某园区厂房结构优化</h4>
+                      <div class="kc-c">某工业园区管委会 · 停滞 21 天</div>
+                      <div class="kc-m">￥320,000.00</div>
+                      <div class="kc-p"><span class="prob"><span class="pb"><i style="width:20%"></i></span><span class="pv">20%</span></span><span class="kc-w">加权 ￥64,000.00</span></div>
+                      <div class="kc-f"><span>王强</span><span>2027-02-28</span></div>
+                    </div>
+                    <div class="kcard" data-n="SJ-2026-0134 某产业园厂房加固咨询" data-a="￥248,000.00" data-p="20%" data-w="￥49,600.00" data-o="王强" data-d="2027-03-15">
+                      <h4>某产业园厂房加固咨询</h4>
+                      <div class="kc-c">某工业园区管委会</div>
+                      <div class="kc-m">￥248,000.00</div>
+                      <div class="kc-p"><span class="prob"><span class="pb"><i style="width:20%"></i></span><span class="pv">20%</span></span><span class="kc-w">加权 ￥49,600.00</span></div>
+                      <div class="kc-f"><span>王强</span><span>2027-03-15</span></div>
+                    </div>
+                    <div class="kcard" data-n="SJ-2026-0136 某住宅项目结构复核" data-a="￥186,000.00" data-p="20%" data-w="￥37,200.00" data-o="李强" data-d="2027-03-05">
+                      <h4>某住宅项目结构复核</h4>
+                      <div class="kc-c">某置业集团</div>
+                      <div class="kc-m">￥186,000.00</div>
+                      <div class="kc-p"><span class="prob"><span class="pb"><i style="width:20%"></i></span><span class="pv">20%</span></span><span class="kc-w">加权 ￥37,200.00</span></div>
+                      <div class="kc-f"><span>李强</span><span>2027-03-05</span></div>
+                    </div>
+                    <div class="kcard" data-n="SJ-2026-0141 某学校体育馆屋盖咨询" data-a="￥96,000.00" data-p="20%" data-w="￥19,200.00" data-o="周敏" data-d="2027-02-10">
+                      <h4>某学校体育馆屋盖咨询</h4>
+                      <div class="kc-c">某区教育局</div>
+                      <div class="kc-m">￥96,000.00</div>
+                      <div class="kc-p"><span class="prob"><span class="pb"><i style="width:20%"></i></span><span class="pv">20%</span></span><span class="kc-w">加权 ￥19,200.00</span></div>
+                      <div class="kc-f"><span>周敏</span><span>2027-02-10</span></div>
+                    </div>
+                  </div>
+                  <div class="kcol-f">另有 2 个</div>
+                </div>
+
+                <div class="kcol">
+                  <div class="kcol-h">需求确认<span class="kn">8</span></div>
+                  <div class="kcol-b">
+                    <div class="kcard" data-n="SJ-2026-0115 成都某医院门诊楼审图" data-a="￥486,000.00" data-p="40%" data-w="￥194,400.00" data-o="李强" data-d="2027-01-15">
+                      <h4>成都某医院门诊楼审图</h4>
+                      <div class="kc-c">成都某医院</div>
+                      <div class="kc-m">￥486,000.00</div>
+                      <div class="kc-p"><span class="prob"><span class="pb"><i style="width:40%"></i></span><span class="pv">40%</span></span><span class="kc-w">加权 ￥194,400.00</span></div>
+                      <div class="kc-f"><span>李强</span><span>2027-01-15</span></div>
+                    </div>
+                    <div class="kcard" data-n="SJ-2026-0130 某中学加固改造设计优化" data-a="￥320,000.00" data-p="40%" data-w="￥128,000.00" data-o="周敏" data-d="2027-01-20">
+                      <h4>某中学加固改造设计优化</h4>
+                      <div class="kc-c">某区教育局</div>
+                      <div class="kc-m">￥320,000.00</div>
+                      <div class="kc-p"><span class="prob"><span class="pb"><i style="width:40%"></i></span><span class="pv">40%</span></span><span class="kc-w">加权 ￥128,000.00</span></div>
+                      <div class="kc-f"><span>周敏</span><span>2027-01-20</span></div>
+                    </div>
+                    <div class="kcard" data-n="SJ-2026-0143 某商业综合体机电配合审图" data-a="￥340,000.00" data-p="40%" data-w="￥136,000.00" data-o="赵敏" data-d="2027-01-28">
+                      <h4>某商业综合体机电配合审图</h4>
+                      <div class="kc-c">某商业地产</div>
+                      <div class="kc-m">￥340,000.00</div>
+                      <div class="kc-p"><span class="prob"><span class="pb"><i style="width:40%"></i></span><span class="pv">40%</span></span><span class="kc-w">加权 ￥136,000.00</span></div>
+                      <div class="kc-f"><span>赵敏</span><span>2027-01-28</span></div>
+                    </div>
+                    <div class="kcard" data-n="SJ-2026-0146 某医院住院楼结构优化" data-a="￥520,000.00" data-p="40%" data-w="￥208,000.00" data-o="李强" data-d="2027-02-05">
+                      <h4>某医院住院楼结构优化</h4>
+                      <div class="kc-c">成都某医院</div>
+                      <div class="kc-m">￥520,000.00</div>
+                      <div class="kc-p"><span class="prob"><span class="pb"><i style="width:40%"></i></span><span class="pv">40%</span></span><span class="kc-w">加权 ￥208,000.00</span></div>
+                      <div class="kc-f"><span>李强</span><span>2027-02-05</span></div>
+                    </div>
+                  </div>
+                  <div class="kcol-f">另有 4 个</div>
+                </div>
+
+                <div class="kcol">
+                  <div class="kcol-h">方案报价<span class="kn">9</span></div>
+                  <div class="kcol-b">
+                    <div class="kcard sel" data-n="SJ-2026-0102 世豪广场三期施工图审图" data-a="￥1,286,000.00" data-p="60%" data-w="￥771,600.00" data-o="赵敏" data-d="2026-12-25">
+                      <h4>世豪广场三期施工图审图</h4>
+                      <div class="kc-c">世豪置业</div>
+                      <div class="kc-m">￥1,286,000.00</div>
+                      <div class="kc-p"><span class="prob"><span class="pb"><i style="width:60%"></i></span><span class="pv">60%</span></span><span class="kc-w">加权 ￥771,600.00</span></div>
+                      <div class="kc-f"><span>赵敏</span><span>2026-12-25</span></div>
+                    </div>
+                    <div class="kcard" data-n="SJ-2026-0108 某写字楼幕墙结构复核" data-a="￥420,000.00" data-p="60%" data-w="￥252,000.00" data-o="李强" data-d="2027-01-08">
+                      <h4>某写字楼幕墙结构复核</h4>
+                      <div class="kc-c">某置业集团</div>
+                      <div class="kc-m">￥420,000.00</div>
+                      <div class="kc-p"><span class="prob"><span class="pb"><i style="width:60%"></i></span><span class="pv">60%</span></span><span class="kc-w">加权 ￥252,000.00</span></div>
+                      <div class="kc-f"><span>李强</span><span>2027-01-08</span></div>
+                    </div>
+                    <div class="kcard" data-n="SJ-2026-0148 某写字楼施工图精细化审图" data-a="￥780,000.00" data-p="60%" data-w="￥468,000.00" data-o="赵敏" data-d="2026-12-30">
+                      <h4>某写字楼施工图精细化审图</h4>
+                      <div class="kc-c">某置业集团</div>
+                      <div class="kc-m">￥780,000.00</div>
+                      <div class="kc-p"><span class="prob"><span class="pb"><i style="width:60%"></i></span><span class="pv">60%</span></span><span class="kc-w">加权 ￥468,000.00</span></div>
+                      <div class="kc-f"><span>赵敏</span><span>2026-12-30</span></div>
+                    </div>
+                    <div class="kcard" data-n="SJ-2026-0150 某园区道路配套结构咨询" data-a="￥156,000.00" data-p="60%" data-w="￥93,600.00" data-o="王强" data-d="2027-01-12">
+                      <h4>某园区道路配套结构咨询</h4>
+                      <div class="kc-c">某工业园区管委会</div>
+                      <div class="kc-m">￥156,000.00</div>
+                      <div class="kc-p"><span class="prob"><span class="pb"><i style="width:60%"></i></span><span class="pv">60%</span></span><span class="kc-w">加权 ￥93,600.00</span></div>
+                      <div class="kc-f"><span>王强</span><span>2027-01-12</span></div>
+                    </div>
+                  </div>
+                  <div class="kcol-f">另有 5 个</div>
+                </div>
+
+                <div class="kcol">
+                  <div class="kcol-h">商务谈判<span class="kn">5</span></div>
+                  <div class="kcol-b">
+                    <div class="kcard" data-n="SJ-2026-0098 某学校教学楼结构优化" data-a="￥628,000.00" data-p="80%" data-w="￥502,400.00" data-o="赵敏" data-d="2026-12-18">
+                      <h4>某学校教学楼结构优化</h4>
+                      <div class="kc-c">某区教育局</div>
+                      <div class="kc-m">￥628,000.00</div>
+                      <div class="kc-p"><span class="prob"><span class="pb"><i style="width:80%"></i></span><span class="pv">80%</span></span><span class="kc-w">加权 ￥502,400.00</span></div>
+                      <div class="kc-f"><span>赵敏</span><span>2026-12-18</span></div>
+                    </div>
+                    <div class="kcard" data-n="SJ-2026-0119 某医院综合楼过程咨询" data-a="￥680,000.00" data-p="80%" data-w="￥544,000.00" data-o="赵敏" data-d="2026-12-18">
+                      <h4>某医院综合楼过程咨询</h4>
+                      <div class="kc-c">成都某医院</div>
+                      <div class="kc-m">￥680,000.00</div>
+                      <div class="kc-p"><span class="prob"><span class="pb"><i style="width:80%"></i></span><span class="pv">80%</span></span><span class="kc-w">加权 ￥544,000.00</span></div>
+                      <div class="kc-f"><span>赵敏</span><span>2026-12-18</span></div>
+                    </div>
+                    <div class="kcard" data-n="SJ-2026-0153 某中学教学楼加固施工配合" data-a="￥268,000.00" data-p="80%" data-w="￥214,400.00" data-o="周敏" data-d="2026-12-26">
+                      <h4>某中学教学楼加固施工配合</h4>
+                      <div class="kc-c">某区教育局</div>
+                      <div class="kc-m">￥268,000.00</div>
+                      <div class="kc-p"><span class="prob"><span class="pb"><i style="width:80%"></i></span><span class="pv">80%</span></span><span class="kc-w">加权 ￥214,400.00</span></div>
+                      <div class="kc-f"><span>周敏</span><span>2026-12-26</span></div>
+                    </div>
+                  </div>
+                  <div class="kcol-f">另有 2 个</div>
+                </div>
+
+                <div class="kcol">
+                  <div class="kcol-h">赢单<span class="kn">18</span></div>
+                  <div class="kcol-b">
+                    <div class="kcard" data-n="SJ-2026-0088 某建设集团住宅项目" data-a="￥1,120,000.00" data-p="100%" data-w="￥1,120,000.00" data-o="赵敏" data-d="2026-10-30">
+                      <h4>某建设集团住宅项目</h4>
+                      <div class="kc-c">某建设集团</div>
+                      <div class="kc-m">￥1,120,000.00</div>
+                      <div class="kc-p"><span class="prob"><span class="pb"><i style="width:100%"></i></span><span class="pv">100%</span></span><span class="kc-w">加权 ￥1,120,000.00</span></div>
+                      <div class="kc-f"><span>赵敏</span><span>2026-10-30</span></div>
+                    </div>
+                    <div class="kcard" data-n="SJ-2026-0064 某住宅项目精细化审图" data-a="￥286,000.00" data-p="100%" data-w="￥286,000.00" data-o="赵敏" data-d="2026-09-28">
+                      <h4>某住宅项目精细化审图</h4>
+                      <div class="kc-c">某某置业</div>
+                      <div class="kc-m">￥286,000.00</div>
+                      <div class="kc-p"><span class="prob"><span class="pb"><i style="width:100%"></i></span><span class="pv">100%</span></span><span class="kc-w">加权 ￥286,000.00</span></div>
+                      <div class="kc-f"><span>赵敏</span><span>2026-09-28</span></div>
+                    </div>
+                    <div class="kcard" data-n="SJ-2026-0155 某住宅项目结果优化" data-a="￥940,000.00" data-p="100%" data-w="￥940,000.00" data-o="赵敏" data-d="2026-11-12">
+                      <h4>某住宅项目结果优化</h4>
+                      <div class="kc-c">某建设集团</div>
+                      <div class="kc-m">￥940,000.00</div>
+                      <div class="kc-p"><span class="prob"><span class="pb"><i style="width:100%"></i></span><span class="pv">100%</span></span><span class="kc-w">加权 ￥940,000.00</span></div>
+                      <div class="kc-f"><span>赵敏</span><span>2026-11-12</span></div>
+                    </div>
+                  </div>
+                  <div class="kcol-f">另有 15 个</div>
+                </div>
+
+                <div class="kcol">
+                  <div class="kcol-h">输单<span class="kn">26</span></div>
+                  <div class="kcol-b">
+                    <div class="kcard" data-n="SJ-2026-0076 某物流园结构优化" data-a="￥560,000.00" data-p="0%" data-w="￥0.00" data-o="王强" data-d="2026-11-20">
+                      <h4>某物流园结构优化</h4>
+                      <div class="kc-c">某物流有限公司</div>
+                      <div class="kc-m">￥560,000.00</div>
+                      <div class="kc-p"><span class="prob"><span class="pb"><i style="width:0%"></i></span><span class="pv">0%</span></span><span class="kc-w">加权 ￥0.00</span></div>
+                      <div class="kc-f"><span>王强</span><span>2026-11-20</span></div>
+                    </div>
+                    <div class="kcard" data-n="SJ-2026-0158 某物流仓库结构复核" data-a="￥132,000.00" data-p="0%" data-w="￥0.00" data-o="李强" data-d="2026-10-18">
+                      <h4>某物流仓库结构复核</h4>
+                      <div class="kc-c">某物流有限公司</div>
+                      <div class="kc-m">￥132,000.00</div>
+                      <div class="kc-p"><span class="prob"><span class="pb"><i style="width:0%"></i></span><span class="pv">0%</span></span><span class="kc-w">加权 ￥0.00</span></div>
+                      <div class="kc-f"><span>李强</span><span>2026-10-18</span></div>
+                    </div>
+                    <div class="kcard" data-n="SJ-2026-0160 某商业综合体改造审图" data-a="￥460,000.00" data-p="0%" data-w="￥0.00" data-o="王强" data-d="2026-08-30">
+                      <h4>某商业综合体改造审图</h4>
+                      <div class="kc-c">某商业地产</div>
+                      <div class="kc-m">￥460,000.00</div>
+                      <div class="kc-p"><span class="prob"><span class="pb"><i style="width:0%"></i></span><span class="pv">0%</span></span><span class="kc-w">加权 ￥0.00</span></div>
+                      <div class="kc-f"><span>王强</span><span>2026-08-30</span></div>
+                    </div>
+                  </div>
+                  <div class="kcol-f">另有 23 个</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="layout s340 mt12">
+          <div class="card">
+            <div class="card-h"><h2>阶段推进条件</h2><span class="h-sub">不可跳级</span></div>
+            <div class="card-b">
+              <div class="checklist">
+                <div class="ci on">初步接触 → 需求确认：需有需求调研记录</div>
+                <div class="ci on">需求确认 → 方案报价：需有报价单</div>
+                <div class="ci on">方案报价 → 商务谈判：需客户确认报价</div>
+                <div class="ci on">商务谈判 → 赢单：需合同拟签</div>
+              </div>
+              <div class="note" style="margin-top:12px">阶段推进需记录动作、依据与操作人；未满足条件时「推进阶段」置灰。</div>
+            </div>
+          </div>
+
+          <aside class="col">
+            <div class="card">
+              <div class="card-h"><h2>阶段分布</h2><span class="h-sub">商机 62</span></div>
+              <div class="card-b">
+                <table class="minitbl">
+                  <tbody>
+                    <tr><td>初步接触</td><td class="r">6</td></tr>
+                    <tr><td>需求确认</td><td class="r">8</td></tr>
+                    <tr><td>方案报价</td><td class="r">9</td></tr>
+                    <tr><td>商务谈判</td><td class="r">5</td></tr>
+                    <tr><td>赢单</td><td class="r">18</td></tr>
+                    <tr><td>输单</td><td class="r">26</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="lock">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.2" y="7" width="9.6" height="6.4" rx="1"/><path d="M5.6 7V5.2a2.4 2.4 0 014.8 0V7"/></svg>
+              <div>阶段不可跳级，每次推进留痕；停滞超 21 天标红并进入待跟进清单。</div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ========================= 视图 06 商机档案 ========================= -->
+      <section class="view" id="v-06">
+        <div class="pg">
+          <h1>商机档案</h1>
+          <div class="pg-r"><span class="sub">SJ-2026-0102 · 最近更新 2026-12-10</span></div>
+        </div>
+
+        <div class="card" style="margin-bottom:12px">
+          <div class="oh">
+            <div class="oh-l">
+              <div class="avatar c lg">世</div>
+              <div class="oh-i">
+                <div class="oh-t">
+                  <h2>世豪广场三期施工图审图</h2>
+                  <span class="tag s3">方案报价</span>
+                  <span class="prob"><span class="pb"><i style="width:60%"></i></span><span class="pv">60%</span></span>
+                </div>
+                <div class="oh-m">
+                  <span class="mono">SJ-2026-0102</span><span class="sp">|</span>
+                  <span>世豪置业 KH-2026-0088（引用 客户管理）</span><span class="sp">|</span>
+                  <span>负责人 赵敏 · 商务发展部</span>
+                </div>
+              </div>
+            </div>
+            <div class="oh-r">
+              <button class="btn pri">推进阶段</button>
+              <button class="btn">新增跟进</button>
+              <button class="btn">编制报价</button>
+              <button class="btn">更多</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="kpis four">
+          <div class="kpi">
+            <div class="kpi-l">商机金额</div>
+            <div class="kpi-v m">￥1,286,000.00</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-l">加权金额（60%）</div>
+            <div class="kpi-v m">￥771,600.00</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-l">预计成交</div>
+            <div class="kpi-v">2026-12-25</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-l">已跟进</div>
+            <div class="kpi-v">6 次</div>
+          </div>
+        </div>
+
+        <div class="stagebar" style="margin-bottom:14px">
+          <div class="sb done"><div class="sbn">初步接触</div><div class="sbd">2026-11-12 完成</div></div>
+          <div class="sb done"><div class="sbn">需求确认</div><div class="sbd">2026-12-03 完成</div></div>
+          <div class="sb cur"><div class="sbn">方案报价</div><div class="sbd">进行中 · 60%</div></div>
+          <div class="sb"><div class="sbn">商务谈判</div><div class="sbd">未开始</div></div>
+          <div class="sb"><div class="sbn">赢单</div><div class="sbd">未开始</div></div>
+          <div class="sb"><div class="sbn">输单</div><div class="sbd">未开始</div></div>
+        </div>
+
+        <div class="layout s340">
+          <div class="col">
+            <div class="tabgroup">
+              <div class="tabs">
+                <div class="tab active" data-tab="ov">概览</div>
+                <div class="tab" data-tab="fu">跟进记录</div>
+                <div class="tab" data-tab="qu">报价</div>
+                <div class="tab" data-tab="tb">投标</div>
+                <div class="tab" data-tab="cp">竞争</div>
+                <div class="tab" data-tab="dc">决策链</div>
+                <div class="tab" data-tab="at">附件</div>
+              </div>
+
+              <div class="tpanel active" data-panel="ov">
+                <div class="card" style="margin-bottom:12px">
+                  <div class="card-h"><h2>基本信息</h2></div>
+                  <div class="card-b">
+                    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px">
+                      <dl class="kv">
+                        <dt>商机类型</dt><dd>施工图审图</dd>
+                        <dt>所属行业</dt><dd>商业地产</dd>
+                        <dt>所属区域</dt><dd>成都 · 高新区</dd>
+                        <dt>商机来源</dt><dd>客户转介绍</dd>
+                      </dl>
+                      <dl class="kv">
+                        <dt>预计成交</dt><dd class="mono">2026-12-25</dd>
+                        <dt>成交概率</dt><dd>60%</dd>
+                        <dt>创建时间</dt><dd class="mono">2026-11-12</dd>
+                        <dt>最近更新</dt><dd class="mono">2026-12-10</dd>
+                      </dl>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card" style="margin-bottom:12px">
+                  <div class="card-h"><h2>竞争态势</h2><span class="h-sub">竞争对手 1 家</span></div>
+                  <div class="card-b">
+                    <dl class="kv wide">
+                      <dt>竞争对手</dt><dd>某省级建筑设计院</dd>
+                      <dt>我方优势</dt><dd>结构优化与精细化审图一体交付，同类商业综合体案例 6 个，驻场响应 24 小时。</dd>
+                      <dt>主要障碍</dt><dd>客户要求报价下浮 8%，需增加幕墙专项审图；客户内部审批链较长。</dd>
+                    </dl>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-h"><h2>最近动态</h2><span class="h-sub">4 条</span></div>
+                  <div class="card-b">
+                    <div class="tl">
+                      <div class="tl-i done">
+                        <div class="tl-t">2026-12-10 16:20 · 赵敏</div>
+                        <div class="tl-c">完成方案汇报，客户要求 12-15 前提交修订报价。</div>
+                      </div>
+                      <div class="tl-i done">
+                        <div class="tl-t">2026-12-08 10:05 · 赵敏</div>
+                        <div class="tl-c">报价单 BJ-2026-0042 V2.0 提交审批，SP-2026-0049（引用 审批管理）。</div>
+                      </div>
+                      <div class="tl-i done">
+                        <div class="tl-t">2026-12-03 09:40 · 赵敏</div>
+                        <div class="tl-c">阶段由「需求确认」推进至「方案报价」，依据：需求调研记录与报价单。</div>
+                      </div>
+                      <div class="tl-i done">
+                        <div class="tl-t">2026-11-12 14:30 · 赵敏</div>
+                        <div class="tl-c">商机创建，来源：客户转介绍，客户：世豪置业 KH-2026-0088。</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tpanel" data-panel="fu">
+                <div class="card">
+                  <div class="card-h"><h2>跟进记录</h2><span class="h-sub">仅记录商机推进活动</span></div>
+                  <div class="tblwrap">
+                    <table class="tbl">
+                      <thead>
+                        <tr><th>时间</th><th>跟进方式</th><th>跟进人</th><th>内容摘要</th><th>下次计划</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr><td class="mono">2026-12-10</td><td>方案汇报</td><td>赵敏</td><td>汇报三版方案比选与造价影响，客户倾向方案二。</td><td>12-15 前提交修订报价</td></tr>
+                        <tr><td class="mono">2026-12-05</td><td>技术交流</td><td>周敏</td><td>就地下室顶板荷载取值与加固范围达成一致。</td><td>出具结构复核意见</td></tr>
+                        <tr><td class="mono">2026-11-28</td><td>商务谈判</td><td>赵敏</td><td>折扣区间与付款节点初步沟通，客户要求增加驻场。</td><td>提交修订报价</td></tr>
+                        <tr><td class="mono">2026-11-20</td><td>现场踏勘</td><td>李强</td><td>完成三期裙房现场踏勘，记录结构疑点 12 处。</td><td>出具踏勘记录</td></tr>
+                        <tr><td class="mono">2026-11-14</td><td>需求调研</td><td>赵敏</td><td>明确审图范围为全专业，含幕墙与钢结构。</td><td>形成需求说明书</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="card-b" style="border-top:1px solid var(--line2)">
+                    <div class="note">客户例行拜访记录在客户管理，本页仅保留商机推进活动。</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tpanel" data-panel="qu">
+                <div class="card">
+                  <div class="card-h"><h2>报价</h2><span class="h-sub">只读</span></div>
+                  <div class="tblwrap">
+                    <table class="tbl">
+                      <thead>
+                        <tr><th>报价单号</th><th>版本</th><th class="r">金额</th><th>状态</th><th>创建时间</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td class="mono">BJ-2026-0042</td><td>V1.0</td><td class="money">￥1,352,000.00</td>
+                          <td><span class="badge off">已作废</span></td><td class="mono">2026-11-25</td>
+                        </tr>
+                        <tr>
+                          <td class="mono">BJ-2026-0042</td><td>V1.1</td><td class="money">￥1,300,000.00</td>
+                          <td><span class="badge bad">已退回</span></td><td class="mono">2026-12-02</td>
+                        </tr>
+                        <tr>
+                          <td class="mono">BJ-2026-0042</td><td>V2.0</td><td class="money">￥1,286,000.00</td>
+                          <td><span class="badge run">审批中</span></td><td class="mono">2026-12-08</td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="card-b" style="border-top:1px solid var(--line2)">
+                    <div class="note">报价单由本模块批三（报价与投标）维护，本页只读引用。</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tpanel" data-panel="tb">
+                <div class="card">
+                  <div class="card-h"><h2>投标</h2><span class="h-sub">只读</span></div>
+                  <div class="tblwrap">
+                    <table class="tbl">
+                      <thead>
+                        <tr><th>投标编号</th><th>标的名</th><th>开标日期</th><th>状态</th></tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td class="mono">TB-2026-0018</td><td>世豪广场三期施工图审图</td>
+                          <td class="mono">2026-12-18</td><td><span class="badge wait">待开标</span></td>
+                        </tr>
+                        <tr>
+                          <td class="mono">TB-2026-0015</td><td>世豪广场二期幕墙复核</td>
+                          <td class="mono">2026-11-06</td><td><span class="badge done">已中标</span></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="card-b" style="border-top:1px solid var(--line2)">
+                    <div class="note">投标由本模块批三（报价与投标）维护，本页只读引用。</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tpanel" data-panel="cp">
+                <div class="card">
+                  <div class="card-h"><h2>竞争</h2><span class="h-sub">2 家</span></div>
+                  <div class="card-b">
+                    <div class="cpgrid">
+                      <div class="cmp">
+                        <div class="cmp-h"><b>某省级建筑设计院</b><span class="tag">规模 800 人</span></div>
+                        <div class="cmp-r"><em>报价水平</em>高于我方 12%</div>
+                        <div class="cmp-r"><em>优势</em></div>
+                        <div class="dlist"><div>甲级审图资质齐全</div><div>属地资源强，与业主长期合作</div><div>年审图量约 120 万㎡</div></div>
+                        <div class="cmp-r"><em>劣势</em></div>
+                        <div class="dlist"><div>响应周期长，初稿需 10 个工作日</div><div>优化建议少，仅做合规性审图</div><div>驻场意愿低</div></div>
+                        <div class="cmp-r"><em>应对</em>以优化后造价比对切入，强调 5 个工作日出具初审意见。</div>
+                      </div>
+                      <div class="cmp">
+                        <div class="cmp-h"><b>某民营优化公司</b><span class="tag">规模 120 人</span></div>
+                        <div class="cmp-r"><em>报价水平</em>低于我方 18%</div>
+                        <div class="cmp-r"><em>优势</em></div>
+                        <div class="dlist"><div>报价低，价格敏感项目有优势</div><div>决策链短，响应快</div><div>配合灵活，可按需拆分服务</div></div>
+                        <div class="cmp-r"><em>劣势</em></div>
+                        <div class="dlist"><div>结构专业深度不足</div><div>无施工图审图资质</div><div>案例集中在住宅，缺商业综合体经验</div></div>
+                        <div class="cmp-r"><em>应对</em>用商业综合体案例与全专业审图资质形成壁垒，守住报价下限。</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tpanel" data-panel="dc">
+                <div class="card">
+                  <div class="card-h"><h2>决策链</h2><span class="h-sub">3 人</span></div>
+                  <div class="card-b">
+                    <div class="tree">
+                      <div class="tn">
+                        <div class="tnm">刘建华 · 副总经理</div>
+                        <div class="tmt">角色 决策人 · 影响力 高 <span class="tag s5">支持</span></div>
+                      </div>
+                      <div class="tn">
+                        <div class="tnm">张伟 · 设计部经理</div>
+                        <div class="tmt">角色 技术把关 · 影响力 中 <span class="tag s2">中立</span></div>
+                      </div>
+                      <div class="tn">
+                        <div class="tnm">陈静 · 成本合约部经理</div>
+                        <div class="tmt">角色 商务审核 · 影响力 中 <span class="tag s6">反对</span></div>
+                      </div>
+                    </div>
+                    <div class="note" style="margin-top:12px">联系人档案引用 客户管理。</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="tpanel" data-panel="at">
+                <div class="card">
+                  <div class="card-h"><h2>附件</h2><span class="h-sub">5 个</span></div>
+                  <div class="card-b">
+                    <div class="files">
+                      <span class="chip">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 2.5h5l4 4v7a1 1 0 01-1 1h-8a1 1 0 01-1-1v-10a1 1 0 011-1z" stroke-linejoin="round"/><path d="M8.5 2.6V6.5h4" stroke-linejoin="round"/></svg>
+                        需求说明.docx <span class="cx">2.4 MB</span>
+                      </span>
+                      <span class="chip">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2.5" y="3.5" width="11" height="9" rx="1"/><path d="M2.5 6.5l3.5 2.5 2-1.8 3 2.3 2.5-2" stroke-linejoin="round"/></svg>
+                        现场踏勘照片.jpg <span class="cx">8.1 MB</span>
+                      </span>
+                      <span class="chip">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 2.5h5l4 4v7a1 1 0 01-1 1h-8a1 1 0 01-1-1v-10a1 1 0 011-1z" stroke-linejoin="round"/><path d="M8.5 2.6V6.5h4" stroke-linejoin="round"/></svg>
+                        初步方案.pdf <span class="cx">6.7 MB</span>
+                      </span>
+                      <span class="chip">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 2.5h5l4 4v7a1 1 0 01-1 1h-8a1 1 0 01-1-1v-10a1 1 0 011-1z" stroke-linejoin="round"/><path d="M8.5 2.6V6.5h4" stroke-linejoin="round"/></svg>
+                        客户来函.pdf <span class="cx">412 KB</span>
+                      </span>
+                      <span class="chip">
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3.5 2.5h5l4 4v7a1 1 0 01-1 1h-8a1 1 0 01-1-1v-10a1 1 0 011-1z" stroke-linejoin="round"/><path d="M8.5 2.6V6.5h4" stroke-linejoin="round"/></svg>
+                        竞品资料.pdf <span class="cx">3.2 MB</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="col">
+            <div class="card">
+              <div class="card-h"><h2>商机归属</h2></div>
+              <div class="card-b">
+                <div class="owner-row"><span class="ol">负责人</span><span class="ov"><span class="avatar p">赵</span>赵敏 · 商务发展部</span></div>
+                <div class="owner-row"><span class="ol">协作人</span><span class="ov">李强 · 结构设计二所</span></div>
+                <div class="owner-row"><span class="ol">协作人</span><span class="ov">周敏 · 技术管理部</span></div>
+                <div class="owner-row"><span class="ol">所属部门</span><span class="ov">商务发展部</span></div>
+                <div class="owner-row"><span class="ol">归属时间</span><span class="ov mono">2026-11-12</span></div>
+                <div class="owner-row"><span class="ol">业绩归属比例</span><span class="ov">100%</span></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><h2>关联单据</h2></div>
+              <div class="card-b">
+                <div class="owner-row"><span class="ol">客户档案</span><span class="ov mono">KH-2026-0088</span></div>
+                <div class="owner-row"><span class="ol">报价单</span><span class="ov mono">BJ-2026-0042</span></div>
+                <div class="owner-row"><span class="ol">投标</span><span class="ov mono">TB-2026-0018</span></div>
+                <div class="owner-row"><span class="ol">审批</span><span class="ov mono">SP-2026-0049</span></div>
+                <div class="owner-row"><span class="ol">合同</span><span class="ov mono">HT-2026-0112</span></div>
+              </div>
+            </div>
+
+            <div class="lock">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.2" y="7" width="9.6" height="6.4" rx="1"/><path d="M5.6 7V5.2a2.4 2.4 0 014.8 0V7"/></svg>
+              <div>金额与阶段变更需留痕，历史版本可追溯；客户档案在客户管理，合同在合同管理。</div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var TITLES = {
+    'v-01':'商机工作台',
+    'v-02':'线索池',
+    'v-03':'线索分配与培育',
+    'v-04':'线索转商机',
+    'v-05':'商机列表与漏斗',
+    'v-06':'商机档案'
+  };
+
+  function go(id){
+    var view = document.getElementById(id);
+    if(!view) return;
+    var views = document.querySelectorAll('.view');
+    for(var i=0;i<views.length;i++){ views[i].classList.remove('active'); }
+    view.classList.add('active');
+    var items = document.querySelectorAll('.nav-item');
+    for(var j=0;j<items.length;j++){
+      items[j].classList.toggle('active', items[j].getAttribute('data-view')===id);
+    }
+    document.getElementById('crumbNow').textContent = TITLES[id] || '';
+    document.querySelector('.content').scrollTop = 0;
+  }
+
+  document.querySelectorAll('.nav-item').forEach(function(el){
+    el.addEventListener('click', function(){ go(el.getAttribute('data-view')); });
+  });
+
+  document.querySelectorAll('[data-goto]').forEach(function(el){
+    el.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      go(el.getAttribute('data-goto'));
+    });
+  });
+
+  /* 页签：作用域限定在最近的 .tabgroup */
+  document.querySelectorAll('.tabgroup').forEach(function(group){
+    var tabs = group.querySelectorAll(':scope > .tabs > .tab');
+    var panels = group.querySelectorAll(':scope > .tpanel');
+    tabs.forEach(function(tab){
+      tab.addEventListener('click', function(){
+        var key = tab.getAttribute('data-tab');
+        tabs.forEach(function(t){ t.classList.toggle('active', t===tab); });
+        panels.forEach(function(p){ p.classList.toggle('active', p.getAttribute('data-panel')===key); });
+      });
+    });
+  });
+
+  /* 线索转商机：预估金额可改，加权金额联动 */
+  function fmtMoney(n){
+    var s = (Math.round(n*100)/100).toFixed(2);
+    var parts = s.split('.');
+    parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return '￥' + parts[0] + '.' + parts[1];
+  }
+  var amt = document.getElementById('f-amt');
+  var wt = document.getElementById('f-wt');
+  if(amt && wt){
+    amt.addEventListener('input', function(){
+      var n = parseFloat(String(amt.value).replace(/[^0-9.]/g,''));
+      if(isNaN(n)) n = 0;
+      wt.value = fmtMoney(n*0.2).replace('￥','');
+    });
+    amt.addEventListener('blur', function(){
+      var n = parseFloat(String(amt.value).replace(/[^0-9.]/g,''));
+      if(isNaN(n)) n = 0;
+      amt.value = n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    });
+  }
+
+  /* 转为商机 */
+  var btnConvert = document.getElementById('btnConvert');
+  if(btnConvert){
+    btnConvert.addEventListener('click', function(){
+      document.getElementById('convertMsg').textContent = '已生成商机 SJ-2026-0137，线索 XS-2026-0231 状态更新为已转商机。';
+    });
+  }
+
+  /* 分配与标记无效 */
+  var btnAssign = document.getElementById('btnAssign');
+  if(btnAssign){
+    btnAssign.addEventListener('click', function(){
+      var m = document.getElementById('assignMsg');
+      m.className = 'hint';
+      m.textContent = '已分配至赵敏 · 跟进时限 2026-12-16 · 线索状态更新为跟进中。';
+    });
+  }
+  var btnInvalid = document.getElementById('btnInvalid');
+  if(btnInvalid){
+    btnInvalid.addEventListener('click', function(){
+      var sel = document.getElementById('invalidReason');
+      var m = document.getElementById('assignMsg');
+      if(!sel.value){
+        m.className = 'hint warn';
+        m.textContent = '标记无效需先选择无效原因。';
+        return;
+      }
+      m.className = 'hint';
+      m.textContent = '已标记无效：' + sel.value + '，线索移出待分配列表。';
+    });
+  }
+
+  /* 看板卡片与已选联动 */
+  var cards = document.querySelectorAll('.kcard');
+  function syncCard(card){
+    var map = [
+      ['selName', card.getAttribute('data-n')],
+      ['selAmt', card.getAttribute('data-a')],
+      ['selP', card.getAttribute('data-p')],
+      ['selW', card.getAttribute('data-w')],
+      ['selO', card.getAttribute('data-o')],
+      ['selD', card.getAttribute('data-d')]
+    ];
+    map.forEach(function(pair){
+      var el = document.getElementById(pair[0]);
+      if(el) el.textContent = pair[1];
+    });
+    cards.forEach(function(c){ c.classList.toggle('sel', c===card); });
+  }
+  cards.forEach(function(card){
+    card.addEventListener('click', function(){ syncCard(card); });
+  });
+})();
+</script>
+</body>
+</html>
