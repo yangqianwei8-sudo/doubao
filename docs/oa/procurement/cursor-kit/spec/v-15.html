@@ -6,12 +6,12 @@
     </div>
     <div class="vh-r">
       <button class="btn">导出付款清单</button>
-      <button class="btn pri">新建付款申请</button>
+      <button class="btn pri" id="pmOpen">新建付款申请</button>
     </div>
   </div>
 
   <div class="kpis c4">
-    <div class="kpi"><div class="k-l">待付款</div><div class="k-v">3 <small>笔</small></div><div class="k-s">合计 ￥124,000</div></div>
+    <div class="kpi"><div class="k-l">待付款</div><div class="k-v"><span id="pmKpiCnt">3</span> <small>笔</small></div><div class="k-s">合计 <span id="pmKpiAmt">￥124,000</span></div></div>
     <div class="kpi"><div class="k-l">本周应付</div><div class="k-v">￥81,500</div><div class="k-s">2 笔到期 · 距账期 3 天</div></div>
     <div class="kpi"><div class="k-l">本月已付</div><div class="k-v">￥168,000</div><div class="k-s">9 笔 · 银行转账 7 笔</div></div>
     <div class="kpi"><div class="k-l">逾期应付</div><div class="k-v">1 <small>笔</small></div><div class="k-s"><span class="red">FK-2026-0421 逾期 2 天</span></div></div>
@@ -19,7 +19,7 @@
 
   <div class="tabgroup">
     <div class="tabs">
-      <button class="tab active" data-tab="t1">付款申请<span class="cnt">5</span></button>
+      <button class="tab active" data-tab="t1">付款申请<span class="cnt" id="pmTabCnt">5</span></button>
       <button class="tab" data-tab="t2">付款执行<span class="cnt">5</span></button>
       <button class="tab" data-tab="t3">供应商对账<span class="cnt">5</span></button>
     </div>
@@ -31,7 +31,7 @@
             <div class="card-hd">付款申请<span class="hd-r">货物按到货验收 / 服务按考核通过触发</span></div>
             <div class="card-bd flush">
               <div class="tblwrap">
-                <table class="tbl dense">
+                <table class="tbl dense" id="fkTable">
                   <thead><tr>
                     <th style="width:88px">付款单号</th>
                     <th style="width:52px">类型</th>
@@ -45,7 +45,7 @@
                     <th style="width:74px">状态</th>
                     <th style="width:66px">操作</th>
                   </tr></thead>
-                  <tbody>
+                  <tbody id="fkBody">
                     <tr>
                       <td>FK-2026-0421</td><td><span class="type svc">服务</span></td><td>精工设备</td><td>PC-2026-0038</td>
                       <td>第 3 期</td><td class="money">￥8,500</td><td>考核通过</td><td>30 天</td><td>FP-2026-1198</td>
@@ -74,7 +74,7 @@
                   </tbody>
                 </table>
               </div>
-              <div class="pager"><span>共 5 笔 · 待付款 3 笔</span><div class="pg"><button>1</button></div></div>
+              <div class="pager"><span id="pmPager">共 5 笔 · 待付款 3 笔</span><div class="pg"><button>1</button></div></div>
             </div>
           </div>
 
@@ -91,7 +91,7 @@
                 <div class="fld"><label>收款账户</label><div class="ro">精工设备服务部 · 尾号 **3186</div></div>
                 <div class="fld"><label>计划付款日</label><div class="ro red">2026-11-26（逾期 2 天）</div></div>
               </div>
-              <div class="svc-check" style="margin-top:12px">
+              <div class="svc-check" style="margin-top:12px;max-width:520px">
                 <div class="sc-h">服务类扣款明细</div>
                 <div class="kvline"><span>应结金额（第 3 期）</span><b>￥9,000</b></div>
                 <div class="kvline"><span>考核扣款（响应超时 1 次）</span><b class="red">－￥500</b></div>
@@ -115,7 +115,7 @@
               <dl class="kv">
                 <dt>应付</dt><dd>￥124,000</dd>
                 <dt>已付</dt><dd>￥168,000</dd>
-                <dt>未付</dt><dd class="b">￥124,000</dd>
+                <dt>未付</dt><dd class="b" id="pmUnpaid">￥124,000</dd>
               </dl>
               <div class="prog" style="margin-top:10px"><div class="bar"><i style="width:58%"></i></div><em>月度付款执行 58%</em></div>
               <div class="divider"></div>
@@ -127,7 +127,7 @@
           <div class="note"><span class="nk">提醒</span><span>1 笔逾期应付需优先处理：FK-2026-0421 ￥8,500，已逾期 2 天。</span></div>
           <div class="card">
             <div class="card-hd">待办</div>
-            <div class="todo"><span class="tl-l">付款待审批</span><span class="cnt-b">2</span></div>
+            <div class="todo"><span class="tl-l">付款待审批</span><span class="cnt-b" id="pmTodo">2</span></div>
             <div class="todo"><span class="tl-l">付款待执行</span><span class="cnt-b">1</span></div>
             <div class="todo"><span class="tl-l">对账待确认</span><span class="cnt-b">2</span></div>
           </div>

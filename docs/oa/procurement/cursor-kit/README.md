@@ -1,6 +1,8 @@
-# 采购管理 · Cursor 开发规格包（v2.1 / 20 屏 + 2 弹窗 + 4 工作台）
+# 采购管理 · Cursor 开发规格包（v2.2 / 20 屏 + 2 弹窗 + 5 工作台）
 
 把这份 <800KB 的规格包丢给 Cursor，它不需要读 450KB 原型也能“完全照着做”。
+
+v2.2 变更：`v-15`「付款管理」新增**新建付款申请**能力——页头 `#pmOpen` 打开 `#pmMask` 全屏工作台（`spec/modal-pm.html` + `spec/modal-pm.md`）：左栏「付款基本信息（单号 / 类型 / 账期 / 关联合同 / 供应商 / 期次 / 触发条件 / 计划付款日）/ 付款依据（依据单据、依据单号、匹配结论、发票号与金额、应结金额 + 扣款与可申请上限）/ 收款与付款账户（脱敏尾号）/ 付款说明与附件」+ 右栏「金额汇总（应结、扣款、本次申请、大写、占合同比例、发票差额）/ 3 节点审批流 / 7 项提交校验」；期次按「已付 / 已申请 / 未申请」三态过滤，默认选中第一个未申请期次；可申请上限 = 应结 − 扣款；计划付款日 = 今天 + 账期；提交回写付款申请表首行并联动 KPI 待付款、合计、页签、分页、待办与未付金额。同版为 v-15 付款申请表补 `#fkTable / #fkBody` 锚点、KPI 与分页计数 `#pmKpiCnt / #pmKpiAmt / #pmTabCnt / #pmPager / #pmTodo / #pmUnpaid`。`docs/rules-business.md` 新增第 21 节（10 条），`docs/tasks.md` 新增付款专项（10 张卡），`docs/assumptions.md` 新增第十一批（12 条）。
 
 v2.1 变更：`v-11`「采购订单与派工 → 服务订单与派工」新增**新建派工**能力——页头 `#dpOpen` 与右栏快速派工卡 `#dpQuick` 打开 `#dpMask` 全屏工作台（`spec/modal-dp.html` + `spec/modal-dp.md`）：左栏「派工基本信息 9 字段 / 作业项清单 / 备件与材料 / 到场与作业要求（含 4 项安全交底）」+ 右栏「费用与结算（合同内单次金额、备件、加急费、本次追加合计、大写、SLA 承诺、超时扣款）/ 3 节点审批流 / 7 项提交校验」；可派工订单按「执行中 + 服务期未过」过滤；SLA 四档驱动要求到场；加急费与备件合计随改随算；校验未过给可执行提示；提交回写派工记录表首行并联动卡头计数。同版修 `open(pre)` 把 `MouseEvent` 当预填对象导致服务类型变空的缺陷（`pre.preventDefault` 判定）。`docs/rules-business.md` 新增第 20 节（11 条），`docs/tasks.md` 新增派工专项（12 张卡），`docs/assumptions.md` 新增第十批（12 条）。
 
@@ -39,14 +41,16 @@ cursor-kit/
 ├─ spec/modal-po.md                 # 订单工作台外框 / 左栏三卡 / 右栏三卡 / 行为契约
 ├─ spec/modal-dp.html               # 新建派工全屏工作台（#dpMask.sheet，位于 .app 之外）
 ├─ spec/modal-dp.md                 # 派工工作台结构 / 字段 ID / SLA 与费用规则 / 验收断言
+├─ spec/modal-pm.html               # 新建付款申请全屏工作台（#pmMask.sheet，位于 .app 之外）
+├─ spec/modal-pm.md                 # 付款工作台结构 / 字段 ID / 期次与金额规则 / 验收断言
 ├─ mocks/                           # 固定样例数据（单号金额跨屏同源）
 │   └─ catalog.ts                   # 采购分类树 / 目录条目 / 变更单（采购对象唯一来源）
-├─ docs/assumptions.md              # 十批假设口径（考核权重、容差、分期、分类编码、派工 SLA…）
-├─ docs/rules-business.md           # 业务契约（匹配算法、付款闭环、权限四态、第15节采购分类、第20节派工）
+├─ docs/assumptions.md              # 十一批假设口径（考核权重、容差、分期、分类编码、派工 SLA、付款期次…）
+├─ docs/rules-business.md           # 业务契约（匹配算法、付款闭环、权限四态、第15节采购分类、第20节派工、第21节付款申请）
 ├─ docs/nav.md                      # 导航顺序（req 6 → src 6 → settle 8）
 ├─ docs/interactions.js             # 原型交互脚本（参考实现）
 ├─ scripts/snap.mjs                 # Playwright 逐屏截图，生成 assets/ref
-└─ docs/tasks.md                    # 20 张分屏任务卡 + 合同/订单/派工专项（可直接粘给 Cursor）
+└─ docs/tasks.md                    # 20 张分屏任务卡 + 合同/订单/派工/付款专项（可直接粘给 Cursor）
 ```
 
 ## 使用顺序（顺序错了就会返工）
@@ -54,7 +58,7 @@ cursor-kit/
 1. **入仓**：把 `cursor-kit/` 放进仓库根目录；`styles/base.css` 原样复制到 `src/styles/base.css`，不得改写。
 2. **只做组件层**：让 Cursor 先产出 `KpiCard / DataTable / StatusBadge / TypeTag / Tabs / SidePanel / FormField / ProgressBar / Timeline / CatalogPicker`，每个组件只允许用 `base.css` 里的类名。
 3. **先做 v-13 一屏校准**（服务履约与考核）。这一屏含右侧卡、SLA 细条、扣款计算，是最能暴露偏差的样本。截图差异 ≤2% 再往下走。
-4. **按 `docs/tasks.md` 顺序推进**，一次只给一屏，禁止“顺手把其他屏也改了”。第 3 条（v-03）与第 19 条（v-19 采购分类）必须先于询价/订单落地，否则后面所有品名都填不了。订单工作台（`spec/modal-po.html`）必须在 v-09 合同台账（`#ctTable`）完成后再做——它的合同下拉从台账取。派工工作台（`spec/modal-dp.html`）必须在 v-11 服务订单表（`#dpTable` 同屏、服务订单台账）完成后再做——可派工订单与单号流水都从该表取。
+4. **按 `docs/tasks.md` 顺序推进**，一次只给一屏，禁止“顺手把其他屏也改了”。第 3 条（v-03）与第 19 条（v-19 采购分类）必须先于询价/订单落地，否则后面所有品名都填不了。订单工作台（`spec/modal-po.html`）必须在 v-09 合同台账（`#ctTable`）完成后再做——它的合同下拉从台账取。派工工作台（`spec/modal-dp.html`）必须在 v-11 服务订单表（`#dpTable` 同屏、服务订单台账）完成后再做——可派工订单与单号流水都从该表取。付款工作台（`spec/modal-pm.html`）必须在 v-15 付款申请表（`#fkTable`）与合同台账、服务结算、考核扣款三处数据打通后再做。
 5. 每屏完成后跑验收脚本 + `pnpm test`，差异超阈值打回重做，不要“大概像”。
 
 ## 单屏任务提示（复制即用）
@@ -94,6 +98,9 @@ pnpm exec playwright test      # 结构 + 像素差
 - 它会把服务订单全部塞进派工下拉（含已关闭/已过期） —— 契约 20.1，只留「执行中 + 服务期未过」
 - 它会把加急费算成比例或并进合同内金额 —— 契约 20.4，紧急到场固定 ￥500，只进「本次追加合计」
 - 它会用 `addEventListener('click', open)` 且 `open(pre)` 不判事件对象 —— 契约 20.10，`pre.type='click'` 会让下拉变空（`selectedIndex=-1`）
+- 它会把付款做成「提交给财务去付」而不产生任何执行线索 —— 契约第 3 节 + 21.9，付款必须走完执行登记与对账，申请只是起点
+- 它会让已付 / 已申请的期次再发起一次付款 —— 契约 21.3，期次唯一性必须拦截
+- 它会在 DOM 里写出真实银行账号 —— 契约 21.6，只允许脱敏尾号
 - 它会把弹窗塞进 `.app` 里导致遮罩只盖一半 —— `#niMask` 必须在 `.app` 之外（`spec/modal-ni.html`）
 - 它会把付款写成“提交财务管理付款” —— 契约第 3 节，付款必须走完执行登记与对账
 - 嵌套页签被外层切掉 —— 契约第 8 节（按 `.tabgroup` 就近作用域）

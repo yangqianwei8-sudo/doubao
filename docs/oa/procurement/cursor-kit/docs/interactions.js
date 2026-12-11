@@ -1876,3 +1876,307 @@
 
   recalc();
 })();
+
+
+/* ── 付款管理 · 新建付款申请（#pmMask） ── */
+(function(){
+  var sheet=document.getElementById('pmMask'); if(!sheet) return;
+
+  var E={
+    no:document.getElementById('pmNo'), no2:document.getElementById('pmNo2'),
+    ct:document.getElementById('pmCt'), period:document.getElementById('pmPeriod'),
+    sup:document.getElementById('pmSup'), typeText:document.getElementById('pmTypeText'),
+    typeTag:document.getElementById('pmTypeTag'), trigger:document.getElementById('pmTrigger'),
+    term:document.getElementById('pmTerm'), date:document.getElementById('pmDate'),
+    basis:document.getElementById('pmBasis'), srcNo:document.getElementById('pmSrcNo'),
+    match:document.getElementById('pmMatch'), invNo:document.getElementById('pmInvNo'),
+    invAmt:document.getElementById('pmInvAmt'), due:document.getElementById('pmDue'),
+    scH:document.getElementById('pmScH'), scDue:document.getElementById('pmScDue'),
+    scDed:document.getElementById('pmScDed'), scDedLb:document.getElementById('pmScDedLb'),
+    scMax:document.getElementById('pmScMax'), payee:document.getElementById('pmPayee'),
+    bank:document.getElementById('pmBank'), acct:document.getElementById('pmAcct'),
+    method:document.getElementById('pmMethod'), from:document.getElementById('pmFrom'),
+    apply:document.getElementById('pmApply'), memo:document.getElementById('pmMemo'),
+    files:document.getElementById('pmFiles'), sumDue:document.getElementById('pmSumDue'),
+    sumDed:document.getElementById('pmSumDed'), sumApply:document.getElementById('pmSumApply'),
+    cap:document.getElementById('pmCap'), ratio:document.getElementById('pmRatio'),
+    invDiff:document.getElementById('pmInvDiff'), chkCnt:document.getElementById('pmChkCnt'),
+    chkList:document.getElementById('pmChkList'), err:document.getElementById('pmErr'),
+    save:document.getElementById('pmSave'), submit:document.getElementById('pmSubmit')
+  };
+
+  var today='2026-12-11';
+  var TYPE={ svc:{n:'服务类',c:'svc',short:'服务'}, goods:{n:'货物类',c:'goods',short:'货物'}, fa:{n:'框架协议',c:'fa',short:'框架'} };
+
+  var TPL={
+    'PC-2026-0038':{ sup:'精工设备服务部', typ:'svc', term:30, trigger:'考核通过', basis:'服务结算单', amount:36000, periods:[
+      {p:'第 1 期（2026 Q1）', due:9000, ded:0, inv:'FP-2026-1098', src:'JS-2026-0007', st:'已付'},
+      {p:'第 2 期（2026 Q2）', due:9000, ded:0, inv:'FP-2026-1102', src:'JS-2026-0008', st:'已付'},
+      {p:'第 3 期（2026 Q3）', due:9000, ded:500, inv:'FP-2026-1198', src:'JS-2026-0009', st:'已申请'},
+      {p:'第 4 期（2026 Q4）', due:9000, ded:0, inv:'', src:'JS-2026-0011', st:'未申请'}
+    ]},
+    'PC-2026-0042':{ sup:'卓越云服', typ:'goods', term:30, trigger:'到货验收', basis:'到货验收单', amount:81500, periods:[
+      {p:'首期 30%', due:24450, ded:0, inv:'FP-2026-1177', src:'YS-2026-0081', st:'已付'},
+      {p:'第 2 期 50%', due:27166, ded:0, inv:'FP-2026-1203', src:'YS-2026-0088', st:'已申请'},
+      {p:'尾款 10%', due:8150, ded:0, inv:'', src:'', st:'未申请'}
+    ]},
+    'FA-2026-0007':{ sup:'成都文印', typ:'fa', term:45, trigger:'批次验收', basis:'批次验收单', amount:120000, periods:[
+      {p:'第 5 批', due:88334, ded:0, inv:'FP-2026-1205', src:'YS-2026-0085', st:'已申请'},
+      {p:'第 6 批', due:33500, ded:0, inv:'', src:'YS-2026-0092', st:'未申请'}
+    ]},
+    'PC-2026-0022':{ sup:'四季园林', typ:'svc', term:30, trigger:'考核通过', basis:'服务结算单', amount:38400, periods:[
+      {p:'第 9 期（2026-11）', due:3200, ded:0, inv:'FP-2026-1211', src:'JS-2026-0012', st:'未申请'}
+    ]}
+  };
+
+  var SUP={
+    '精工设备服务部':{ bank:'招商银行成都高新支行', acct:'****3186', short:'精工设备' },
+    '卓越云服':{ bank:'中国银行成都天府大道支行', acct:'****4402', short:'卓越云服' },
+    '成都文印':{ bank:'成都农商银行青羊支行', acct:'****7715', short:'成都文印' },
+    '四季园林':{ bank:'建设银行成都锦城支行', acct:'****2260', short:'四季园林' }
+  };
+
+  var cur=null, curP=null;
+
+  function num(v){ var x=parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,'')); return isNaN(x)?0:x; }
+  function money(n){ return '￥'+Math.round(n).toLocaleString('en-US'); }
+  function cap(n){
+    var D=['零','壹','贰','叁','肆','伍','陆','柒','捌','玖'], U=['','拾','佰','仟'], G=['','万','亿'];
+    var s=Math.round(n*100), jiao=Math.floor(s/10)%10, fen=s%10, yuan=Math.floor(s/100);
+    var out='', gi=0;
+    while(yuan>0){
+      var part=yuan%10000, ps='', zero=false;
+      for(var i=0;i<4;i++){
+        var dig=part%10;
+        if(dig===0){ if(ps!=='') zero=true; }
+        else { ps=D[dig]+U[i]+(zero?'零':'')+ps; zero=false; }
+        part=Math.floor(part/10);
+      }
+      if(ps!=='') out=ps+G[gi]+out;
+      yuan=Math.floor(yuan/10000); gi++;
+    }
+    out=(out||'')+'元';
+    if(!jiao&&!fen) out+='整';
+    else { if(jiao) out+=D[jiao]+'角'; if(fen) out+=D[fen]+'分'; }
+    return out;
+  }
+  function addDays(d,k){
+    var t=new Date(d+'T00:00:00'); t.setDate(t.getDate()+k);
+    var m=('0'+(t.getMonth()+1)).slice(-2), dd=('0'+t.getDate()).slice(-2);
+    return t.getFullYear()+'-'+m+'-'+dd;
+  }
+  function nextNo(){
+    var mx=0;
+    [].forEach.call(document.querySelectorAll('#fkBody tr'),function(tr){
+      var m=/FK-2026-(\d{4})/.exec(tr.cells[0]?tr.cells[0].textContent:'');
+      if(m){ var v=parseInt(m[1],10); if(v>mx) mx=v; }
+    });
+    return 'FK-2026-'+('000'+(mx+1)).slice(-4);
+  }
+
+  function fillCt(){
+    E.ct.innerHTML=Object.keys(TPL).map(function(k){
+      var t=TPL[k];
+      return '<option value="'+k+'">'+k+' · '+t.sup+' · '+TYPE[t.typ].n+'</option>';
+    }).join('');
+  }
+
+  function fillPeriod(){
+    var t=TPL[E.ct.value]; if(!t) return;
+    E.period.innerHTML=t.periods.map(function(p,i){
+      var tag=p.st==='未申请'?'未申请':(p.st==='已申请'?'已申请':'已付');
+      return '<option value="'+i+'">'+p.p+' · '+tag+' · '+money(p.due-p.ded)+'</option>';
+    }).join('');
+    var first=t.periods.findIndex(function(p){ return p.st==='未申请'; });
+    E.period.selectedIndex=first>=0?first:0;
+  }
+
+  function apply(){
+    var id=E.ct.value, t=TPL[id]; if(!t){ cur=null; curP=null; return; }
+    cur=t;
+    var idx=parseInt(E.period.value,10)||0;
+    curP=t.periods[idx]||t.periods[0];
+
+    E.sup.textContent=t.sup;
+    E.typeText.textContent=TYPE[t.typ].n;
+    E.typeTag.innerHTML='<span class="type '+TYPE[t.typ].c+'">'+TYPE[t.typ].n+'</span>';
+    E.trigger.textContent=t.trigger;
+    E.basis.value=t.basis;
+    E.term.value=String(t.term);
+    E.date.value=addDays(today,t.term);
+
+    E.srcNo.textContent=curP.src||'待补';
+    if(curP.src){
+      E.match.textContent=(t.typ==='svc'?'四方匹配通过':(t.typ==='goods'?'三单匹配通过':'批次验收通过'));
+    } else { E.match.textContent='待匹配（缺依据单据）'; }
+
+    E.invNo.value=curP.inv||'';
+    E.invAmt.value=String(curP.due-curP.ded);
+
+    E.due.textContent=money(curP.due);
+    E.scDue.textContent=money(curP.due);
+    E.scDed.textContent='－'+money(curP.ded);
+    E.scMax.textContent=money(curP.due-curP.ded);
+    E.scH.textContent=(t.typ==='svc'?'服务类结算与扣款':'依据单据与可申请上限');
+    E.scDedLb.textContent=curP.ded>0?'考核扣款（响应超时 1 次）':'扣款';
+
+    var s=SUP[t.sup]||{ bank:'—', acct:'—', short:t.sup };
+    E.payee.textContent=t.sup;
+    E.bank.textContent=s.bank;
+    E.acct.textContent=s.acct;
+
+    E.apply.value=String(curP.due-curP.ded);
+    E.memo.value='';
+    renderFiles();
+    recalc(); checks();
+  }
+
+  function renderFiles(){
+    var list=[];
+    if(curP&&curP.src) list.push('依据单-'+curP.src+'.pdf<span>386KB</span>');
+    if(curP&&curP.inv) list.push('发票-'+curP.inv+'.pdf<span>168KB</span>');
+    E.files.innerHTML=list.length?list.map(function(x){ return '<div class="file">'+x+'</div>'; }).join('')
+      :'<div class="file">暂无附件<span>待上传</span></div>';
+  }
+
+  function recalc(){
+    var due=curP?curP.due:0, ded=curP?curP.ded:0, ap=num(E.apply.value);
+    E.sumDue.textContent=money(due);
+    E.sumDed.textContent='－'+money(ded);
+    E.sumApply.textContent=money(ap);
+    E.cap.textContent=cap(ap);
+    var amt=cur?cur.amount:0;
+    E.ratio.textContent=amt?((ap/amt*100).toFixed(1)+'%'):'—';
+    var diff=num(E.invAmt.value)-ap;
+    E.invDiff.textContent=(diff<0?'－':'')+money(Math.abs(diff));
+    E.invDiff.className=diff<0?'red':'';
+    var max=due-ded;
+    if(ap>max){ E.apply.style.borderColor='#A34A3A'; } else { E.apply.style.borderColor=''; }
+  }
+
+  function issues(){
+    var out=[];
+    var ap=num(E.apply.value), max=curP?(curP.due-curP.ded):0;
+    out.push([!!cur&&!!curP&&curP.st==='未申请','该合同期次可申请付款（未付且未申请）']);
+    out.push([/^FP-2026-\d{4}$/.test(E.invNo.value.trim()),'发票号已填（FP-2026-####）']);
+    out.push([num(E.invAmt.value)>=ap&&ap>0,'发票金额不小于本次申请']);
+    out.push([ap>0&&ap<=max,'本次申请大于 0 且不超可申请上限']);
+    out.push([!!E.date.value&&E.date.value>=today,'计划付款日不早于今天']);
+    out.push([E.memo.value.trim().length>=10,'付款说明已填写（≥10 字）']);
+    out.push([!!(SUP[cur?cur.sup:'']||{}).acct&&!!E.from.value,'收款账户与我方付款账户已确认']);
+    return out;
+  }
+
+  function checks(){
+    var list=issues(), ok=list.filter(function(x){ return x[0]; }).length;
+    E.chkList.innerHTML=list.map(function(x){
+      return '<div class="ck'+(x[0]?' ok':'')+'"><i>'+(x[0]?'✓':'!')+'</i><span>'+x[1]+'</span></div>';
+    }).join('');
+    E.chkCnt.textContent=ok+'/'+list.length;
+    if(ok===list.length) E.err.textContent='';
+    return ok===list.length;
+  }
+
+  function firstIssue(){
+    var list=issues();
+    for(var i=0;i<list.length;i++){ if(!list[i][0]) return list[i][1]; }
+    return '';
+  }
+
+  function open(){
+    E.err.textContent='';
+    fillCt();
+    E.ct.selectedIndex=0;
+    fillPeriod();
+    apply();
+    E.no.textContent=nextNo(); E.no2.textContent=E.no.textContent;
+    var b=sheet.querySelector('.badge'); if(b){ b.textContent='草稿'; b.className='badge'; }
+    sheet.hidden=false; document.body.classList.add('masked');
+    setTimeout(function(){ try{ E.ct.focus({preventScroll:true}); }catch(e){} },30);
+  }
+  function close(){ sheet.hidden=true; document.body.classList.remove('masked'); }
+
+  function toast(msg){
+    var host=document.querySelector('#v-15 .view-head');
+    if(!host||!host.parentNode) return;
+    var old=document.getElementById('pmToast'); if(old) old.remove();
+    var d=document.createElement('div'); d.className='note'; d.id='pmToast';
+    d.innerHTML='<span>'+msg+'</span>';
+    host.parentNode.insertBefore(d,host.nextSibling);
+    setTimeout(function(){ if(d.parentNode) d.remove(); },5200);
+  }
+
+  function stats(){
+    var rows=document.querySelectorAll('#fkBody tr').length;
+    var pend=0;
+    [].forEach.call(document.querySelectorAll('#fkBody tr'),function(tr){
+      var t=tr.innerText||'';
+      if(/待审批|逾期应付/.test(t)) pend++;
+    });
+    return { rows:rows, pend:pend };
+  }
+
+  function afterSubmit(ap){
+    var no=E.no.textContent, t=cur, p=curP;
+    var tr=document.createElement('tr');
+    tr.className='rownew';
+    tr.innerHTML='<td>'+no+'</td>'
+      +'<td><span class="type '+TYPE[t.typ].c+'">'+TYPE[t.typ].short+'</span></td>'
+      +'<td>'+(SUP[t.sup]?SUP[t.sup].short:t.sup)+'</td>'
+      +'<td>'+E.ct.value+'</td>'
+      +'<td>'+(p.p.split('（')[0])+'</td>'
+      +'<td class="money">'+money(ap)+'</td>'
+      +'<td>'+t.trigger+'</td>'
+      +'<td>'+E.term.options[E.term.selectedIndex].text+'</td>'
+      +'<td>'+(E.invNo.value.trim()||'—')+'</td>'
+      +'<td><span class="badge wait">待审批</span></td>'
+      +'<td><button class="lk">查看</button></td>';
+    var body=document.getElementById('fkBody');
+    if(body&&body.firstChild){ body.insertBefore(tr,body.firstChild); } else if(body){ body.appendChild(tr); }
+
+    var cnt=document.getElementById('pmKpiCnt');
+    if(cnt) cnt.textContent=String(parseInt(cnt.textContent,10)+1);
+    var amt=document.getElementById('pmKpiAmt');
+    if(amt) amt.textContent=money(num(amt.textContent)+ap);
+    var tabc=document.getElementById('pmTabCnt');
+    if(tabc) tabc.textContent=String(parseInt(tabc.textContent,10)+1);
+    var todo=document.getElementById('pmTodo');
+    if(todo) todo.textContent=String(parseInt(todo.textContent,10)+1);
+    var un=document.getElementById('pmUnpaid');
+    if(un) un.textContent=money(num(un.textContent)+ap);
+    var pg=document.getElementById('pmPager');
+    var s=stats();
+    if(pg) pg.textContent='共 '+s.rows+' 笔 · 待付款 '+s.pend+' 笔';
+
+    toast('已提交付款申请 '+no+' · '+money(ap)+' · '+t.sup+' · '+E.term.options[E.term.selectedIndex].text+'账期 · 待采购主管复核');
+  }
+
+  E.ct.addEventListener('change',function(){ fillPeriod(); apply(); });
+  E.period.addEventListener('change',apply);
+  E.term.addEventListener('change',function(){ E.date.value=addDays(today,parseInt(E.term.value,10)||0); recalc(); checks(); });
+  E.apply.addEventListener('input',function(){ recalc(); checks(); });
+  E.invAmt.addEventListener('input',function(){ recalc(); checks(); });
+  E.invNo.addEventListener('input',checks);
+  E.date.addEventListener('change',checks);
+  E.memo.addEventListener('input',checks);
+  E.from.addEventListener('change',checks);
+
+  E.save.addEventListener('click',function(){
+    var b=sheet.querySelector('.badge'); if(b){ b.textContent='已存草稿'; b.className='badge run'; }
+    E.err.textContent='';
+    toast('付款申请已存草稿 '+E.no.textContent+'，可稍后继续');
+  });
+
+  E.submit.addEventListener('click',function(){
+    if(!checks()){ E.err.textContent='未通过：'+firstIssue(); return; }
+    var ap=num(E.apply.value);
+    afterSubmit(ap);
+    close();
+  });
+
+  var btn=document.getElementById('pmOpen');
+  if(btn) btn.addEventListener('click',function(){ open(); });
+  [].forEach.call(sheet.querySelectorAll('[data-pm-close]'),function(b){ b.addEventListener('click',close); });
+  sheet.addEventListener('click',function(e){ if(e.target===sheet) close(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!sheet.hidden) close(); });
+})();
