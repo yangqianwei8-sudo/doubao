@@ -1,0 +1,116 @@
+<div class="sheet" id="slMask" hidden>>
+  <div class="sheet-hd">
+    <button class="btn ghost" data-sl-close>← 返回结算单</button>
+    <div class="sh-title">
+      <b>新建采购结算单</b>
+      <span class="mini">草稿 <em id="slNo">JS-2026-0013</em> · 结算单是付款的唯一依据，结算通过后由付款管理发起付款</span>
+    </div>
+    <div class="sh-act">
+      <span class="derr" id="slErr"></span>
+      <span class="badge">草稿</span>
+      <button class="btn" id="slSave">保存草稿</button>
+      <button class="btn pri" id="slSubmit">提交结算审批</button>
+    </div>
+  </div>
+  <div class="sheet-bd">
+    <div class="sheet-main">
+
+      <section class="card">
+        <div class="card-hd"><span>结算基本信息</span><span class="mini">合同与期次选定后，供应商、依据单据、金额自动带入，不可手改</span></div>
+        <div class="card-bd">
+          <div class="fields f3">
+            <div class="fld"><label>结算单号</label><div class="ro" id="slNo2">JS-2026-0013</div></div>
+            <div class="fld"><label>结算类型</label><div class="ro" id="slTypeText">服务结算</div></div>
+            <div class="fld"><label>结算日期<i class="req">*</i></label><input id="slDate" type="date" value="2026-12-11"></div>
+            <div class="fld" style="grid-column:span 2"><label>关联合同<i class="req">*</i></label><select id="slCt"></select></div>
+            <div class="fld"><label>供应商</label><div class="ro" id="slSup">—</div></div>
+            <div class="fld"><label>结算期次<i class="req">*</i></label><select id="slPeriod"></select></div>
+            <div class="fld"><label>结算依据单号</label><div class="ro b" id="slBasis">—</div></div>
+            <div class="fld"><label>结算期间</label><div class="ro" id="slRange">—</div></div>
+            <div class="fld" style="grid-column:1 / -1"><label>结算依据</label><div class="ro" id="slSrc">—</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>金额构成</span><span class="mini">实结 ＝ 应结 － 质量扣款 － 考核扣款 － 其他扣减</span></div>
+        <div class="card-bd">
+          <div class="fields f3">
+            <div class="fld"><label>应结金额</label><div class="ro b" id="slBase">￥0</div></div>
+            <div class="fld"><label>质量扣款</label><input id="slQ1" type="text" value="0"></div>
+            <div class="fld"><label>考核扣款</label><input id="slQ2" type="text" value="0"></div>
+            <div class="fld"><label>其他扣减</label><input id="slQ3" type="text" value="0"></div>
+            <div class="fld"><label>扣款合计</label><div class="ro red" id="slQSum">－￥0</div></div>
+            <div class="fld"><label>扣款上限（20%）</label><div class="ro" id="slQMax">￥0</div></div>
+            <div class="fld"><label>税率</label><select id="slRate"><option value="13">13% 货物</option><option value="9">9% 运输</option><option value="6">6% 服务</option><option value="3">3% 小规模</option><option value="0">免税</option></select></div>
+            <div class="fld"><label>其中税额</label><div class="ro" id="slTax">￥0</div></div>
+            <div class="fld"><label>实结金额</label><div class="ro b" id="slNet">￥0</div></div>
+          </div>
+          <div class="cap"><span>实结大写</span><em id="slCap">零元整</em></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>发票与附件</span><span class="mini">发票金额须与实结金额一致（容差 ±1%）</span></div>
+        <div class="card-bd">
+          <div class="fields f3">
+            <div class="fld"><label>发票号<i class="req">*</i></label><input id="slInvNo" type="text" placeholder="FP-2026-####"></div>
+            <div class="fld"><label>发票金额<i class="req">*</i></label><input id="slInvAmt" type="text" value="0"></div>
+            <div class="fld"><label>开票日期</label><input id="slInvDate" type="date" value="2026-12-09"></div>
+            <div class="fld"><label>匹配结论</label><div class="ro" id="slMatch">—</div></div>
+            <div class="fld"><label>发票差额</label><div class="ro" id="slInvDiff">￥0</div></div>
+            <div class="fld"><label>依据附件</label><div class="ro" id="slSrcFile">—</div></div>
+          </div>
+          <div class="divider"></div>
+          <div class="files" id="slFiles"></div>
+          <div class="upload" style="margin-top:10px">上传结算附件（验收单 / 确认单 / 考核表 / 发票），支持 PDF、JPG，单个 ≤20MB</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>结算说明</span><span class="mini">说明结算范围与扣款原因，≥10 字</span></div>
+        <div class="card-bd">
+          <textarea id="slMemo" rows="3" style="width:100%;resize:vertical;border:1px solid #CFC6B5;border-radius:2px;padding:10px 12px;font:inherit;background:#FFFDF8;color:inherit" placeholder="例：2026 Q4 服务费，4 次巡检均按时完成，考核扣款 0，按合同季度结算。"></textarea>
+          <div class="divider"></div>
+          <label class="mini" style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input id="slSync" type="checkbox" checked style="width:14px;height:14px"> 结算通过后自动生成付款申请（按合同账期排期）
+          </label>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="sheet-side">
+      <section class="card">
+        <div class="card-hd"><span>结算汇总</span><span id="slTypeTag"></span></div>
+        <div class="card-bd">
+          <div class="kvline"><span>应结金额</span><b id="slSumBase">￥0</b></div>
+          <div class="kvline"><span>扣款合计</span><b class="red" id="slSumQ">－￥0</b></div>
+          <div class="kvline"><span>其中税额</span><b id="slSumTax">￥0</b></div>
+          <div class="divider"></div>
+          <div class="kvline"><span>实结金额</span><b class="accent" id="slSumNet">￥0</b></div>
+          <div class="cap"><span>大写</span><em id="slSumCap">零元整</em></div>
+          <div class="divider"></div>
+          <div class="kvline"><span>占合同总额</span><b id="slRatio">—</b></div>
+          <div class="kvline"><span>合同剩余可结</span><b id="slLeft">—</b></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>审批流</span><span class="mini">3 节点</span></div>
+        <div class="card-bd">
+          <div class="tl">
+            <div class="tl-it cur"><i class="tl-dot"></i><div><div class="tl-t">经办结算 · 王敏</div><div class="tl-m">行政管理部 · 当前节点</div></div></div>
+            <div class="tl-it"><i class="tl-dot"></i><div><div class="tl-t">采购主管复核</div><div class="tl-m">核对验收依据与扣款依据</div></div></div>
+            <div class="tl-it"><i class="tl-dot"></i><div><div class="tl-t">财务结算确认</div><div class="tl-m">≥￥50,000 加签总经理</div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>提交校验</span><span class="mini" id="slChkCnt">0/7</span></div>
+        <div class="card-bd"><div class="chklist" id="slChkList"></div></div>
+      </section>
+    </div>
+  </div>
+</div>

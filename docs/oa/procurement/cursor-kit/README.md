@@ -1,7 +1,8 @@
-# 采购管理 · Cursor 开发规格包（v2.2 / 20 屏 + 2 弹窗 + 5 工作台）
+# 采购管理 · Cursor 开发规格包（v2.3 / 21 屏 + 2 弹窗 + 6 工作台）
 
 把这份 <800KB 的规格包丢给 Cursor，它不需要读 450KB 原型也能“完全照着做”。
 
+v2.3 变更：新增第 21 屏 `v-21 采购结算单`（导航位于「履约结算与配置」组内、`v-14` 之后、`v-15` 之前）——「结算单台账 9 行 + 可结算依据 3 行」双页签，KPI 为待结算 3 单 ￥50,650 / 审批中 2 单 ￥35,666 / 本月已结算 ￥103,334 / 有扣款 2 单 ￥600，右栏结算进度与结算规则；页头 `#slOpen` 打开 `#slMask` 全屏工作台（`spec/modal-sl.html` + `spec/modal-sl.md`）：左栏「结算基本信息（单号 / 类型 / 结算日期 / 合同 / 供应商 / 期次 / 依据单号 / 期间 / 依据）/ 金额构成（应结、质量扣款、考核扣款、其他扣减、扣款合计、扣款上限 20%、税率、其中税额、实结 + 大写）/ 发票与附件 / 结算说明」+ 右栏「结算汇总（应结、扣款、税额、实结、大写、占合同、合同剩余可结）/ 3 节点审批流 / 7 项提交校验」；期次含「未结算 / 审批中 / 已结算 / 差异待处理」，默认选第一个未结算期次，选其它期次即拦截；税额按含税价拆算；提交时移除同依据的待结算占位行并在首行插入新单，联动 KPI 待结算 −1、审批中 +1、页签与分页。`docs/rules-business.md` 新增第 22 节（10 条），`docs/tasks.md` 新增结算专项（10 张卡），`docs/assumptions.md` 新增第十二批（10 条），`mocks/settlement.ts` 为结算数据唯一来源。
 v2.2 变更：`v-15`「付款管理」新增**新建付款申请**能力——页头 `#pmOpen` 打开 `#pmMask` 全屏工作台（`spec/modal-pm.html` + `spec/modal-pm.md`）：左栏「付款基本信息（单号 / 类型 / 账期 / 关联合同 / 供应商 / 期次 / 触发条件 / 计划付款日）/ 付款依据（依据单据、依据单号、匹配结论、发票号与金额、应结金额 + 扣款与可申请上限）/ 收款与付款账户（脱敏尾号）/ 付款说明与附件」+ 右栏「金额汇总（应结、扣款、本次申请、大写、占合同比例、发票差额）/ 3 节点审批流 / 7 项提交校验」；期次按「已付 / 已申请 / 未申请」三态过滤，默认选中第一个未申请期次；可申请上限 = 应结 − 扣款；计划付款日 = 今天 + 账期；提交回写付款申请表首行并联动 KPI 待付款、合计、页签、分页、待办与未付金额。同版为 v-15 付款申请表补 `#fkTable / #fkBody` 锚点、KPI 与分页计数 `#pmKpiCnt / #pmKpiAmt / #pmTabCnt / #pmPager / #pmTodo / #pmUnpaid`。`docs/rules-business.md` 新增第 21 节（10 条），`docs/tasks.md` 新增付款专项（10 张卡），`docs/assumptions.md` 新增第十一批（12 条）。
 
 v2.1 变更：`v-11`「采购订单与派工 → 服务订单与派工」新增**新建派工**能力——页头 `#dpOpen` 与右栏快速派工卡 `#dpQuick` 打开 `#dpMask` 全屏工作台（`spec/modal-dp.html` + `spec/modal-dp.md`）：左栏「派工基本信息 9 字段 / 作业项清单 / 备件与材料 / 到场与作业要求（含 4 项安全交底）」+ 右栏「费用与结算（合同内单次金额、备件、加急费、本次追加合计、大写、SLA 承诺、超时扣款）/ 3 节点审批流 / 7 项提交校验」；可派工订单按「执行中 + 服务期未过」过滤；SLA 四档驱动要求到场；加急费与备件合计随改随算；校验未过给可执行提示；提交回写派工记录表首行并联动卡头计数。同版修 `open(pre)` 把 `MouseEvent` 当预填对象导致服务类型变空的缺陷（`pre.preventDefault` 判定）。`docs/rules-business.md` 新增第 20 节（11 条），`docs/tasks.md` 新增派工专项（12 张卡），`docs/assumptions.md` 新增第十批（12 条）。
@@ -30,9 +31,9 @@ v1.2 变更：新增第 19 屏 `v-19 采购分类`（货物/服务分级分类 +
 cursor-kit/
 ├─ .cursor/rules/oa-prototype.mdc   # Cursor 项目规则（alwaysApply）
 ├─ styles/base.css                  # 唯一视觉真相（从原型原样抽出，30KB，禁止改）
-├─ spec/shell.html                  # 外壳：顶栏 + 侧栏 20 项导航 + main/viewHost
-├─ spec/v-01..v-20.html             # 20 屏 DOM 骨架（类名即契约）
-├─ spec/v-01..v-20.md               # 每屏页签数 / KPI / 表格列数 / 验收点
+├─ spec/shell.html                  # 外壳：顶栏 + 侧栏 21 项导航 + main/viewHost
+├─ spec/v-01..v-21.html             # 21 屏 DOM 骨架（类名即契约）
+├─ spec/v-01..v-21.md               # 每屏页签数 / KPI / 表格列数 / 验收点
 ├─ spec/modal-ni.html               # 新增目录条目弹窗（#niMask，位于 .app 之外）
 ├─ spec/modal-sv.html               # 新增供应商弹窗（#svMask，位于 .app 之外）
 ├─ spec/modal-ct.html               # 新建合同全屏工作台（#ctMask.sheet，位于 .app 之外）
@@ -43,8 +44,11 @@ cursor-kit/
 ├─ spec/modal-dp.md                 # 派工工作台结构 / 字段 ID / SLA 与费用规则 / 验收断言
 ├─ spec/modal-pm.html               # 新建付款申请全屏工作台（#pmMask.sheet，位于 .app 之外）
 ├─ spec/modal-pm.md                 # 付款工作台结构 / 字段 ID / 期次与金额规则 / 验收断言
+├─ spec/modal-sl.html               # 新建结算单全屏工作台（#slMask.sheet，位于 .app 之外）
+├─ spec/modal-sl.md                 # 结算工作台结构 / 字段 ID / 扣款与税额规则 / 验收断言
 ├─ mocks/                           # 固定样例数据（单号金额跨屏同源）
-│   └─ catalog.ts                   # 采购分类树 / 目录条目 / 变更单（采购对象唯一来源）
+│   ├─ catalog.ts                   # 采购分类树 / 目录条目 / 变更单（采购对象唯一来源）
+│   └─ settlement.ts                # 结算合同 / 期次 / 扣款 / 税率（结算数据唯一来源）
 ├─ docs/assumptions.md              # 十一批假设口径（考核权重、容差、分期、分类编码、派工 SLA、付款期次…）
 ├─ docs/rules-business.md           # 业务契约（匹配算法、付款闭环、权限四态、第15节采购分类、第20节派工、第21节付款申请）
 ├─ docs/nav.md                      # 导航顺序（req 6 → src 6 → settle 8）

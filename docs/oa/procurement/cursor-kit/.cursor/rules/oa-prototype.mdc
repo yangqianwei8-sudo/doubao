@@ -50,3 +50,11 @@ alwaysApply: true
 - 新建派工用第四个全屏工作台 `#dpMask.sheet`（`spec/modal-dp.html`），入口两处：v-11 页头「新建派工」`#dpOpen`（默认态）与右栏快速派工卡「打开派工工作台」`#dpQuick`（带出右栏类型/内容/服务地点/工程师）：左 `.sheet-main` 四卡（派工基本信息 9 字段 / 作业项清单可增删 / 备件与材料可增删+合计 / 到场与作业要求含 4 项安全交底）+ 右 `.sheet-side` 三卡（费用与结算：合同内单次金额 / 备件 / 加急费 / 本次追加合计 + 大写 + SLA 承诺 + 超时扣款；3 节点审批流；7 项提交校验）：可派工订单只取「执行中 + 服务期未过」（`dispatchBlockedOrders`），合同内单次金额按订单写死（`dispatchContractAmount`），SLA 四档（`dispatchSla`）驱动「要求到场 = 派工时间 + 到场时限」，紧急到场加急费 ￥500，合计 = 备件 + 加急（契约 20）。`open(pre)` 必须先 `if(pre&&pre.preventDefault) pre=null`——否则 `addEventListener('click', open)` 会把 `MouseEvent` 当预填对象，`pre.type='click'` 让服务类型 `selectedIndex` 变 -1。
 
 - 新建付款申请用第五个全屏工作台 `#pmMask.sheet`（`spec/modal-pm.html`），入口是 v-15 页头「新建付款申请」`#pmOpen`：左 `.sheet-main` 四卡（付款基本信息 / 付款依据含扣款与可申请上限 / 收款与付款账户脱敏 / 付款说明与附件）+ 右 `.sheet-side` 三卡（金额汇总含大写·占合同比例·发票差额 / 3 节点审批流 / 7 项提交校验）：合同与期次来自 `mocks/payment.ts` 的 `payContracts`，期次三态 `已付/已申请/未申请` 且默认第一个未申请期次，可申请上限 = 应结 − 扣款，计划付款日 = 今天 + 账期，收款账户只出尾号（契约 21）；提交在 `#fkBody` 首行插 `tr.rownew` 并联动 `#pmKpiCnt / #pmKpiAmt / #pmTabCnt / #pmPager / #pmTodo / #pmUnpaid` 与 `#pmToast`，不得生成付款执行记录或记账凭证（契约 21.9）。
+## 结算单（v-21）
+
+- `v-21 采购结算单` 是独立屏，导航在 `v-14` 之后、`v-15` 之前；`#slOpen` → `#slMask`（`spec/modal-sl.html`）。
+- 结算期次四态：未结算 / 审批中 / 已结算 / 差异待处理；只有「未结算」可提交，其余选中即拦截。
+- 实结 = 应结 −（质量扣款 + 考核扣款 + 其他扣减）；扣款上限 = 应结 × 20%；税额 = round(实结 × 税率 ÷ (100 + 税率))。
+- 校验 7 项（期次可结算 / 扣款 ≤20% / 实结 >0 / 发票号 `FP-2026-####` / 发票与实结差 ≤±1% / 说明 ≥10 字 / 结算日期区间）。
+- 提交：先删同依据「待结算」占位行，再插首行；KPI 待结算 −1、审批中 +1、页签 +1、分页重算；`#slToast`。
+- 不回写 `#fkBody`（付款表），跨屏联动留待后续版本。

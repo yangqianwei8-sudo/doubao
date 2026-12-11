@@ -537,6 +537,7 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
       <div class="nav-group-l">履约结算与配置</div>
       <div class="nav-item" data-view="v-13" data-label="服务履约与考核"><span class="ni"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.8"/><path d="M8 4.6v3.6l2.4 1.5"/></svg></span>服务履约与考核</div>
       <div class="nav-item" data-view="v-14" data-label="发票与结算匹配"><span class="ni"><svg viewBox="0 0 16 16"><path d="M3 2.5h10v11l-2.5-1.6L8 13.5 5.5 11.9 3 13.5z"/><path d="M5.6 6h4.8M5.6 8.6h3.2"/></svg></span>发票与结算匹配</div>
+      <div class="nav-item" data-view="v-21" data-label="采购结算单"><span class="ni"><svg viewBox="0 0 16 16"><path d="M3 2.5h10v11H3z"/><path d="M5.4 5.6h5.2M5.4 8h5.2M5.4 10.4h3"/></svg></span>采购结算单</div>
       <div class="nav-item" data-view="v-15" data-label="付款管理"><span class="ni"><svg viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="8.4" rx="1"/><path d="M2 7h12M4.6 9.8h2.4"/></svg></span>付款管理</div>
       <div class="nav-item" data-view="v-16" data-label="退货与异常处理"><span class="ni"><svg viewBox="0 0 16 16"><path d="M11 6.2H4.4l1.8-1.8"/><path d="M5 9.8h6.6l-1.8 1.8"/></svg></span>退货与异常处理</div>
       <div class="nav-item" data-view="v-17" data-label="采购分析"><span class="ni"><svg viewBox="0 0 16 16"><path d="M2.5 13.5h11"/><path d="M4.4 13.5V8.6M7.2 13.5V4.9M10 13.5V9.7M12.8 13.5V6.6"/></svg></span>采购分析</div>
@@ -684,7 +685,7 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
       <div class="card">
         <div class="tblwrap">
           <table class="tbl dense">
-            <thead><tr><th style="width:76px">单号</th><th style="width:46px">类型</th><th style="width:94px">采购内容</th><th style="width:78px">供应商</th><th class="money" style="width:58px">金额</th><th style="width:44px">当前阶段</th><th style="width:38px">负责人</th><th style="width:66px">期望完成</th><th style="width:52px">状态</th><th style="width:44px">操作</th></tr></thead>
+            <thead><tr><th style="width:76px">单号</th><th style="width:46px">类型</th><th style="width:94px">采购内容</th><th style="width:68px">供应商</th><th class="money" style="width:58px">金额</th><th style="width:44px">当前阶段</th><th style="width:38px">负责人</th><th style="width:66px">期望完成</th><th style="width:52px">状态</th><th style="width:44px">操作</th></tr></thead>
             <tbody>
               <tr class="sel"><td class="num">PR-2026-0091</td><td><span class="type goods">货物类</span></td><td class="two"><b>结构计算工作站采购</b><span>2 台 · 塔式 32 核 128G</span></td><td>未定</td><td class="money">￥55,200</td><td>需求</td><td>李强</td><td class="num">2026-12-10</td><td><span class="badge wait">审批中</span></td><td><button class="lk" data-goto="v-06">查看</button></td></tr>
               <tr><td class="num">PR-2026-0095</td><td><span class="type svc">服务类</span></td><td class="two"><b>绘图仪年度维保服务</b><span>4 次/年 · SLA 4h</span></td><td>未定</td><td class="money">￥36,000</td><td>需求</td><td>王敏</td><td class="num">2026-12-01</td><td><span class="badge wait">审批中</span></td><td><button class="lk" data-goto="v-06">查看</button></td></tr>
@@ -1682,7 +1683,7 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
     <div class="card">
       <div class="tblwrap">
         <table class="tbl dense" id="ctTable" style="table-layout:fixed">
-          <thead><tr><th style="width:92px">合同编号</th><th style="width:106px">合同名称</th><th style="width:60px">类型</th><th style="width:70px">供应商</th><th class="money" style="width:74px">合同金额</th><th style="width:90px">服务期/交货期</th><th style="width:62px">签订日期</th><th style="width:74px">履约进度</th><th style="width:70px">状态</th><th style="width:112px">操作</th></tr></thead>
+          <thead><tr><th style="width:92px">合同编号</th><th style="width:106px">合同名称</th><th style="width:60px">类型</th><th style="width:68px">供应商</th><th class="money" style="width:74px">合同金额</th><th style="width:90px">服务期/交货期</th><th style="width:62px">签订日期</th><th style="width:74px">履约进度</th><th style="width:70px">状态</th><th style="width:112px">操作</th></tr></thead>
           <tbody>
             <tr class="sel"><td class="num">PC-2026-0038</td><td class="two"><b>绘图仪年度维保服务合同</b><span>季度结算 · 年度总包</span></td><td><span class="type svc">服务类</span></td><td>精工设备服务部</td><td class="money">￥36,000</td><td class="w">2026-01-01 至 2026-12-31</td><td class="num">2026-01-01</td><td><span class="prog"><span class="bar"><i style="width:75%"></i></span><em>75%</em></span></td><td><span class="badge run">执行中</span></td><td><button class="lk" data-goto="v-10">查看</button><button class="lk mut">变更</button></td></tr>
             <tr><td class="num">PC-2026-0042</td><td class="two"><b>审图软件年度授权合同</b><span>50 节点 · 网络许可</span></td><td><span class="type goods">货物类</span></td><td>卓越云服</td><td class="money">￥81,500</td><td class="w">交货期 2026-12-05</td><td class="num">—</td><td><span class="prog"><span class="bar grey"><i style="width:0%"></i></span><em>0%</em></span></td><td><span class="badge run">待签署</span></td><td><button class="lk" data-goto="v-10">签署</button></td></tr>
@@ -2780,7 +2781,7 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
                     <th style="width:54px">发票金额</th>
                     <th style="width:66px">匹配结果</th>
                     <th style="width:60px">状态</th>
-                    <th style="width:56px">操作</th>
+                    <th style="width:62px">操作</th>
                   </tr></thead>
                   <tbody>
                     <tr class="sel">
@@ -3025,8 +3026,8 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
                 <table class="tbl dense">
                   <thead><tr>
                     <th style="width:86px">付款单号</th>
-                    <th style="width:48px">类型</th>
-                    <th style="width:70px">供应商</th>
+                    <th style="width:44px">类型</th>
+                    <th style="width:68px">供应商</th>
                     <th style="width:60px">应付金额</th>
                     <th style="width:60px">已付金额</th>
                     <th style="width:60px">本次付款</th>
@@ -3263,7 +3264,7 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
                   <thead><tr>
                     <th style="width:84px">退货单号</th>
                     <th style="width:86px">关联订单</th>
-                    <th style="width:70px">供应商</th>
+                    <th style="width:68px">供应商</th>
                     <th style="width:70px">品名</th>
                     <th style="width:44px">数量</th>
                     <th style="width:68px">退货原因</th>
@@ -4234,7 +4235,7 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
         <table class="tbl dense">
           <thead><tr>
             <th style="width:138px">时间</th>
-            <th style="width:60px">操作人</th>
+            <th style="width:62px">操作人</th>
             <th style="width:86px">部门</th>
             <th style="width:80px">操作类型</th>
             <th style="width:106px">对象</th>
@@ -4275,6 +4276,181 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
       </div>
     </div>
     <div class="matnote">操作日志只读保留，不可编辑与删除。</div>
+  </div>
+</section>
+<section class="view" id="v-21" data-name="采购结算单">
+  <div class="view-head">
+    <div class="vh-l">
+      <div class="vh-title">采购结算单<span class="badge run">按期结算</span></div>
+      <div class="vh-meta"><span>依据验收单 / 服务确认单结算</span><span class="sep">·</span><span>扣款自动带入</span><span class="sep">·</span><span>结算通过后方可付款</span></div>
+    </div>
+    <div class="vh-r">
+      <button class="btn">导出结算台账</button>
+      <button class="btn pri" id="slOpen">新建结算单</button>
+    </div>
+  </div>
+
+  <div class="kpis c4">
+    <div class="kpi"><div class="k-l">待结算</div><div class="k-v"><span id="slKpiCnt">3</span> <small>单</small></div><div class="k-s">合计 <span id="slKpiAmt">￥50,650</span></div></div>
+    <div class="kpi"><div class="k-l">审批中</div><div class="k-v"><span id="slKpiApp">2</span> <small>单</small></div><div class="k-s">合计 <span id="slKpiAppAmt">￥35,666</span></div></div>
+    <div class="kpi"><div class="k-l">本月已结算</div><div class="k-v">￥103,334</div><div class="k-s">3 单 · 货物 2 · 服务 1</div></div>
+    <div class="kpi"><div class="k-l">有扣款</div><div class="k-v">2 <small>单</small></div><div class="k-s">合计 ￥600 · 上限 20%</div></div>
+  </div>
+
+  <div class="tabgroup">
+    <div class="tabs">
+      <button class="tab active" data-tab="t1">结算单台账<span class="cnt" id="slTabCnt">9</span></button>
+      <button class="tab" data-tab="t2">可结算依据<span class="cnt">3</span></button>
+    </div>
+
+    <div class="pane active" data-pane="t1">
+      <div class="withside s300">
+        <div class="card">
+          <div class="card-hd">结算单台账<span class="hd-r">依据金额 － 扣款 ＝ 实结金额</span></div>
+          <div class="card-bd flush">
+            <div class="tblwrap">
+              <table class="tbl dense" id="slTable" style="min-width:820px;table-layout:fixed">
+                <thead><tr>
+                  <th style="width:94px">结算单号</th>
+                  <th style="width:44px">类型</th>
+                  <th style="width:68px">供应商</th>
+                  <th style="width:94px">关联合同</th>
+                  <th style="width:96px">结算依据</th>
+                  <th style="width:66px">应结金额</th>
+                  <th style="width:52px">扣款</th>
+                  <th style="width:66px">实结金额</th>
+                  <th style="width:94px">发票号</th>
+                  <th style="width:86px">状态</th>
+                  <th style="width:62px">操作</th>
+                </tr></thead>
+                <tbody id="slBody">
+                  <tr>
+                    <td>JS-2026-0012</td><td><span class="type svc">服务</span></td><td>精工设备</td><td>PC-2026-0038</td>
+                    <td>QR-2026-0015<div class="mini">Q4</div></td><td class="money">￥9,000</td><td class="money">￥0</td><td class="money b">￥9,000</td>
+                    <td>—</td><td><span class="badge wait">待结算</span></td><td><button class="lk">结算</button></td>
+                  </tr>
+                  <tr>
+                    <td>JS-2026-0011</td><td><span class="type goods">货物</span></td><td>卓越云服</td><td>PC-2026-0042</td>
+                    <td>YS-2026-0044<div class="mini">尾款</div></td><td class="money">￥8,150</td><td class="money">￥0</td><td class="money b">￥8,150</td>
+                    <td>—</td><td><span class="badge wait">待结算</span></td><td><button class="lk">结算</button></td>
+                  </tr>
+                  <tr>
+                    <td>JS-2026-0010</td><td><span class="type goods">货物</span></td><td>成都文印</td><td>FA-2026-0007</td>
+                    <td>YS-2026-0041<div class="mini">第 6 批</div></td><td class="money">￥33,500</td><td class="money">￥0</td><td class="money b">￥33,500</td>
+                    <td>—</td><td><span class="badge wait">待结算</span></td><td><button class="lk">结算</button></td>
+                  </tr>
+                  <tr>
+                    <td>JS-2026-0009</td><td><span class="type svc">服务</span></td><td>精工设备</td><td>PC-2026-0038</td>
+                    <td>QR-2026-0012<div class="mini">Q3</div></td><td class="money">￥9,000</td><td class="money accent">－￥500</td><td class="money b">￥8,500</td>
+                    <td>FP-2026-1198</td><td><span class="badge run">审批中</span></td><td><button class="lk">查看</button></td>
+                  </tr>
+                  <tr>
+                    <td>JS-2026-0008</td><td><span class="type goods">货物</span></td><td>卓越云服</td><td>PC-2026-0042</td>
+                    <td>YS-2026-0031<div class="mini">第 2 期</div></td><td class="money">￥27,166</td><td class="money">￥0</td><td class="money b">￥27,166</td>
+                    <td>FP-2026-1203</td><td><span class="badge run">审批中</span></td><td><button class="lk">查看</button></td>
+                  </tr>
+                  <tr>
+                    <td>JS-2026-0007</td><td><span class="type goods">货物</span></td><td>成都文印</td><td>FA-2026-0007</td>
+                    <td>YS-2026-0028<div class="mini">第 5 批</div></td><td class="money">￥88,334</td><td class="money">￥0</td><td class="money b">￥88,334</td>
+                    <td>FP-2026-1205</td><td><span class="badge ok">已结算</span></td><td><button class="lk">查看</button></td>
+                  </tr>
+                  <tr>
+                    <td>JS-2026-0006</td><td><span class="type svc">服务</span></td><td>精工设备</td><td>PC-2026-0038</td>
+                    <td>QR-2026-0009<div class="mini">Q2</div></td><td class="money">￥9,000</td><td class="money">￥0</td><td class="money b">￥9,000</td>
+                    <td>FP-2026-1102</td><td><span class="badge ok">已结算</span></td><td><button class="lk">查看</button></td>
+                  </tr>
+                  <tr>
+                    <td>JS-2026-0004</td><td><span class="type svc">服务</span></td><td>恒达机电</td><td>PC-2026-0031</td>
+                    <td>QR-2026-0006<div class="mini">Q2</div></td><td class="money">￥6,000</td><td class="money">￥0</td><td class="money b">￥6,000</td>
+                    <td>FP-2026-1098</td><td><span class="badge ok">已结算</span></td><td><button class="lk">查看</button></td>
+                  </tr>
+                  <tr>
+                    <td>JS-2026-0003</td><td><span class="type svc">服务</span></td><td>四季园林</td><td>PC-2026-0022</td>
+                    <td>QR-2026-0004<div class="mini">Q3</div></td><td class="money">￥3,200</td><td class="money accent">－￥100</td><td class="money b">￥3,100</td>
+                    <td>FP-2026-1211</td><td><span class="badge bad">差异待处理</span></td><td><button class="lk bad">差异处理</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="pager"><span id="slPager">共 9 张结算单 · 待结算 3 张</span><div class="pg"><button>1</button></div></div>
+          </div>
+        </div>
+
+        <div class="aside">
+          <div class="card">
+            <div class="card-hd">结算进度<span class="hd-r">2026 年度</span></div>
+            <div class="card-bd">
+              <div class="kvline"><span>应付已确认</span><b>￥192,750</b></div>
+              <div class="kvline"><span>已结算</span><b>￥103,334</b></div>
+              <div class="kvline"><span>待结算（含审批中）</span><b class="accent" id="slTodoAmt">￥86,316</b></div>
+              <div class="kvline"><span>差异待处理</span><b class="red">￥3,100</b></div>
+              <div class="prog" style="margin-top:10px"><div class="bar" style="width:54%"></div></div>
+              <div class="mini" style="margin-top:6px">结算完成率 54% · 平均结算周期 12.4 天</div>
+              <div class="divider"></div>
+              <div class="kvline"><span>结算及时率</span><b>92%</b></div>
+              <div class="kvline"><span>超期未结算</span><b>1 单</b></div>
+              <div class="kvline"><span>扣款总额</span><b>￥600</b></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd">结算规则</div>
+            <div class="card-bd">
+              <div class="kvline"><span>货物依据</span><b>到货验收单（三单）</b></div>
+              <div class="kvline"><span>服务依据</span><b>服务确认单 + 考核单</b></div>
+              <div class="kvline"><span>框架依据</span><b>批次验收单</b></div>
+              <div class="kvline"><span>金额容差</span><b>±1%</b></div>
+              <div class="kvline"><span>扣款上限</span><b>应结 20%</b></div>
+              <div class="note" style="margin-top:8px"><span class="nk">规则</span><span>同一期次只能结算一次，结算通过后自动生成付款申请。</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="t2">
+      <div class="card">
+        <div class="card-hd">可结算依据<span class="hd-r">已验收 / 已确认但未生成结算单</span></div>
+        <div class="card-bd flush">
+          <div class="tblwrap">
+            <table class="tbl dense">
+              <thead><tr>
+                <th style="width:104px">依据单号</th>
+                <th style="width:52px">类型</th>
+                <th style="width:86px">供应商</th>
+                <th style="width:170px">关联合同 / 期次</th>
+                <th style="width:76px">依据金额</th>
+                <th style="width:70px">已结算</th>
+                <th style="width:72px">可结算</th>
+                <th style="width:82px">确认日期</th>
+                <th style="width:90px">操作</th>
+              </tr></thead>
+              <tbody>
+                <tr>
+                  <td>QR-2026-0015</td><td><span class="type svc">服务</span></td><td>精工设备</td>
+                  <td>PC-2026-0038 · 2026 Q4</td><td class="money">￥9,000</td><td class="money">￥0</td>
+                  <td class="money b">￥9,000</td><td>2026-12-05</td>
+                  <td><button class="lk" data-sl-pick="PC-2026-0038|0">生成结算单</button></td>
+                </tr>
+                <tr>
+                  <td>YS-2026-0044</td><td><span class="type goods">货物</span></td><td>卓越云服</td>
+                  <td>PC-2026-0042 · 尾款 10%</td><td class="money">￥8,150</td><td class="money">￥0</td>
+                  <td class="money b">￥8,150</td><td>2026-12-08</td>
+                  <td><button class="lk" data-sl-pick="PC-2026-0042|0">生成结算单</button></td>
+                </tr>
+                <tr>
+                  <td>YS-2026-0041</td><td><span class="type goods">货物</span></td><td>成都文印</td>
+                  <td>FA-2026-0007 · 第 6 批</td><td class="money">￥33,500</td><td class="money">￥0</td>
+                  <td class="money b">￥33,500</td><td>2026-12-09</td>
+                  <td><button class="lk" data-sl-pick="FA-2026-0007|0">生成结算单</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="pager"><span>共 3 张待结算依据 · 金额合计 ￥50,650</span><div class="pg"><button>1</button></div></div>
+        </div>
+      </div>
+      <div class="note"><span class="nk">说明</span><span>只有「已验收 / 已确认」的依据单据才能生成结算单；已结算期次不再出现在列表中。</span></div>
+    </div>
   </div>
 </section>
   </main>
@@ -4882,6 +5058,123 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
         <div class="card-bd">
           <div class="chklist" id="pmChkList"></div>
         </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="slMask" hidden>>
+  <div class="sheet-hd">
+    <button class="btn ghost" data-sl-close>← 返回结算单</button>
+    <div class="sh-title">
+      <b>新建采购结算单</b>
+      <span class="mini">草稿 <em id="slNo">JS-2026-0013</em> · 结算单是付款的唯一依据，结算通过后由付款管理发起付款</span>
+    </div>
+    <div class="sh-act">
+      <span class="derr" id="slErr"></span>
+      <span class="badge">草稿</span>
+      <button class="btn" id="slSave">保存草稿</button>
+      <button class="btn pri" id="slSubmit">提交结算审批</button>
+    </div>
+  </div>
+  <div class="sheet-bd">
+    <div class="sheet-main">
+
+      <section class="card">
+        <div class="card-hd"><span>结算基本信息</span><span class="mini">合同与期次选定后，供应商、依据单据、金额自动带入，不可手改</span></div>
+        <div class="card-bd">
+          <div class="fields f3">
+            <div class="fld"><label>结算单号</label><div class="ro" id="slNo2">JS-2026-0013</div></div>
+            <div class="fld"><label>结算类型</label><div class="ro" id="slTypeText">服务结算</div></div>
+            <div class="fld"><label>结算日期<i class="req">*</i></label><input id="slDate" type="date" value="2026-12-11"></div>
+            <div class="fld" style="grid-column:span 2"><label>关联合同<i class="req">*</i></label><select id="slCt"></select></div>
+            <div class="fld"><label>供应商</label><div class="ro" id="slSup">—</div></div>
+            <div class="fld"><label>结算期次<i class="req">*</i></label><select id="slPeriod"></select></div>
+            <div class="fld"><label>结算依据单号</label><div class="ro b" id="slBasis">—</div></div>
+            <div class="fld"><label>结算期间</label><div class="ro" id="slRange">—</div></div>
+            <div class="fld" style="grid-column:1 / -1"><label>结算依据</label><div class="ro" id="slSrc">—</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>金额构成</span><span class="mini">实结 ＝ 应结 － 质量扣款 － 考核扣款 － 其他扣减</span></div>
+        <div class="card-bd">
+          <div class="fields f3">
+            <div class="fld"><label>应结金额</label><div class="ro b" id="slBase">￥0</div></div>
+            <div class="fld"><label>质量扣款</label><input id="slQ1" type="text" value="0"></div>
+            <div class="fld"><label>考核扣款</label><input id="slQ2" type="text" value="0"></div>
+            <div class="fld"><label>其他扣减</label><input id="slQ3" type="text" value="0"></div>
+            <div class="fld"><label>扣款合计</label><div class="ro red" id="slQSum">－￥0</div></div>
+            <div class="fld"><label>扣款上限（20%）</label><div class="ro" id="slQMax">￥0</div></div>
+            <div class="fld"><label>税率</label><select id="slRate"><option value="13">13% 货物</option><option value="9">9% 运输</option><option value="6">6% 服务</option><option value="3">3% 小规模</option><option value="0">免税</option></select></div>
+            <div class="fld"><label>其中税额</label><div class="ro" id="slTax">￥0</div></div>
+            <div class="fld"><label>实结金额</label><div class="ro b" id="slNet">￥0</div></div>
+          </div>
+          <div class="cap"><span>实结大写</span><em id="slCap">零元整</em></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>发票与附件</span><span class="mini">发票金额须与实结金额一致（容差 ±1%）</span></div>
+        <div class="card-bd">
+          <div class="fields f3">
+            <div class="fld"><label>发票号<i class="req">*</i></label><input id="slInvNo" type="text" placeholder="FP-2026-####"></div>
+            <div class="fld"><label>发票金额<i class="req">*</i></label><input id="slInvAmt" type="text" value="0"></div>
+            <div class="fld"><label>开票日期</label><input id="slInvDate" type="date" value="2026-12-09"></div>
+            <div class="fld"><label>匹配结论</label><div class="ro" id="slMatch">—</div></div>
+            <div class="fld"><label>发票差额</label><div class="ro" id="slInvDiff">￥0</div></div>
+            <div class="fld"><label>依据附件</label><div class="ro" id="slSrcFile">—</div></div>
+          </div>
+          <div class="divider"></div>
+          <div class="files" id="slFiles"></div>
+          <div class="upload" style="margin-top:10px">上传结算附件（验收单 / 确认单 / 考核表 / 发票），支持 PDF、JPG，单个 ≤20MB</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>结算说明</span><span class="mini">说明结算范围与扣款原因，≥10 字</span></div>
+        <div class="card-bd">
+          <textarea id="slMemo" rows="3" style="width:100%;resize:vertical;border:1px solid #CFC6B5;border-radius:2px;padding:10px 12px;font:inherit;background:#FFFDF8;color:inherit" placeholder="例：2026 Q4 服务费，4 次巡检均按时完成，考核扣款 0，按合同季度结算。"></textarea>
+          <div class="divider"></div>
+          <label class="mini" style="display:flex;align-items:center;gap:8px;cursor:pointer">
+            <input id="slSync" type="checkbox" checked style="width:14px;height:14px"> 结算通过后自动生成付款申请（按合同账期排期）
+          </label>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="sheet-side">
+      <section class="card">
+        <div class="card-hd"><span>结算汇总</span><span id="slTypeTag"></span></div>
+        <div class="card-bd">
+          <div class="kvline"><span>应结金额</span><b id="slSumBase">￥0</b></div>
+          <div class="kvline"><span>扣款合计</span><b class="red" id="slSumQ">－￥0</b></div>
+          <div class="kvline"><span>其中税额</span><b id="slSumTax">￥0</b></div>
+          <div class="divider"></div>
+          <div class="kvline"><span>实结金额</span><b class="accent" id="slSumNet">￥0</b></div>
+          <div class="cap"><span>大写</span><em id="slSumCap">零元整</em></div>
+          <div class="divider"></div>
+          <div class="kvline"><span>占合同总额</span><b id="slRatio">—</b></div>
+          <div class="kvline"><span>合同剩余可结</span><b id="slLeft">—</b></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>审批流</span><span class="mini">3 节点</span></div>
+        <div class="card-bd">
+          <div class="tl">
+            <div class="tl-it cur"><i class="tl-dot"></i><div><div class="tl-t">经办结算 · 王敏</div><div class="tl-m">行政管理部 · 当前节点</div></div></div>
+            <div class="tl-it"><i class="tl-dot"></i><div><div class="tl-t">采购主管复核</div><div class="tl-m">核对验收依据与扣款依据</div></div></div>
+            <div class="tl-it"><i class="tl-dot"></i><div><div class="tl-t">财务结算确认</div><div class="tl-m">≥￥50,000 加签总经理</div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>提交校验</span><span class="mini" id="slChkCnt">0/7</span></div>
+        <div class="card-bd"><div class="chklist" id="slChkList"></div></div>
       </section>
     </div>
   </div>
@@ -6901,6 +7194,7 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
     } else { E.match.textContent='待匹配（缺依据单据）'; }
 
     E.invNo.value=curP.inv||'';
+    E.invAmt.value=String(curP.due-(curP.q1||0)-(curP.q2||0)-(curP.q3||0));
     E.invAmt.value=String(curP.due-curP.ded);
 
     E.due.textContent=money(curP.due);
@@ -7070,6 +7364,306 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
   sheet.addEventListener('click',function(e){ if(e.target===sheet) close(); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!sheet.hidden) close(); });
 })();
+/* ── 采购结算单 · 新建结算单（#slMask / v-21） ── */
+(function(){
+  var sheet=document.getElementById('slMask'); if(!sheet) return;
+
+  var E={
+    no:document.getElementById('slNo'), no2:document.getElementById('slNo2'),
+    ct:document.getElementById('slCt'), period:document.getElementById('slPeriod'),
+    sup:document.getElementById('slSup'), typeText:document.getElementById('slTypeText'),
+    typeTag:document.getElementById('slTypeTag'), basis:document.getElementById('slBasis'),
+    range:document.getElementById('slRange'), src:document.getElementById('slSrc'),
+    date:document.getElementById('slDate'), base:document.getElementById('slBase'),
+    q1:document.getElementById('slQ1'), q2:document.getElementById('slQ2'), q3:document.getElementById('slQ3'),
+    qSum:document.getElementById('slQSum'), qMax:document.getElementById('slQMax'),
+    rate:document.getElementById('slRate'), tax:document.getElementById('slTax'),
+    net:document.getElementById('slNet'), cap:document.getElementById('slCap'),
+    invNo:document.getElementById('slInvNo'), invAmt:document.getElementById('slInvAmt'),
+    invDate:document.getElementById('slInvDate'), match:document.getElementById('slMatch'),
+    invDiff:document.getElementById('slInvDiff'), srcFile:document.getElementById('slSrcFile'),
+    files:document.getElementById('slFiles'), memo:document.getElementById('slMemo'),
+    sync:document.getElementById('slSync'), sumBase:document.getElementById('slSumBase'),
+    sumQ:document.getElementById('slSumQ'), sumTax:document.getElementById('slSumTax'),
+    sumNet:document.getElementById('slSumNet'), sumCap:document.getElementById('slSumCap'),
+    ratio:document.getElementById('slRatio'), left:document.getElementById('slLeft'),
+    chkCnt:document.getElementById('slChkCnt'), chkList:document.getElementById('slChkList'),
+    err:document.getElementById('slErr'), save:document.getElementById('slSave'),
+    submit:document.getElementById('slSubmit')
+  };
+
+  var today='2026-12-11';
+  var TYPE={ svc:{n:'服务结算',s:'服务',c:'svc',rate:'6'}, goods:{n:'货物结算',s:'货物',c:'goods',rate:'13'}, fa:{n:'框架批次结算',s:'框架',c:'fa',rate:'13'} };
+
+  var TPL={
+    'PC-2026-0038':{ sup:'精工设备服务部', short:'精工设备', typ:'svc', amount:36000, items:[
+      {p:'第 4 期（2026 Q4）', short:'Q4', range:'2026-10-01 至 12-31', basis:'QR-2026-0015', conf:'2026-12-05', due:9000, q2:0, inv:'', st:'未结算'},
+      {p:'第 3 期（2026 Q3）', short:'Q3', range:'2026-07-01 至 09-30', basis:'QR-2026-0012', conf:'2026-09-28', due:9000, q2:500, inv:'FP-2026-1198', st:'审批中'},
+      {p:'第 2 期（2026 Q2）', short:'Q2', range:'2026-04-01 至 06-30', basis:'QR-2026-0009', conf:'2026-06-26', due:9000, q2:0, inv:'FP-2026-1102', st:'已结算'},
+      {p:'第 1 期（2026 Q1）', short:'Q1', range:'2026-01-01 至 03-31', basis:'QR-2026-0002', conf:'2026-03-27', due:9000, q2:0, inv:'FP-2026-1098', st:'已结算'}
+    ]},
+    'PC-2026-0042':{ sup:'卓越云服', short:'卓越云服', typ:'goods', amount:81500, items:[
+      {p:'尾款 10%', short:'尾款', range:'2026-11-01 至 11-30', basis:'YS-2026-0044', conf:'2026-12-08', due:8150, q1:0, inv:'', st:'未结算'},
+      {p:'第 2 期 验收 60%', short:'第 2 期', range:'2026-09-01 至 09-30', basis:'YS-2026-0031', conf:'2026-09-24', due:27166, q1:0, inv:'FP-2026-1203', st:'审批中'},
+      {p:'首期 签约 30%', short:'首期', range:'2026-06-01 至 06-30', basis:'YS-2026-0025', conf:'2026-06-18', due:24450, q1:0, inv:'FP-2026-1177', st:'已结算'}
+    ]},
+    'FA-2026-0007':{ sup:'成都文印', short:'成都文印', typ:'fa', amount:120000, items:[
+      {p:'第 6 批', short:'第 6 批', range:'2026-11-15 至 12-10', basis:'YS-2026-0041', conf:'2026-12-09', due:33500, q1:0, inv:'', st:'未结算'},
+      {p:'第 5 批', short:'第 5 批', range:'2026-10-01 至 11-14', basis:'YS-2026-0028', conf:'2026-11-12', due:88334, q1:0, inv:'FP-2026-1205', st:'已结算'}
+    ]},
+    'PC-2026-0022':{ sup:'四季园林', short:'四季园林', typ:'svc', amount:38400, items:[
+      {p:'第 9 期（2026-11）', short:'2026-11', range:'2026-11-01 至 11-30', basis:'QR-2026-0004', conf:'2026-11-28', due:3200, q2:100, inv:'FP-2026-1211', st:'差异待处理'}
+    ]}
+  };
+
+  var cur=null, curP=null;
+
+  function num(v){ var x=parseFloat(String(v==null?'':v).replace(/[^0-9.\-]/g,'')); return isNaN(x)?0:x; }
+  function money(n){ return '￥'+Math.round(n).toLocaleString('en-US'); }
+  function cap(n){
+    var D=['零','壹','贰','叁','肆','伍','陆','柒','捌','玖'], U=['','拾','佰','仟'], G=['','万','亿'];
+    var s=Math.round(n*100), jiao=Math.floor(s/10)%10, fen=s%10, yuan=Math.floor(s/100);
+    var out='', gi=0;
+    while(yuan>0){
+      var part=yuan%10000, ps='', zero=false;
+      for(var i=0;i<4;i++){
+        var dig=part%10;
+        if(dig===0){ if(ps!=='') zero=true; }
+        else { ps=D[dig]+U[i]+(zero?'零':'')+ps; zero=false; }
+        part=Math.floor(part/10);
+      }
+      if(ps!=='') out=ps+G[gi]+out;
+      yuan=Math.floor(yuan/10000); gi++;
+    }
+    out=(out||'')+'元';
+    if(!jiao&&!fen) out+='整';
+    else { if(jiao) out+=D[jiao]+'角'; if(fen) out+=D[fen]+'分'; }
+    return out;
+  }
+  function nextNo(){
+    var mx=0;
+    [].forEach.call(document.querySelectorAll('#slBody tr'),function(tr){
+      var m=/JS-2026-(\d{4})/.exec(tr.cells[0]?tr.cells[0].textContent:'');
+      if(m){ var v=parseInt(m[1],10); if(v>mx) mx=v; }
+    });
+    return 'JS-2026-'+('000'+(mx+1)).slice(-4);
+  }
+
+  function fillCt(){
+    E.ct.innerHTML=Object.keys(TPL).map(function(k){
+      var t=TPL[k];
+      return '<option value="'+k+'">'+k+' · '+t.sup+' · '+TYPE[t.typ].n+'</option>';
+    }).join('');
+  }
+
+  function fillPeriod(){
+    var t=TPL[E.ct.value]; if(!t) return;
+    E.period.innerHTML=t.items.map(function(p,i){
+      return '<option value="'+i+'">'+p.p+' · '+p.st+' · '+money(p.due)+'</option>';
+    }).join('');
+    var first=t.items.findIndex(function(p){ return p.st==='未结算'; });
+    E.period.selectedIndex=first>=0?first:0;
+  }
+
+  function apply(){
+    var id=E.ct.value, t=TPL[id]; if(!t){ cur=null; curP=null; return; }
+    cur=t;
+    var idx=parseInt(E.period.value,10)||0;
+    curP=t.items[idx]||t.items[0];
+
+    E.sup.textContent=t.sup;
+    E.typeText.textContent=TYPE[t.typ].n;
+    E.typeTag.innerHTML='<span class="type '+TYPE[t.typ].c+'">'+TYPE[t.typ].s+'</span>';
+    E.basis.textContent=curP.basis;
+    E.range.textContent=curP.range;
+    E.src.textContent=(t.typ==='svc'?'服务确认单（'+curP.basis+'）+ 季度考核':'到货验收单（'+curP.basis+'）· 三单匹配')
+      +(curP.st==='未结算'?' · 已确认 '+curP.conf:' · 已处理 · '+curP.st);
+    E.date.value=today;
+
+    E.base.textContent=money(curP.due);
+    E.q1.value='0';
+    E.q2.value=String(curP.q2||curP.q1||0);
+    E.q3.value='0';
+    E.rate.value=TYPE[t.typ].rate;
+
+    E.invNo.value=curP.inv||'';
+    E.invAmt.value=String(curP.due-(curP.q1||0)-(curP.q2||0)-(curP.q3||0));
+    E.invDate.value=curP.conf||today;
+    E.match.textContent=curP.inv?'四方匹配通过（依据 + 考核 + 发票）':'待匹配（缺发票）';
+    E.srcFile.textContent=curP.basis+'-依据单据.pdf';
+
+    E.memo.value='';
+    renderFiles();
+    recalc(); checks();
+  }
+
+  function renderFiles(){
+    var list=[];
+    if(curP) list.push('依据单-'+curP.basis+'.pdf<span>386KB</span>');
+    if(cur&&curP&&cur.typ==='svc') list.push('考核表-KH-2026-'+curP.basis.slice(-4)+'.pdf<span>246KB</span>');
+    if(curP&&curP.inv) list.push('发票-'+curP.inv+'.pdf<span>168KB</span>');
+    E.files.innerHTML=list.length?list.map(function(x){ return '<div class="file">'+x+'</div>'; }).join('')
+      :'<div class="file">暂无附件<span>待上传</span></div>';
+  }
+
+  function calc(){
+    var due=curP?curP.due:0;
+    var qs=num(E.q1.value)+num(E.q2.value)+num(E.q3.value);
+    var net=Math.max(0,due-qs);
+    var r=num(E.rate.value);
+    var tax=r>0?Math.round(net*r/(100+r)):0;
+    return { due:due, qs:qs, net:net, tax:tax };
+  }
+
+  function recalc(){
+    var c=calc();
+    E.qSum.textContent=c.qs?('－'+money(c.qs)):'￥0';
+    E.qMax.textContent=money(Math.round(c.due*0.2));
+    E.tax.textContent=money(c.tax);
+    E.net.textContent=money(c.net);
+    E.cap.textContent=cap(c.net);
+    E.sumBase.textContent=money(c.due);
+    E.sumQ.textContent=c.qs?('－'+money(c.qs)):'￥0';
+    E.sumTax.textContent=money(c.tax);
+    E.sumNet.textContent=money(c.net);
+    E.sumCap.textContent=cap(c.net);
+    var amt=cur?cur.amount:0;
+    E.ratio.textContent=amt?((c.net/amt*100).toFixed(1)+'%'):'—';
+    var used=0;
+    if(cur){ cur.items.forEach(function(p){ if(p.st!=='未结算'){ used+=p.due-(p.q2||p.q1||0); } }); }
+    E.left.textContent=amt?money(Math.max(0,amt-used-c.net)):'—';
+    var diff=num(E.invAmt.value)-c.net;
+    E.invDiff.textContent=(diff<0?'－':'')+money(Math.abs(diff));
+    E.invDiff.className=Math.abs(diff)>Math.max(1,c.net*0.01)?'red':'';
+    E.qSum.className=c.qs? 'ro red':'ro';
+  }
+
+  function issues(){
+    var c=calc();
+    var out=[];
+    out.push([!!cur&&!!curP&&curP.st==='未结算','该结算期次可结算（已验收且未结算）']);
+    out.push([c.qs<=c.due*0.2,'扣款合计不超应结金额的 20%']);
+    out.push([c.net>0,'实结金额大于 0']);
+    out.push([/^FP-2026-\d{4}$/.test(E.invNo.value.trim()),'发票号已填（FP-2026-####）']);
+    out.push([num(E.invAmt.value)>0&&Math.abs(num(E.invAmt.value)-c.net)<=Math.max(1,c.net*0.01),'发票金额与实结一致（容差 ±1%）']);
+    out.push([E.memo.value.trim().length>=10,'结算说明已填写（≥10 字）']);
+    out.push([!!E.date.value&&!!curP&&E.date.value>=curP.conf&&E.date.value<=today,'结算日期在依据确认之后且不晚于今天']);
+    return out;
+  }
+
+  function checks(){
+    var list=issues(), ok=list.filter(function(x){ return x[0]; }).length;
+    E.chkList.innerHTML=list.map(function(x){
+      return '<div class="ck'+(x[0]?' ok':'')+'"><i>'+(x[0]?'✓':'!')+'</i><span>'+x[1]+'</span></div>';
+    }).join('');
+    E.chkCnt.textContent=ok+'/'+list.length;
+    if(ok===list.length) E.err.textContent='';
+    return ok===list.length;
+  }
+
+  function firstIssue(){
+    var list=issues();
+    for(var i=0;i<list.length;i++){ if(!list[i][0]) return list[i][1]; }
+    return '';
+  }
+
+  function open(pre){
+    if(pre&&pre.preventDefault){ pre=null; }
+    E.err.textContent='';
+    fillCt();
+    if(pre&&pre.ct&&TPL[pre.ct]){ E.ct.value=pre.ct; } else { E.ct.selectedIndex=0; }
+    fillPeriod();
+    if(pre&&typeof pre.idx==='number'){ E.period.selectedIndex=pre.idx; }
+    apply();
+    E.no.textContent=nextNo(); E.no2.textContent=E.no.textContent;
+    var b=sheet.querySelector('.badge'); if(b){ b.textContent='草稿'; b.className='badge'; }
+    sheet.hidden=false; document.body.classList.add('masked');
+    setTimeout(function(){ try{ E.ct.focus({preventScroll:true}); }catch(e){} },30);
+  }
+  function close(){ sheet.hidden=true; document.body.classList.remove('masked'); }
+
+  function toast(msg){
+    var host=document.querySelector('#v-21 .view-head');
+    if(!host||!host.parentNode) return;
+    var old=document.getElementById('slToast'); if(old) old.remove();
+    var d=document.createElement('div'); d.className='note'; d.id='slToast';
+    d.innerHTML='<span>'+msg+'</span>';
+    host.parentNode.insertBefore(d,host.nextSibling);
+    setTimeout(function(){ if(d.parentNode) d.remove(); },5200);
+  }
+
+  function stats(){
+    var rows=document.querySelectorAll('#slBody tr').length, pend=0;
+    [].forEach.call(document.querySelectorAll('#slBody tr'),function(tr){
+      if(/待结算/.test(tr.innerText||'')) pend++;
+    });
+    return { rows:rows, pend:pend };
+  }
+
+  function afterSubmit(){
+    var c=calc(), no=E.no.textContent, t=cur, p=curP;
+    var tr=document.createElement('tr');
+    tr.className='rownew';
+    tr.innerHTML='<td>'+no+'</td>'
+      +'<td><span class="type '+TYPE[t.typ].c+'">'+TYPE[t.typ].s+'</span></td>'
+      +'<td>'+t.short+'</td>'
+      +'<td>'+E.ct.value+'</td>'
+      +'<td>'+p.basis+' · '+p.short+'</td>'
+      +'<td class="money">'+money(c.due)+'</td>'
+      +'<td class="money'+(c.qs?' accent':'')+'">'+(c.qs?'－'+money(c.qs):'￥0')+'</td>'
+      +'<td class="money b">'+money(c.net)+'</td>'
+      +'<td>'+(E.invNo.value.trim()||'—')+'</td>'
+      +'<td><span class="badge run">审批中</span></td>'
+      +'<td><button class="lk">查看</button></td>';
+    var body=document.getElementById('slBody');
+    if(body){ [].forEach.call(body.querySelectorAll('tr'),function(r){ var t2=r.innerText||''; if(/待结算/.test(t2)&&t2.indexOf(p.basis)>=0&&t2.indexOf(E.ct.value)>=0){ r.parentNode.removeChild(r); } }); }
+    if(body&&body.firstChild){ body.insertBefore(tr,body.firstChild); } else if(body){ body.appendChild(tr); }
+
+    var kc=document.getElementById('slKpiCnt'); if(kc) kc.textContent=String(Math.max(0,parseInt(kc.textContent,10)-1));
+    var ka=document.getElementById('slKpiAmt'); if(ka) ka.textContent=money(Math.max(0,num(ka.textContent)-c.net));
+    var ac=document.getElementById('slKpiApp'); if(ac) ac.textContent=String(parseInt(ac.textContent,10)+1);
+    var aa=document.getElementById('slKpiAppAmt'); if(aa) aa.textContent=money(num(aa.textContent)+c.net);
+    var tabc=document.getElementById('slTabCnt'); if(tabc) tabc.textContent=String(parseInt(tabc.textContent,10)+1);
+    var pg=document.getElementById('slPager'), s=stats();
+    if(pg) pg.textContent='共 '+s.rows+' 张结算单 · 待结算 '+s.pend+' 张';
+
+    var tail=E.sync&&E.sync.checked?' · 已生成付款申请（按 '+(t.typ==='fa'?'45':'30')+' 天账期排期）':' · 未生成付款申请';
+    toast('已提交结算单 '+no+' · '+money(c.net)+' · '+t.sup+' · '+p.p+' · 待采购主管复核'+tail);
+  }
+
+  E.ct.addEventListener('change',function(){ fillPeriod(); apply(); });
+  E.period.addEventListener('change',apply);
+  E.rate.addEventListener('change',function(){ recalc(); });
+  [E.q1,E.q2,E.q3].forEach(function(el){ el.addEventListener('input',function(){ recalc(); checks(); }); });
+  E.invNo.addEventListener('input',checks);
+  E.invAmt.addEventListener('input',function(){ recalc(); checks(); });
+  E.date.addEventListener('change',checks);
+  E.memo.addEventListener('input',checks);
+
+  E.save.addEventListener('click',function(){
+    var b=sheet.querySelector('.badge'); if(b){ b.textContent='已存草稿'; b.className='badge run'; }
+    E.err.textContent='';
+    toast('结算单已存草稿 '+E.no.textContent+'，可稍后继续');
+  });
+
+  E.submit.addEventListener('click',function(){
+    if(!checks()){ E.err.textContent='未通过：'+firstIssue(); return; }
+    afterSubmit(); close();
+  });
+
+  var btn=document.getElementById('slOpen');
+  if(btn) btn.addEventListener('click',function(){ open(); });
+  [].forEach.call(document.querySelectorAll('#v-21 [data-sl-pick]'),function(b){
+    b.addEventListener('click',function(){
+      var v=(b.getAttribute('data-sl-pick')||'').split('|');
+      open({ ct:v[0], idx:parseInt(v[1],10)||0 });
+    });
+  });
+  [].forEach.call(sheet.querySelectorAll('[data-sl-close]'),function(b){ b.addEventListener('click',close); });
+  sheet.addEventListener('click',function(e){ if(e.target===sheet) close(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!sheet.hidden) close(); });
+})();
+
 </script>
 </body>
 </html>
