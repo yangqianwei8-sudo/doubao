@@ -1,0 +1,1583 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>系统管理 · 角色与权限｜维海 · 智能化信息平台</title>
+<!--
+  ============================================================================
+  维海 · 智能化信息平台 — 系统管理（平台底座）第 2 批：角色与权限 6 屏
+  单文件 HTML（内嵌 CSS + 原生 JS），无外部依赖 / CDN / 图表库 / 图片 / 网络请求
+  外壳、:root 变量、组件类名沿用第 1 批（part1-account.html），本批只追加视图与少量新组件
+  ----------------------------------------------------------------------------
+  【本文件假设与口径（供 Cursor 落地参照，页面内不呈现为说明文字）】
+  1. 权限点编码规则：模块:资源:动作（如 sys:user:edit），小写字母与冒号，全局唯一，
+     格式校验 ^[a-z]{2,6}:[a-z]{2,12}:[a-z]{2,10}$；不可重复定义，停用不复用编码。
+  2. 角色编码 R-NN（两位），系统内置角色 R-01 / R-12 不可删除、不可改权限。
+  3. 数据权限表达式由规则类型自动生成，页面只读展示，不允许手写：
+     本人 creator = currentUser；本部门 deptCode = currentDept；
+     本部门及下级 deptCode in subtree(currentDept)；全部 scope = all；指定范围按资源条件生成。
+  4. 数据权限求值顺序：多规则取并集，只读规则优先于可写规则，冲突时 priority 数值小者生效。
+  5. 模板构成：岗位（引用人事管理）+ 角色集合；应用模板默认覆盖式，追加式须单独选择；
+     单批超过 20 人须审批；模板版本升级不自动应用到已授权用户。
+  6. 批量授权批次号 BA-YYYYMMDD-NN，影响预览 5 行、提交后 5 分钟内生效，可按批次回滚。
+  7. 审计阈值：离职 24 小时内完成回收；敏感权限单人持有上限 3 个；权限点 180 天零使用建议回收；
+     每月生成一次盘点报告，结果抄送 R-12 审计员，记录保留 3 年。
+  8. 越权检测三条判定：① 账号持有其角色之外的权限；② 角色权限超出岗位应有范围；
+     ③ 已离职账号仍持有权限。审计只做检测与建议，回收动作在授权界面执行。
+  9. 口径：员工 128、账号 126、角色 12、部门 8、权限点 386、数据权限规则 7（含 1 条冲突演示共 8 条）、
+     权限模板 7（含草稿共 8 条）；角色用户人次 130，对应 126 个账号。
+  10. 本模块不承载任何业务单据与金额字段；员工、岗位、职级、编制由人事管理维护，此处只读引用；
+      菜单可见性引用全局菜单管理，审批流转引用审批管理，均不在本模块建设。
+  ============================================================================
+-->
+
+<style>
+:root{
+  --shell:#EDE9E0; --page:#F5F2EC; --card:#FFFFFF; --card2:#FAF8F4;
+  --txt:#22272B; --txt2:#3D444A; --muted:#8A8A82; --disabled:#9CA3AF;
+  --copper:#B08A5A; --copper-d:#8B6A3F; --line:#E3DDD1; --split:#EDE9E0; --thead:#FAF8F4;
+  --ok:#5B7C63; --warn:#B08A5A; --risk:#A34A3A; --off:#9CA3AF; --prog:#3D444A;
+  --r:5px; --sh:0 1px 2px rgba(34,39,43,.06);
+  --nav:240px; --top:56px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.5;color:var(--txt);background:var(--shell);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,select{font:inherit;color:inherit}
+table{border-collapse:collapse}
+svg.ic{fill:none;stroke:#3D444A;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;width:16px;height:16px;flex:0 0 16px}
+
+/* ── 外壳 ───────────────────────────────────────────── */
+.app{display:flex;min-width:1280px;min-height:800px;height:100vh;background:var(--shell)}
+.side{width:var(--nav);flex:0 0 var(--nav);background:var(--page);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow-y:auto}
+.brand{padding:16px 16px 13px;border-bottom:1px solid var(--split)}
+.brand b{display:block;font-size:14px;font-weight:600;letter-spacing:.2px}
+.brand span{display:block;margin-top:3px;font-size:12px;color:var(--muted);letter-spacing:.5px}
+#sideNav{padding:10px 0 24px}
+.nav-group>.gh{padding:8px 16px;font-size:12px;color:var(--muted);letter-spacing:.4px}
+.nav-item{display:flex;align-items:center;gap:9px;height:36px;padding:0 14px 0 15px;border-left:3px solid transparent;color:var(--txt2);font-size:13px;cursor:pointer;white-space:nowrap}
+.nav-item:hover{background:var(--card2);color:var(--txt)}
+.nav-item.on{background:#fff;color:var(--txt);font-weight:600;border-left-color:var(--copper)}
+.nav-item.on svg.ic{stroke:var(--copper-d)}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--page)}
+.top{height:var(--top);flex:0 0 var(--top);background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.crumb{font-size:13px;color:var(--muted)}
+.crumb i{font-style:normal;margin:0 7px;color:#C6C0B2}
+.crumb b{color:var(--txt);font-weight:600}
+.top-r{display:flex;align-items:center;gap:14px}
+.period{font-size:12px;color:var(--txt2);background:var(--card2);border:1px solid var(--line);border-radius:4px;padding:4px 9px}
+.todo{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--txt2)}
+.todo b{background:var(--copper);color:#fff;font-weight:600;border-radius:9px;padding:1px 6px;font-size:11px}
+.iconbtn{width:28px;height:28px;border:1px solid var(--line);border-radius:4px;background:#fff;display:flex;align-items:center;justify-content:center}
+.iconbtn:hover{border-color:var(--copper)}
+.user{display:flex;align-items:center;gap:8px;padding-left:14px;border-left:1px solid var(--split)}
+.user .nm{font-size:13px;font-weight:600;line-height:1.3}
+.user .dp{font-size:12px;color:var(--muted);line-height:1.3}
+
+.content{flex:1;overflow:auto;padding:16px 20px 28px}
+.view{display:none}
+.view.on{display:block}
+.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.phead h1{font-size:16px;font-weight:600}
+.phead .sub{font-size:12px;color:var(--muted);margin-top:3px}
+
+/* ── 栅格 ───────────────────────────────────────────── */
+.row{display:flex;gap:12px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.grow{flex:1;min-width:0}
+.rail{width:340px;flex:0 0 340px;display:flex;flex-direction:column;gap:12px}
+.rail320{width:320px;flex:0 0 320px;display:flex;flex-direction:column;gap:12px}
+.rail.nar{width:320px;flex:0 0 320px}
+.v2grid{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:12px;align-items:start}
+.v2tree{grid-column:1;grid-row:1 / span 2;min-width:0}
+.v2info{grid-column:2;grid-row:1;min-width:0}
+.v2rail{grid-column:3;grid-row:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.v2members{grid-column:2 / 4;grid-row:2;min-width:0}
+.v2bottom{grid-column:2 / 4;display:flex;gap:12px;min-width:0}
+.v2foot{grid-column:2 / 4;display:flex;align-items:center;gap:12px;min-width:0}
+.grid-auto{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}
+.grid-auto.wide{grid-template-columns:repeat(auto-fit,minmax(176px,1fr))}
+.mb12{margin-bottom:12px}
+
+/* ── 卡片 ───────────────────────────────────────────── */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.card2{background:var(--card2)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--split)}
+.card-h h2{font-size:14px;font-weight:600}
+.card-h .hint{font-size:12px;color:var(--muted)}
+.card-b{padding:14px}
+.card-b.tight{padding:0}
+.sec{padding:14px}
+.sec+.sec{border-top:1px solid var(--split)}
+.sec h3{font-size:13px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.sec h3 .hint{font-weight:400}
+.hint{font-size:12px;color:var(--muted)}
+.note{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.65;color:var(--muted);background:var(--card2);border:1px solid var(--line);border-radius:4px;padding:8px 10px}
+.note b{color:var(--txt2);font-weight:600}
+.note svg.ic{stroke:var(--muted);margin-top:1px}
+
+/* ── 按钮 ───────────────────────────────────────────── */
+.btn{height:32px;padding:0 14px;border:1px solid var(--line);border-radius:4px;background:#fff;font-size:13px;color:var(--txt2);display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--copper);color:var(--copper-d)}
+.btn.primary{background:var(--copper);border-color:var(--copper);color:#fff}
+.btn.primary:hover{background:var(--copper-d);border-color:var(--copper-d);color:#fff}
+.btn.sm{height:26px;padding:0 10px;font-size:12px}
+.btn:disabled,.btn.disabled{background:var(--card2);border-color:var(--line);color:var(--disabled);cursor:not-allowed}
+.lnk{font-size:12px;color:var(--copper-d);cursor:pointer;white-space:nowrap}
+.lnk:hover{text-decoration:underline}
+.lnk.danger{color:var(--risk)}
+.lnk.muted{color:var(--muted)}
+.actions{display:flex;gap:2px;align-items:center}
+.actions .lnk{padding:0 5px;border-right:1px solid var(--split)}
+.actions .lnk:last-child{border-right:0}
+
+/* ── KPI ───────────────────────────────────────────── */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.kpis.five{grid-template-columns:repeat(5,1fr)}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px;cursor:pointer}
+.kpi:hover{border-color:#D8C3A5}
+.kpi .label{font-size:12px;color:var(--muted)}
+.kpi .value{font-size:22px;font-weight:600;line-height:1.25;margin-top:5px;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.kpi .value small{font-size:12px;font-weight:400;color:var(--muted);margin-left:3px}
+.kpi .sub{font-size:12px;color:var(--muted);margin-top:3px}
+.kpi.is-warn .value{color:var(--copper-d)}
+.kpi.is-risk .value{color:var(--risk)}
+
+/* ── 表 ─────────────────────────────────────────────── */
+.tblwrap{overflow-x:auto}
+.tbl{width:100%;font-size:13px}
+.tbl th{height:38px;padding:0 12px;background:var(--thead);border-bottom:1px solid var(--line);font-size:13px;font-weight:500;color:var(--txt2);text-align:left;white-space:nowrap}
+.tbl td{height:42px;padding:0 12px;border-bottom:1px solid var(--split);color:var(--txt2);white-space:nowrap}
+.tbl tbody tr:hover td{background:var(--thead)}
+.tbl tr.sel td{background:#FBF7F0}
+.tbl tr.warn-row td{background:#FBF7F0}
+.tbl tr.off-row td{background:#FCFBFA;color:var(--muted)}
+.tbl .num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl td.mono{font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.sumrow td{height:40px;background:var(--thead);border-top:1px solid var(--line);font-weight:600;color:var(--txt)}
+.sumrow .lb{color:var(--muted);font-weight:400}
+.tbl tr.grp td{background:var(--card2);font-weight:600;color:var(--txt);font-size:12px;letter-spacing:.3px;height:34px}
+.tbl tr.grp td .hint{margin-left:8px;font-weight:400}
+.tbl.dense th,.tbl.dense td{padding:0 7px;font-size:12px}
+.tbl.dense .acctcard .nm{font-size:12px}
+.tbl.dense .acctcard .id{font-size:11px}
+.tbl.dense .actions .lnk{font-size:12px;padding:0 4px}
+.tbl.dense .actions{display:grid;grid-template-columns:auto auto;gap:0 8px;justify-content:start}
+.tbl.dense .actions .lnk{padding:0;border-right:0;line-height:17px}
+.tbl .chips{flex-wrap:nowrap}
+.tbl.dense .avatar{width:24px;height:24px;flex:0 0 24px;font-size:11px}
+.lastcell{display:flex;flex-direction:column;line-height:1.3}
+.lastcell .d{font-size:12px;font-variant-numeric:tabular-nums}
+.lastcell .t{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* ── 状态与标记 ─────────────────────────────────────── */
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap;color:var(--txt2)}
+.badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 5px}
+.badge.ok{color:var(--ok)}
+.badge.warn{color:var(--copper-d)}
+.badge.risk{color:var(--risk)}
+.badge.off{color:var(--off)}
+.badge.prog{color:var(--prog)}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 6px;border:1px solid var(--line);border-radius:4px;background:#fff;font-size:12px;color:var(--txt2);white-space:nowrap}
+.tag.copper{border-color:#DCC7A9;background:#FBF7F0;color:var(--copper-d)}
+.tag.risk{border-color:#E3C4BE;background:#FCF3F1;color:var(--risk)}
+.chip{display:inline-flex;align-items:center;height:20px;padding:0 6px;border:1px solid var(--line);border-radius:4px;background:var(--thead);font-size:12px;color:var(--txt2);white-space:nowrap}
+.chips{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap}
+.chip.more{border-style:dashed;color:var(--muted)}
+.mask{color:var(--muted);letter-spacing:.6px;font-variant-numeric:tabular-nums}
+.lock{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--risk)}
+.lock svg.ic{stroke:var(--risk);width:13px;height:13px}
+.bar{height:6px;border-radius:3px;background:#EDE9E0;overflow:hidden;min-width:36px}
+.bar>i{display:block;height:100%;background:var(--copper);border-radius:3px}
+.bar.g>i{background:var(--ok)}
+.bar.r>i{background:var(--risk)}
+.num{font-variant-numeric:tabular-nums}
+
+/* ── 页签 ───────────────────────────────────────────── */
+.tabgroup{min-width:0}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tab{height:34px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--txt2);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab:hover{color:var(--txt)}
+.tab.on{color:var(--copper-d);border-bottom-color:var(--copper);font-weight:600}
+.tab .n{font-size:11px;color:var(--muted);background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:0 5px;font-variant-numeric:tabular-nums}
+.tab.on .n{color:var(--copper-d);border-color:#DCC7A9;background:#FBF7F0}
+.pane{display:none}
+.pane.on{display:block}
+
+/* ── 字段 ───────────────────────────────────────────── */
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld>label{font-size:12px;color:var(--muted)}
+.fld .ctl{height:34px;border:1px solid var(--line);border-radius:4px;background:#fff;padding:0 10px;display:flex;align-items:center;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fld .ctl.ro{background:var(--card2);color:var(--txt2)}
+.fld .ctl input,.fld .ctl select{border:0;outline:0;background:none;width:100%;height:100%;font-size:13px;color:var(--txt);min-width:0}
+.fld.wide{grid-column:1/-1}
+.checkline{display:flex;gap:14px;flex-wrap:wrap;align-items:center;height:34px}
+.checkline label{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--txt2);cursor:pointer}
+input[type=checkbox],input[type=radio]{accent-color:var(--copper);margin:0}
+.rv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--split);font-size:12px}
+.rv:last-child{border-bottom:0}
+.rv span{color:var(--muted);flex:0 0 auto}
+.rv b{font-weight:500;color:var(--txt2);text-align:right}
+
+/* ── 账号卡 / 头像 ─────────────────────────────────── */
+.avatar{width:28px;height:28px;flex:0 0 28px;border-radius:4px;background:#EDE9E0;color:var(--copper-d);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.avatar.round{border-radius:50%}
+.avatar.lg{width:36px;height:36px;flex:0 0 36px;font-size:14px;border-radius:5px}
+.acctcard{display:flex;align-items:center;gap:8px;min-width:0}
+.acctcard .nm{font-size:13px;font-weight:600;color:var(--txt);line-height:1.3}
+.acctcard .id{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.3}
+
+/* ── 组织树 ─────────────────────────────────────────── */
+.orgtree,.orgtree ul{list-style:none;margin:0;padding:0}
+.orgtree ul{padding-left:16px}
+.orgtree li>ul{display:none}
+.orgtree li.open>ul{display:block}
+.onode{display:flex;align-items:center;gap:6px;height:34px;padding:0 8px 0 2px;border-left:3px solid transparent;border-radius:0 4px 4px 0;cursor:pointer;color:var(--txt2)}
+.onode:hover{background:var(--card2)}
+.onode.on{background:var(--card2);border-left-color:var(--copper);color:var(--txt);font-weight:600}
+.onode .tw{width:14px;flex:0 0 14px;display:flex;justify-content:center;color:var(--muted)}
+.onode .tw svg.ic{width:12px;height:12px;stroke:var(--muted);transition:transform .15s}
+.onode li.open>.onode .tw svg.ic,li.open>.onode .tw svg.ic{transform:rotate(90deg)}
+.onode .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.onode .code{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.onode .cnt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+
+/* ── 时间轴 ─────────────────────────────────────────── */
+.tl{position:relative;padding-left:13px}
+.tl li{position:relative;padding-bottom:13px;font-size:12px;line-height:1.55}
+.tl li::before{content:"";position:absolute;left:-13px;top:5px;width:5px;height:5px;border-radius:50%;background:var(--copper)}
+.tl li::after{content:"";position:absolute;left:-11px;top:11px;bottom:0;width:1px;background:var(--line)}
+.tl li:last-child{padding-bottom:0}
+.tl li:last-child::after{display:none}
+.tl .t{display:block;color:var(--muted);font-variant-numeric:tabular-nums}
+.tl .e{color:var(--txt);font-weight:600}
+.tl .m{color:var(--muted)}
+.tl .m::before{content:" · "}
+
+/* ── 密码状态 / 会话 / 策略 ────────────────────────── */
+.pwstate{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--txt2)}
+.pwstate .d{color:var(--muted);font-variant-numeric:tabular-nums}
+.pwstate .dot{width:5px;height:5px;border-radius:50%;background:var(--ok);flex:0 0 5px}
+.pwstate.none{color:var(--copper-d)}
+.pwstate.none .dot{background:var(--copper)}
+.pwstate.two{flex-direction:column;align-items:flex-start;gap:0;line-height:1.35}
+.pwstate.two .d{font-size:12px;color:var(--txt2)}
+.pwstate.two .d2{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pwstate.two.none .d{color:var(--copper-d)}
+.sesslist tr.abn td{background:#FCF3F1}
+.sesslist tr.timeout td{background:#FBF7F0}
+.sesslist tr.abn:hover td{background:#FAEDEA}
+.sesslist tr.timeout:hover td{background:#F8F2E8}
+.policyrow td{height:44px}
+.policyrow .pg{font-size:12px;color:var(--muted)}
+.policyrow .pv{font-variant-numeric:tabular-nums}
+.sel-edit{height:26px;border:1px solid var(--copper);border-radius:4px;background:#fff;font-size:12px;padding:0 6px;color:var(--txt);outline:0;max-width:210px}
+
+/* ── 清单 / 勾选 ───────────────────────────────────── */
+.checklist{display:flex;flex-direction:column;gap:9px}
+.checklist label{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--txt2);cursor:pointer;line-height:1.5}
+.checklist input{margin-top:2px}
+.checklist .h{display:block;font-size:12px;color:var(--muted)}
+.checklist .h.risk{color:var(--risk)}
+
+/* ── 环形评分 ──────────────────────────────────────── */
+.donut{width:112px;height:112px;border-radius:50%;background:conic-gradient(var(--copper) 0 var(--p,64%),#EDE9E0 var(--p,64%) 100%);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 112px}
+.donut::after{content:"";position:absolute;inset:11px;background:#fff;border-radius:50%}
+.donut b{position:relative;z-index:1;font-size:22px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.donut span{position:relative;z-index:1;font-size:12px;color:var(--muted);margin-top:2px}
+.scorebox{display:flex;gap:16px;align-items:center}
+
+/* ── 待办四列 ─────────────────────────────────────── */
+.todo4{display:grid;grid-template-columns:repeat(4,1fr)}
+.tcol{padding:12px 14px;border-right:1px solid var(--split);display:flex;flex-direction:column;min-width:0}
+.tcol:last-child{border-right:0}
+.tcol .thd{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+.tcol .thd b{color:var(--copper-d);font-size:13px;font-variant-numeric:tabular-nums}
+.ti{padding:7px 0;border-top:1px dashed var(--split)}
+.ti .e{display:block;font-size:12px;font-weight:600;color:var(--txt);font-variant-numeric:tabular-nums}
+.ti .m{display:block;font-size:12px;color:var(--txt2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ti .t{display:block;font-size:12px;color:var(--muted)}
+.tf{margin-top:auto;padding-top:8px;font-size:12px;color:var(--copper-d);cursor:pointer}
+.tf:hover{text-decoration:underline}
+
+/* ── 健康度 ───────────────────────────────────────── */
+.hbar4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.hb .lb{font-size:12px;color:var(--muted)}
+.hb .vv{font-size:18px;font-weight:600;margin:3px 0 6px;font-variant-numeric:tabular-nums}
+.hb .ss{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* ── 趋势柱 ───────────────────────────────────────── */
+.trend{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;padding-top:4px}
+.tgrp{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tgrp .tv{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tbars{height:74px;display:flex;align-items:flex-end;gap:3px}
+.tbars i{width:8px;background:var(--copper);border-radius:1px}
+.tbars i.f{background:#C9A79A}
+.tgrp .td{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:1px;margin-right:4px}
+.legend .s i{background:var(--copper)}
+.legend .f i{background:#C9A79A}
+
+/* ── 账号详情栏 ───────────────────────────────────── */
+.dhead{display:flex;align-items:center;gap:10px;padding:14px;border-bottom:1px solid var(--split)}
+.dhead .dn{font-size:14px;font-weight:600;line-height:1.3}
+.dhead .dc{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dhead .dstat{margin-left:auto}
+.df{padding:11px 14px 0}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;padding:12px 14px}
+.dgrid .it{min-width:0}
+.dgrid .k{font-size:12px;color:var(--muted)}
+.dgrid .v{font-size:12px;color:var(--txt2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dgrid .it.wide{grid-column:1/-1}
+.dsec{padding:12px 14px;border-top:1px solid var(--split)}
+.dsec .dh{font-size:12px;color:var(--muted);margin-bottom:7px}
+.dact{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--split)}
+.dact .btn{flex:1}
+.dfoot{padding:0 14px 14px}
+
+/* ── 确认条 / 提示条 ──────────────────────────────── */
+.confirm{display:none;margin-top:10px;border:1px solid #DCC7A9;background:#FBF7F0;border-radius:4px;padding:10px 12px;font-size:12px;color:var(--txt2);align-items:center;gap:12px;justify-content:space-between}
+.confirm.on{display:flex}
+.confirm .btns{display:flex;gap:8px;flex:0 0 auto}
+.toast{position:fixed;right:20px;bottom:20px;z-index:99;max-width:380px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--copper);border-radius:4px;box-shadow:0 6px 16px rgba(34,39,43,.14);padding:10px 14px;font-size:13px;color:var(--txt);opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.footbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.footbar .note{flex:1;min-width:260px}
+
+
+/* ── 第 2 批新增组件（角色与权限，前缀沿用第 1 批命名规则） ── */
+.v8grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px;align-items:start}
+.v8tree{grid-column:1;grid-row:1 / span 2;min-width:0}
+.v8main{grid-column:2;grid-row:1;min-width:0}
+.v8det{grid-column:2;grid-row:2;min-width:0}
+.v3grid{display:grid;grid-template-columns:240px minmax(0,1fr) 340px;gap:12px;align-items:start}
+.v3l{grid-column:1;grid-row:1;min-width:0}
+.v3m{grid-column:2;grid-row:1;min-width:0}
+.v3r{grid-column:3;grid-row:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.v3f{grid-column:2 / 4;min-width:0}
+
+/* 角色列表（左 240） */
+.rlist{max-height:534px;overflow:auto}
+.ritem{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--split);border-left:3px solid transparent;cursor:pointer}
+.ritem:hover{background:var(--card2)}
+.ritem.on{background:var(--card2);border-left-color:var(--copper)}
+.ritem .rc{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 32px}
+.ritem .rn{flex:1;min-width:0;font-size:13px;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ritem.on .rn{font-weight:600}
+.ritem .rm{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;line-height:1.3}
+
+/* 权限树（勾选三级） */
+.ptree .pmod{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;background:var(--card2);border-bottom:1px solid var(--split);cursor:pointer}
+.ptree .pmod .mn{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--txt)}
+.ptree .pmod .mc{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ptree .pres{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:7px 10px 7px 24px;border-bottom:1px dashed var(--split)}
+.ptree .pres .rnm{flex:0 0 86px;font-size:12px;font-weight:600;color:var(--txt2)}
+.ptree .pres.mini{padding:6px 10px 6px 24px}
+.act{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 7px;border:1px solid var(--line);border-radius:4px;background:#fff;font-size:12px;color:var(--txt2);cursor:pointer;white-space:nowrap}
+.act:hover{border-color:var(--copper)}
+.act.on{border-color:#C6D3C9;background:#F6F9F6;color:var(--ok)}
+.act.sens{color:var(--risk)}
+.act.sens.on{background:#FCF3F1;border-color:#E3C4BE}
+.act::before{content:"";width:11px;height:11px;flex:0 0 11px;border:1px solid #CFC7B8;border-radius:2px;background:#fff;display:inline-block;text-align:center;font-size:9px;line-height:11px;color:#fff}
+.act.on::before{content:"✓";background:var(--ok);border-color:var(--ok)}
+.act.sens.on::before{background:var(--risk);border-color:var(--risk)}
+.act svg.ic{width:12px;height:12px;stroke:currentColor}
+.pchk{width:13px;height:13px;flex:0 0 13px}
+.toolbar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--split);flex-wrap:wrap}
+.toolbar .cnt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.toolbar .cnt b{color:var(--copper-d);font-weight:600}
+.toolbar .sp{flex:1}
+.tag.sens{border-color:#E3C4BE;background:#FCF3F1;color:var(--risk)}
+
+/* 审计 / 预览 */
+.arrow{color:var(--muted);padding:0 5px}
+.delta{font-variant-numeric:tabular-nums}
+.delta.up{color:var(--copper-d)}
+.delta.down{color:var(--risk)}
+.lvl{display:inline-flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap}
+.lvl::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.lvl.h{color:var(--risk)}.lvl.m{color:var(--copper-d)}.lvl.l{color:var(--txt2)}
+.rev{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 14px}
+.rev .fld{width:236px}
+.dgrid.five2{grid-template-columns:repeat(5,minmax(0,1fr))}
+.dgrid.four2{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tbl.dense tr.risk-row td{background:#FCF3F1}
+.actions.inline{display:flex;gap:10px;align-items:center}
+.actions.inline .lnk{padding:0;border-right:0}
+.tbl.dense .actions.inline{display:flex;gap:8px;justify-content:flex-start}
+.tbl.ell{table-layout:fixed}
+.tbl.ell td,.tbl.ell th{overflow:hidden;text-overflow:ellipsis}
+.tbl.ell td.wrap{white-space:normal;line-height:1.25;font-size:11.5px;padding-top:6px;padding-bottom:6px}
+.tbl.ell td .acctcard{min-width:0}
+.tbl.ell td .acctcard .id{font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.tbl.ell td.code2{white-space:normal;word-break:break-all;overflow-wrap:anywhere;line-height:1.3;padding-top:6px;padding-bottom:6px}
+.checkline{display:flex;align-items:center;gap:8px;height:34px;font-size:13px;color:var(--txt2);white-space:nowrap}
+.checkline input[type=checkbox]{width:15px;height:15px;flex:0 0 15px;margin:0;accent-color:var(--copper)}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ── 侧边导航 ── -->
+  <aside class="side">
+    <div class="brand">
+      <b>维海 · 智能化信息平台</b>
+      <span>系统管理</span>
+    </div>
+    <nav id="sideNav">
+      <div class="nav-group" data-group="account">
+        <div class="gh">账号与组织</div>
+        <div class="nav-item" data-href="part1-account.html#v-01">
+          <svg class="ic" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+          <span>系统管理工作台</span>
+        </div>
+        <div class="nav-item" data-href="part1-account.html#v-02">
+          <svg class="ic" viewBox="0 0 16 16"><rect x="6" y="2" width="4" height="3" rx=".6"/><rect x="2" y="11" width="4" height="3" rx=".6"/><rect x="10" y="11" width="4" height="3" rx=".6"/><path d="M8 5v3M4 11V8h8v3"/></svg>
+          <span>组织架构管理</span>
+        </div>
+        <div class="nav-item" data-href="part1-account.html#v-03">
+          <svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.6"/><path d="M3 13.5c0-2.2 2.2-3.6 5-3.6s5 1.4 5 3.6"/></svg>
+          <span>用户账号管理</span>
+        </div>
+        <div class="nav-item" data-href="part1-account.html#v-04">
+          <svg class="ic" viewBox="0 0 16 16"><path d="M3 8a5 5 0 0 1 8.6-3.5M13 8a5 5 0 0 1-8.6 3.5"/><path d="M12 2v3H9M4 14v-3h3"/></svg>
+          <span>账号开通与离职停用</span>
+        </div>
+        <div class="nav-item" data-href="part1-account.html#v-05">
+          <svg class="ic" viewBox="0 0 16 16"><path d="M8 2l5 1.8v4.1c0 3-2 5.2-5 6.1-3-.9-5-3.1-5-6.1V3.8L8 2z"/><path d="M6 8l1.5 1.5L10.5 6.5"/></svg>
+          <span>账号安全策略</span>
+        </div>
+        <div class="nav-item" data-href="part1-account.html#v-06">
+          <svg class="ic" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="8" rx="1"/><path d="M6 14h4M8 11v3"/></svg>
+          <span>登录与会话监控</span>
+        </div>
+      </div>
+
+      <div class="nav-group" data-group="role">
+        <div class="gh">角色与权限</div>
+        <div class="nav-item on" data-view="v-07">
+          <svg class="ic" viewBox="0 0 16 16"><path d="M8 2l5 1.8v4.1c0 3-2 5.2-5 6.1-3-.9-5-3.1-5-6.1V3.8L8 2z"/><path d="M6.2 8.1l1.3 1.3 2.4-2.4"/></svg>
+          <span>角色管理</span>
+        </div>
+        <div class="nav-item" data-view="v-08">
+          <svg class="ic" viewBox="0 0 16 16"><circle cx="5.5" cy="5.5" r="2.5"/><path d="M7.4 7.4L13 13M11 11l1.4-1.4M12.6 12.6L14 11.2"/></svg>
+          <span>权限点管理</span>
+        </div>
+        <div class="nav-item" data-view="v-09">
+          <svg class="ic" viewBox="0 0 16 16"><path d="M2 4h12M4 8h8M6 12h4"/></svg>
+          <span>数据权限规则</span>
+        </div>
+        <div class="nav-item" data-view="v-10">
+          <svg class="ic" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><path d="M3.4 4.5l1 1 1.6-1.8"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><path d="M10.5 11.5h2M10.5 13.5h2"/></svg>
+          <span>角色授权与用户分配</span>
+        </div>
+        <div class="nav-item" data-view="v-11">
+          <svg class="ic" viewBox="0 0 16 16"><rect x="2" y="2" width="9" height="9" rx="1"/><path d="M5 13.6h8a.6.6 0 0 0 .6-.6V5"/><path d="M4.6 5.4h4M4.6 7.8h2.4"/></svg>
+          <span>权限模板与批量授权</span>
+        </div>
+        <div class="nav-item" data-view="v-12">
+          <svg class="ic" viewBox="0 0 16 16"><path d="M1.8 8S4 3.8 8 3.8 14.2 8 14.2 8 12 12.2 8 12.2 1.8 8 1.8 8z"/><circle cx="8" cy="8" r="1.9"/></svg>
+          <span>权限审计与越权检测</span>
+        </div>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <!-- ── 顶栏 ── -->
+    <header class="top">
+      <div class="crumb">系统管理<i>/</i><span id="crumbGrp">角色与权限</span><i>/</i><b id="crumbCur">角色管理</b></div>
+      <div class="top-r">
+        <span class="period">2026 年度</span>
+        <span class="todo">待处理 <b>5</b></span>
+        <button class="iconbtn" type="button" title="通知" aria-label="通知">
+          <svg class="ic" viewBox="0 0 16 16"><path d="M8 2a4 4 0 0 0-4 4v3l-1 2h10l-1-2V6a4 4 0 0 0-4-4z"/><path d="M6.5 13a1.5 1.5 0 0 0 3 0"/></svg>
+        </button>
+        <div class="user">
+          <span class="avatar round">孙</span>
+          <div>
+            <div class="nm">孙倩</div>
+            <div class="dp">信息管理部 · 系统管理员</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content" id="content">
+
+      <!-- ══════════════ 视图 07 角色管理 ══════════════ -->
+      <section class="view on" id="v-07">
+        <div class="phead">
+          <div>
+            <h1>角色管理</h1>
+            <div class="sub">角色是权限的容器 · 12 个角色 · 130 人次 · 权限点 386</div>
+          </div>
+          <span class="tag">系统内置 2 · 业务角色 10</span>
+        </div>
+
+        <div class="row">
+          <div class="col grow">
+            <div class="card">
+              <div class="card-h"><h2>角色清单</h2><span class="hint">系统内置角色不可删除、不可改权限</span></div>
+              <div class="card-b tight">
+                <table class="tbl dense" id="roleTbl">
+                  <thead><tr>
+                    <th style="width:56px">角色编码</th>
+                    <th style="width:92px">角色名称</th>
+                    <th style="width:68px">角色类型</th>
+                    <th style="width:76px">关联岗位</th>
+                    <th class="num" style="width:52px">用户数</th>
+                    <th class="num" style="width:64px">权限点数</th>
+                    <th style="width:92px">数据权限规则</th>
+                    <th style="width:56px">状态</th>
+                    <th style="width:70px">是否可删除</th>
+                    <th style="width:104px">操作</th>
+                  </tr></thead>
+                  <tbody id="roleBody"></tbody>
+                  <tfoot class="sumrow"><tr>
+                    <td>合计</td>
+                    <td>12 个角色</td>
+                    <td colspan="2"></td>
+                    <td class="num">126<span class="hint" style="font-weight:400"> · 130 人次</span></td>
+                    <td class="num">386</td>
+                    <td colspan="4"></td>
+                  </tr></tfoot>
+                </table>
+              </div>
+            </div>
+            <div class="note" style="margin-top:12px">
+              <svg class="ic" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+              <span>系统内置角色不可删除、不可改权限；角色删除前须先移除全部用户；角色停用后用户权限立即失效。</span>
+            </div>
+          </div>
+          <div class="rail" id="roleRail"></div>
+        </div>
+      </section>
+
+      <!-- ══════════════ 视图 08 权限点管理 ══════════════ -->
+      <section class="view" id="v-08">
+        <div class="phead">
+          <div>
+            <h1>权限点管理</h1>
+            <div class="sub">权限点编码 模块:资源:动作 · 全局唯一 · 共 386 个</div>
+          </div>
+          <span class="tag">敏感权限点 26 · 已停用 9</span>
+        </div>
+
+        <div class="v8grid">
+          <div class="card v8tree">
+            <div class="card-h"><h2>权限分组</h2><span class="hint">19 个模块</span></div>
+            <div class="card-b tight" style="padding:4px 0">
+              <ul class="orgtree" id="permTree"></ul>
+            </div>
+          </div>
+
+          <div class="card v8main">
+            <div class="card-h"><h2>权限点清单</h2><span class="hint" id="permHead">系统管理 · 36 个权限点 · 显示前 12 个</span></div>
+            <div class="card-b tight">
+              <table class="tbl dense" id="permTbl">
+                <thead><tr>
+                  <th style="width:136px">权限点编码</th>
+                  <th style="width:84px">权限点名称</th>
+                  <th style="width:76px">所属模块</th>
+                  <th style="width:70px">资源类型</th>
+                  <th style="width:58px">动作</th>
+                  <th style="width:74px">是否敏感</th>
+                  <th class="num" style="width:86px">已授权角色数</th>
+                  <th style="width:58px">状态</th>
+                  <th style="width:82px">操作</th>
+                </tr></thead>
+                <tbody id="permBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card v8det" id="permDetail"></div>
+        </div>
+
+        <div class="footbar">
+          <button class="btn" type="button" id="syncPerm">
+            <svg class="ic" viewBox="0 0 16 16"><path d="M3 8a5 5 0 0 1 8.6-3.5M13 8a5 5 0 0 1-8.6 3.5"/><path d="M12 2v3H9M4 14v-3h3"/></svg>
+            同步模块权限点
+          </button>
+          <div class="note">
+            <svg class="ic" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></svg>
+            <span>停用权限点后已授权角色同步失效，须先确认无在途业务。</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════ 视图 09 数据权限规则 ══════════════ -->
+      <section class="view" id="v-09">
+        <div class="phead">
+          <div>
+            <h1>数据权限规则</h1>
+            <div class="sub">行级范围规则 · 8 条 · 在业务查询层执行，不替代功能权限</div>
+          </div>
+          <span class="tag copper">冲突 1 条</span>
+        </div>
+
+        <div class="row">
+          <div class="col grow">
+            <div class="card">
+              <div class="card-h"><h2>规则清单</h2><span class="hint">按优先级数值升序生效</span></div>
+              <div class="card-b tight">
+                <table class="tbl dense" id="dpTbl">
+                  <thead><tr>
+                    <th style="width:60px">规则编码</th>
+                    <th style="width:104px">规则名称</th>
+                    <th style="width:96px">数据范围类型</th>
+                    <th style="width:86px">适用资源</th>
+                    <th style="width:216px">规则表达式</th>
+                    <th class="num" style="width:50px">优先级</th>
+                    <th style="width:84px">适用角色数</th>
+                    <th style="width:56px">状态</th>
+                    <th style="width:48px">操作</th>
+                  </tr></thead>
+                  <tbody id="dpBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:12px">
+              <div class="card-h"><h2>规则编辑</h2><span class="hint">DP-07 · 冲突待处理</span></div>
+              <div class="card-b">
+                <div class="dgrid four2" style="padding:0;gap:12px">
+                  <div class="fld"><label>规则名称</label><div class="ctl"><input id="dpName" type="text" value="合同台账按本人"></div></div>
+                  <div class="fld"><label>数据范围类型</label><div class="ctl"><select id="dpType">
+                    <option>本人</option><option>本部门</option><option>本部门及下级</option>
+                    <option>指定部门</option><option>指定人员</option><option>全部</option>
+                  </select></div></div>
+                  <div class="fld"><label>优先级</label><div class="ctl"><input id="dpPri" type="text" value="4"></div></div>
+                  <div class="fld"><label>是否只读</label><div class="ctl ro" style="border:0;background:none;padding:0"><label class="checkline"><input type="checkbox" id="dpRo"> 只读 · 禁止写操作</label></div></div>
+                  <div class="fld" style="grid-column:span 2"><label>适用资源</label><div class="ctl ro">合同台账</div></div>
+                  <div class="fld" style="grid-column:span 2"><label>规则表达式</label><div class="ctl ro mono" id="dpExpr">creator = currentUser</div></div>
+                  <div class="fld" style="grid-column:1/-1"><label>适用角色</label><div class="ctl ro"><span class="chips"><span class="chip">R-10 普通员工</span></span></div></div>
+                </div>
+                <div class="footbar" style="margin-top:12px">
+                  <button class="btn primary" type="button" id="dpSave">保存规则</button>
+                  <button class="btn" type="button" id="dpCheck">冲突检测</button>
+                  <span class="hint" id="dpMsg">优先级 2 的 DP-04 与本规则对合同台账结论相反</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="note" style="margin-top:12px">
+              <svg class="ic" viewBox="0 0 16 16"><path d="M8 2l5 1.8v4.1c0 3-2 5.2-5 6.1-3-.9-5-3.1-5-6.1V3.8L8 2z"/></svg>
+              <span>数据权限不替代功能权限，必须同时具备对应页面的查看权限。</span>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="card">
+              <div class="card-h"><h2>数据权限说明</h2></div>
+              <div class="card-b" style="padding:6px 14px 10px">
+                <div class="rv"><span>执行位置</span><b>业务查询层</b></div>
+                <div class="rv"><span>多规则合并</span><b>取并集</b></div>
+                <div class="rv"><span>只读优先</span><b>只读规则优先于可写</b></div>
+                <div class="rv"><span>冲突处理</span><b>优先级数值小者生效</b></div>
+                <div class="rv"><span>生效时机</span><b>仅对新会话生效</b></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h"><h2>冲突提示</h2><span class="tag risk">2</span></div>
+              <div class="card-b" style="display:flex;flex-direction:column;gap:8px">
+                <div class="note" style="border-color:#E3C4BE;background:#FCF3F1;color:var(--risk)">
+                  <svg class="ic" viewBox="0 0 16 16" style="stroke:#A34A3A"><path d="M8 3v6M8 12v.5"/><circle cx="8" cy="8" r="6"/></svg>
+                  <span><b>DP-07 与 DP-04</b> 对合同台账结论相反：本人可见 / 项目参与可见。</span>
+                </div>
+                <div class="note">
+                  <svg class="ic" viewBox="0 0 16 16"><path d="M8 3v6M8 12v.5"/><circle cx="8" cy="8" r="6"/></svg>
+                  <span><b>DP-05</b> 仅覆盖 D06 财务部本部，未覆盖 D06 下级部门。</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════ 视图 10 角色授权与用户分配 ══════════════ -->
+      <section class="view" id="v-10">
+        <div class="phead">
+          <div>
+            <h1>角色授权与用户分配</h1>
+            <div class="sub">功能权限按角色授予 · 多角色权限取并集 · 不允许对个人直授</div>
+          </div>
+          <span class="tag sens">敏感权限 2 项</span>
+        </div>
+
+        <div class="v3grid">
+          <div class="card v3l">
+            <div class="card-h"><h2>角色</h2><span class="hint">12 个</span></div>
+            <div class="rlist" id="grantRoles"></div>
+          </div>
+
+          <div class="card v3m">
+            <div class="toolbar">
+              <span class="cnt">已授权 <b id="gAuth">96</b> / 全部 386</span>
+              <span class="sp"></span>
+              <button class="btn sm" type="button" id="gAll">全选本组</button>
+              <button class="btn sm" type="button" id="gInv">反选</button>
+              <button class="btn sm" type="button" id="gExp">展开全部</button>
+            </div>
+            <div style="max-height:512px;overflow:auto"><div class="ptree" id="grantTree"></div></div>
+            <div class="toolbar" style="border-top:1px solid var(--split);border-bottom:0">
+              <span class="hint">当前展开 合同管理 · 系统管理</span>
+              <span class="sp"></span>
+              <span class="tag risk" id="gSensTag" style="display:none">敏感待审批</span>
+            </div>
+          </div>
+
+          <div class="v3r">
+            <div class="card">
+              <div class="card-h"><h2>用户分配</h2><span class="hint" id="assignCnt">当前 1 人</span></div>
+              <div class="card-b" style="padding:10px 12px">
+                <div class="fld" style="margin-bottom:10px">
+                  <label>添加用户</label>
+                  <div class="ctl"><select id="addUser">
+                    <option>选择人员（在职·已开通）</option>
+                    <option>何雨 · 商务发展部 · 商务专员</option>
+                    <option>刘洋 · 结构设计一所 · 结构工程师</option>
+                    <option>吴倩 · 商务发展部 · 商务专员</option>
+                    <option>陈静 · 商务发展部 · 商务专员</option>
+                  </select></div>
+                </div>
+                <table class="tbl dense" style="font-size:11px" id="assignTbl">
+                  <thead><tr>
+                    <th style="width:62px">账号</th><th style="width:40px">姓名</th><th style="width:56px">部门</th>
+                    <th style="width:60px">分配时间</th><th style="width:36px">操作</th>
+                  </tr></thead>
+                  <tbody id="assignBody"></tbody>
+                </table>
+                <div class="fld" style="margin-top:10px">
+                  <label>数据权限</label>
+                  <div class="ctl"><select id="assignDp">
+                    <option>继承角色规则 DP-02 本部门</option>
+                    <option>覆盖为 DP-01 本人</option>
+                    <option>覆盖为 DP-03 本部门及下级</option>
+                    <option>覆盖为 DP-06 审计全量只读</option>
+                  </select></div>
+                </div>
+                <button class="btn primary" type="button" id="saveGrant" style="width:100%;margin-top:12px">保存授权</button>
+              </div>
+            </div>
+            <div class="note">
+              <svg class="ic" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+              <span>敏感权限点授予须审批并留痕；角色授权变更对该角色全部用户立即生效；个人不得单独分配权限。</span>
+            </div>
+          </div>
+
+          <div class="v3f">
+            <div class="card">
+              <div class="card-h"><h2>反查 · 该权限点谁能用</h2><span class="hint">权限 → 角色 → 用户</span></div>
+              <div class="rev">
+                <div class="fld"><label>权限点</label><div class="ctl"><select id="revPerm">
+                  <option value="sys:role:grant">sys:role:grant 角色授权</option>
+                  <option value="sys:user:resetpwd">sys:user:resetpwd 重置密码</option>
+                  <option value="sys:log:export">sys:log:export 日志导出</option>
+                  <option value="crm:contract:edit">crm:contract:edit 合同编辑</option>
+                </select></div></div>
+                <div style="font-size:12px;color:var(--muted)">授权角色 <span class="chips" id="revRoles"></span></div>
+                <div style="font-size:12px;color:var(--muted)">持有用户 <b style="color:var(--txt);font-variant-numeric:tabular-nums" id="revCount">3</b> 人 <span class="hint" id="revNames">孙倩 / 杨乾维 / 张伟</span></div>
+              </div>
+            </div>
+            <div class="note" style="margin-top:12px">
+              <svg class="ic" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></svg>
+              <span>功能权限决定可进入的页面与按钮；数据权限决定可见行范围，两者分开配置、分开审计。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════ 视图 11 权限模板与批量授权 ══════════════ -->
+      <section class="view" id="v-11">
+        <div class="phead">
+          <div>
+            <h1>权限模板与批量授权</h1>
+            <div class="sub">模板 = 岗位 + 角色组合 · 批量授权按批次留痕可回滚</div>
+          </div>
+          <span class="tag">模板 8 个 · 已应用 77 人次</span>
+        </div>
+
+        <div class="row">
+          <div class="col grow">
+            <div class="tabgroup">
+              <div class="tabs">
+                <button class="tab on" type="button" data-tab="t1">权限模板 <span class="n">8</span></button>
+                <button class="tab" type="button" data-tab="t2">批量授权</button>
+              </div>
+
+              <div class="pane on" data-pane="t1">
+                <div class="card">
+                  <div class="card-h"><h2>模板清单</h2><span class="hint">版本升级不自动应用到已授权用户</span></div>
+                  <div class="card-b tight">
+                    <table class="tbl dense" id="tplTbl">
+                      <thead><tr>
+                        <th style="width:60px">模板编码</th>
+                        <th style="width:98px">模板名称</th>
+                        <th style="width:86px">适用岗位</th>
+                        <th style="width:126px">包含角色</th>
+                        <th class="num" style="width:84px">包含权限点数</th>
+                        <th class="num" style="width:84px">已应用用户数</th>
+                        <th style="width:46px">版本</th>
+                        <th style="width:56px">状态</th>
+                        <th style="width:104px">操作</th>
+                      </tr></thead>
+                      <tbody id="tplBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pane" data-pane="t2">
+                <div class="card">
+                  <div class="card-h"><h2>批量授权</h2><span class="hint">单次超过 20 人须审批</span></div>
+                  <div class="card-b">
+                    <div class="grid-auto wide" style="gap:12px">
+                      <div class="fld"><label>目标用户</label><div class="ctl"><select id="bScope">
+                        <option value="dept">按部门 · 商务发展部 18 人</option>
+                        <option value="post">按岗位 · 商务专员 12 人</option>
+                        <option value="pick">按人员多选</option>
+                      </select></div></div>
+                      <div class="fld"><label>应用模板</label><div class="ctl"><select id="bTpl">
+                        <option>TP-01 标准商务人员 · 168 项</option>
+                        <option>TP-03 项目负责人 · 132 项</option>
+                        <option>TP-05 部门负责人 · 172 项</option>
+                      </select></div></div>
+                      <div class="fld"><label>生效方式</label><div class="ctl"><select id="bMode">
+                        <option>覆盖（替换现有角色）</option>
+                        <option>追加（保留现有角色）</option>
+                      </select></div></div>
+                      <div class="fld"><label>生效时间</label><div class="ctl"><input id="bTime" type="text" value="2026-12-12 09:00"></div></div>
+                    </div>
+                    <div style="margin-top:12px;font-size:12px;color:var(--muted);display:flex;align-items:center;gap:10px">
+                      已选目标 <b style="color:var(--txt);font-variant-numeric:tabular-nums" id="bCount">5</b> 人
+                      <span class="chips" id="bPicks">
+                        <span class="chip">U-2026-112</span><span class="chip">U-2026-113</span><span class="chip">U-2026-034</span><span class="chip">U-2026-021</span><span class="chip">U-2026-041</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card" style="margin-top:12px">
+                  <div class="card-h"><h2>影响预览</h2><span class="hint">授权前请逐行核对</span></div>
+                  <div class="card-b tight">
+                    <table class="tbl dense" id="prevTbl">
+                      <thead><tr>
+                        <th style="width:92px">账号</th>
+                        <th style="width:56px">姓名</th>
+                        <th style="width:96px">部门</th>
+                        <th style="width:120px">授权前角色</th>
+                        <th style="width:130px">授权后角色</th>
+                        <th style="width:96px">权限点变化</th>
+                      </tr></thead>
+                      <tbody id="prevBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="footbar">
+                  <button class="btn primary" type="button" id="bSubmit">提交批量授权</button>
+                  <div class="note">
+                    <svg class="ic" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></svg>
+                    <span>应用前必须核对影响预览，授权后 5 分钟内生效。</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="card">
+              <div class="card-h"><h2>模板规则</h2></div>
+              <div class="card-b" style="padding:6px 14px 10px">
+                <div class="rv"><span>模板构成</span><b>岗位 + 角色组合</b></div>
+                <div class="rv"><span>默认方式</span><b>覆盖式</b></div>
+                <div class="rv"><span>追加式</span><b>须单独选择</b></div>
+                <div class="rv"><span>审批阈值</span><b>超过 20 人须审批</b></div>
+                <div class="rv"><span>版本升级</span><b>不自动应用</b></div>
+                <div class="rv"><span>模板删除</span><b>不影响已授权用户</b></div>
+              </div>
+            </div>
+            <div class="note">
+              <svg class="ic" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+              <span>批量授权结果记录日志，可按批次回滚。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════ 视图 12 权限审计与越权检测 ══════════════ -->
+      <section class="view" id="v-12">
+        <div class="phead">
+          <div>
+            <h1>权限审计与越权检测</h1>
+            <div class="sub">每日 02:00 检测 · 结果抄送审计员 · 记录保留 3 年</div>
+          </div>
+          <span class="tag risk">高风险 2 条</span>
+        </div>
+
+        <div class="kpis five mb12">
+          <div class="kpi"><div class="label">审计账号</div><div class="value">126<small>个</small></div><div class="sub">全量覆盖</div></div>
+          <div class="kpi is-risk" data-goto="v-03"><div class="label">异常账号</div><div class="value" id="kAbn">6<small>个</small></div><div class="sub">待处理 6</div></div>
+          <div class="kpi is-risk"><div class="label">越权风险</div><div class="value" id="kRisk">3<small>项</small></div><div class="sub">高 2 · 中 1</div></div>
+          <div class="kpi is-warn"><div class="label">长期未用权限点</div><div class="value">18<small>个</small></div><div class="sub">180 天零使用</div></div>
+          <div class="kpi is-warn"><div class="label">敏感权限持有</div><div class="value">4<small>人</small></div><div class="sub">单人上限 3 个</div></div>
+        </div>
+
+        <div class="row">
+          <div class="col grow">
+            <div class="tabgroup">
+              <div class="tabs">
+                <button class="tab on" type="button" data-tab="a1">异常检测 <span class="n" id="abnN">6</span></button>
+                <button class="tab" type="button" data-tab="a2">权限盘点 <span class="n">10</span></button>
+              </div>
+
+              <div class="pane on" data-pane="a1">
+                <div class="card">
+                  <div class="card-h"><h2>异常清单</h2><span class="hint">按风险等级与检测时间排序</span></div>
+                  <div class="card-b tight">
+                    <table class="tbl dense ell" id="audTbl">
+                      <thead><tr>
+                        <th style="width:90px">异常编号</th>
+                        <th style="width:86px">账号</th>
+                        <th style="width:48px">姓名</th>
+                        <th style="width:90px">部门</th>
+                        <th style="width:90px">异常类型</th>
+                        <th style="width:64px">风险等级</th>
+                        <th style="width:82px">检测时间</th>
+                        <th style="width:78px">涉及权限点</th>
+                        <th style="width:70px">建议动作</th>
+                        <th style="width:62px">状态</th>
+                        <th style="width:46px">操作</th>
+                      </tr></thead>
+                      <tbody id="audBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pane" data-pane="a2">
+                <div class="card">
+                  <div class="card-h"><h2>权限盘点</h2><span class="hint">近 90 天使用情况</span></div>
+                  <div class="card-b tight">
+                    <table class="tbl dense ell" id="invTbl">
+                      <thead><tr>
+                        <th style="width:132px">权限点编码</th>
+                        <th style="width:96px">权限点名称</th>
+                        <th class="num" style="width:86px">已授权角色数</th>
+                        <th class="num" style="width:92px">实际持有用户</th>
+                        <th style="width:56px">敏感</th>
+                        <th class="num" style="width:86px">近 90 天使用</th>
+                        <th class="num" style="width:66px">使用率</th>
+                        <th style="width:74px">建议</th>
+                      </tr></thead>
+                      <tbody id="invBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="card">
+              <div class="card-h"><h2>审计规则</h2></div>
+              <div class="card-b" style="padding:6px 14px 10px">
+                <div class="rv"><span>离职回收时限</span><b>24 小时内</b></div>
+                <div class="rv"><span>敏感权限上限</span><b>单人 3 个</b></div>
+                <div class="rv"><span>零使用判定</span><b>180 天</b></div>
+                <div class="rv"><span>盘点频次</span><b>每月一次</b></div>
+                <div class="rv"><span>结果抄送</span><b>R-12 审计员</b></div>
+              </div>
+            </div>
+            <div class="note">
+              <svg class="ic" viewBox="0 0 16 16"><path d="M8 2l5 1.8v4.1c0 3-2 5.2-5 6.1-3-.9-5-3.1-5-6.1V3.8L8 2z"/></svg>
+              <span>本页只做检测与建议，回收动作在角色授权与用户分配完成。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="footbar">
+          <button class="btn" type="button" id="genReport">
+            <svg class="ic" viewBox="0 0 16 16"><path d="M3 2h7l3 3v9H3z"/><path d="M10 2v3h3M5 8h6M5 11h4"/></svg>
+            生成盘点报告
+          </button>
+          <div class="note">
+            <svg class="ic" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+            <span>审计记录保留 3 年，不可删除。</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('on'), 2600);
+}
+const BADGE = {启用:'ok',已启用:'ok',停用:'off',已停用:'off',草稿:'warn',待处理:'warn',已处理:'ok',已忽略:'off'};
+function stBadge(s){ return '<span class="badge ' + (BADGE[s] || 'prog') + '">' + s + '</span>'; }
+
+/* ═════════ 路由 ═════════ */
+const TITLES = {
+  'v-07':'角色管理','v-08':'权限点管理','v-09':'数据权限规则',
+  'v-10':'角色授权与用户分配','v-11':'权限模板与批量授权','v-12':'权限审计与越权检测'
+};
+function go(id){
+  if(!TITLES[id]) return;
+  $$('.view').forEach(v => v.classList.toggle('on', v.id === id));
+  $$('.nav-item').forEach(n => n.classList.toggle('on', n.dataset.view === id));
+  $('#crumbCur').textContent = TITLES[id];
+  $('#crumbGrp').textContent = '角色与权限';
+  $('#content').scrollTop = 0;
+  try { history.replaceState(null, '', '#' + id); } catch(e){}
+}
+
+document.addEventListener('click', e => {
+  const lk = e.target.closest('[data-href]');
+  if(lk){ location.href = lk.dataset.href; return; }
+  const nav = e.target.closest('.nav-item');
+  if(nav){
+    const v = nav.dataset.view;
+    if(v && !/^v-0[1-6]$/.test(v)) go(v);
+    return;
+  }
+  const tab = e.target.closest('.tab');
+  if(tab){
+    const grp = tab.closest('.tabgroup');
+    if(grp){
+      $$('.tab', grp).forEach(x => x.classList.toggle('on', x === tab));
+      $$('.pane', grp).forEach(p => p.classList.toggle('on', p.dataset.pane === tab.dataset.tab));
+    }
+    return;
+  }
+  const rrow = e.target.closest('[data-role]');
+  if(rrow){ curRole = rrow.dataset.role; renderRoles(); renderGrant(); return; }
+  const prow = e.target.closest('[data-perm]');
+  if(prow){ curPerm = prow.dataset.perm; renderPermTable(); renderPermDetail(); return; }
+  const mrow = e.target.closest('[data-mod]');
+  if(mrow){ curMod = mrow.dataset.mod; renderPermTree(); renderPermTable(); return; }
+  const dprow = e.target.closest('[data-dp]');
+  if(dprow){ loadDp(dprow.dataset.dp); return; }
+  const aurow = e.target.closest('[data-audit]');
+  if(aurow){ handleAudit(aurow.dataset.audit); return; }
+});
+
+/* ═════════ 视图 07 角色 ═════════ */
+const ROLES = [
+  {c:'R-01',n:'系统管理员',t:'系统内置',post:'—',u:2,p:386,dp:'全部',st:'启用',del:'否',by:'系统',ct:'2019-06-18 10:00',mt:'2026-11-30 16:20',dist:[['系统管理',36],['合同管理',42],['财务管理',46],['人事管理',38],['其他模块',224]]},
+  {c:'R-02',n:'总经理',t:'业务角色',post:'总经理',u:1,p:268,dp:'全部',st:'启用',del:'否',by:'孙倩',ct:'2019-06-18 10:20',mt:'2026-10-09 14:05',dist:[['合同管理',42],['商机管理',34],['客户管理',28],['财务管理',46],['其他模块',118]]},
+  {c:'R-03',n:'商务负责人',t:'业务角色',post:'商务负责人',u:1,p:142,dp:'本部门及下级',st:'启用',del:'是',by:'孙倩',ct:'2020-03-02 09:40',mt:'2026-11-18 11:30',dist:[['合同管理',42],['商机管理',34],['客户管理',28],['审批管理',18],['其他模块',20]]},
+  {c:'R-04',n:'合同管理员',t:'业务角色',post:'合同管理员',u:1,p:96,dp:'本部门',st:'启用',del:'是',by:'孙倩',ct:'2020-03-02 09:52',mt:'2026-11-26 15:12',dist:[['合同管理',42],['客户管理',12],['商机管理',14],['审批管理',18],['系统管理',10]]},
+  {c:'R-05',n:'项目负责人',t:'业务角色',post:'项目负责人',u:24,p:118,dp:'本人参与',st:'启用',del:'是',by:'赵敏',ct:'2020-07-20 10:10',mt:'2026-09-30 10:22',dist:[['合同管理',40],['商机管理',30],['客户管理',10],['审批管理',18],['其他模块',20]]},
+  {c:'R-06',n:'财务人员',t:'业务角色',post:'财务人员',u:6,p:104,dp:'本部门',st:'启用',del:'是',by:'王敏',ct:'2019-08-12 14:00',mt:'2026-11-11 09:18',dist:[['财务管理',46],['合同管理',20],['客户管理',12],['结算管理',12],['其他模块',14]]},
+  {c:'R-07',n:'法务',t:'业务角色',post:'法务',u:2,p:86,dp:'全部',st:'启用',del:'是',by:'孙倩',ct:'2021-01-11 11:00',mt:'2026-08-21 16:40',dist:[['合同管理',30],['诉讼管理',24],['客户管理',12],['其他模块',20]]},
+  {c:'R-08',n:'人事专员',t:'业务角色',post:'人事专员',u:3,p:112,dp:'全部',st:'启用',del:'是',by:'孙倩',ct:'2019-09-02 09:30',mt:'2026-10-15 13:26',dist:[['人事管理',38],['行政管理',16],['系统管理',20],['审批管理',18],['其他模块',20]]},
+  {c:'R-09',n:'行政专员',t:'业务角色',post:'行政专员',u:3,p:74,dp:'本部门',st:'启用',del:'是',by:'孙倩',ct:'2019-09-02 09:42',mt:'2026-07-08 10:05',dist:[['行政管理',16],['人事管理',20],['审批管理',12],['客户管理',10],['其他模块',16]]},
+  {c:'R-10',n:'普通员工',t:'业务角色',post:'—',u:78,p:46,dp:'本人',st:'启用',del:'是',by:'系统',ct:'2019-06-18 11:00',mt:'2026-11-02 09:00',dist:[['合同管理',10],['客户管理',8],['审批管理',10],['行政管理',8],['其他模块',10]]},
+  {c:'R-11',n:'部门负责人',t:'业务角色',post:'部门负责人',u:8,p:156,dp:'本部门及下级',st:'启用',del:'是',by:'孙倩',ct:'2020-04-06 10:30',mt:'2026-11-20 17:44',dist:[['合同管理',30],['商机管理',24],['客户管理',18],['审批管理',24],['其他模块',60]]},
+  {c:'R-12',n:'审计员',t:'系统内置',post:'—',u:1,p:386,dp:'全部（只读）',st:'启用',del:'否',by:'系统',ct:'2021-05-10 09:00',mt:'2026-11-30 16:25',dist:[['系统管理',36],['合同管理',42],['财务管理',46],['人事管理',38],['其他模块',224]]}
+];
+let curRole = 'R-04';
+
+function renderRoles(){
+  $('#roleBody').innerHTML = ROLES.map(r => {
+    const ops = r.t === '系统内置'
+      ? '<span class="lnk">查看</span><span class="lnk" data-act="copy" data-c="' + r.c + '">复制</span>'
+      : '<span class="lnk">查看</span><span class="lnk">编辑</span><span class="lnk" data-act="copy" data-c="' + r.c + '">复制</span>';
+    return '<tr data-role="' + r.c + '" class="' + (r.c === curRole ? 'sel' : '') + '">' +
+      '<td class="mono">' + r.c + '</td><td>' + r.n + '</td>' +
+      '<td>' + (r.t === '系统内置' ? '<span class="tag">系统内置</span>' : '业务角色') + '</td>' +
+      '<td>' + r.post + '</td><td class="num">' + r.u + '</td><td class="num">' + r.p + '</td>' +
+      '<td>' + r.dp + '</td><td>' + stBadge(r.st) + '</td><td>' + r.del + '</td>' +
+      '<td><div class="actions inline">' + ops + '</div></td></tr>';
+  }).join('');
+  renderRoleDetail();
+}
+
+function renderRoleDetail(){
+  const r = ROLES.find(x => x.c === curRole);
+  const max = Math.max(...r.dist.map(d => d[1]));
+  const rows = r.dist.map(d =>
+    '<tr><td>' + d[0] + '</td><td class="num">' + d[1] + '</td>' +
+    '<td style="width:74px"><div class="bar" style="min-width:60px"><i style="width:' + Math.round(d[1] / max * 100) + '%"></i></div></td></tr>'
+  ).join('');
+  $('#roleRail').innerHTML =
+    '<div class="card">' +
+      '<div class="dhead"><span class="avatar lg">' + r.n.charAt(0) + '</span>' +
+        '<div><div class="dn">' + r.n + '</div><div class="dc">' + r.c + ' · ' + r.t + '</div></div>' +
+        '<span class="dstat">' + stBadge(r.st) + '</span></div>' +
+      '<div class="dgrid">' +
+        '<div class="it"><div class="k">用户数</div><div class="v">' + r.u + ' 人</div></div>' +
+        '<div class="it"><div class="k">权限点数</div><div class="v">' + r.p + ' 个</div></div>' +
+        '<div class="it"><div class="k">数据权限</div><div class="v">' + r.dp + '</div></div>' +
+        '<div class="it"><div class="k">关联岗位</div><div class="v">' + r.post + '</div></div>' +
+        '<div class="it wide"><div class="k">创建人 / 时间</div><div class="v">' + r.by + ' · ' + r.ct + '</div></div>' +
+        '<div class="it wide"><div class="k">最近修改</div><div class="v">' + r.mt + '</div></div>' +
+      '</div>' +
+      '<div class="dsec"><div class="dh">权限分组分布</div>' +
+        '<table class="tbl dense mini" style="font-size:12px"><tbody>' + rows + '</tbody></table></div>' +
+      '<div class="dact"><button class="btn" type="button" data-act="copy" data-c="' + r.c + '">复制为新角色</button></div>' +
+    '</div>';
+}
+
+document.addEventListener('click', e => {
+  const cp = e.target.closest('[data-act="copy"]');
+  if(cp){ toast('已复制 ' + cp.dataset.c + ' 为副本，状态为草稿'); }
+});
+
+/* ═════════ 视图 08 权限点 ═════════ */
+const MODULES = [
+  ['客户管理',28],['商机管理',34],['合同管理',42],['回款管理',14],['生产管理',16],
+  ['结算管理',12],['诉讼管理',8],['收文管理',6],['发文管理',6],['交付管理',12],
+  ['档案管理',10],['计划管理',14],['风险管理',8],['财务管理',46],['产值管理',10],
+  ['人事管理',38],['行政管理',16],['审批管理',30],['系统管理',36]
+];
+const GEN = {
+  '客户管理':['crm:customer','客户'],'商机管理':['crm:lead','商机'],'合同管理':['crm:contract','合同'],
+  '回款管理':['fin:receipt','回款'],'生产管理':['prd:task','生产任务'],'结算管理':['fin:settle','结算'],
+  '诉讼管理':['leg:case','诉讼'],'收文管理':['doc:inbox','收文'],'发文管理':['doc:outbox','发文'],
+  '交付管理':['dlv:order','交付'],'档案管理':['doc:archive','档案'],'计划管理':['pln:plan','计划'],
+  '风险管理':['rsk:risk','风险'],'财务管理':['fin:voucher','凭证'],'产值管理':['prd:output','产值'],
+  '人事管理':['hr:employee','员工'],'行政管理':['adm:asset','行政'],'审批管理':['wf:approval','审批']
+};
+const PERMS = [
+  {c:'sys:user:view',n:'账号查看',m:'系统管理',ty:'页面',a:'view',s:0,roles:8,st:'启用'},
+  {c:'sys:user:create',n:'账号新增',m:'系统管理',ty:'按钮',a:'create',s:1,roles:3,st:'启用'},
+  {c:'sys:user:edit',n:'账号编辑',m:'系统管理',ty:'按钮',a:'edit',s:1,roles:2,st:'启用'},
+  {c:'sys:user:delete',n:'账号删除',m:'系统管理',ty:'按钮',a:'delete',s:1,roles:2,st:'启用'},
+  {c:'sys:user:resetpwd',n:'重置密码',m:'系统管理',ty:'按钮',a:'reset',s:2,roles:2,st:'启用'},
+  {c:'sys:role:grant',n:'角色授权',m:'系统管理',ty:'按钮',a:'grant',s:2,roles:2,st:'启用'},
+  {c:'sys:role:edit',n:'角色编辑',m:'系统管理',ty:'按钮',a:'edit',s:1,roles:2,st:'启用'},
+  {c:'sys:param:edit',n:'参数配置',m:'系统管理',ty:'按钮',a:'edit',s:1,roles:2,st:'启用'},
+  {c:'sys:log:export',n:'日志导出',m:'系统管理',ty:'按钮',a:'export',s:0,roles:3,st:'启用'},
+  {c:'sys:log:view',n:'日志查看',m:'系统管理',ty:'页面',a:'view',s:0,roles:8,st:'启用'},
+  {c:'sys:api:manage',n:'接口管理',m:'系统管理',ty:'按钮',a:'edit',s:1,roles:1,st:'启用'},
+  {c:'sys:secret:view',n:'密钥查看',m:'系统管理',ty:'接口',a:'view',s:1,roles:1,st:'停用'}
+];
+let curMod = '系统管理';
+let curPerm = 'sys:user:resetpwd';
+
+function renderPermTree(){
+  $('#permTree').innerHTML = MODULES.map(m =>
+    '<li><div class="onode ' + (m[0] === curMod ? 'on' : '') + '" data-mod="' + m[0] + '">' +
+    '<span class="tw"></span><span class="nm">' + m[0] + '</span><span class="cnt">' + m[1] + '</span></div></li>'
+  ).join('');
+}
+
+function permRows(){
+  if(curMod === '系统管理') return PERMS;
+  const g = GEN[curMod] || ['sys:user','权限'];
+  const act = [['view','查看','页面',0],['create','新增','按钮',1],['edit','编辑','按钮',1],['delete','删除','按钮',1],['export','导出','按钮',0],['approve','审批','按钮',1],['config','配置','按钮',1],['import','导入','按钮',0]];
+  return act.map((a, i) => ({
+    c: g[0] + ':' + a[0], n: g[1] + a[1], m: curMod, ty: a[2], a: a[0], s: a[3], roles: [5,3,4,2,3,2,1,2][i], st: '启用'
+  }));
+}
+
+function renderPermTable(){
+  const rows = permRows();
+  const total = (MODULES.find(m => m[0] === curMod) || [0, 0])[1];
+  $('#permHead').textContent = curMod + ' · ' + total + ' 个权限点 · 显示 ' + rows.length + ' 个';
+  $('#permBody').innerHTML = rows.map(p => {
+    const sens = p.s === 2 ? '是 <span class="tag risk" style="margin-left:4px">敏感</span>' : (p.s ? '是' : '否');
+    return '<tr data-perm="' + p.c + '" class="' + (p.c === curPerm ? 'sel' : '') + (p.st === '停用' ? ' off-row' : '') + '">' +
+      '<td class="mono">' + p.c + '</td><td>' + p.n + '</td><td>' + p.m + '</td><td>' + p.ty + '</td>' +
+      '<td>' + p.a + '</td><td>' + sens + '</td><td class="num">' + p.roles + '</td>' +
+      '<td>' + stBadge(p.st) + '</td>' +
+      '<td><div class="actions"><span class="lnk">编辑</span><span class="lnk ' + (p.st === '停用' ? 'muted' : 'danger') + '">' + (p.st === '停用' ? '启用' : '停用') + '</span></div></td></tr>';
+  }).join('');
+  renderPermDetail(rows);
+}
+
+function renderPermDetail(rows){
+  const list = rows || permRows();
+  const p = list.find(x => x.c === curPerm) || list[0];
+  if(!p){ $('#permDetail').innerHTML = ''; return; }
+  const sensTxt = p.s === 2 ? '高风险：可重置凭据或变更授权关系' : (p.s ? '可变更数据或配置' : '—');
+  const roleMap = {'sys:user:view':['R-01 系统管理员','R-12 审计员'],'sys:role:grant':['R-01 系统管理员','R-02 总经理'],'sys:user:resetpwd':['R-01 系统管理员','R-08 人事专员']};
+  const chips = (roleMap[p.c] || ['R-01 系统管理员']).map(x => '<span class="chip">' + x + '</span>').join('');
+  $('#permDetail').innerHTML =
+    '<div class="dhead"><span class="avatar lg">' + p.n.charAt(0) + '</span>' +
+      '<div><div class="dn">' + p.n + '</div><div class="dc">' + p.c + '</div></div>' +
+      '<span class="dstat">' + stBadge(p.st) + '</span></div>' +
+    '<div class="dgrid five2" style="gap:10px 16px">' +
+      '<div class="it"><div class="k">所属模块</div><div class="v">' + p.m + '</div></div>' +
+      '<div class="it"><div class="k">资源类型</div><div class="v">' + p.ty + '</div></div>' +
+      '<div class="it"><div class="k">动作</div><div class="v">' + p.a + '</div></div>' +
+      '<div class="it"><div class="k">是否敏感</div><div class="v">' + (p.s ? '是' : '否') + '</div></div>' +
+      '<div class="it"><div class="k">创建时间</div><div class="v">2020-03-02 09:40</div></div>' +
+      '<div class="it wide"><div class="k">敏感原因</div><div class="v">' + sensTxt + '</div></div>' +
+      '<div class="it wide"><div class="k">已授权角色 · ' + p.roles + ' 个</div><div class="v"><span class="chips">' + chips + '</span></div></div>' +
+    '</div>' +
+    '<div class="dsec" style="border-top:1px solid var(--split)">' +
+      '<div class="note" style="background:var(--card2)">' +
+        '<svg class="ic" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>' +
+        '<span>敏感权限点须单独审批，默认只授系统管理员；权限点由各模块注册，本页只做登记与停用。</span>' +
+      '</div>' +
+    '</div>';
+}
+
+/* ═════════ 视图 09 数据权限 ═════════ */
+const DPS = [
+  {c:'DP-01',n:'本人数据',t:'本人',res:'通用',e:'creator = currentUser',p:1,roles:'全部角色',st:'启用'},
+  {c:'DP-02',n:'本部门数据',t:'本部门',res:'通用',e:'deptCode = currentDept',p:2,roles:'5 个角色',st:'启用'},
+  {c:'DP-03',n:'本部门及下级',t:'本部门及下级',res:'通用',e:'deptCode in subtree(currentDept)',p:2,roles:'3 个角色',st:'启用'},
+  {c:'DP-04',n:'合同台账按项目参与',t:'指定范围',res:'合同台账',e:'projectMembers contains currentUser',p:2,roles:'R-05',st:'启用'},
+  {c:'DP-05',n:'财务凭证按部门',t:'指定部门',res:'财务凭证',e:'deptCode in (D06)',p:3,roles:'R-06',st:'启用'},
+  {c:'DP-06',n:'审计全量只读',t:'全部',res:'通用',e:'scope = all and readonly',p:1,roles:'R-12',st:'启用'},
+  {c:'DP-07',n:'合同台账按本人',t:'本人',res:'合同台账',e:'creator = currentUser',p:4,roles:'R-10',st:'冲突'},
+  {c:'DP-08',n:'客户档案按部门',t:'本部门',res:'客户档案',e:'deptCode = currentDept',p:3,roles:'2 个角色',st:'启用'}
+];
+function renderDp(){
+  $('#dpBody').innerHTML = DPS.map(d =>
+    '<tr data-dp="' + d.c + '" class="' + (d.st === '冲突' ? 'risk-row' : '') + '">' +
+    '<td class="mono">' + d.c + '</td><td>' + d.n + '</td><td>' + d.t + '</td><td>' + d.res + '</td>' +
+    '<td class="mono">' + d.e + '</td><td class="num">' + d.p + '</td><td>' + d.roles + '</td>' +
+    '<td>' + (d.st === '冲突' ? '<span class="badge risk">冲突</span>' : stBadge(d.st)) + '</td>' +
+    '<td><span class="lnk">编辑</span></td></tr>'
+  ).join('');
+}
+function loadDp(code){
+  const d = DPS.find(x => x.c === code);
+  if(!d) return;
+  $('#dpName').value = d.n;
+  $('#dpType').value = d.t === '指定范围' ? '指定人员' : d.t;
+  $('#dpPri').value = d.p;
+  $('#dpExpr').textContent = d.e;
+  $('#dpMsg').textContent = code === 'DP-07' ? '优先级 2 的 DP-04 与本规则对合同台账结论相反' : '已载入 ' + code + '，修改后保存生效';
+}
+
+/* ═════════ 视图 10 授权 ═════════ */
+const CONTRACT = [
+  ['合同台账','查看','c.ledger.view'],['合同台账','新增','c.ledger.add'],['合同台账','编辑','c.ledger.edit'],['合同台账','删除','c.ledger.del'],['合同台账','导出','c.ledger.exp'],
+  ['合同评审','查看','c.review.view'],['合同评审','评审会签','c.review.sign'],['合同评审','驳回','c.review.rej'],
+  ['合同用印','查看','c.seal.view'],['合同用印','申请','c.seal.apply'],
+  ['合同归档','查看','c.arch.view'],['合同归档','归档','c.arch.do'],
+  ['合同变更','查看','c.chg.view'],['合同变更','发起变更','c.chg.new']
+];
+const SYSACTS = [
+  ['账号','查看','s.user.view',0],['角色','查看','s.role.view',0],['账号','编辑','s.user.edit',0],
+  ['账号','重置密码','s.user.reset',1],['角色','角色授权','s.role.grant',1]
+];
+const GSET = {
+  'R-01':{c:14,s:5},'R-02':{c:13,s:2},'R-03':{c:12,s:2},'R-04':{c:12,s:2},
+  'R-05':{c:9,s:1},'R-06':{c:6,s:1},'R-07':{c:7,s:1},'R-08':{c:4,s:1},
+  'R-09':{c:3,s:1},'R-10':{c:4,s:1},'R-11':{c:11,s:1},'R-12':{c:14,s:5}
+};
+let initAuth = 0;
+let checkedSet = new Set();
+
+function roleDist(code){
+  const r = ROLES.find(x => x.c === code);
+  const m = {};
+  r.dist.forEach(d => m[d[0]] = d[1]);
+  return m;
+}
+
+function renderGrant(){
+  $('#grantRoles').innerHTML = ROLES.map(r =>
+    '<div class="ritem ' + (r.c === curRole ? 'on' : '') + '" data-role="' + r.c + '">' +
+    '<span class="rc">' + r.c + '</span><span class="rn">' + r.n + '</span>' +
+    '<span class="rm">' + r.p + ' 项<br>' + r.u + ' 人</span></div>'
+  ).join('');
+  buildGrantTree();
+  renderAssign();
+}
+
+function buildGrantTree(){
+  const g = GSET[curRole] || {c:0,s:0};
+  checkedSet = new Set();
+  CONTRACT.slice(0, g.c).forEach(a => checkedSet.add(a[2]));
+  if(g.c < CONTRACT.length) checkedSet.delete('c.ledger.del');
+  if(curRole === 'R-04') checkedSet.delete('c.review.rej');
+  SYSACTS.filter(a => !a[3]).slice(0, Math.max(0, g.s)).forEach(a => checkedSet.add(a[2]));
+  if(g.s >= 5) SYSACTS.forEach(a => checkedSet.add(a[2]));
+  initAuth = checkedSet.size;
+  paintTree();
+}
+
+function paintTree(){
+  const dist = roleDist(curRole);
+  const others = MODULES.filter(m => m[0] !== '合同管理' && m[0] !== '系统管理');
+  const contractOn = CONTRACT.filter(a => checkedSet.has(a[2])).length;
+  const sysOn = SYSACTS.filter(a => checkedSet.has(a[2])).length;
+
+  const actHtml = (a, sens) =>
+    '<span class="act ' + (checkedSet.has(a[2]) ? 'on ' : '') + (sens ? 'sens' : '') + '" data-k="' + a[2] + '">' +
+    (sens ? '<svg class="ic" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>' : '') +
+    a[1] + '</span>';
+
+  let html = '';
+  html += '<div class="pmod"><input class="pchk" type="checkbox" data-mall="c"' + (contractOn === CONTRACT.length ? ' checked' : '') + '>' +
+    '<span class="mn">合同管理</span><span class="mc">42 项</span></div>';
+  let lastRes = '';
+  CONTRACT.forEach(a => {
+    if(a[0] !== lastRes){
+      if(lastRes) html += '</div>';
+      html += '<div class="pres"><span class="rnm">' + a[0] + '</span>';
+      lastRes = a[0];
+    }
+    html += actHtml(a, a[2] === 'c.ledger.del');
+  });
+  html += '</div>';
+  html += '<div class="pres mini"><span class="rnm">其他资源</span><span class="hint">28 项</span></div>';
+
+  others.slice(0, 2).forEach(m => {
+    const n = dist[m[0]] || 0;
+    html += '<div class="pmod" data-modrow="' + m[0] + '"><span class="pchk" style="display:inline-block"></span>' +
+      '<span class="mn">' + m[0] + '</span><span class="tag" style="height:18px">' + n + ' / ' + m[1] + '</span></div>';
+  });
+
+  html += '<div class="pmod"><input class="pchk" type="checkbox" data-mall="s"' + (sysOn === SYSACTS.length ? ' checked' : '') + '>' +
+    '<span class="mn">系统管理</span><span class="mc">36 项</span></div>';
+  html += '<div class="pres"><span class="rnm">账号</span>' + SYSACTS.filter(a => a[0] === '账号').map(a => actHtml(a, a[3])).join('') + '</div>';
+  html += '<div class="pres"><span class="rnm">角色</span>' + SYSACTS.filter(a => a[0] === '角色').map(a => actHtml(a, a[3])).join('') + '</div>';
+  html += '<div class="pres mini"><span class="rnm">其他资源</span><span class="hint">31 项</span></div>';
+
+  others.slice(2).forEach(m => {
+    const n = dist[m[0]] || 0;
+    html += '<div class="pmod" data-modrow="' + m[0] + '"><span class="pchk" style="display:inline-block"></span>' +
+      '<span class="mn">' + m[0] + '</span><span class="tag" style="height:18px">' + n + ' / ' + m[1] + '</span></div>';
+  });
+
+  $('#grantTree').innerHTML = html;
+  updateAuthBar();
+}
+
+function updateAuthBar(){
+  const r = ROLES.find(x => x.c === curRole);
+  const delta = checkedSet.size - initAuth;
+  $('#gAuth').textContent = r.p + delta;
+  const sensOn = SYSACTS.filter(a => a[3] && checkedSet.has(a[2])).length;
+  const tag = $('#gSensTag');
+  tag.style.display = sensOn ? 'inline-flex' : 'none';
+  tag.textContent = '敏感待审批 ' + sensOn;
+  $$('[data-mall]').forEach(cb => {
+    const src = cb.dataset.mall === 'c' ? CONTRACT : SYSACTS;
+    const on = src.filter(a => checkedSet.has(a[2])).length;
+    cb.checked = on === src.length;
+    cb.indeterminate = on > 0 && on < src.length;
+  });
+}
+
+function renderAssign(){
+  const r = ROLES.find(x => x.c === curRole);
+  const map = {
+    'R-01':[['U-2026-001','孙倩','信息管理部','2026-03-02'],['U-2026-008','杨乾维','总经理办公室','2026-03-02']],
+    'R-02':[['U-2026-008','杨乾维','总经理办公室','2019-06-18']],
+    'R-04':[['U-2026-012','张伟','商务发展部','2026-11-26'],['U-2026-021','陈静','商务发展部','2026-09-12'],['U-2026-034','刘洋','商务发展部','2026-11-02']],
+    'R-12':[['U-2026-023','王敏','财务部','2021-05-10']]
+  };
+  const rows = map[curRole] || [['U-2026-' + (100 + r.u), '待分配', '—', '—']];
+  $('#assignCnt').textContent = '当前 ' + r.u + ' 人';
+  $('#assignBody').innerHTML = rows.map((x, i) =>
+    '<tr' + (i > 0 && curRole === 'R-04' ? ' class="off-row"' : '') + '><td class="mono">' + x[0] + '</td><td>' + x[1] + '</td>' +
+    '<td>' + x[2] + '</td><td class="mono">' + x[3] + '</td>' +
+    '<td>' + (i > 0 && curRole === 'R-04' ? '<span class="lnk muted">已移除</span>' : '<span class="lnk danger">移除</span>') + '</td></tr>'
+  ).join('');
+}
+
+$('#gAll').addEventListener('click', () => {
+  CONTRACT.forEach(a => checkedSet.add(a[2]));
+  paintTree();
+});
+$('#gInv').addEventListener('click', () => {
+  const all = CONTRACT.map(a => a[2]).concat(SYSACTS.map(a => a[2]));
+  all.forEach(k => { if(checkedSet.has(k)) checkedSet.delete(k); else checkedSet.add(k); });
+  paintTree();
+});
+$('#gExp').addEventListener('click', () => toast('已展开全部 19 个分组，仅合同管理与系统管理可分配'));
+$('#grantTree').addEventListener('click', e => {
+  const act = e.target.closest('.act');
+  if(act){
+    const k = act.dataset.k;
+    if(checkedSet.has(k)) checkedSet.delete(k); else checkedSet.add(k);
+    paintTree();
+    return;
+  }
+  const cb = e.target.closest('input[data-mall]');
+  if(cb){
+    e.preventDefault();
+    const src = cb.dataset.mall === 'c' ? CONTRACT : SYSACTS;
+    const on = src.filter(a => checkedSet.has(a[2])).length;
+    if(on === src.length) src.forEach(a => checkedSet.delete(a[2]));
+    else src.forEach(a => checkedSet.add(a[2]));
+    paintTree();
+  }
+});
+$('#saveGrant').addEventListener('click', () => toast('已保存 ' + curRole + ' 授权，' + $('#gAuth').textContent + ' 项权限点，审计已留痕'));
+
+const REV = {
+  'sys:role:grant':{roles:['R-01 系统管理员','R-02 总经理'],n:3,names:'孙倩 / 杨乾维 / 张伟'},
+  'sys:user:resetpwd':{roles:['R-01 系统管理员','R-08 人事专员'],n:4,names:'孙倩 / 陈静 / 何雨 / 刘洋'},
+  'sys:log:export':{roles:['R-01 系统管理员','R-12 审计员','R-08 人事专员'],n:3,names:'孙倩 / 王敏 / 陈静'},
+  'crm:contract:edit':{roles:['R-02 总经理','R-03 商务负责人','R-04 合同管理员','R-05 项目负责人','R-11 部门负责人'],n:42,names:'张伟 等 42 人'}
+};
+$('#revPerm').addEventListener('change', e => {
+  const d = REV[e.target.value];
+  $('#revRoles').innerHTML = d.roles.map(x => '<span class="chip">' + x + '</span>').join('');
+  $('#revCount').textContent = d.n;
+  $('#revNames').textContent = d.names;
+});
+$('#revPerm').dispatchEvent(new Event('change'));
+
+/* ═════════ 视图 11 模板 ═════════ */
+const TPLS = [
+  {c:'TP-01',n:'标准商务人员',post:'商务专员',roles:['R-03','R-10'],p:168,u:6,v:'v2',st:'启用'},
+  {c:'TP-02',n:'结构工程师',post:'结构工程师',roles:['R-10'],p:46,u:32,v:'v1',st:'启用'},
+  {c:'TP-03',n:'项目负责人',post:'项目负责人',roles:['R-05','R-10'],p:132,u:24,v:'v3',st:'启用'},
+  {c:'TP-04',n:'财务岗',post:'财务会计',roles:['R-06'],p:104,u:6,v:'v1',st:'启用'},
+  {c:'TP-05',n:'部门负责人',post:'部门负责人',roles:['R-11','R-10'],p:172,u:8,v:'v1',st:'启用'},
+  {c:'TP-06',n:'审计只读',post:'审计员',roles:['R-12'],p:386,u:1,v:'v1',st:'启用'},
+  {c:'TP-07',n:'外包协作',post:'外协人员',roles:['R-10'],p:28,u:0,v:'v1',st:'停用'},
+  {c:'TP-08',n:'财务负责人',post:'财务负责人',roles:['R-06','R-11'],p:216,u:0,v:'v1',st:'草稿'}
+];
+function renderTpl(){
+  $('#tplBody').innerHTML = TPLS.map(t =>
+    '<tr class="' + (t.st === '草稿' ? 'warn-row' : (t.st === '停用' ? 'off-row' : '')) + '">' +
+    '<td class="mono">' + t.c + '</td><td>' + t.n + '</td><td>' + t.post + '</td>' +
+    '<td><span class="chips">' + t.roles.map(x => '<span class="chip">' + x + '</span>').join('') + '</span></td>' +
+    '<td class="num">' + t.p + '</td><td class="num">' + t.u + '</td><td>' + t.v + '</td>' +
+    '<td>' + stBadge(t.st) + '</td>' +
+    '<td><div class="actions inline"><span class="lnk">应用</span><span class="lnk">编辑</span><span class="lnk">复制</span></div></td></tr>'
+  ).join('');
+}
+
+const PREV = [
+  ['U-2026-112','陈立','技术管理部','—','R-03 + R-10','+168'],
+  ['U-2026-113','何雨','商务发展部','—','R-03 + R-10','+168'],
+  ['U-2026-034','刘洋','商务发展部','R-10','R-03 + R-10','+122'],
+  ['U-2026-021','陈静','商务发展部','R-10','R-03 + R-10','+122'],
+  ['U-2026-041','吴倩','商务发展部','R-10','R-03 + R-10','+122']
+];
+function renderPrev(){
+  $('#prevBody').innerHTML = PREV.map(p =>
+    '<tr><td class="mono">' + p[0] + '</td><td>' + p[1] + '</td><td>' + p[2] + '</td>' +
+    '<td>' + p[3] + '</td><td>' + p[4] + '</td><td class="delta up">' + p[5] + '</td></tr>'
+  ).join('');
+  $('#bCount').textContent = PREV.length;
+  $('#bPicks').innerHTML = PREV.map(p => '<span class="chip">' + p[0] + '</span>').join('');
+}
+$('#bScope').addEventListener('change', e => {
+  const k = e.target.value;
+  const keep = k === 'pick' ? PREV.slice(0, 3) : (k === 'post' ? PREV.slice(2) : PREV);
+  $('#prevBody').innerHTML = keep.map(p =>
+    '<tr><td class="mono">' + p[0] + '</td><td>' + p[1] + '</td><td>' + p[2] + '</td>' +
+    '<td>' + p[3] + '</td><td>' + p[4] + '</td><td class="delta up">' + p[5] + '</td></tr>'
+  ).join('');
+  $('#bCount').textContent = keep.length;
+  $('#bPicks').innerHTML = keep.map(p => '<span class="chip">' + p[0] + '</span>').join('');
+});
+$('#bSubmit').addEventListener('click', () => toast('批次 BA-2026-1212-01 已提交：' + $('#bCount').textContent + ' 人，5 分钟内生效'));
+
+/* ═════════ 视图 12 审计 ═════════ */
+const AUDS = [
+  {no:'AU-2026-0026',acc:'U-2026-067',nm:'周涛',dept:'商务发展部',type:'离职未回收',lv:'高',at:'2026-12-11 08:00',perm:'36 项权限未回收',act:'立即停用并回收',st:'待处理'},
+  {no:'AU-2026-0023',acc:'U-2026-072',nm:'刘敏',dept:'财务部',type:'权限超出岗位范围',lv:'高',at:'2026-12-11 07:40',perm:'sys:log:export',act:'回收',st:'待处理'},
+  {no:'AU-2026-0019',acc:'U-2026-045',nm:'王强',dept:'结构设计一所',type:'长期未登录仍持有敏感权限',lv:'中',at:'2026-12-10 21:10',perm:'crm:contract:edit',act:'复核',st:'待处理'},
+  {no:'AU-2026-0015',acc:'U-2026-088',nm:'陈立',dept:'结构设计二所',type:'持有角色外权限',lv:'中',at:'2026-12-10 18:05',perm:'手工直授 2 项',act:'回收',st:'待处理'},
+  {no:'AU-2026-0012',acc:'U-2026-112',nm:'陈立',dept:'技术管理部',type:'一人多账号',lv:'中',at:'2026-12-10 11:20',perm:'U-2026-088 / 112',act:'停用',st:'待处理'},
+  {no:'AU-2026-0011',acc:'U-2026-052',nm:'周敏',dept:'技术管理部',type:'权限与数据范围冲突',lv:'低',at:'2026-12-09 16:30',perm:'DP-02 与 DP-04',act:'调整',st:'待处理'},
+  {no:'AU-2026-0008',acc:'U-2026-023',nm:'王敏',dept:'财务部',type:'权限超出岗位范围',lv:'低',at:'2026-12-08 10:15',perm:'crm:lead:export',act:'调整',st:'已处理'},
+  {no:'AU-2026-0005',acc:'U-2026-041',nm:'吴倩',dept:'商务发展部',type:'长期未登录仍持有敏感权限',lv:'低',at:'2026-12-06 09:40',perm:'crm:contract:edit',act:'复核',st:'已忽略'}
+];
+const LVL = {高:'h',中:'m',低:'l'};
+function renderAud(){
+  $('#audBody').innerHTML = AUDS.map(a =>
+    '<tr class="' + (a.lv === '高' && a.st === '待处理' ? 'risk-row' : (a.st === '已忽略' ? 'off-row' : '')) + '">' +
+    '<td class="mono" style="font-size:10.5px">' + a.no + '</td>' +
+    '<td class="mono" style="font-size:11px">' + a.acc + '</td>' +
+    '<td>' + a.nm + '</td><td>' + a.dept + '</td>' +
+    '<td class="wrap">' + a.type + '</td><td><span class="lvl ' + LVL[a.lv] + '">' + a.lv + '</span></td>' +
+    '<td class="mono" style="font-size:10.5px">' + a.at.slice(5) + '</td>' +
+    '<td class="mono code2" style="font-size:11px" title="' + a.perm + '">' + a.perm + '</td><td class="wrap">' + a.act + '</td>' +
+    '<td>' + stBadge(a.st) + '</td>' +
+    '<td>' + (a.st === '待处理' ? '<span class="lnk" data-audit="' + a.no + '">处理</span>' : '<span class="lnk muted">查看</span>') + '</td></tr>'
+  ).join('');
+  $('#abnN').textContent = AUDS.filter(a => a.st === '待处理').length;
+}
+
+function handleAudit(no){
+  const a = AUDS.find(x => x.no === no);
+  if(!a || a.st !== '待处理') return;
+  a.st = '已处理';
+  renderAud();
+  const abn = +$('#kAbn').textContent.replace(/[^\d]/g, '') - 1;
+  $('#kAbn').innerHTML = abn + '<small>个</small>';
+  if(a.lv === '高'){
+    const rk = +$('#kRisk').textContent.replace(/[^\d]/g, '') - 1;
+    $('#kRisk').innerHTML = rk + '<small>项</small>';
+  }
+  toast(no + ' 已处理：' + a.act + '，结果已抄送审计员');
+}
+
+const INV = [
+  {c:'sys:log:export',n:'日志导出',roles:3,users:12,s:0,u:4,rate:'0.3%',adv:'回收'},
+  {c:'sys:secret:view',n:'密钥查看',roles:1,users:1,s:0,u:0,rate:'0%',adv:'停用'},
+  {c:'sys:api:manage',n:'接口管理',roles:1,users:2,s:0,u:6,rate:'0.5%',adv:'保留'},
+  {c:'sys:param:edit',n:'参数配置',roles:2,users:3,s:0,u:9,rate:'0.7%',adv:'保留'},
+  {c:'sys:user:resetpwd',n:'重置密码',roles:2,users:2,s:1,u:14,rate:'1.2%',adv:'保留'},
+  {c:'sys:role:grant',n:'角色授权',roles:2,users:3,s:1,u:7,rate:'0.6%',adv:'保留'},
+  {c:'crm:contract:edit',n:'合同编辑',roles:5,users:96,s:0,u:1842,rate:'62.4%',adv:'保留'},
+  {c:'crm:customer:export',n:'客户导出',roles:3,users:41,s:0,u:126,rate:'10.1%',adv:'保留'},
+  {c:'fin:voucher:audit',n:'凭证审核',roles:2,users:6,s:0,u:88,rate:'12.6%',adv:'保留'},
+  {c:'hr:employee:view',n:'员工查看',roles:4,users:38,s:0,u:0,rate:'0%',adv:'回收'}
+];
+function renderInv(){
+  $('#invBody').innerHTML = INV.map(x => {
+    const red = x.c === 'sys:user:resetpwd' || x.c === 'sys:role:grant';
+    const zero = x.rate === '0%';
+    return '<tr class="' + (red ? 'risk-row' : '') + '">' +
+      '<td class="mono">' + x.c + '</td><td>' + x.n + '</td><td class="num">' + x.roles + '</td>' +
+      '<td class="num">' + x.users + '</td><td>' + (x.s ? '<span class="tag risk">敏感</span>' : '否') + '</td>' +
+      '<td class="num">' + x.u.toLocaleString('en-US') + '</td>' +
+      '<td class="num"' + (zero ? ' style="color:var(--copper-d)"' : '') + '>' + x.rate + '</td>' +
+      '<td' + (zero ? ' style="color:var(--copper-d);font-weight:600"' : '') + '>' + x.adv + '</td></tr>';
+  }).join('');
+}
+
+/* ═════════ 视图 09 交互 ═════════ */
+$('#dpSave').addEventListener('click', () => toast('已保存 DP-07，仅对新会话生效'));
+$('#dpCheck').addEventListener('click', () => toast('冲突检测完成：1 条冲突（与 DP-04）'));
+$('#syncPerm').addEventListener('click', () => toast('已同步模块权限点：19 个模块、386 个权限点，差异 0'));
+$('#genReport').addEventListener('click', () => toast('已生成 2026-12 权限盘点报告，共 10 条建议'));
+
+/* ═════════ 初始化 ═════════ */
+renderRoles();
+renderPermTree();
+renderPermTable();
+renderDp();
+renderGrant();
+renderTpl();
+renderPrev();
+renderAud();
+renderInv();
+
+const h = (location.hash || '').replace('#', '');
+if(TITLES[h]) go(h);
+window.addEventListener('hashchange', () => {
+  const k = (location.hash || '').replace('#', '');
+  if(TITLES[k]) go(k);
+});
+})();
+</script>
+</body>
+</html>

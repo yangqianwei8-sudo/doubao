@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>系统管理 · 账号与组织｜维海 · 智能化信息平台</title>
+<!--
+  ============================================================================
+  维海 · 智能化信息平台 — 系统管理（平台底座）第 1 批：账号与组织 6 屏
+  单文件 HTML（内嵌 CSS + 原生 JS），无外部依赖 / CDN / 图表库 / 图片 / 网络请求
+  ----------------------------------------------------------------------------
+  【本文件假设与口径（供 Cursor 落地参照，页面内不呈现为说明文字）】
+  1. 账号生成规则：U-YYYY-NNN，年份取账号创建年度，NNN 为该年度全局流水（001 起），
+     生成后不再变更；开通时允许人工改写但须做全局唯一校验。
+  2. 登录锁定：连续失败 5 次锁定 30 分钟（与策略表默认值一致）；
+     锁定只影响登录，不改变账号状态枚举值。
+  3. 策略建议值：密码有效期 90 天、密码最小长度 10 位、会话超时 2 小时、
+     空闲超时 30 分钟、双因素启用、失败 5 次锁定 30 分钟。
+  4. 合规评分：基线 100 分，每个不合规项扣 12 分（本批 3 项不合规 → 64 分）。
+  5. 脱敏规则：手机号 138****3345；邮箱 首 3 位 + *** + @域名；IP 10.12.•.•（保留网段，
+     末两段以 • 替换）；密钥一律显示为 已设置 / ••••，不显示任何字符实体。
+  6. 数据口径：员工 128、账号 126、已启用 118、待激活 2、锁定 1、已停用 5、
+     90 天未登录 4、角色 12、部门 8（含 2 个二级组）、权限点 386。
+     部门分布表中「未归属部门」为 16 名未挂部门的在册人员（16 员工 / 15 账号 / 12 启用），
+     与 128 / 126 / 118 三项总数闭合，不构成第 9 个部门。
+  7. 密码字段：仅存不可逆哈希，任何接口不返回；界面只显示「已设置 / 未设置」与最近改密日期。
+  8. 本模块不承载任何业务单据与金额字段；员工、编制、岗位、绩效、薪酬由人事管理维护，此处只读引用。
+  ============================================================================
+-->
+<style>
+:root{
+  --shell:#EDE9E0; --page:#F5F2EC; --card:#FFFFFF; --card2:#FAF8F4;
+  --txt:#22272B; --txt2:#3D444A; --muted:#8A8A82; --disabled:#9CA3AF;
+  --copper:#B08A5A; --copper-d:#8B6A3F; --line:#E3DDD1; --split:#EDE9E0; --thead:#FAF8F4;
+  --ok:#5B7C63; --warn:#B08A5A; --risk:#A34A3A; --off:#9CA3AF; --prog:#3D444A;
+  --r:5px; --sh:0 1px 2px rgba(34,39,43,.06);
+  --nav:240px; --top:56px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.5;color:var(--txt);background:var(--shell);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,select{font:inherit;color:inherit}
+table{border-collapse:collapse}
+svg.ic{fill:none;stroke:#3D444A;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;width:16px;height:16px;flex:0 0 16px}
+
+/* ── 外壳 ───────────────────────────────────────────── */
+.app{display:flex;min-width:1280px;min-height:800px;height:100vh;background:var(--shell)}
+.side{width:var(--nav);flex:0 0 var(--nav);background:var(--page);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow-y:auto}
+.brand{padding:16px 16px 13px;border-bottom:1px solid var(--split)}
+.brand b{display:block;font-size:14px;font-weight:600;letter-spacing:.2px}
+.brand span{display:block;margin-top:3px;font-size:12px;color:var(--muted);letter-spacing:.5px}
+#sideNav{padding:10px 0 24px}
+.nav-group>.gh{padding:8px 16px;font-size:12px;color:var(--muted);letter-spacing:.4px}
+.nav-item{display:flex;align-items:center;gap:9px;height:36px;padding:0 14px 0 15px;border-left:3px solid transparent;color:var(--txt2);font-size:13px;cursor:pointer;white-space:nowrap}
+.nav-item:hover{background:var(--card2);color:var(--txt)}
+.nav-item.on{background:#fff;color:var(--txt);font-weight:600;border-left-color:var(--copper)}
+.nav-item.on svg.ic{stroke:var(--copper-d)}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--page)}
+.top{height:var(--top);flex:0 0 var(--top);background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.crumb{font-size:13px;color:var(--muted)}
+.crumb i{font-style:normal;margin:0 7px;color:#C6C0B2}
+.crumb b{color:var(--txt);font-weight:600}
+.top-r{display:flex;align-items:center;gap:14px}
+.period{font-size:12px;color:var(--txt2);background:var(--card2);border:1px solid var(--line);border-radius:4px;padding:4px 9px}
+.todo{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--txt2)}
+.todo b{background:var(--copper);color:#fff;font-weight:600;border-radius:9px;padding:1px 6px;font-size:11px}
+.iconbtn{width:28px;height:28px;border:1px solid var(--line);border-radius:4px;background:#fff;display:flex;align-items:center;justify-content:center}
+.iconbtn:hover{border-color:var(--copper)}
+.user{display:flex;align-items:center;gap:8px;padding-left:14px;border-left:1px solid var(--split)}
+.user .nm{font-size:13px;font-weight:600;line-height:1.3}
+.user .dp{font-size:12px;color:var(--muted);line-height:1.3}
+
+.content{flex:1;overflow:auto;padding:16px 20px 28px}
+.view{display:none}
+.view.on{display:block}
+.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.phead h1{font-size:16px;font-weight:600}
+.phead .sub{font-size:12px;color:var(--muted);margin-top:3px}
+
+/* ── 栅格 ───────────────────────────────────────────── */
+.row{display:flex;gap:12px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.grow{flex:1;min-width:0}
+.rail{width:340px;flex:0 0 340px;display:flex;flex-direction:column;gap:12px}
+.rail320{width:320px;flex:0 0 320px;display:flex;flex-direction:column;gap:12px}
+.rail.nar{width:320px;flex:0 0 320px}
+.v2grid{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:12px;align-items:start}
+.v2tree{grid-column:1;grid-row:1 / span 2;min-width:0}
+.v2info{grid-column:2;grid-row:1;min-width:0}
+.v2rail{grid-column:3;grid-row:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.v2members{grid-column:2 / 4;grid-row:2;min-width:0}
+.v2bottom{grid-column:2 / 4;display:flex;gap:12px;min-width:0}
+.v2foot{grid-column:2 / 4;display:flex;align-items:center;gap:12px;min-width:0}
+.grid-auto{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}
+.grid-auto.wide{grid-template-columns:repeat(auto-fit,minmax(176px,1fr))}
+.mb12{margin-bottom:12px}
+
+/* ── 卡片 ───────────────────────────────────────────── */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.card2{background:var(--card2)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--split)}
+.card-h h2{font-size:14px;font-weight:600}
+.card-h .hint{font-size:12px;color:var(--muted)}
+.card-b{padding:14px}
+.card-b.tight{padding:0}
+.sec{padding:14px}
+.sec+.sec{border-top:1px solid var(--split)}
+.sec h3{font-size:13px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.sec h3 .hint{font-weight:400}
+.hint{font-size:12px;color:var(--muted)}
+.note{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.65;color:var(--muted);background:var(--card2);border:1px solid var(--line);border-radius:4px;padding:8px 10px}
+.note b{color:var(--txt2);font-weight:600}
+.note svg.ic{stroke:var(--muted);margin-top:1px}
+
+/* ── 按钮 ───────────────────────────────────────────── */
+.btn{height:32px;padding:0 14px;border:1px solid var(--line);border-radius:4px;background:#fff;font-size:13px;color:var(--txt2);display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--copper);color:var(--copper-d)}
+.btn.primary{background:var(--copper);border-color:var(--copper);color:#fff}
+.btn.primary:hover{background:var(--copper-d);border-color:var(--copper-d);color:#fff}
+.btn.sm{height:26px;padding:0 10px;font-size:12px}
+.btn:disabled,.btn.disabled{background:var(--card2);border-color:var(--line);color:var(--disabled);cursor:not-allowed}
+.lnk{font-size:12px;color:var(--copper-d);cursor:pointer;white-space:nowrap}
+.lnk:hover{text-decoration:underline}
+.lnk.danger{color:var(--risk)}
+.lnk.muted{color:var(--muted)}
+.actions{display:flex;gap:2px;align-items:center}
+.actions .lnk{padding:0 5px;border-right:1px solid var(--split)}
+.actions .lnk:last-child{border-right:0}
+
+/* ── KPI ───────────────────────────────────────────── */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.kpis.five{grid-template-columns:repeat(5,1fr)}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px;cursor:pointer}
+.kpi:hover{border-color:#D8C3A5}
+.kpi .label{font-size:12px;color:var(--muted)}
+.kpi .value{font-size:22px;font-weight:600;line-height:1.25;margin-top:5px;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.kpi .value small{font-size:12px;font-weight:400;color:var(--muted);margin-left:3px}
+.kpi .sub{font-size:12px;color:var(--muted);margin-top:3px}
+.kpi.is-warn .value{color:var(--copper-d)}
+.kpi.is-risk .value{color:var(--risk)}
+
+/* ── 表 ─────────────────────────────────────────────── */
+.tblwrap{overflow-x:auto}
+.tbl{width:100%;font-size:13px}
+.tbl th{height:38px;padding:0 12px;background:var(--thead);border-bottom:1px solid var(--line);font-size:13px;font-weight:500;color:var(--txt2);text-align:left;white-space:nowrap}
+.tbl td{height:42px;padding:0 12px;border-bottom:1px solid var(--split);color:var(--txt2);white-space:nowrap}
+.tbl tbody tr:hover td{background:var(--thead)}
+.tbl tr.sel td{background:#FBF7F0}
+.tbl tr.warn-row td{background:#FBF7F0}
+.tbl tr.off-row td{background:#FCFBFA;color:var(--muted)}
+.tbl .num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl td.mono{font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.sumrow td{height:40px;background:var(--thead);border-top:1px solid var(--line);font-weight:600;color:var(--txt)}
+.sumrow .lb{color:var(--muted);font-weight:400}
+.tbl tr.grp td{background:var(--card2);font-weight:600;color:var(--txt);font-size:12px;letter-spacing:.3px;height:34px}
+.tbl tr.grp td .hint{margin-left:8px;font-weight:400}
+.tbl.dense th,.tbl.dense td{padding:0 7px;font-size:12px}
+.tbl.dense .acctcard .nm{font-size:12px}
+.tbl.dense .acctcard .id{font-size:11px}
+.tbl.dense .actions .lnk{font-size:12px;padding:0 4px}
+.tbl.dense .actions{display:grid;grid-template-columns:auto auto;gap:0 8px;justify-content:start}
+.tbl.dense .actions .lnk{padding:0;border-right:0;line-height:17px}
+.tbl .chips{flex-wrap:nowrap}
+.tbl.dense .avatar{width:24px;height:24px;flex:0 0 24px;font-size:11px}
+.lastcell{display:flex;flex-direction:column;line-height:1.3}
+.lastcell .d{font-size:12px;font-variant-numeric:tabular-nums}
+.lastcell .t{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* ── 状态与标记 ─────────────────────────────────────── */
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap;color:var(--txt2)}
+.badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 5px}
+.badge.ok{color:var(--ok)}
+.badge.warn{color:var(--copper-d)}
+.badge.risk{color:var(--risk)}
+.badge.off{color:var(--off)}
+.badge.prog{color:var(--prog)}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 6px;border:1px solid var(--line);border-radius:4px;background:#fff;font-size:12px;color:var(--txt2);white-space:nowrap}
+.tag.copper{border-color:#DCC7A9;background:#FBF7F0;color:var(--copper-d)}
+.tag.risk{border-color:#E3C4BE;background:#FCF3F1;color:var(--risk)}
+.chip{display:inline-flex;align-items:center;height:20px;padding:0 6px;border:1px solid var(--line);border-radius:4px;background:var(--thead);font-size:12px;color:var(--txt2);white-space:nowrap}
+.chips{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap}
+.chip.more{border-style:dashed;color:var(--muted)}
+.mask{color:var(--muted);letter-spacing:.6px;font-variant-numeric:tabular-nums}
+.lock{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--risk)}
+.lock svg.ic{stroke:var(--risk);width:13px;height:13px}
+.bar{height:6px;border-radius:3px;background:#EDE9E0;overflow:hidden;min-width:36px}
+.bar>i{display:block;height:100%;background:var(--copper);border-radius:3px}
+.bar.g>i{background:var(--ok)}
+.bar.r>i{background:var(--risk)}
+.num{font-variant-numeric:tabular-nums}
+
+/* ── 页签 ───────────────────────────────────────────── */
+.tabgroup{min-width:0}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tab{height:34px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--txt2);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab:hover{color:var(--txt)}
+.tab.on{color:var(--copper-d);border-bottom-color:var(--copper);font-weight:600}
+.tab .n{font-size:11px;color:var(--muted);background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:0 5px;font-variant-numeric:tabular-nums}
+.tab.on .n{color:var(--copper-d);border-color:#DCC7A9;background:#FBF7F0}
+.pane{display:none}
+.pane.on{display:block}
+
+/* ── 字段 ───────────────────────────────────────────── */
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld>label{font-size:12px;color:var(--muted)}
+.fld .ctl{height:34px;border:1px solid var(--line);border-radius:4px;background:#fff;padding:0 10px;display:flex;align-items:center;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fld .ctl.ro{background:var(--card2);color:var(--txt2)}
+.fld .ctl input,.fld .ctl select{border:0;outline:0;background:none;width:100%;height:100%;font-size:13px;color:var(--txt);min-width:0}
+.fld.wide{grid-column:1/-1}
+.checkline{display:flex;gap:14px;flex-wrap:wrap;align-items:center;height:34px}
+.checkline label{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--txt2);cursor:pointer}
+input[type=checkbox],input[type=radio]{accent-color:var(--copper);margin:0}
+.rv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--split);font-size:12px}
+.rv:last-child{border-bottom:0}
+.rv span{color:var(--muted);flex:0 0 auto}
+.rv b{font-weight:500;color:var(--txt2);text-align:right}
+
+/* ── 账号卡 / 头像 ─────────────────────────────────── */
+.avatar{width:28px;height:28px;flex:0 0 28px;border-radius:4px;background:#EDE9E0;color:var(--copper-d);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.avatar.round{border-radius:50%}
+.avatar.lg{width:36px;height:36px;flex:0 0 36px;font-size:14px;border-radius:5px}
+.acctcard{display:flex;align-items:center;gap:8px;min-width:0}
+.acctcard .nm{font-size:13px;font-weight:600;color:var(--txt);line-height:1.3}
+.acctcard .id{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.3}
+
+/* ── 组织树 ─────────────────────────────────────────── */
+.orgtree,.orgtree ul{list-style:none;margin:0;padding:0}
+.orgtree ul{padding-left:16px}
+.orgtree li>ul{display:none}
+.orgtree li.open>ul{display:block}
+.onode{display:flex;align-items:center;gap:6px;height:34px;padding:0 8px 0 2px;border-left:3px solid transparent;border-radius:0 4px 4px 0;cursor:pointer;color:var(--txt2)}
+.onode:hover{background:var(--card2)}
+.onode.on{background:var(--card2);border-left-color:var(--copper);color:var(--txt);font-weight:600}
+.onode .tw{width:14px;flex:0 0 14px;display:flex;justify-content:center;color:var(--muted)}
+.onode .tw svg.ic{width:12px;height:12px;stroke:var(--muted);transition:transform .15s}
+.onode li.open>.onode .tw svg.ic,li.open>.onode .tw svg.ic{transform:rotate(90deg)}
+.onode .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.onode .code{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.onode .cnt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+
+/* ── 时间轴 ─────────────────────────────────────────── */
+.tl{position:relative;padding-left:13px}
+.tl li{position:relative;padding-bottom:13px;font-size:12px;line-height:1.55}
+.tl li::before{content:"";position:absolute;left:-13px;top:5px;width:5px;height:5px;border-radius:50%;background:var(--copper)}
+.tl li::after{content:"";position:absolute;left:-11px;top:11px;bottom:0;width:1px;background:var(--line)}
+.tl li:last-child{padding-bottom:0}
+.tl li:last-child::after{display:none}
+.tl .t{display:block;color:var(--muted);font-variant-numeric:tabular-nums}
+.tl .e{color:var(--txt);font-weight:600}
+.tl .m{color:var(--muted)}
+.tl .m::before{content:" · "}
+
+/* ── 密码状态 / 会话 / 策略 ────────────────────────── */
+.pwstate{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--txt2)}
+.pwstate .d{color:var(--muted);font-variant-numeric:tabular-nums}
+.pwstate .dot{width:5px;height:5px;border-radius:50%;background:var(--ok);flex:0 0 5px}
+.pwstate.none{color:var(--copper-d)}
+.pwstate.none .dot{background:var(--copper)}
+.pwstate.two{flex-direction:column;align-items:flex-start;gap:0;line-height:1.35}
+.pwstate.two .d{font-size:12px;color:var(--txt2)}
+.pwstate.two .d2{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pwstate.two.none .d{color:var(--copper-d)}
+.sesslist tr.abn td{background:#FCF3F1}
+.sesslist tr.timeout td{background:#FBF7F0}
+.sesslist tr.abn:hover td{background:#FAEDEA}
+.sesslist tr.timeout:hover td{background:#F8F2E8}
+.policyrow td{height:44px}
+.policyrow .pg{font-size:12px;color:var(--muted)}
+.policyrow .pv{font-variant-numeric:tabular-nums}
+.sel-edit{height:26px;border:1px solid var(--copper);border-radius:4px;background:#fff;font-size:12px;padding:0 6px;color:var(--txt);outline:0;max-width:210px}
+
+/* ── 清单 / 勾选 ───────────────────────────────────── */
+.checklist{display:flex;flex-direction:column;gap:9px}
+.checklist label{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--txt2);cursor:pointer;line-height:1.5}
+.checklist input{margin-top:2px}
+.checklist .h{display:block;font-size:12px;color:var(--muted)}
+.checklist .h.risk{color:var(--risk)}
+
+/* ── 环形评分 ──────────────────────────────────────── */
+.donut{width:112px;height:112px;border-radius:50%;background:conic-gradient(var(--copper) 0 var(--p,64%),#EDE9E0 var(--p,64%) 100%);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 112px}
+.donut::after{content:"";position:absolute;inset:11px;background:#fff;border-radius:50%}
+.donut b{position:relative;z-index:1;font-size:22px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.donut span{position:relative;z-index:1;font-size:12px;color:var(--muted);margin-top:2px}
+.scorebox{display:flex;gap:16px;align-items:center}
+
+/* ── 待办四列 ─────────────────────────────────────── */
+.todo4{display:grid;grid-template-columns:repeat(4,1fr)}
+.tcol{padding:12px 14px;border-right:1px solid var(--split);display:flex;flex-direction:column;min-width:0}
+.tcol:last-child{border-right:0}
+.tcol .thd{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+.tcol .thd b{color:var(--copper-d);font-size:13px;font-variant-numeric:tabular-nums}
+.ti{padding:7px 0;border-top:1px dashed var(--split)}
+.ti .e{display:block;font-size:12px;font-weight:600;color:var(--txt);font-variant-numeric:tabular-nums}
+.ti .m{display:block;font-size:12px;color:var(--txt2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ti .t{display:block;font-size:12px;color:var(--muted)}
+.tf{margin-top:auto;padding-top:8px;font-size:12px;color:var(--copper-d);cursor:pointer}
+.tf:hover{text-decoration:underline}
+
+/* ── 健康度 ───────────────────────────────────────── */
+.hbar4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.hb .lb{font-size:12px;color:var(--muted)}
+.hb .vv{font-size:18px;font-weight:600;margin:3px 0 6px;font-variant-numeric:tabular-nums}
+.hb .ss{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* ── 趋势柱 ───────────────────────────────────────── */
+.trend{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;padding-top:4px}
+.tgrp{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tgrp .tv{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tbars{height:74px;display:flex;align-items:flex-end;gap:3px}
+.tbars i{width:8px;background:var(--copper);border-radius:1px}
+.tbars i.f{background:#C9A79A}
+.tgrp .td{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:1px;margin-right:4px}
+.legend .s i{background:var(--copper)}
+.legend .f i{background:#C9A79A}
+
+/* ── 账号详情栏 ───────────────────────────────────── */
+.dhead{display:flex;align-items:center;gap:10px;padding:14px;border-bottom:1px solid var(--split)}
+.dhead .dn{font-size:14px;font-weight:600;line-height:1.3}
+.dhead .dc{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dhead .dstat{margin-left:auto}
+.df{padding:11px 14px 0}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;padding:12px 14px}
+.dgrid .it{min-width:0}
+.dgrid .k{font-size:12px;color:var(--muted)}
+.dgrid .v{font-size:12px;color:var(--txt2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dgrid .it.wide{grid-column:1/-1}
+.dsec{padding:12px 14px;border-top:1px solid var(--split)}
+.dsec .dh{font-size:12px;color:var(--muted);margin-bottom:7px}
+.dact{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--split)}
+.dact .btn{flex:1}
+.dfoot{padding:0 14px 14px}
+
+/* ── 确认条 / 提示条 ──────────────────────────────── */
+.confirm{display:none;margin-top:10px;border:1px solid #DCC7A9;background:#FBF7F0;border-radius:4px;padding:10px 12px;font-size:12px;color:var(--txt2);align-items:center;gap:12px;justify-content:space-between}
+.confirm.on{display:flex}
+.confirm .btns{display:flex;gap:8px;flex:0 0 auto}
+.toast{position:fixed;right:20px;bottom:20px;z-index:99;max-width:380px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--copper);border-radius:4px;box-shadow:0 6px 16px rgba(34,39,43,.14);padding:10px 14px;font-size:13px;color:var(--txt);opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.footbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.footbar .note{flex:1;min-width:260px}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ── 侧边导航 ── -->
+  <aside class="side">
+    <div class="brand">
+      <b>维海 · 智能化信息平台</b>
+      <span>系统管理</span>
+    </div>
+    <nav id="sideNav">
+      <div class="nav-group" data-group="account">
+        <div class="gh">账号与组织</div>
+        <div class="nav-item on" data-view="v-01">
+          <svg class="ic" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+          <span>系统管理工作台</span>
+        </div>
+        <div class="nav-item" data-view="v-02">
+          <svg class="ic" viewBox="0 0 16 16"><rect x="6" y="2" width="4" height="3" rx=".6"/><rect x="2" y="11" width="4" height="3" rx=".6"/><rect x="10" y="11" width="4" height="3" rx=".6"/><path d="M8 5v3M4 11V8h8v3"/></svg>
+          <span>组织架构管理</span>
+        </div>
+        <div class="nav-item" data-view="v-03">
+          <svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.6"/><path d="M3 13.5c0-2.2 2.2-3.6 5-3.6s5 1.4 5 3.6"/></svg>
+          <span>用户账号管理</span>
+        </div>
+        <div class="nav-item" data-view="v-04">
+          <svg class="ic" viewBox="0 0 16 16"><path d="M3 8a5 5 0 0 1 8.6-3.5M13 8a5 5 0 0 1-8.6 3.5"/><path d="M12 2v3H9M4 14v-3h3"/></svg>
+          <span>账号开通与离职停用</span>
+        </div>
+        <div class="nav-item" data-view="v-05">
+          <svg class="ic" viewBox="0 0 16 16"><path d="M8 2l5 1.8v4.1c0 3-2 5.2-5 6.1-3-.9-5-3.1-5-6.1V3.8L8 2z"/><path d="M6 8l1.5 1.5L10.5 6.5"/></svg>
+          <span>账号安全策略</span>
+        </div>
+        <div class="nav-item" data-view="v-06">
+          <svg class="ic" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="8" rx="1"/><path d="M6 14h4M8 11v3"/></svg>
+          <span>登录与会话监控</span>
+        </div>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <!-- ── 顶栏 ── -->
+    <header class="top">
+      <div class="crumb">系统管理<i>/</i>账号与组织<i>/</i><b id="crumbCur">系统管理工作台</b></div>
+      <div class="top-r">
+        <span class="period">2026 年度</span>
+        <span class="todo">待处理 <b>5</b></span>
+        <button class="iconbtn" type="button" title="通知" aria-label="通知">
+          <svg class="ic" viewBox="0 0 16 16"><path d="M8 2a4 4 0 0 0-4 4v3l-1 2h10l-1-2V6a4 4 0 0 0-4-4z"/><path d="M6.5 13a1.5 1.5 0 0 0 3 0"/></svg>
+        </button>
+        <div class="user">
+          <span class="avatar round">孙</span>
+          <div>
+            <div class="nm">孙倩</div>
+            <div class="dp">信息管理部 · 系统管理员</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content" id="content">
+
+      <!-- ══════════════ 视图 01 系统管理工作台 ══════════════ -->
+      <section class="view on" id="v-01">
+        <div class="phead">
+          <div>
+            <h1>系统管理工作台</h1>
+            <div class="sub">数据快照 2026-12-11 09:48 · 口径：人事管理（在职）/ 系统管理（账号）</div>
+          </div>
+          <span class="tag copper">待办 5 项</span>
+        </div>
+
+        <div class="kpis mb12">
+          <div class="kpi" data-goto="v-02"><div class="label">员工</div><div class="value">128<small>人</small></div><div class="sub">在册 · 8 个部门</div></div>
+          <div class="kpi" data-goto="v-03"><div class="label">账号</div><div class="value">126<small>个</small></div><div class="sub">覆盖率 98.4%</div></div>
+          <div class="kpi" data-goto="v-03"><div class="label">已启用</div><div class="value">118<small>个</small></div><div class="sub">占账号 93.7%</div></div>
+          <div class="kpi is-warn" data-goto="v-04"><div class="label">待激活</div><div class="value">2<small>个</small></div><div class="sub">新入职待开通</div></div>
+          <div class="kpi" data-goto="v-04"><div class="label">已停用</div><div class="value">5<small>个</small></div><div class="sub">含离职 5</div></div>
+          <div class="kpi is-risk" data-goto="v-06"><div class="label">锁定</div><div class="value">1<small>个</small></div><div class="sub">连续 5 次密码错误</div></div>
+        </div>
+
+        <div class="row">
+          <div class="col grow">
+            <div class="card">
+              <div class="card-h"><h2>账号健康度</h2><span class="hint">目标 100%</span></div>
+              <div class="card-b">
+                <div class="hbar4">
+                  <div class="hb"><div class="lb">账号覆盖率</div><div class="vv">98.4%</div><div class="bar"><i style="width:98.4%"></i></div><div class="ss">2 人未开通</div></div>
+                  <div class="hb"><div class="lb">人事来源匹配率</div><div class="vv">100%</div><div class="bar g"><i style="width:100%"></i></div><div class="ss">无来源账号 0 个</div></div>
+                  <div class="hb"><div class="lb">角色已分配率</div><div class="vv">100%</div><div class="bar g"><i style="width:100%"></i></div><div class="ss">未分配 0 个</div></div>
+                  <div class="hb"><div class="lb">90 天未登录账号</div><div class="vv">4<small style="font-size:12px;color:var(--muted);font-weight:400"> 个</small></div><div class="bar"><i style="width:3.2%"></i></div><div class="ss">建议提醒或停用</div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><h2>待我处理</h2><span class="hint">共 8 项</span></div>
+              <div class="card-b tight">
+                <div class="todo4">
+                  <div class="tcol">
+                    <div class="thd"><span>待激活</span><b>2</b></div>
+                    <div class="ti"><span class="e">U-2026-112</span><span class="m">陈立 · 技术管理部 结构工程师</span><span class="t">2026-12-09 入职</span></div>
+                    <div class="ti"><span class="e">U-2026-113</span><span class="m">何雨 · 商务发展部 商务专员</span><span class="t">2026-12-10 入职</span></div>
+                    <div class="tf" data-goto="v-04">全部 2 项</div>
+                  </div>
+                  <div class="tcol">
+                    <div class="thd"><span>锁定待解锁</span><b>1</b></div>
+                    <div class="ti"><span class="e">U-2026-045 王强</span><span class="m">结构设计一所 · 结构工程师</span><span class="t">连续 5 次密码错误 · 2026-12-08 17:32</span></div>
+                    <div class="tf" data-goto="v-03">查看账号</div>
+                  </div>
+                  <div class="tcol">
+                    <div class="thd"><span>待回收权限</span><b>2</b></div>
+                    <div class="ti"><span class="e">U-2026-067 周涛</span><span class="m">商务发展部 · 已离职</span><span class="t">离职未回收</span></div>
+                    <div class="ti"><span class="e">U-2026-072 刘敏</span><span class="m">财务部 · 调岗未调整</span><span class="t">生效日期 2026-12-15</span></div>
+                    <div class="tf" data-goto="v-04">全部 2 项</div>
+                  </div>
+                  <div class="tcol">
+                    <div class="thd"><span>策略不合规</span><b>3</b></div>
+                    <div class="ti"><span class="e">密码有效期 180 天</span><span class="m">建议 90 天</span><span class="t">密码策略</span></div>
+                    <div class="ti"><span class="e">双因素认证 未启用</span><span class="m">建议启用</span><span class="t">登录策略</span></div>
+                    <div class="ti"><span class="e">会话超时 8 小时</span><span class="m">建议 2 小时</span><span class="t">会话策略</span></div>
+                    <div class="tf" data-goto="v-05">全部 3 项</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><h2>部门人员分布</h2><span class="hint">在职 128 人 · 含未归属 16 人</span></div>
+              <div class="card-b tight">
+                <table class="tbl">
+                  <thead>
+                    <tr><th>部门编码</th><th>部门名称</th><th class="num">在职人数</th><th class="num">账号数</th><th class="num">启用数</th><th class="num">待激活</th><th style="width:120px">占比</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="mono">D01</td><td>总经理办公室</td><td class="num">4</td><td class="num">4</td><td class="num">4</td><td class="num">0</td><td><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1"><i style="width:3.1%"></i></div><span class="num" style="font-size:12px;color:var(--muted)">3.1%</span></div></td></tr>
+                    <tr><td class="mono">D02</td><td>商务发展部</td><td class="num">18</td><td class="num">18</td><td class="num">17</td><td class="num">1</td><td><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1"><i style="width:14.1%"></i></div><span class="num" style="font-size:12px;color:var(--muted)">14.1%</span></div></td></tr>
+                    <tr><td class="mono">D03</td><td>结构设计一所</td><td class="num">26</td><td class="num">26</td><td class="num">24</td><td class="num">0</td><td><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1"><i style="width:20.3%"></i></div><span class="num" style="font-size:12px;color:var(--muted)">20.3%</span></div></td></tr>
+                    <tr><td class="mono">D04</td><td>结构设计二所</td><td class="num">22</td><td class="num">22</td><td class="num">21</td><td class="num">0</td><td><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1"><i style="width:17.2%"></i></div><span class="num" style="font-size:12px;color:var(--muted)">17.2%</span></div></td></tr>
+                    <tr><td class="mono">D05</td><td>技术管理部</td><td class="num">16</td><td class="num">16</td><td class="num">15</td><td class="num">1</td><td><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1"><i style="width:12.5%"></i></div><span class="num" style="font-size:12px;color:var(--muted)">12.5%</span></div></td></tr>
+                    <tr><td class="mono">D06</td><td>财务部</td><td class="num">8</td><td class="num">8</td><td class="num">8</td><td class="num">0</td><td><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1"><i style="width:6.3%"></i></div><span class="num" style="font-size:12px;color:var(--muted)">6.3%</span></div></td></tr>
+                    <tr><td class="mono">D07</td><td>人事行政部</td><td class="num">12</td><td class="num">11</td><td class="num">11</td><td class="num">0</td><td><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1"><i style="width:9.4%"></i></div><span class="num" style="font-size:12px;color:var(--muted)">9.4%</span></div></td></tr>
+                    <tr><td class="mono">D08</td><td>信息管理部</td><td class="num">6</td><td class="num">6</td><td class="num">6</td><td class="num">0</td><td><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1"><i style="width:4.7%"></i></div><span class="num" style="font-size:12px;color:var(--muted)">4.7%</span></div></td></tr>
+                    <tr><td class="mono">—</td><td style="color:var(--muted)">未归属部门</td><td class="num">16</td><td class="num">15</td><td class="num">12</td><td class="num">0</td><td><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1"><i style="width:12.4%"></i></div><span class="num" style="font-size:12px;color:var(--muted)">12.4%</span></div></td></tr>
+                  </tbody>
+                  <tfoot>
+                    <tr class="sumrow"><td colspan="2">合计</td><td class="num">128</td><td class="num">126</td><td class="num">118</td><td class="num">2</td><td class="num" style="font-size:12px">100%</td></tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><h2>角色分布</h2><span class="hint">角色 12 个 · 已分配 126 个账号</span></div>
+              <div class="card-b tight">
+                <table class="tbl">
+                  <thead><tr><th>角色名称</th><th class="num">人数</th><th style="width:150px">占比</th><th class="num">占比值</th></tr></thead>
+                  <tbody>
+                    <tr><td>R-10 普通员工</td><td class="num">64</td><td><div class="bar"><i style="width:50.8%"></i></div></td><td class="num">50.8%</td></tr>
+                    <tr><td>R-11 部门负责人</td><td class="num">14</td><td><div class="bar"><i style="width:11.1%"></i></div></td><td class="num">11.1%</td></tr>
+                    <tr><td>R-04 合同管理员</td><td class="num">9</td><td><div class="bar"><i style="width:7.1%"></i></div></td><td class="num">7.1%</td></tr>
+                    <tr><td>R-03 商务负责人</td><td class="num">8</td><td><div class="bar"><i style="width:6.3%"></i></div></td><td class="num">6.3%</td></tr>
+                    <tr><td>R-06 财务人员</td><td class="num">6</td><td><div class="bar"><i style="width:4.8%"></i></div></td><td class="num">4.8%</td></tr>
+                    <tr><td>R-05 项目负责人</td><td class="num">5</td><td><div class="bar"><i style="width:4.0%"></i></div></td><td class="num">4.0%</td></tr>
+                    <tr><td style="color:var(--muted)">其他 6 个角色</td><td class="num">20</td><td><div class="bar"><i style="width:15.9%;background:#C9A79A"></i></div></td><td class="num">15.9%</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="rail320">
+            <div class="card">
+              <div class="card-h"><h2>最近账号事件</h2><span class="hint">近 24 小时</span></div>
+              <div class="card-b">
+                <ul class="tl">
+                  <li><span class="t">2026-12-11 09:20</span><span class="e">账号锁定</span><span class="m">U-2026-045 王强 · 操作人 系统</span></li>
+                  <li><span class="t">2026-12-11 08:52</span><span class="e">账号开通</span><span class="m">U-2026-111 李静 · 操作人 孙倩</span></li>
+                  <li><span class="t">2026-12-10 17:05</span><span class="e">角色调整</span><span class="m">U-2026-072 刘敏 · R-06 → R-05 · 操作人 孙倩</span></li>
+                  <li><span class="t">2026-12-10 09:30</span><span class="e">账号停用</span><span class="m">U-2026-070 张勇 · 操作人 系统（人事离职）</span></li>
+                </ul>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h"><h2>近 7 日登录趋势</h2><span class="legend"><span class="s"><i></i>成功</span><span class="f"><i></i>失败</span></span></div>
+              <div class="card-b">
+                <div class="trend">
+                  <div class="tgrp"><div class="tv">168</div><div class="tbars"><i style="height:64px"></i><i class="f" style="height:4px"></i></div><div class="td">12-05</div></div>
+                  <div class="tgrp"><div class="tv">174</div><div class="tbars"><i style="height:66px"></i><i class="f" style="height:5px"></i></div><div class="td">12-06</div></div>
+                  <div class="tgrp"><div class="tv">162</div><div class="tbars"><i style="height:62px"></i><i class="f" style="height:3px"></i></div><div class="td">12-07</div></div>
+                  <div class="tgrp"><div class="tv">189</div><div class="tbars"><i style="height:72px"></i><i class="f" style="height:5px"></i></div><div class="td">12-08</div></div>
+                  <div class="tgrp"><div class="tv">181</div><div class="tbars"><i style="height:69px"></i><i class="f" style="height:4px"></i></div><div class="td">12-09</div></div>
+                  <div class="tgrp"><div class="tv">147</div><div class="tbars"><i style="height:56px"></i><i class="f" style="height:3px"></i></div><div class="td">12-10</div></div>
+                  <div class="tgrp"><div class="tv">186</div><div class="tbars"><i style="height:71px"></i><i class="f" style="height:5px"></i></div><div class="td">12-11</div></div>
+                </div>
+                <div class="rv" style="margin-top:10px"><span>失败率</span><b>5.4%</b></div>
+                <div class="rv"><span>异常登录</span><b>2 次</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════ 视图 02 组织架构管理 ══════════════ -->
+      <section class="view" id="v-02">
+        <div class="phead">
+          <div>
+            <h1>组织架构管理</h1>
+            <div class="sub">部门 8 个 · 二级组 2 个 · 在册 128 人 · 数据来源 人事管理</div>
+          </div>
+          <span class="tag">只读同步</span>
+        </div>
+
+        <div class="v2grid">
+          <div class="card v2tree">
+            <div class="card-h"><h2>组织树</h2><span class="hint">点击展开</span></div>
+            <div class="card-b" style="padding:8px 8px 10px">
+              <ul class="orgtree" id="orgTree">
+                <li class="open">
+                  <div class="onode" data-dept="root">
+                    <span class="tw"><svg class="ic" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4"/></svg></span>
+                    <span class="nm">四川维海科技有限公司</span><span class="code">ROOT</span><span class="cnt">128</span>
+                  </div>
+                  <ul>
+                    <li><div class="onode" data-dept="D01"><span class="tw"></span><span class="nm">总经理办公室</span><span class="code">D01</span><span class="cnt">4</span></div></li>
+                    <li><div class="onode on" data-dept="D02"><span class="tw"></span><span class="nm">商务发展部</span><span class="code">D02</span><span class="cnt">18</span></div></li>
+                    <li><div class="onode" data-dept="D03"><span class="tw"></span><span class="nm">结构设计一所</span><span class="code">D03</span><span class="cnt">26</span></div></li>
+                    <li class="open">
+                      <div class="onode" data-dept="D04">
+                        <span class="tw"><svg class="ic" viewBox="0 0 16 16"><path d="M6 4l4 4-4 4"/></svg></span>
+                        <span class="nm">结构设计二所</span><span class="code">D04</span><span class="cnt">22</span>
+                      </div>
+                      <ul>
+                        <li><div class="onode" data-dept="D04-1"><span class="tw"></span><span class="nm">结构一组</span><span class="code">D04-1</span><span class="cnt">12</span></div></li>
+                        <li><div class="onode" data-dept="D04-2"><span class="tw"></span><span class="nm">结构二组</span><span class="code">D04-2</span><span class="cnt">10</span></div></li>
+                      </ul>
+                    </li>
+                    <li><div class="onode" data-dept="D05"><span class="tw"></span><span class="nm">技术管理部</span><span class="code">D05</span><span class="cnt">16</span></div></li>
+                    <li><div class="onode" data-dept="D06"><span class="tw"></span><span class="nm">财务部</span><span class="code">D06</span><span class="cnt">8</span></div></li>
+                    <li><div class="onode" data-dept="D07"><span class="tw"></span><span class="nm">人事行政部</span><span class="code">D07</span><span class="cnt">12</span></div></li>
+                    <li><div class="onode" data-dept="D08"><span class="tw"></span><span class="nm">信息管理部</span><span class="code">D08</span><span class="cnt">6</span></div></li>
+                  </ul>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="v2info">
+            <div class="card">
+              <div class="card-h"><h2>部门信息</h2><span class="hint">来源 人事管理 · 不可编辑</span></div>
+              <div class="card-b">
+                <div class="grid-auto">
+                  <div class="fld"><label>部门名称</label><div class="ctl ro" id="dName">商务发展部</div></div>
+                  <div class="fld"><label>部门编码</label><div class="ctl ro" id="dCode">D02</div></div>
+                  <div class="fld"><label>上级部门</label><div class="ctl ro" id="dParent">总经理办公室</div></div>
+                  <div class="fld"><label>负责人</label><div class="ctl ro" id="dLeader">赵敏</div></div>
+                  <div class="fld"><label>部门人数</label><div class="ctl ro" id="dCnt">18</div></div>
+                  <div class="fld"><label>成立日期</label><div class="ctl ro" id="dDate">2021-03-15</div></div>
+                  <div class="fld"><label>状态</label><div class="ctl ro" id="dStatus">启用</div></div>
+                  <div class="fld"><label>排序号</label><div class="ctl ro" id="dOrder">2</div></div>
+                  <div class="fld wide"><label>部门职责</label><div class="ctl ro" id="dDuty">商务拓展、投标组织、合同商务条款初审</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card v2members">
+              <div class="card-h"><h2>部门人员</h2><span class="hint"><span id="memHint">18</span> 人 · 显示前 8 人</span></div>
+              <div class="card-b tight">
+                <div class="tblwrap">
+                  <table class="tbl dense">
+                    <thead><tr><th>员工编号</th><th>姓名</th><th>岗位</th><th>账号</th><th>角色</th><th>在职状态</th><th>账号状态</th><th>操作</th></tr></thead>
+                    <tbody id="deptMembers"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="v2bottom">
+              <div class="card grow">
+                <div class="card-h"><h2>部门账号统计</h2></div>
+                <div class="card-b" style="padding:6px 14px 10px">
+                  <div class="rv"><span>账号数</span><b id="stAcc">18</b></div>
+                  <div class="rv"><span>已启用</span><b id="stEn">17</b></div>
+                  <div class="rv"><span>待激活</span><b id="stPend">1</b></div>
+                  <div class="rv"><span>已停用</span><b id="stOff">0</b></div>
+                  <div class="rv"><span>角色分布</span><b id="stRoles">3 类</b></div>
+                </div>
+              </div>
+              <div class="card grow">
+                <div class="card-h"><h2>部门变更记录</h2></div>
+                <div class="card-b">
+                  <ul class="tl">
+                    <li><span class="t">2026-11-28 15:20</span><span class="e">负责人变更</span><span class="m">李强 → 赵敏 · 变更人 孙倩</span></li>
+                    <li><span class="t">2026-09-12 10:05</span><span class="e">部门职责调整</span><span class="m">新增合同商务条款初审 · 变更人 张敏</span></li>
+                    <li><span class="t">2026-06-30 17:40</span><span class="e">排序号调整</span><span class="m">5 → 2 · 变更人 孙倩</span></li>
+                    <li><span class="t">2026-03-15 09:00</span><span class="e">人员归属同步</span><span class="m">同步人事管理 · 变更人 系统</span></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+          <div class="v2foot">
+            <button class="btn" type="button" id="syncOrg">同步人事组织</button>
+            <span class="hint">上次同步 2026-12-11 08:30 · 差异 0</span>
+            <div class="note" style="flex:1;min-width:220px">
+              <svg class="ic" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></svg>
+              <span>同步仅更新部门与人员归属，不改变账号与角色。</span>
+            </div>
+          </div>
+
+          <div class="v2rail">
+            <div class="card">
+              <div class="card-h"><h2>组织规则</h2></div>
+              <div class="card-b" style="padding:6px 14px 10px">
+                <div class="rv"><span>层级上限</span><b>4 级</b></div>
+                <div class="rv"><span>部门编码</span><b>全局唯一 · 不可改</b></div>
+                <div class="rv"><span>删除约束</span><b>有在职人员仅可停用</b></div>
+                <div class="rv"><span>负责人</span><b>在职且已开通账号</b></div>
+                <div class="rv"><span>维护方</span><b>人事管理（本模块只读）</b></div>
+              </div>
+            </div>
+            <div class="note">
+              <svg class="ic" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+              <span><b>组织架构以人事管理为准</b>，本页用于账号归属核对，不提供新增部门入口。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════ 视图 03 用户账号管理 ══════════════ -->
+      <section class="view" id="v-03">
+        <div class="phead">
+          <div>
+            <h1>用户账号管理</h1>
+            <div class="sub">账号台账 · 一人一账号 · 账号必须关联员工编号</div>
+          </div>
+          <span class="tag copper">角色 12 个 · 权限点 386</span>
+        </div>
+
+        <div class="row">
+          <div class="col grow">
+            <div class="card">
+              <div class="card-h"><h2>筛选</h2><span class="hint">按部门 / 角色 / 状态 / 在职状态 / 最近登录</span></div>
+              <div class="card-b">
+                <div class="grid-auto wide">
+                  <div class="fld"><label>部门</label><div class="ctl"><select id="fDept">
+                    <option value="all">全部部门</option>
+                    <option>总经理办公室</option><option>商务发展部</option><option>结构设计一所</option><option>结构设计二所</option><option>技术管理部</option><option>财务部</option><option>人事行政部</option><option>信息管理部</option>
+                  </select></div></div>
+                  <div class="fld"><label>角色</label><div class="ctl"><select id="fRole">
+                    <option value="all">全部角色</option>
+                    <option value="R-01">R-01 系统管理员</option><option value="R-02">R-02 总经理</option><option value="R-03">R-03 商务负责人</option><option value="R-04">R-04 合同管理员</option><option value="R-05">R-05 项目负责人</option><option value="R-06">R-06 财务人员</option><option value="R-10">R-10 普通员工</option><option value="R-11">R-11 部门负责人</option><option value="R-12">R-12 审计员</option>
+                  </select></div></div>
+                  <div class="fld"><label>账号状态</label><div class="ctl"><select id="fStatus">
+                    <option value="all">全部状态</option><option>启用</option><option>待激活</option><option>锁定</option><option>停用</option>
+                  </select></div></div>
+                  <div class="fld"><label>在职状态</label><div class="ctl"><select id="fEmp">
+                    <option value="all">全部</option><option>在职</option><option>离职</option><option>待入职</option>
+                  </select></div></div>
+                  <div class="fld"><label>最近登录</label><div class="ctl"><select id="fLast">
+                    <option value="all">不限</option><option value="7">近 7 天</option><option value="30">近 30 天</option><option value="90">90 天未登录</option>
+                  </select></div></div>
+                  <div class="fld"><label>关键字</label><div class="ctl"><input id="fKw" type="text" placeholder="姓名 / 账号 / 员工编号"></div></div>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:12px">
+                  <button class="btn primary sm" type="button" id="btnQuery">查询</button>
+                  <button class="btn sm" type="button" id="btnReset">重置</button>
+                  <span class="hint" style="margin-left:auto;align-self:center" id="listHint">共 10 条</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><h2>账号台账</h2><span class="hint">点击行查看右侧详情</span></div>
+              <div class="card-b tight">
+                <div class="tblwrap">
+                  <table class="tbl dense" style="min-width:820px">
+                    <thead>
+                      <tr>
+                        <th>账号 / 姓名</th><th>员工编号</th><th>部门</th><th>岗位</th><th>角色</th><th>账号状态</th><th>最近登录</th><th class="num">登录 / 30 天</th><th>密码状态</th><th>操作</th>
+                      </tr>
+                    </thead>
+                    <tbody id="acctBody"></tbody>
+                    <tfoot>
+                      <tr class="sumrow">
+                        <td colspan="5"><span class="lb">账号</span> <span id="tTotal">126</span> · <span class="lb">已启用</span> <span id="tEn">118</span> · <span class="lb">待激活</span> <span id="tPend">2</span> · <span class="lb">锁定</span> <span id="tLock">1</span> · <span class="lb">停用</span> <span id="tOff">5</span></td>
+                        <td colspan="5"><span class="lb">覆盖率</span> 98.4% · <span class="lb">人事来源匹配</span> 100% · <span class="lb">无来源账号</span> 0</td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="note">
+              <svg class="ic" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+              <span>账号由人事在职状态驱动；停用账号保留历史记录不删除；密码不可查看，只能重置。</span>
+            </div>
+          </div>
+
+          <div class="rail nar" id="acctRail">
+            <div class="card" id="acctDetail"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════ 视图 04 账号开通与离职停用 ══════════════ -->
+      <section class="view" id="v-04">
+        <div class="phead">
+          <div>
+            <h1>账号开通与离职停用</h1>
+            <div class="sub">生命周期闭环 · 待开通 3（含待入职 1）· 待停用回收 2 · 待调岗调整 2</div>
+          </div>
+          <span class="tag copper">凭据 审批管理 SP-2026-0088</span>
+        </div>
+
+        <div class="row">
+          <div class="col grow">
+            <div class="tabgroup">
+              <div class="tabs">
+                <button class="tab on" type="button" data-tab="open">待开通 <span class="n">3</span></button>
+                <button class="tab" type="button" data-tab="leave">离职停用 <span class="n">2</span></button>
+                <button class="tab" type="button" data-tab="move">调岗调整 <span class="n">2</span></button>
+              </div>
+
+              <!-- 待开通 -->
+              <div class="pane on" data-pane="open">
+                <div class="card mb12">
+                  <div class="card-h"><h2>待开通人员</h2><span class="hint">来源 人事管理 · 入职触发</span></div>
+                  <div class="card-b tight">
+                    <div class="tblwrap">
+                      <table class="tbl dense" style="min-width:760px">
+                        <thead><tr><th>员工编号</th><th>姓名</th><th>部门</th><th>岗位</th><th>入职日期</th><th>人事状态</th><th>开通状态</th><th>建议角色</th><th>操作</th></tr></thead>
+                        <tbody id="openBody">
+                          <tr class="warn-row"><td class="mono">E-2026-112</td><td>陈立</td><td>技术管理部</td><td>结构工程师</td><td class="mono">2026-12-09</td><td>已入职</td><td><span class="badge warn">待开通</span></td><td><span class="chip">R-10 普通员工</span></td><td><span class="lnk" data-open="E-2026-112">开通</span></td></tr>
+                          <tr class="warn-row"><td class="mono">E-2026-113</td><td>何雨</td><td>商务发展部</td><td>商务专员</td><td class="mono">2026-12-10</td><td>已入职</td><td><span class="badge warn">待开通</span></td><td><span class="chip">R-10 普通员工</span></td><td><span class="lnk" data-open="E-2026-113">开通</span></td></tr>
+                          <tr class="warn-row"><td class="mono">E-2026-115</td><td>张倩</td><td>人事行政部</td><td>人事专员</td><td class="mono">2026-12-15</td><td>待入职</td><td><span class="badge warn">待开通</span></td><td><span class="chip">R-08 人事专员</span></td><td><span class="lnk" data-open="E-2026-115">开通</span></td></tr>
+                          <tr><td class="mono">E-2026-108</td><td>刘洋</td><td>结构设计一所</td><td>结构工程师</td><td class="mono">2026-11-25</td><td>已入职</td><td><span class="badge ok">已开通</span></td><td><span class="chip">R-10 普通员工</span></td><td><span class="lnk muted" data-goto="v-03">查看账号</span></td></tr>
+                          <tr><td class="mono">E-2026-109</td><td>孙浩</td><td>结构设计二所</td><td>结构工程师</td><td class="mono">2026-11-28</td><td>已入职</td><td><span class="badge ok">已开通</span></td><td><span class="chip">R-10 普通员工</span></td><td><span class="lnk muted" data-goto="v-03">查看账号</span></td></tr>
+                          <tr><td class="mono">E-2026-110</td><td>吴敏</td><td>财务部</td><td>会计</td><td class="mono">2026-12-01</td><td>已入职</td><td><span class="badge ok">已开通</span></td><td><span class="chip">R-06 财务人员</span></td><td><span class="lnk muted" data-goto="v-03">查看账号</span></td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-h"><h2>开通表单</h2><span class="hint">员工信息只读引用人事管理</span></div>
+                  <div class="card-b">
+                    <div class="grid-auto wide">
+                      <div class="fld"><label>姓名</label><div class="ctl ro" id="oName">陈立</div></div>
+                      <div class="fld"><label>员工编号</label><div class="ctl ro" id="oEmp">E-2026-112</div></div>
+                      <div class="fld"><label>部门</label><div class="ctl ro" id="oDept">技术管理部</div></div>
+                      <div class="fld"><label>岗位</label><div class="ctl ro" id="oPost">结构工程师</div></div>
+                      <div class="fld"><label>入职日期</label><div class="ctl ro" id="oDate">2026-12-09</div></div>
+                      <div class="fld"><label>手机号</label><div class="ctl ro"><span class="mask">138••••3345</span></div></div>
+                      <div class="fld"><label>邮箱</label><div class="ctl ro"><span class="mask">che•••@vihhi.com</span></div></div>
+                      <div class="fld"><label>账号</label><div class="ctl"><input id="oAcc" type="text" value="U-2026-114"></div></div>
+                    </div>
+
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px">
+                      <div class="fld"><label>初始角色（可多选）</label>
+                        <div class="checkline">
+                          <label><input type="checkbox" checked>R-10 普通员工</label>
+                          <label><input type="checkbox">R-11 部门负责人</label>
+                          <label><input type="checkbox">R-12 审计员</label>
+                        </div>
+                      </div>
+                      <div class="fld"><label>启用状态</label><div class="ctl"><select><option>启用</option><option>暂不启用</option></select></div></div>
+                      <div class="fld"><label>初始密码策略</label>
+                        <div class="checkline">
+                          <label><input type="radio" name="pw" checked>随机生成 + 首次登录强制修改</label>
+                          <label><input type="radio" name="pw">短信发送激活链接</label>
+                        </div>
+                      </div>
+                      <div class="fld"><label>有效期</label>
+                        <div class="checkline">
+                          <label><input type="radio" name="exp" checked>长期</label>
+                          <label><input type="radio" name="exp">指定日期</label>
+                          <span class="mask" style="margin-left:4px">—</span>
+                        </div>
+                      </div>
+                      <div class="fld wide"><label>开通说明</label><div class="ctl"><input type="text" placeholder="入职开通 · 技术管理部 · 结构工程师"></div></div>
+                    </div>
+
+                    <div style="display:flex;gap:8px;margin-top:14px">
+                      <button class="btn primary" type="button" id="btnOpen">确认开通</button>
+                      <button class="btn" type="button" id="btnOpenCancel">暂不开通</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 离职停用 -->
+              <div class="pane" data-pane="leave">
+                <div class="card mb12">
+                  <div class="card-h"><h2>离职待停用</h2><span class="hint">人事离职生效后同步</span></div>
+                  <div class="card-b tight">
+                    <div class="tblwrap">
+                      <table class="tbl dense" style="min-width:820px">
+                        <thead><tr><th>员工编号</th><th>姓名</th><th>部门</th><th>离职日期</th><th>人事状态</th><th>账号状态</th><th>权限回收状态</th><th>关联待办</th><th>操作</th></tr></thead>
+                        <tbody>
+                          <tr class="warn-row"><td class="mono">E-2026-067</td><td>周涛</td><td>商务发展部</td><td class="mono">2026-11-02</td><td>已离职</td><td><span class="badge risk">启用</span></td><td><span class="badge risk">未回收</span></td><td><span class="tag risk">在途审批 2 项</span></td><td><span class="lnk danger" data-leave="U-2026-067">停用并回收</span></td></tr>
+                          <tr class="warn-row"><td class="mono">E-2026-074</td><td>李强</td><td>结构设计一所</td><td class="mono">2026-12-05</td><td>已离职</td><td><span class="badge risk">启用</span></td><td><span class="badge risk">未回收</span></td><td><span class="tag risk">在途任务 3 项</span></td><td><span class="lnk danger" data-leave="U-2026-074">停用并回收</span></td></tr>
+                          <tr><td class="mono">E-2026-071</td><td>王丽</td><td>财务部</td><td class="mono">2026-11-28</td><td>已离职</td><td><span class="badge off">已停用</span></td><td><span class="badge ok">已回收</span></td><td><span class="hint">无</span></td><td><span class="lnk muted">查看</span></td></tr>
+                          <tr><td class="mono">E-2026-076</td><td>赵亮</td><td>技术管理部</td><td class="mono">2026-12-08</td><td>已离职</td><td><span class="badge off">已停用</span></td><td><span class="badge ok">已回收</span></td><td><span class="hint">无</span></td><td><span class="lnk muted">查看</span></td></tr>
+                          <tr><td class="mono">E-2026-079</td><td>孙丽</td><td>人事行政部</td><td class="mono">2026-12-10</td><td>已离职</td><td><span class="badge off">已停用</span></td><td><span class="badge ok">已回收</span></td><td><span class="hint">无</span></td><td><span class="lnk muted">查看</span></td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-h"><h2>停用确认</h2><span class="hint" id="leaveWho">E-2026-067 周涛 · 商务发展部 · 2026-11-02 离职</span></div>
+                  <div class="card-b">
+                    <div class="grid-auto wide" style="margin-bottom:14px">
+                      <div class="fld"><label>姓名</label><div class="ctl ro">周涛</div></div>
+                      <div class="fld"><label>员工编号</label><div class="ctl ro">E-2026-067</div></div>
+                      <div class="fld"><label>部门</label><div class="ctl ro">商务发展部</div></div>
+                      <div class="fld"><label>离职日期</label><div class="ctl ro">2026-11-02</div></div>
+                      <div class="fld"><label>当前账号</label><div class="ctl ro">U-2026-067</div></div>
+                      <div class="fld"><label>末次登录</label><div class="ctl ro">2026-11-02 10:18</div></div>
+                    </div>
+                    <div class="checklist">
+                      <label><input type="checkbox" checked><span>停用账号<span class="h">停用即失去登录能力，历史数据保留</span></span></label>
+                      <label><input type="checkbox" checked><span>回收全部角色<span class="h">含 R-10 及临时授权 0 项</span></span></label>
+                      <label><input type="checkbox" checked><span>撤销在途审批<span class="h">在途审批 2 项，转交代管人</span></span></label>
+                      <label><input type="checkbox" checked><span>收回未结任务<span class="h">未结任务 0 项</span></span></label>
+                      <label><input type="checkbox" checked><span>保留历史记录<span class="h">操作日志永久保留，不可删除</span></span></label>
+                    </div>
+                    <div class="grid-auto wide" style="margin-top:14px">
+                      <div class="fld"><label>代管人（接收未结任务）</label><div class="ctl"><select><option>赵敏 · 商务发展部 · R-03 商务负责人</option><option>张伟 · 商务发展部 · R-04 合同管理员</option></select></div></div>
+                      <div class="fld"><label>停用生效</label><div class="ctl ro">立即生效 · 2026-12-11</div></div>
+                    </div>
+                    <div style="display:flex;gap:8px;margin-top:14px">
+                      <button class="btn primary" type="button" id="btnLeave">确认停用并回收</button>
+                      <button class="btn" type="button" id="btnLeaveOnly">仅停用不回收</button>
+                    </div>
+                    <div class="hint" style="margin-top:8px;color:var(--risk)">仅停用不回收将保留角色与数据权限，离职人员权限可被复用，需在 3 个工作日内补回收。</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 调岗调整 -->
+              <div class="pane" data-pane="move">
+                <div class="card">
+                  <div class="card-h"><h2>调岗待调整</h2><span class="hint">角色 / 数据权限需同步调整</span></div>
+                  <div class="card-b tight">
+                    <div class="tblwrap">
+                      <table class="tbl dense" style="min-width:800px">
+                        <thead><tr><th>员工编号</th><th>姓名</th><th>原部门 → 新部门</th><th>原岗位 → 新岗位</th><th>生效日期</th><th>需调整项</th><th>调整状态</th><th>操作</th></tr></thead>
+                        <tbody>
+                          <tr class="warn-row"><td class="mono">E-2026-072</td><td>刘敏</td><td>财务部 → 技术管理部</td><td>会计 → 技术管理专员</td><td class="mono">2026-12-15</td><td><span class="tag">角色</span> <span class="tag">数据权限</span></td><td><span class="badge warn">待调整</span></td><td><span class="lnk" data-move="E-2026-072">调整</span></td></tr>
+                          <tr class="warn-row"><td class="mono">E-2026-081</td><td>王浩</td><td>结构设计一所 → 结构设计二所</td><td>结构工程师 → 结构工程师</td><td class="mono">2026-12-12</td><td><span class="tag">数据权限</span></td><td><span class="badge warn">待调整</span></td><td><span class="lnk" data-move="E-2026-081">调整</span></td></tr>
+                          <tr><td class="mono">E-2026-033</td><td>高翔</td><td>商务发展部 → 商务发展部</td><td>商务专员 → 商务负责人</td><td class="mono">2026-12-01</td><td><span class="tag">角色</span> <span class="tag">数据权限</span></td><td><span class="badge ok">已调整</span></td><td><span class="lnk muted">查看</span></td></tr>
+                          <tr><td class="mono">E-2026-090</td><td>周强</td><td>技术管理部 → 信息管理部</td><td>技术专员 → 运维专员</td><td class="mono">2026-11-30</td><td><span class="tag">角色</span></td><td><span class="badge ok">已调整</span></td><td><span class="lnk muted">查看</span></td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="footbar">
+              <button class="btn" type="button" disabled>批量开通</button>
+              <div class="note" style="flex:1">
+                <svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.5M8 11h.01"/></svg>
+                <span>批量开通需人事管理提供入职批次号，本批未接入批次数据，暂不可用。</span>
+              </div>
+            </div>
+            <div class="note" style="margin-top:10px">
+              <svg class="ic" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+              <span>停用后账号只保留查询权限，不可登录；历史操作日志永久保留。</span>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="card">
+              <div class="card-h"><h2>生命周期规则</h2></div>
+              <div class="card-b" style="padding:6px 14px 10px">
+                <div class="rv"><span>开通时限</span><b>入职 1 个工作日内</b></div>
+                <div class="rv"><span>账号关系</span><b>一人一账号 · 不共用</b></div>
+                <div class="rv"><span>停用时限</span><b>离职当日停用</b></div>
+                <div class="rv"><span>重开限制</span><b>离职后 30 天内不可重开</b></div>
+                <div class="rv"><span>调岗</span><b>同步调整角色与数据权限</b></div>
+                <div class="rv"><span>转让</span><b>禁止转让给他人使用</b></div>
+              </div>
+            </div>
+            <div class="note">
+              <svg class="ic" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></svg>
+              <span>人事状态变更由人事管理触发，本模块自动接收并生成待办。</span>
+            </div>
+            <div class="card">
+              <div class="card-h"><h2>本期处理</h2><span class="hint">2026-12</span></div>
+              <div class="card-b" style="padding:6px 14px 10px">
+                <div class="rv"><span>已开通</span><b>6 个</b></div>
+                <div class="rv"><span>已停用</span><b>5 个</b></div>
+                <div class="rv"><span>已回收权限</span><b>3 个</b></div>
+                <div class="rv"><span>平均开通时长</span><b>4.2 小时</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════ 视图 05 账号安全策略 ══════════════ -->
+      <section class="view" id="v-05">
+        <div class="phead">
+          <div>
+            <h1>账号安全策略</h1>
+            <div class="sub">20 项策略 · 不合规 3 项 · 修改对下次登录生效</div>
+          </div>
+          <span class="tag copper">最近修改 2026-10-15 · 孙倩</span>
+        </div>
+
+        <div class="row">
+          <div class="col grow">
+            <div class="card">
+              <div class="card-h"><h2>策略清单</h2><span class="hint" id="polHint">共 20 项 · 不合规 3 项</span></div>
+              <div class="card-b tight">
+                <div class="tblwrap">
+                  <table class="tbl policyrow" style="min-width:640px">
+                    <thead><tr><th>策略项</th><th>当前值</th><th>建议值</th><th>合规状态</th><th style="width:70px">操作</th></tr></thead>
+                    <tbody id="polBody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+            <div class="footbar">
+              <button class="btn primary" type="button" id="btnSavePol">保存策略</button>
+              <button class="btn" type="button" id="btnResetPol">恢复默认</button>
+              <div class="note" style="flex:1">
+                <svg class="ic" viewBox="0 0 16 16"><path d="M8 2l5 1.8v4.1c0 3-2 5.2-5 6.1-3-.9-5-3.1-5-6.1V3.8L8 2z"/></svg>
+                <span>系统管理员与总经理账号强制双因素，不受策略开关影响。</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="card">
+              <div class="card-h"><h2>合规评分</h2><span class="hint">目标 ≥ 90 分</span></div>
+              <div class="card-b">
+                <div class="scorebox">
+                  <div class="donut" id="scoreDonut" style="--p:64%"><b id="scoreVal">64</b><span>分 / 100</span></div>
+                  <div style="flex:1;min-width:0">
+                    <div class="rv"><span>策略项</span><b>20 项</b></div>
+                    <div class="rv"><span>不合规</span><b id="ncCount" style="color:var(--risk)">3 项</b></div>
+                    <div class="rv"><span>上次评估</span><b>2026-12-11 09:48</b></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h"><h2>不合规项</h2><span class="hint" id="ncHint">3 项</span></div>
+              <div class="card-b" style="padding:6px 14px 12px" id="ncList"></div>
+            </div>
+            <div class="note">
+              <svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M8 5v3.5M8 11h.01"/></svg>
+              <span>策略修改立即对新登录生效，已登录会话在下次活动时生效。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════ 视图 06 登录与会话监控 ══════════════ -->
+      <section class="view" id="v-06">
+        <div class="phead">
+          <div>
+            <h1>登录与会话监控</h1>
+            <div class="sub">运行态观察 · 在线 42 · 今日登录 186 · 异常 2</div>
+          </div>
+          <span class="tag">日志保留 180 天</span>
+        </div>
+
+        <div class="kpis five mb12">
+          <div class="kpi"><div class="label">当前在线</div><div class="value" id="kOnline">42<small>人</small></div><div class="sub">会话数 47</div></div>
+          <div class="kpi"><div class="label">今日登录</div><div class="value">186<small>次</small></div><div class="sub">成功 174 · 失败 12</div></div>
+          <div class="kpi is-warn"><div class="label">登录失败</div><div class="value">12<small>次</small></div><div class="sub">涉及 5 个账号</div></div>
+          <div class="kpi is-risk"><div class="label">异常登录</div><div class="value">2<small>次</small></div><div class="sub">异地 1 · 非工作时间 1</div></div>
+          <div class="kpi is-warn"><div class="label">被锁定账号</div><div class="value">1<small>个</small></div><div class="sub"><span class="lock"><svg class="ic" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>连续失败 5 次</span></div></div>
+        </div>
+
+        <div class="row">
+          <div class="col grow">
+            <div class="tabgroup">
+              <div class="tabs">
+                <button class="tab on" type="button" data-tab="sess">在线会话 <span class="n">42</span></button>
+                <button class="tab" type="button" data-tab="log">登录日志</button>
+              </div>
+
+              <div class="pane on" data-pane="sess">
+                <div class="card">
+                  <div class="card-h"><h2>在线会话</h2><span class="hint">按最后活动倒序 · 异常与超时会话已标记</span></div>
+                  <div class="card-b tight">
+                    <div class="tblwrap">
+                      <table class="tbl dense sesslist" style="min-width:740px">
+                        <thead><tr><th>账号</th><th>姓名</th><th>部门</th><th>登录设备</th><th>登录地点</th><th>登录时间</th><th>最后活动</th><th class="num">会话时长</th><th>操作</th></tr></thead>
+                        <tbody id="sessBody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pane" data-pane="log">
+                <div class="card mb12">
+                  <div class="card-b">
+                    <div class="grid-auto wide">
+                      <div class="fld"><label>时间范围</label><div class="ctl"><select><option>今日 2026-12-11</option><option>近 7 天</option><option>近 30 天</option></select></div></div>
+                      <div class="fld"><label>账号</label><div class="ctl"><input type="text" placeholder="U-2026-"></div></div>
+                      <div class="fld"><label>结果</label><div class="ctl"><select><option>全部</option><option>成功</option><option>失败</option><option>锁定</option></select></div></div>
+                      <div class="fld"><label>设备</label><div class="ctl"><select><option>全部</option><option>浏览器</option><option>客户端</option><option>移动端</option></select></div></div>
+                      <div class="fld"><label>地点</label><div class="ctl"><select><option>全部</option><option>成都</option><option>重庆</option><option>德阳</option><option>境外</option></select></div></div>
+                      <div class="fld"><label>&nbsp;</label><div class="ctl" style="border:0;background:none;padding:0"><button class="btn sm" type="button">查询</button></div></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="card">
+                  <div class="card-h"><h2>登录日志</h2><span class="hint">IP 脱敏展示</span></div>
+                  <div class="card-b tight">
+                    <div class="tblwrap">
+                      <table class="tbl dense sesslist" style="min-width:790px">
+                        <thead><tr><th>时间</th><th>账号</th><th>姓名</th><th>登录方式</th><th>设备</th><th>地点</th><th>IP</th><th>结果</th><th>失败原因</th></tr></thead>
+                        <tbody id="logBody"></tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="footbar">
+              <button class="btn" type="button" id="btnForceAll">强制全部下线</button>
+              <div class="note" style="flex:1">
+                <svg class="ic" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+                <span>强制下线仅终止会话，不改变账号状态。</span>
+              </div>
+            </div>
+            <div class="confirm" id="forceConfirm">
+              <span>将终止 42 个在线会话，操作记入审计日志，用户需重新登录。</span>
+              <span class="btns"><button class="btn sm primary" type="button" id="forceYes">确认下线</button><button class="btn sm" type="button" id="forceNo">取消</button></span>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="card">
+              <div class="card-h"><h2>安全告警</h2><span class="hint">今日 3 类</span></div>
+              <div class="card-b">
+                <ul class="tl">
+                  <li><span class="t">2026-12-11 08:05</span><span class="e">异地登录 1 次</span><span class="m">U-2026-045 王强 · 重庆 · 与常用地 成都 不符</span></li>
+                  <li><span class="t">2026-12-11 08:15</span><span class="e">连续失败锁定 1 个</span><span class="m">U-2026-033 高翔 · 5 次失败 · 已锁 30 分钟</span></li>
+                  <li><span class="t">2026-12-10 22:40</span><span class="e">非工作时间登录 2 次</span><span class="m">U-2026-052 周敏 · 22:40 / 23:15</span></li>
+                </ul>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h"><h2>会话分布</h2></div>
+              <div class="card-b" style="padding:6px 14px 12px">
+                <div class="rv"><span>浏览器</span><b>26</b></div>
+                <div class="rv"><span>客户端</span><b>10</b></div>
+                <div class="rv"><span>移动端</span><b>6</b></div>
+                <div class="rv"><span>平均会话时长</span><b>41 分钟</b></div>
+              </div>
+            </div>
+            <div class="note">
+              <svg class="ic" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+              <span>登录日志保留 180 天；IP 脱敏展示，完整 IP 需审计员权限申请。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═════════ 基础工具 ═════════ */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('on'), 2600);
+}
+function stBadge(s){
+  const c = {'启用':'ok','已启用':'ok','待激活':'warn','锁定':'risk','停用':'off','已停用':'off','启用中':'ok'}[s] || 'prog';
+  return '<span class="badge ' + c + '">' + s + '</span>';
+}
+
+/* ═════════ 视图路由 ═════════ */
+const TITLES = {
+  'v-01':'系统管理工作台','v-02':'组织架构管理','v-03':'用户账号管理',
+  'v-04':'账号开通与离职停用','v-05':'账号安全策略','v-06':'登录与会话监控'
+};
+function go(id){
+  if(!TITLES[id]) return;
+  $$('.view').forEach(v => v.classList.toggle('on', v.id === id));
+  $$('.nav-item').forEach(n => n.classList.toggle('on', n.dataset.view === id));
+  $('#crumbCur').textContent = TITLES[id];
+  $('#content').scrollTop = 0;
+  try { history.replaceState(null, '', '#' + id); } catch(e){}
+}
+
+/* 全局委托：导航、下钻、页签、组织树 */
+document.addEventListener('click', e => {
+  const nav = e.target.closest('.nav-item');
+  if(nav){ go(nav.dataset.view); return; }
+
+  const gto = e.target.closest('[data-goto]');
+  if(gto){ go(gto.dataset.goto); return; }
+
+  const tab = e.target.closest('.tab');
+  if(tab){
+    const grp = tab.closest('.tabgroup');
+    if(grp){
+      $$('.tab', grp).forEach(x => x.classList.toggle('on', x === tab));
+      $$('.pane', grp).forEach(p => p.classList.toggle('on', p.dataset.pane === tab.dataset.tab));
+    }
+    return;
+  }
+
+  const node = e.target.closest('.onode');
+  if(node){
+    const li = node.parentElement;
+    const hasChild = !!li.querySelector(':scope > ul');
+    if(e.target.closest('.tw') && hasChild){ li.classList.toggle('open'); return; }
+    selectDept(node.dataset.dept);
+  }
+});
+
+/* ═════════ 视图 02 组织 ═════════ */
+const DEPTS = {
+  root:{name:'四川维海科技有限公司',code:'ROOT',parent:'—',leader:'杨乾维',cnt:128,date:'2019-06-18',
+    duty:'建筑设计优化、过程优化、过程咨询、施工图精细化审图',order:'—',acc:126,en:118,pend:2,off:5,roles:'12 类',
+    members:[
+      ['E-2026-001','孙倩','系统管理员','U-2026-001','R-01','在职','启用'],
+      ['E-2026-008','杨乾维','总经理','U-2026-008','R-02','在职','启用'],
+      ['E-2026-015','赵敏','商务负责人','U-2026-015','R-03','在职','启用'],
+      ['E-2026-023','王敏','会计','U-2026-023','R-06','在职','启用']
+    ]},
+  D01:{name:'总经理办公室',code:'D01',parent:'四川维海科技有限公司',leader:'杨乾维',cnt:4,date:'2019-06-18',
+    duty:'经营决策、品牌与对外关系、跨部门协调',order:'1',acc:4,en:4,pend:0,off:0,roles:'2 类',
+    members:[
+      ['E-2026-008','杨乾维','总经理','U-2026-008','R-02','在职','启用'],
+      ['E-2026-003','李文','行政助理','U-2026-003','R-09','在职','启用'],
+      ['E-2026-006','王琳','总经理助理','U-2026-006','R-09','在职','启用'],
+      ['E-2026-009','郑凯','司机','U-2026-009','R-10','在职','启用']
+    ]},
+  D02:{name:'商务发展部',code:'D02',parent:'总经理办公室',leader:'赵敏',cnt:18,date:'2021-03-15',
+    duty:'商务拓展、投标组织、合同商务条款初审',order:'2',acc:18,en:17,pend:1,off:0,roles:'3 类',
+    members:[
+      ['E-2026-012','张伟','合同管理员','U-2026-012','R-04','在职','启用'],
+      ['E-2026-015','赵敏','商务负责人','U-2026-015','R-03','在职','启用'],
+      ['E-2026-021','陈静','商务专员','U-2026-021','R-10','在职','启用'],
+      ['E-2026-026','高翔','商务专员','U-2026-026','R-10','在职','启用'],
+      ['E-2026-034','刘洋','商务专员','U-2026-034','R-10','在职','待激活'],
+      ['E-2026-041','吴倩','商务专员','U-2026-041','R-10','在职','启用'],
+      ['E-2026-055','郑凯','商务专员','U-2026-055','R-10','在职','启用'],
+      ['E-2026-067','周涛','商务专员','U-2026-067','R-10','离职','停用']
+    ]},
+  D03:{name:'结构设计一所',code:'D03',parent:'总经理办公室',leader:'马涛',cnt:26,date:'2020-04-01',
+    duty:'结构方案设计、施工图结构专业校审',order:'3',acc:26,en:24,pend:0,off:2,roles:'3 类',
+    members:[
+      ['E-2026-030','马涛','结构负责人','U-2026-030','R-11','在职','启用'],
+      ['E-2026-031','张海','结构工程师','U-2026-031','R-10','在职','启用'],
+      ['E-2026-045','王强','结构工程师','U-2026-045','R-10','在职','锁定'],
+      ['E-2026-108','刘洋','结构工程师','U-2026-108','R-10','在职','启用'],
+      ['E-2026-074','李强','结构工程师','U-2026-074','R-10','离职','停用']
+    ]},
+  D04:{name:'结构设计二所',code:'D04',parent:'总经理办公室',leader:'周强',cnt:22,date:'2021-09-06',
+    duty:'结构专项设计、钢结构与复杂节点深化',order:'4',acc:22,en:21,pend:0,off:1,roles:'3 类',
+    members:[
+      ['E-2026-089','周强','结构负责人','U-2026-089','R-11','在职','启用'],
+      ['E-2026-088','陈立','结构工程师','U-2026-088','R-10','在职','启用'],
+      ['E-2026-109','孙浩','结构工程师','U-2026-109','R-10','在职','启用'],
+      ['E-2026-081','王浩','结构工程师','U-2026-081','R-10','在职','启用']
+    ]},
+  'D04-1':{name:'结构一组',code:'D04-1',parent:'结构设计二所',leader:'周强',cnt:12,date:'2021-09-06',
+    duty:'住宅类项目结构设计',order:'1',acc:12,en:11,pend:0,off:1,roles:'2 类',
+    members:[
+      ['E-2026-089','周强','结构负责人','U-2026-089','R-11','在职','启用'],
+      ['E-2026-088','陈立','结构工程师','U-2026-088','R-10','在职','启用'],
+      ['E-2026-109','孙浩','结构工程师','U-2026-109','R-10','在职','启用']
+    ]},
+  'D04-2':{name:'结构二组',code:'D04-2',parent:'结构设计二所',leader:'王浩',cnt:10,date:'2021-09-06',
+    duty:'公建与钢结构项目结构设计',order:'2',acc:10,en:10,pend:0,off:0,roles:'2 类',
+    members:[
+      ['E-2026-081','王浩','结构工程师','U-2026-081','R-10','在职','启用'],
+      ['E-2026-082','刘佳','结构工程师','U-2026-082','R-10','在职','启用'],
+      ['E-2026-083','杨帆','结构工程师','U-2026-083','R-10','在职','启用']
+    ]},
+  D05:{name:'技术管理部',code:'D05',parent:'总经理办公室',leader:'周敏',cnt:16,date:'2020-07-20',
+    duty:'技术标准、图纸质量抽审、专业协同',order:'5',acc:16,en:15,pend:1,off:0,roles:'3 类',
+    members:[
+      ['E-2026-052','周敏','技术负责人','U-2026-052','R-05','在职','启用'],
+      ['E-2026-053','李静','技术专员','U-2026-053','R-10','在职','启用'],
+      ['E-2026-112','陈立','结构工程师','U-2026-112','R-10','在职','待激活'],
+      ['E-2026-076','赵亮','技术专员','U-2026-076','R-10','离职','停用']
+    ]},
+  D06:{name:'财务部',code:'D06',parent:'总经理办公室',leader:'王敏',cnt:8,date:'2019-06-18',
+    duty:'核算、资金、税务与预算执行',order:'6',acc:8,en:8,pend:0,off:0,roles:'2 类',
+    members:[
+      ['E-2026-023','王敏','会计','U-2026-023','R-06','在职','启用'],
+      ['E-2026-072','刘敏','会计','U-2026-072','R-06','在职','启用'],
+      ['E-2026-071','王丽','会计','U-2026-071','R-06','离职','停用']
+    ]},
+  D07:{name:'人事行政部',code:'D07',parent:'总经理办公室',leader:'张敏',cnt:12,date:'2019-06-18',
+    duty:'人事、行政、办公与资质管理',order:'7',acc:11,en:11,pend:0,off:1,roles:'3 类',
+    members:[
+      ['E-2026-004','张敏','人事专员','U-2026-004','R-08','在职','启用'],
+      ['E-2026-005','李娜','行政专员','U-2026-005','R-09','在职','启用'],
+      ['E-2026-079','孙丽','人事专员','U-2026-079','R-08','离职','停用']
+    ]},
+  D08:{name:'信息管理部',code:'D08',parent:'总经理办公室',leader:'孙倩',cnt:6,date:'2020-01-06',
+    duty:'平台运维、账号与权限管理、数据安全',order:'8',acc:6,en:6,pend:0,off:0,roles:'2 类',
+    members:[
+      ['E-2026-001','孙倩','系统管理员','U-2026-001','R-01','在职','启用'],
+      ['E-2026-002','周强','运维专员','U-2026-002','R-10','在职','启用'],
+      ['E-2026-009','吴磊','运维专员','U-2026-009','R-10','在职','启用']
+    ]}
+};
+function selectDept(id){
+  const d = DEPTS[id];
+  if(!d) return;
+  $$('.onode').forEach(n => n.classList.toggle('on', n.dataset.dept === id));
+  $('#dName').textContent = d.name;
+  $('#dCode').textContent = d.code;
+  $('#dParent').textContent = d.parent;
+  $('#dLeader').textContent = d.leader;
+  $('#dCnt').textContent = d.cnt + ' 人';
+  $('#dDate').textContent = d.date;
+  $('#dStatus').textContent = '启用';
+  $('#dOrder').textContent = d.order;
+  $('#dDuty').textContent = d.duty;
+  $('#memHint').textContent = d.cnt;
+  $('#stAcc').textContent = d.acc;
+  $('#stEn').textContent = d.en;
+  $('#stPend').textContent = d.pend;
+  $('#stOff').textContent = d.off;
+  $('#stRoles').textContent = d.roles;
+  $('#deptMembers').innerHTML = d.members.map(m => {
+    const rowCls = m[6] === '待激活' ? 'warn-row' : (m[6] === '停用' ? 'off-row' : '');
+    return '<tr class="' + rowCls + '"><td class="mono">' + m[0] + '</td><td>' + m[1] + '</td><td>' + m[2] +
+      '</td><td class="mono">' + m[3] + '</td><td><span class="chip">' + m[4] + '</span></td><td>' + m[5] +
+      '</td><td>' + stBadge(m[6]) + '</td><td><span class="lnk" data-goto="v-03">查看账号</span></td></tr>';
+  }).join('');
+}
+
+/* ═════════ 视图 03 账号台账 ═════════ */
+const ROLES = {'R-01':'系统管理员','R-02':'总经理','R-03':'商务负责人','R-04':'合同管理员','R-05':'项目负责人','R-06':'财务人员','R-07':'法务','R-08':'人事专员','R-09':'行政专员','R-10':'普通员工','R-11':'部门负责人','R-12':'审计员'};
+let accounts = [
+  {acc:'U-2026-001',name:'孙倩',emp:'E-2026-001',dept:'信息管理部',post:'系统管理员',roles:['R-01'],st:'启用',empSt:'在职',last:'2026-12-11 09:12',cnt:186,pw:'2026-10-15',phone:'138••••3345',mail:'sun•••@vihhi.com',ct:'2021-04-01'},
+  {acc:'U-2026-008',name:'杨乾维',emp:'E-2026-008',dept:'总经理办公室',post:'总经理',roles:['R-02'],st:'启用',empSt:'在职',last:'2026-12-11 08:40',cnt:142,pw:'2026-11-02',phone:'139••••8821',mail:'yan•••@vihhi.com',ct:'2019-06-18'},
+  {acc:'U-2026-012',name:'张伟',emp:'E-2026-012',dept:'商务发展部',post:'合同管理员',roles:['R-04'],st:'启用',empSt:'在职',last:'2026-12-11 09:20',cnt:128,pw:'2026-09-28',phone:'136••••5520',mail:'zha•••@vihhi.com',ct:'2021-03-15'},
+  {acc:'U-2026-015',name:'赵敏',emp:'E-2026-015',dept:'商务发展部',post:'商务负责人',roles:['R-03','R-04','R-11'],st:'启用',empSt:'在职',last:'2026-12-11 08:55',cnt:118,pw:'2026-10-08',phone:'137••••9012',mail:'zha•••@vihhi.com',ct:'2021-03-15'},
+  {acc:'U-2026-023',name:'王敏',emp:'E-2026-023',dept:'财务部',post:'会计',roles:['R-06'],st:'启用',empSt:'在职',last:'2026-12-11 08:20',cnt:104,pw:'2026-11-11',phone:'135••••7719',mail:'wan•••@vihhi.com',ct:'2019-06-18'},
+  {acc:'U-2026-045',name:'王强',emp:'E-2026-045',dept:'结构设计一所',post:'结构工程师',roles:['R-10'],st:'锁定',empSt:'在职',last:'2026-12-11 09:12',cnt:64,pw:'2026-08-16',phone:'133••••2201',mail:'wan•••@vihhi.com',ct:'2020-04-01'},
+  {acc:'U-2026-052',name:'周敏',emp:'E-2026-052',dept:'技术管理部',post:'技术负责人',roles:['R-05','R-11','R-12'],st:'启用',empSt:'在职',last:'2026-12-10 16:05',cnt:96,pw:'2026-11-20',phone:'138••••6634',mail:'zho•••@vihhi.com',ct:'2020-07-20'},
+  {acc:'U-2026-067',name:'周涛',emp:'E-2026-067',dept:'商务发展部',post:'商务专员',roles:['R-10'],st:'停用',empSt:'离职',last:'2026-11-02 10:18',cnt:12,pw:'2026-07-08',phone:'134••••1188',mail:'zho•••@vihhi.com',ct:'2021-03-15'},
+  {acc:'U-2026-088',name:'陈立',emp:'E-2026-088',dept:'结构设计二所',post:'结构工程师',roles:['R-10'],st:'启用',empSt:'在职',last:'2026-08-30 14:20',cnt:3,pw:'2026-06-12',phone:'131••••4477',mail:'che•••@vihhi.com',ct:'2021-09-06',idle:true},
+  {acc:'U-2026-112',name:'陈立',emp:'E-2026-112',dept:'技术管理部',post:'结构工程师',roles:[],st:'待激活',empSt:'待入职',last:'—',cnt:0,pw:'',phone:'132••••5566',mail:'che•••@vihhi.com',ct:'2026-12-09'}
+];
+/* 口径：base + 台账可见 10 条 = 126 / 118 / 2 / 1 / 5 */
+const BASE = {total:116, enabled:111, pending:1, locked:0, disabled:4};
+let current = 'U-2026-001';
+
+function totals(){
+  const t = {total:BASE.total, enabled:BASE.enabled, pending:BASE.pending, locked:BASE.locked, disabled:BASE.disabled};
+  accounts.forEach(a => {
+    t.total++;
+    if(a.st === '启用') t.enabled++;
+    else if(a.st === '待激活') t.pending++;
+    else if(a.st === '锁定') t.locked++;
+    else t.disabled++;
+  });
+  return t;
+}
+function renderTotals(){
+  const t = totals();
+  if($('#tTotal')){
+    $('#tTotal').textContent = t.total;
+    $('#tEn').textContent = t.enabled;
+    $('#tPend').textContent = t.pending;
+    $('#tLock').textContent = t.locked;
+    $('#tOff').textContent = t.disabled;
+  }
+}
+function roleChips(rs, full, max){
+  if(!rs.length) return '<span class="hint">未分配</span>';
+  const cap = max || 3;
+  let show = rs.slice(0, cap);
+  let more = rs.length - show.length;
+  if(more > 0){ show = rs.slice(0, cap - 1); more = rs.length - show.length; }
+  const html = show.map(r => '<span class="chip" title="' + (ROLES[r]||'') + '">' + (full ? r + ' ' + (ROLES[r]||'') : r) + '</span>').join('');
+  const tail = more > 0 ? '<span class="chip more">+' + more + '</span>' : '';
+  return '<span class="chips">' + html + tail + '</span>';
+}
+function filtered(){
+  const fD = $('#fDept').value, fR = $('#fRole').value, fS = $('#fStatus').value;
+  const fE = $('#fEmp').value, fL = $('#fLast').value, kw = ($('#fKw').value || '').trim();
+  return accounts.filter(a => {
+    if(fD !== 'all' && a.dept !== fD) return false;
+    if(fR !== 'all' && a.roles.indexOf(fR) < 0) return false;
+    if(fS !== 'all' && a.st !== fS) return false;
+    if(fE !== 'all' && a.empSt !== fE) return false;
+    if(fL === '90' && !a.idle) return false;
+    if(fL === '7' && !(a.last >= '2026-12-05')) return false;
+    if(fL === '30' && !(a.last >= '2026-11-11')) return false;
+    if(kw && !(a.name.indexOf(kw) >= 0 || a.acc.indexOf(kw) >= 0 || a.emp.indexOf(kw) >= 0)) return false;
+    return true;
+  });
+}
+function renderAccounts(){
+  const list = filtered();
+  const body = $('#acctBody');
+  body.innerHTML = list.map(a => {
+    const rowCls = (a.st === '待激活' || a.idle) ? 'warn-row' : (a.st === '停用' ? 'off-row' : '');
+    const selCls = a.acc === current ? 'sel' : '';
+    const lastCell = a.last === '—' ? '<span class="hint">—</span>' :
+      '<span class="lastcell" style="color:' + (a.idle ? 'var(--copper-d)' : 'inherit') + '"><span class="d">' + a.last.slice(0,10) + '</span><span class="t">' + a.last.slice(11) + '</span></span>';
+    const pwCell = a.pw
+      ? '<span class="pwstate two"><span class="d">已设置</span><span class="d2">' + a.pw + '</span></span>'
+      : '<span class="pwstate two none"><span class="d">未设置</span><span class="d2">待激活</span></span>';
+    return '<tr class="' + rowCls + ' ' + selCls + '" data-acc="' + a.acc + '">' +
+      '<td><div class="acctcard"><span class="avatar round">' + a.name.slice(0,1) + '</span><div><div class="nm">' + a.name + '</div><div class="id">' + a.acc + '</div></div></div></td>' +
+      '<td class="mono">' + a.emp + '</td>' +
+      '<td>' + a.dept + '</td>' +
+      '<td>' + a.post + '</td>' +
+      '<td>' + roleChips(a.roles, false, 2) + '</td>' +
+      '<td>' + stBadge(a.st) + '</td>' +
+      '<td>' + lastCell + '</td>' +
+      '<td class="num">' + (a.cnt || 0) + '</td>' +
+      '<td>' + pwCell + '</td>' +
+      '<td><div class="actions"><span class="lnk" data-act="view">查看</span><span class="lnk" data-act="edit">编辑</span><span class="lnk" data-act="reset">重置密码</span><span class="lnk danger" data-act="stop">停用</span></div></td>' +
+      '</tr>';
+  }).join('');
+  $('#listHint').textContent = '共 ' + list.length + ' 条';
+  renderTotals();
+  renderDetail();
+}
+function renderDetail(){
+  const a = accounts.find(x => x.acc === current);
+  const box = $('#acctDetail');
+  if(!a){ box.innerHTML = ''; return; }
+  const it = (k, v, wide) => '<div class="it' + (wide ? ' wide' : '') + '"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>';
+  box.innerHTML =
+    '<div class="dhead"><span class="avatar lg round">' + a.name.slice(0,1) + '</span>' +
+    '<div><div class="dn">' + a.name + '</div><div class="dc">' + a.acc + ' · ' + a.emp + '</div></div>' +
+    '<span class="dstat">' + stBadge(a.st) + '</span></div>' +
+    '<div class="dgrid">' +
+      it('部门', a.dept) + it('岗位', a.post) +
+      it('员工编号', a.emp) + it('在职状态', a.empSt) +
+      it('手机号', '<span class="mask">' + a.phone + '</span>') +
+      it('邮箱', '<span class="mask">' + a.mail + '</span>') +
+      it('创建时间', a.ct, true) +
+      it('最后登录', a.last) + it('近 30 天登录', (a.cnt || 0) + ' 次') +
+    '</div>' +
+    '<div class="dsec"><div class="dh">角色</div>' + roleChips(a.roles, true) + '</div>' +
+    '<div class="dsec"><div class="dh">密码状态</div>' +
+      (a.pw ? '<span class="pwstate"><span class="dot"></span>已设置<span class="d">最近修改 ' + a.pw + '</span></span>'
+            : '<span class="pwstate none"><span class="dot"></span>未设置 · 开通后生成</span>') +
+    '</div>' +
+    '<div class="dact"><button class="btn sm" type="button" data-act="reset">重置密码</button>' +
+    '<button class="btn sm" type="button" data-act="stop">停用账号</button></div>' +
+    '<div class="dfoot"><div class="hint">密码不可查看，只能重置；停用后仅保留查询权限。</div></div>';
+}
+function actReset(a){
+  a.pw = '2026-12-11';
+  toast('已生成新的初始密码：' + a.acc + ' 下次登录须修改');
+  renderAccounts();
+}
+$('#acctBody').addEventListener('click', e => {
+  const row = e.target.closest('tr');
+  if(!row) return;
+  const acc = row.dataset.acc;
+  const a = accounts.find(x => x.acc === acc);
+  const act = e.target.dataset.act;
+  if(act === 'reset'){ actReset(a); return; }
+  if(act === 'stop'){
+    if(a.st === '停用'){ toast(a.acc + ' 已处于停用状态'); return; }
+    a.st = '停用';
+    toast(a.acc + ' 已停用，历史记录保留');
+    renderAccounts();
+    return;
+  }
+  current = acc;
+  renderAccounts();
+});
+$('#acctDetail').addEventListener('click', e => {
+  const act = e.target.dataset.act;
+  const a = accounts.find(x => x.acc === current);
+  if(!a || !act) return;
+  if(act === 'reset'){ actReset(a); return; }
+  if(act === 'stop'){
+    if(a.st === '停用'){ toast(a.acc + ' 已处于停用状态'); return; }
+    a.st = '停用';
+    toast(a.acc + ' 已停用，历史记录保留');
+    renderAccounts();
+  }
+});
+['#fDept','#fRole','#fStatus','#fEmp','#fLast'].forEach(s => {
+  $(s).addEventListener('change', renderAccounts);
+});
+$('#fKw').addEventListener('input', renderAccounts);
+$('#btnQuery').addEventListener('click', renderAccounts);
+$('#btnReset').addEventListener('click', () => {
+  $('#fDept').value = 'all'; $('#fRole').value = 'all'; $('#fStatus').value = 'all';
+  $('#fEmp').value = 'all'; $('#fLast').value = 'all'; $('#fKw').value = '';
+  renderAccounts();
+});
+
+/* ═════════ 视图 05 策略 ═════════ */
+const POLICY_SEED = [
+  {g:'密码策略',k:'密码最小长度',v:'8 位',o:['8 位','10 位','12 位'],s:'10 位',bad:[]},
+  {g:'密码策略',k:'复杂度要求',v:'大小写 + 数字 + 符号',o:['大小写 + 数字','大小写 + 数字 + 符号'],s:'强制',bad:['大小写 + 数字']},
+  {g:'密码策略',k:'密码有效期',v:'180 天',o:['90 天','120 天','180 天'],s:'90 天',bad:['180 天']},
+  {g:'密码策略',k:'密码历史不重复',v:'3 次',o:['3 次','5 次'],s:'3 次',bad:[]},
+  {g:'密码策略',k:'首次登录强制修改',v:'开启',o:['开启','关闭'],s:'强制',bad:['关闭']},
+  {g:'密码策略',k:'密码重置方式',v:'管理员重置 + 自助找回',o:['仅管理员重置','管理员重置 + 自助找回'],s:'—',bad:[]},
+  {g:'登录策略',k:'连续失败锁定',v:'5 次',o:['3 次','5 次','10 次'],s:'5 次',bad:['10 次']},
+  {g:'登录策略',k:'锁定时长',v:'30 分钟',o:['15 分钟','30 分钟','60 分钟'],s:'30 分钟',bad:[]},
+  {g:'登录策略',k:'双因素认证',v:'未启用',o:['启用','未启用'],s:'启用',bad:['未启用']},
+  {g:'登录策略',k:'登录时间段限制',v:'不限',o:['不限','08:00 – 20:00'],s:'不限',bad:[]},
+  {g:'登录策略',k:'允许登录终端',v:'不限',o:['不限','仅内网终端'],s:'不限',bad:[]},
+  {g:'登录策略',k:'异地登录提醒',v:'启用',o:['启用','未启用'],s:'启用',bad:['未启用']},
+  {g:'会话策略',k:'会话超时',v:'8 小时',o:['30 分钟','2 小时','8 小时'],s:'2 小时',bad:['8 小时']},
+  {g:'会话策略',k:'并发会话数',v:'3 个',o:['1 个','3 个','5 个'],s:'3 个',bad:[]},
+  {g:'会话策略',k:'空闲超时',v:'30 分钟',o:['15 分钟','30 分钟','60 分钟'],s:'30 分钟',bad:[]},
+  {g:'会话策略',k:'记住登录',v:'7 天',o:['不记住','7 天','30 天'],s:'7 天',bad:[]},
+  {g:'账号策略',k:'90 天未登录自动提醒',v:'启用',o:['启用','未启用'],s:'启用',bad:['未启用']},
+  {g:'账号策略',k:'180 天未登录自动停用',v:'未启用',o:['启用','未启用'],s:'启用',bad:[]},
+  {g:'账号策略',k:'账号共享检测',v:'启用',o:['启用','未启用'],s:'启用',bad:['未启用']},
+  {g:'账号策略',k:'特权账号审批',v:'启用',o:['启用','未启用'],s:'启用',bad:['未启用']}
+];
+let policies = POLICY_SEED.map(p => Object.assign({}, p));
+function isOk(p){ return p.bad.indexOf(p.v) < 0; }
+function score(){ return 100 - 12 * policies.filter(p => !isOk(p)).length; }
+function renderPolicy(){
+  let html = '', lastG = '';
+  policies.forEach((p, i) => {
+    if(p.g !== lastG){
+      const inG = policies.filter(x => x.g === p.g);
+      const badN = inG.filter(x => !isOk(x)).length;
+      html += '<tr class="grp"><td colspan="5">' + p.g + '<span class="hint">' + inG.length + ' 项 · 不合规 ' + badN + ' 项</span></td></tr>';
+      lastG = p.g;
+    }
+    const ok = isOk(p);
+    html += '<tr><td>' + p.k + '</td>' +
+      '<td><span class="pv" id="pol-' + i + '">' + p.v + '</span></td>' +
+      '<td class="pg">' + p.s + '</td>' +
+      '<td>' + (ok ? '<span class="badge ok">合规</span>' : '<span class="badge risk">不合规</span>') + '</td>' +
+      '<td><span class="lnk" data-pol="' + i + '">编辑</span></td></tr>';
+  });
+  $('#polBody').innerHTML = html;
+  const badN = policies.filter(p => !isOk(p)).length;
+  $('#polHint').textContent = '共 ' + policies.length + ' 项 · 不合规 ' + badN + ' 项';
+  $('#ncHint').textContent = badN + ' 项';
+  $('#ncCount').textContent = badN + ' 项';
+  $('#ncCount').style.color = badN ? 'var(--risk)' : 'var(--ok)';
+  const sc = score();
+  $('#scoreVal').textContent = sc;
+  $('#scoreDonut').style.setProperty('--p', sc + '%');
+  $('#ncList').innerHTML = badN ? policies.filter(p => !isOk(p)).map(p =>
+    '<div class="rv"><span>' + p.k + '</span><b style="color:var(--risk)">' + p.v + ' → ' + p.s + '</b></div>'
+  ).join('') : '<div class="rv"><span>当前无不合规项</span><b style="color:var(--ok)">已达标</b></div>';
+}
+$('#polBody').addEventListener('click', e => {
+  const l = e.target.closest('[data-pol]');
+  if(!l) return;
+  const i = +l.dataset.pol, p = policies[i], cell = $('#pol-' + i);
+  if(!cell) return;
+  cell.innerHTML = '<select class="sel-edit">' + p.o.map(v => '<option' + (v === p.v ? ' selected' : '') + '>' + v + '</option>').join('') + '</select>';
+  const sel = cell.querySelector('select');
+  sel.focus();
+  sel.addEventListener('change', () => {
+    p.v = sel.value;
+    renderPolicy();
+    toast(p.k + ' 已改为 ' + p.v + '，保存后对新登录生效');
+  });
+});
+$('#btnSavePol').addEventListener('click', () => toast('策略已保存，合规评分 ' + score() + ' 分，立即对新登录生效'));
+$('#btnResetPol').addEventListener('click', () => {
+  policies = POLICY_SEED.map(p => Object.assign({}, p));
+  renderPolicy();
+  toast('已恢复默认策略');
+});
+
+/* ═════════ 视图 06 会话与日志 ═════════ */
+let sessions = [
+  {acc:'U-2026-001',name:'孙倩',dept:'信息管理部',dev:'Chrome · Windows',loc:'成都',tin:'09:12',last:'09:48',dur:36,flag:''},
+  {acc:'U-2026-012',name:'张伟',dept:'商务发展部',dev:'Chrome · Windows',loc:'成都',tin:'09:20',last:'09:47',dur:27,flag:''},
+  {acc:'U-2026-008',name:'杨乾维',dept:'总经理办公室',dev:'Chrome · macOS',loc:'成都',tin:'08:40',last:'09:45',dur:65,flag:''},
+  {acc:'U-2026-088',name:'陈立',dept:'结构设计二所',dev:'Chrome · Windows',loc:'成都',tin:'08:50',last:'09:40',dur:50,flag:''},
+  {acc:'U-2026-045',name:'王强',dept:'结构设计一所',dev:'移动端 · iOS',loc:'重庆',tin:'08:05',last:'09:12',dur:67,flag:'abn'},
+  {acc:'U-2026-023',name:'王敏',dept:'财务部',dev:'客户端 · Windows',loc:'成都',tin:'08:20',last:'09:05',dur:45,flag:''},
+  {acc:'U-2026-052',name:'周敏',dept:'技术管理部',dev:'客户端 · Windows',loc:'成都',tin:'08:35',last:'09:01',dur:26,flag:''},
+  {acc:'U-2026-072',name:'刘敏',dept:'财务部',dev:'客户端 · Windows',loc:'成都',tin:'07:30',last:'08:30',dur:60,flag:'timeout'}
+];
+let online = 42;
+function renderSessions(){
+  const list = sessions.slice().sort((a, b) => (a.last < b.last ? 1 : -1));
+  $('#sessBody').innerHTML = list.map(s => {
+    const cls = s.flag === 'abn' ? 'abn' : (s.flag === 'timeout' ? 'timeout' : '');
+    const mark = s.flag === 'abn' ? ' <span class="tag risk">异地</span>' : (s.flag === 'timeout' ? ' <span class="tag copper">即将超时</span>' : '');
+    return '<tr class="' + cls + '" data-sess="' + s.acc + '">' +
+      '<td class="mono">' + s.acc + '</td><td>' + s.name + '</td><td>' + s.dept + '</td>' +
+      '<td>' + s.dev + '</td><td>' + s.loc + mark + '</td>' +
+      '<td class="mono">' + s.tin + '</td><td class="mono">' + s.last + '</td>' +
+      '<td class="num">' + s.dur + ' 分钟</td>' +
+      '<td><span class="lnk danger" data-kill="' + s.acc + '">强制下线</span></td></tr>';
+  }).join('');
+  $('#kOnline').innerHTML = online + '<small>人</small>';
+}
+$('#sessBody').addEventListener('click', e => {
+  const k = e.target.dataset.kill;
+  if(!k) return;
+  sessions = sessions.filter(s => s.acc !== k);
+  online = Math.max(0, online - 1);
+  renderSessions();
+  toast(k + ' 会话已终止，账号状态未变更');
+});
+
+const LOGS = [
+  ['2026-12-11 09:20','U-2026-012','张伟','企业微信扫码','Chrome · Windows','成都','10.12.•.•','成功','—'],
+  ['2026-12-11 09:12','U-2026-001','孙倩','密码','Chrome · Windows','成都','10.12.•.•','成功','—'],
+  ['2026-12-11 08:50','U-2026-088','陈立','密码','Chrome · Windows','成都','10.12.•.•','成功','—'],
+  ['2026-12-11 08:40','U-2026-008','杨乾维','单点登录','Chrome · macOS','成都','10.12.•.•','成功','—'],
+  ['2026-12-11 08:31','—','—','密码','Chrome · Windows','境外','—','失败','账号不存在'],
+  ['2026-12-11 08:15','U-2026-033','高翔','密码','客户端 · Windows','成都','10.12.•.•','锁定','连续失败 5 次'],
+  ['2026-12-11 08:12','U-2026-079','孙丽','密码','移动端 · Android','德阳','10.13.•.•','失败','账号已停用'],
+  ['2026-12-11 08:05','U-2026-045','王强','密码','移动端 · iOS','重庆','10.13.•.•','成功','—'],
+  ['2026-12-11 07:58','U-2026-033','高翔','密码','客户端 · Windows','成都','10.12.•.•','失败','密码错误'],
+  ['2026-12-10 22:40','U-2026-052','周敏','密码','客户端 · Windows','成都','10.12.•.•','成功','—']
+];
+function renderLogs(){
+  $('#logBody').innerHTML = LOGS.map(r => {
+    const res = r[7];
+    const cls = res === '失败' ? 'abn' : (res === '锁定' ? 'abn' : '');
+    const cell = res === '成功' ? '<span class="badge ok">成功</span>'
+      : res === '锁定' ? '<span class="badge risk">锁定</span>' : '<span class="badge risk">失败</span>';
+    return '<tr class="' + cls + '"><td class="mono">' + r[0] + '</td><td class="mono">' + r[1] + '</td><td>' + r[2] +
+      '</td><td>' + r[3] + '</td><td>' + r[4] + '</td><td>' + r[5] +
+      '</td><td class="mask">' + r[6] + '</td><td>' + cell + '</td><td>' + (r[8] === '—' ? '<span class="hint">—</span>' : '<span style="color:var(--risk)">' + r[8] + '</span>') + '</td></tr>';
+  }).join('');
+}
+
+/* ═════════ 视图 04 生命周期 ═════════ */
+$('#openBody').addEventListener('click', e => {
+  const l = e.target.closest('[data-open]');
+  if(!l) return;
+  const tr = l.closest('tr');
+  const cells = tr.children;
+  $('#oName').textContent = cells[1].textContent;
+  $('#oEmp').textContent = cells[0].textContent;
+  $('#oDept').textContent = cells[2].textContent;
+  $('#oPost').textContent = cells[3].textContent;
+  $('#oDate').textContent = cells[4].textContent;
+  $('#oAcc').value = 'U-2026-114';
+  $('#oName').scrollIntoView({behavior:'smooth', block:'center'});
+  toast('已带出 ' + cells[1].textContent + ' 的人事信息，确认后开通');
+});
+$('#btnOpen').addEventListener('click', () => {
+  const acc = ($('#oAcc').value || '').trim();
+  if(!/^U-\d{4}-\d{3}$/.test(acc)){ toast('账号格式应为 U-YYYY-NNN，例如 U-2026-114'); return; }
+  const dup = accounts.some(a => a.acc === acc);
+  if(dup){ toast('账号 ' + acc + ' 已存在，请更换'); return; }
+  const emp = $('#oEmp').textContent;
+  const row = $$('#openBody [data-open]').find(x => x.dataset.open === emp);
+  if(row){
+    const tr = row.closest('tr');
+    tr.classList.remove('warn-row');
+    tr.children[6].innerHTML = '<span class="badge ok">已开通</span>';
+    tr.children[8].innerHTML = '<span class="lnk muted" data-goto="v-03">查看账号</span>';
+  }
+  toast('账号 ' + acc + ' 已开通，激活短信已发送');
+});
+$('#btnOpenCancel').addEventListener('click', () => toast('已暂不开通，待办保留'));
+$('#btnLeave').addEventListener('click', () => toast('周涛 U-2026-067 已停用，角色与在途审批已回收'));
+$('#btnLeaveOnly').addEventListener('click', () => toast('仅停用：账号已停用，角色未回收，需 3 个工作日内补回收'));
+$$('[data-leave]').forEach(l => l.addEventListener('click', ev => {
+  ev.stopPropagation();
+  const tr = l.closest('tr');
+  const name = tr.children[1].textContent;
+  const emp = tr.children[0].textContent;
+  $('#leaveWho').textContent = emp + ' ' + name + ' · ' + tr.children[2].textContent + ' · ' + tr.children[3].textContent + ' 离职';
+  toast('已载入 ' + name + ' 的停用确认');
+}));
+$$('[data-move]').forEach(l => l.addEventListener('click', ev => {
+  ev.stopPropagation();
+  const tr = l.closest('tr');
+  toast(tr.children[1].textContent + ' 调岗：角色与数据权限调整已提交');
+  tr.classList.remove('warn-row');
+  tr.children[6].innerHTML = '<span class="badge ok">已调整</span>';
+  tr.children[7].innerHTML = '<span class="lnk muted">查看</span>';
+}));
+$('#syncOrg').addEventListener('click', () => toast('已同步人事组织：部门 8 个、人员 128 人，差异 0'));
+
+/* ═════════ 视图 06 强制下线 ═════════ */
+$('#btnForceAll').addEventListener('click', () => $('#forceConfirm').classList.add('on'));
+$('#forceNo').addEventListener('click', () => $('#forceConfirm').classList.remove('on'));
+$('#forceYes').addEventListener('click', () => {
+  sessions = [];
+  online = 0;
+  renderSessions();
+  $('#forceConfirm').classList.remove('on');
+  toast('已终止 42 个在线会话，操作已记入审计日志');
+});
+
+/* ═════════ 初始化 ═════════ */
+(function init(){
+  selectDept('D02');
+  renderAccounts();
+  renderPolicy();
+  renderSessions();
+  renderLogs();
+  const h = (location.hash || '').replace('#','');
+  go(TITLES[h] ? h : 'v-01');
+  window.addEventListener('hashchange', () => {
+    const k = (location.hash || '').replace('#','');
+    if(TITLES[k]) go(k);
+  });
+})();
+</script>
+</body>
+</html>

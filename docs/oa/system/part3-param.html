@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>系统管理 · 参数与字典｜维海 · 智能化信息平台</title>
+<!--
+  ============================================================================
+  维海 · 智能化信息平台 — 系统管理（平台底座）第 2 批：角色与权限 6 屏
+  单文件 HTML（内嵌 CSS + 原生 JS），无外部依赖 / CDN / 图表库 / 图片 / 网络请求
+  外壳、:root 变量、组件类名沿用第 1 批（part1-account.html），本批只追加视图与少量新组件
+  ----------------------------------------------------------------------------
+  【本文件假设与口径（供 Cursor 落地参照，页面内不呈现为说明文字）】
+  1. 权限点编码规则：模块:资源:动作（如 sys:user:edit），小写字母与冒号，全局唯一，
+     格式校验 ^[a-z]{2,6}:[a-z]{2,12}:[a-z]{2,10}$；不可重复定义，停用不复用编码。
+  2. 角色编码 R-NN（两位），系统内置角色 R-01 / R-12 不可删除、不可改权限。
+  3. 数据权限表达式由规则类型自动生成，页面只读展示，不允许手写：
+     本人 creator = currentUser；本部门 deptCode = currentDept；
+     本部门及下级 deptCode in subtree(currentDept)；全部 scope = all；指定范围按资源条件生成。
+  4. 数据权限求值顺序：多规则取并集，只读规则优先于可写规则，冲突时 priority 数值小者生效。
+  5. 模板构成：岗位（引用人事管理）+ 角色集合；应用模板默认覆盖式，追加式须单独选择；
+     单批超过 20 人须审批；模板版本升级不自动应用到已授权用户。
+  6. 批量授权批次号 BA-YYYYMMDD-NN，影响预览 5 行、提交后 5 分钟内生效，可按批次回滚。
+  7. 审计阈值：离职 24 小时内完成回收；敏感权限单人持有上限 3 个；权限点 180 天零使用建议回收；
+     每月生成一次盘点报告，结果抄送 R-12 审计员，记录保留 3 年。
+  8. 越权检测三条判定：① 账号持有其角色之外的权限；② 角色权限超出岗位应有范围；
+     ③ 已离职账号仍持有权限。审计只做检测与建议，回收动作在授权界面执行。
+  9. 口径：员工 128、账号 126、角色 12、部门 8、权限点 386、数据权限规则 7（含 1 条冲突演示共 8 条）、
+     权限模板 7（含草稿共 8 条）；角色用户人次 130，对应 126 个账号。
+  10. 本模块不承载任何业务单据与金额字段；员工、岗位、职级、编制由人事管理维护，此处只读引用；
+      菜单可见性引用全局菜单管理，审批流转引用审批管理，均不在本模块建设。
+  ============================================================================
+-->
+
+<style>
+:root{
+  --shell:#EDE9E0; --page:#F5F2EC; --card:#FFFFFF; --card2:#FAF8F4;
+  --txt:#22272B; --txt2:#3D444A; --muted:#8A8A82; --disabled:#9CA3AF;
+  --copper:#B08A5A; --copper-d:#8B6A3F; --line:#E3DDD1; --split:#EDE9E0; --thead:#FAF8F4;
+  --ok:#5B7C63; --warn:#B08A5A; --risk:#A34A3A; --off:#9CA3AF; --prog:#3D444A;
+  --r:5px; --sh:0 1px 2px rgba(34,39,43,.06);
+  --nav:240px; --top:56px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.5;color:var(--txt);background:var(--shell);-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p{margin:0}
+ul,ol{margin:0;padding:0;list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,select{font:inherit;color:inherit}
+table{border-collapse:collapse}
+svg.ic{fill:none;stroke:#3D444A;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;width:16px;height:16px;flex:0 0 16px}
+
+/* ============================================================================
+   维海 · 智能化信息平台 — 系统管理（平台底座）第 3 批：参数与字典 6 屏
+   单文件 HTML（内嵌 CSS + 原生 JS），无外部依赖 / CDN / 图表库 / 图片 / 网络请求
+   外壳、:root 变量、组件类名沿用第 1、2 批，本批只追加 v-13…v-18 与少量新组件
+   ----------------------------------------------------------------------------
+   【本文件假设与口径（供 Cursor 落地参照，页面内不呈现为说明文字）】
+   1. 系统参数 86 项，分 6 组：基础设置 12 / 安全设置 16 / 业务默认值 24 / 通知设置 14 / 文件与存储 10 / 其他 10；
+      参数编码 SYS-<域>-<项>，全局唯一。
+   2. 参数生效：写库后发布 config.changed 事件，各节点 5 分钟内本地缓存失效；敏感参数（密码有效期、双因素、
+      登录 IP 白名单）须二次确认并写审批留痕。
+   3. 公共字典 14 类（性别/证件类型/地区/行业/民族/学历/婚姻/币种/单位/计量/税率/文件类型/语言/时区）由本模块维护；
+      业务字典 28 类由各业务模块维护，本页只读；字典项被引用（reference_count &gt; 0）时禁止删除，只能停用。
+   4. 编码规则 18 条，编号 = 前缀 + 日期段（YYYY / YYYYMM / 无）+ 流水号（按位数左补 0）；一经产生单据即锁定
+      前缀、日期段与流水位数，仅可改步长与重置周期。
+   5. 扩展字段存于 ext_field_value 扩展表，不改业务表结构；单实体上限 20 个；已有数据的字段不可更改类型。
+   6. 消息模板 24 个、通知渠道 5 个；变量语法 ${field}，校验 /\\$\\{([a-zA-Z][a-zA-Z0-9_.]{1,29})\\}/g，
+      变量须在触发事件字段白名单内；渠道失败自动降级为站内信。
+   7. 定时任务 16 个（页面展示 12 个），cron 采用 6 段 Quartz 表达式；连续失败 3 次自动暂停并通知系统管理员；
+      失败重试 3 次、间隔 5 分钟；执行日志保留 90 天。
+   8. 任务幂等键 job:{code}:{bizDate}，写库任务须按幂等键去重，重复执行不产生重复数据。
+   9. 口径：账号 126 / 角色 12 / 权限点 386 / 参数 86 / 公共字典 14 类 / 编码规则 18 / 扩展字段 12 /
+      消息模板 24 / 通知渠道 5 / 定时任务 16。
+  10. 模块边界：不接管业务字典、不定义审批阈值语义、不维护组织岗位与职级、不配置菜单、不出现企业微信对话界面。
+   ============================================================================ */
+.app{display:flex;min-width:1280px;min-height:800px;height:100vh;background:var(--shell)}
+.side{width:var(--nav);flex:0 0 var(--nav);background:var(--page);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow-y:auto}
+.brand{padding:16px 16px 13px;border-bottom:1px solid var(--split)}
+.brand b{display:block;font-size:14px;font-weight:600;letter-spacing:.2px}
+.brand span{display:block;margin-top:3px;font-size:12px;color:var(--muted);letter-spacing:.5px}
+#sideNav{padding:10px 0 24px}
+.nav-group>.gh{padding:8px 16px;font-size:12px;color:var(--muted);letter-spacing:.4px}
+.nav-item{display:flex;align-items:center;gap:9px;height:36px;padding:0 14px 0 15px;border-left:3px solid transparent;color:var(--txt2);font-size:13px;cursor:pointer;white-space:nowrap}
+.nav-item:hover{background:var(--card2);color:var(--txt)}
+.nav-item.on{background:#fff;color:var(--txt);font-weight:600;border-left-color:var(--copper)}
+.nav-item.on svg.ic{stroke:var(--copper-d)}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--page)}
+.top{height:var(--top);flex:0 0 var(--top);background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.crumb{font-size:13px;color:var(--muted)}
+.crumb i{font-style:normal;margin:0 7px;color:#C6C0B2}
+.crumb b{color:var(--txt);font-weight:600}
+.top-r{display:flex;align-items:center;gap:14px}
+.period{font-size:12px;color:var(--txt2);background:var(--card2);border:1px solid var(--line);border-radius:4px;padding:4px 9px}
+.todo{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--txt2)}
+.todo b{background:var(--copper);color:#fff;font-weight:600;border-radius:9px;padding:1px 6px;font-size:11px}
+.iconbtn{width:28px;height:28px;border:1px solid var(--line);border-radius:4px;background:#fff;display:flex;align-items:center;justify-content:center}
+.iconbtn:hover{border-color:var(--copper)}
+.user{display:flex;align-items:center;gap:8px;padding-left:14px;border-left:1px solid var(--split)}
+.user .nm{font-size:13px;font-weight:600;line-height:1.3}
+.user .dp{font-size:12px;color:var(--muted);line-height:1.3}
+
+.content{flex:1;overflow:auto;padding:16px 20px 28px}
+.view{display:none}
+.view.on{display:block}
+.phead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+.phead h1{font-size:16px;font-weight:600}
+.phead .sub{font-size:12px;color:var(--muted);margin-top:3px}
+
+/* ── 栅格 ───────────────────────────────────────────── */
+.row{display:flex;gap:12px;align-items:flex-start}
+.col{display:flex;flex-direction:column;gap:12px;min-width:0}
+.grow{flex:1;min-width:0}
+.rail{width:340px;flex:0 0 340px;display:flex;flex-direction:column;gap:12px}
+.rail320{width:320px;flex:0 0 320px;display:flex;flex-direction:column;gap:12px}
+.rail.nar{width:320px;flex:0 0 320px}
+.v2grid{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;gap:12px;align-items:start}
+.v2tree{grid-column:1;grid-row:1 / span 2;min-width:0}
+.v2info{grid-column:2;grid-row:1;min-width:0}
+.v2rail{grid-column:3;grid-row:1;display:flex;flex-direction:column;gap:12px;min-width:0}
+.v2members{grid-column:2 / 4;grid-row:2;min-width:0}
+.v2bottom{grid-column:2 / 4;display:flex;gap:12px;min-width:0}
+.v2foot{grid-column:2 / 4;display:flex;align-items:center;gap:12px;min-width:0}
+.grid-auto{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(132px,1fr))}
+.grid-auto.wide{grid-template-columns:repeat(auto-fit,minmax(176px,1fr))}
+.mb12{margin-bottom:12px}
+
+/* ── 卡片 ───────────────────────────────────────────── */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh)}
+.card2{background:var(--card2)}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--split)}
+.card-h h2{font-size:14px;font-weight:600}
+.card-h .hint{font-size:12px;color:var(--muted)}
+.card-b{padding:14px}
+.card-b.tight{padding:0}
+.sec{padding:14px}
+.sec+.sec{border-top:1px solid var(--split)}
+.sec h3{font-size:13px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.sec h3 .hint{font-weight:400}
+.hint{font-size:12px;color:var(--muted)}
+.note{display:flex;gap:8px;align-items:flex-start;font-size:12px;line-height:1.65;color:var(--muted);background:var(--card2);border:1px solid var(--line);border-radius:4px;padding:8px 10px}
+.note b{color:var(--txt2);font-weight:600}
+.note svg.ic{stroke:var(--muted);margin-top:1px}
+
+/* ── 按钮 ───────────────────────────────────────────── */
+.btn{height:32px;padding:0 14px;border:1px solid var(--line);border-radius:4px;background:#fff;font-size:13px;color:var(--txt2);display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--copper);color:var(--copper-d)}
+.btn.primary{background:var(--copper);border-color:var(--copper);color:#fff}
+.btn.primary:hover{background:var(--copper-d);border-color:var(--copper-d);color:#fff}
+.btn.sm{height:26px;padding:0 10px;font-size:12px}
+.btn:disabled,.btn.disabled{background:var(--card2);border-color:var(--line);color:var(--disabled);cursor:not-allowed}
+.lnk{font-size:12px;color:var(--copper-d);cursor:pointer;white-space:nowrap}
+.lnk:hover{text-decoration:underline}
+.lnk.danger{color:var(--risk)}
+.lnk.muted{color:var(--muted)}
+.actions{display:flex;gap:2px;align-items:center}
+.actions .lnk{padding:0 5px;border-right:1px solid var(--split)}
+.actions .lnk:last-child{border-right:0}
+
+/* ── KPI ───────────────────────────────────────────── */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.kpis.five{grid-template-columns:repeat(5,1fr)}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:12px 14px;cursor:pointer}
+.kpi:hover{border-color:#D8C3A5}
+.kpi .label{font-size:12px;color:var(--muted)}
+.kpi .value{font-size:22px;font-weight:600;line-height:1.25;margin-top:5px;font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.kpi .value small{font-size:12px;font-weight:400;color:var(--muted);margin-left:3px}
+.kpi .sub{font-size:12px;color:var(--muted);margin-top:3px}
+.kpi.is-warn .value{color:var(--copper-d)}
+.kpi.is-risk .value{color:var(--risk)}
+
+/* ── 表 ─────────────────────────────────────────────── */
+.tblwrap{overflow-x:auto}
+.tbl{width:100%;font-size:13px}
+.tbl th{height:38px;padding:0 12px;background:var(--thead);border-bottom:1px solid var(--line);font-size:13px;font-weight:500;color:var(--txt2);text-align:left;white-space:nowrap}
+.tbl td{height:42px;padding:0 12px;border-bottom:1px solid var(--split);color:var(--txt2);white-space:nowrap}
+.tbl tbody tr:hover td{background:var(--thead)}
+.tbl tr.sel td{background:#FBF7F0}
+.tbl tr.warn-row td{background:#FBF7F0}
+.tbl tr.off-row td{background:#FCFBFA;color:var(--muted)}
+.tbl .num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl td.mono{font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.sumrow td{height:40px;background:var(--thead);border-top:1px solid var(--line);font-weight:600;color:var(--txt)}
+.sumrow .lb{color:var(--muted);font-weight:400}
+.tbl tr.grp td{background:var(--card2);font-weight:600;color:var(--txt);font-size:12px;letter-spacing:.3px;height:34px}
+.tbl tr.grp td .hint{margin-left:8px;font-weight:400}
+.tbl.dense th,.tbl.dense td{padding:0 7px;font-size:12px}
+.tbl.dense .acctcard .nm{font-size:12px}
+.tbl.dense .acctcard .id{font-size:11px}
+.tbl.dense .actions .lnk{font-size:12px;padding:0 4px}
+.tbl.dense .actions{display:grid;grid-template-columns:auto auto;gap:0 8px;justify-content:start}
+.tbl.dense .actions .lnk{padding:0;border-right:0;line-height:17px}
+.tbl .chips{flex-wrap:nowrap}
+.tbl.dense .avatar{width:24px;height:24px;flex:0 0 24px;font-size:11px}
+.lastcell{display:flex;flex-direction:column;line-height:1.3}
+.lastcell .d{font-size:12px;font-variant-numeric:tabular-nums}
+.lastcell .t{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* ── 状态与标记 ─────────────────────────────────────── */
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap;color:var(--txt2)}
+.badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 5px}
+.badge.ok{color:var(--ok)}
+.badge.warn{color:var(--copper-d)}
+.badge.risk{color:var(--risk)}
+.badge.off{color:var(--off)}
+.badge.prog{color:var(--prog)}
+.tag{display:inline-flex;align-items:center;height:20px;padding:0 6px;border:1px solid var(--line);border-radius:4px;background:#fff;font-size:12px;color:var(--txt2);white-space:nowrap}
+.tag.copper{border-color:#DCC7A9;background:#FBF7F0;color:var(--copper-d)}
+.tag.risk{border-color:#E3C4BE;background:#FCF3F1;color:var(--risk)}
+.chip{display:inline-flex;align-items:center;height:20px;padding:0 6px;border:1px solid var(--line);border-radius:4px;background:var(--thead);font-size:12px;color:var(--txt2);white-space:nowrap}
+.chips{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap}
+.chip.more{border-style:dashed;color:var(--muted)}
+.mask{color:var(--muted);letter-spacing:.6px;font-variant-numeric:tabular-nums}
+.lock{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--risk)}
+.lock svg.ic{stroke:var(--risk);width:13px;height:13px}
+.bar{height:6px;border-radius:3px;background:#EDE9E0;overflow:hidden;min-width:36px}
+.bar>i{display:block;height:100%;background:var(--copper);border-radius:3px}
+.bar.g>i{background:var(--ok)}
+.bar.r>i{background:var(--risk)}
+.num{font-variant-numeric:tabular-nums}
+
+/* ── 页签 ───────────────────────────────────────────── */
+.tabgroup{min-width:0}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line);margin-bottom:12px}
+.tab{height:34px;padding:0 14px;display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--txt2);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab:hover{color:var(--txt)}
+.tab.on{color:var(--copper-d);border-bottom-color:var(--copper);font-weight:600}
+.tab .n{font-size:11px;color:var(--muted);background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:0 5px;font-variant-numeric:tabular-nums}
+.tab.on .n{color:var(--copper-d);border-color:#DCC7A9;background:#FBF7F0}
+.pane{display:none}
+.pane.on{display:block}
+
+/* ── 字段 ───────────────────────────────────────────── */
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld>label{font-size:12px;color:var(--muted)}
+.fld .ctl{height:34px;border:1px solid var(--line);border-radius:4px;background:#fff;padding:0 10px;display:flex;align-items:center;font-size:13px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fld .ctl.ro{background:var(--card2);color:var(--txt2)}
+.fld .ctl input,.fld .ctl select{border:0;outline:0;background:none;width:100%;height:100%;font-size:13px;color:var(--txt);min-width:0}
+.fld.wide{grid-column:1/-1}
+.checkline{display:flex;gap:14px;flex-wrap:wrap;align-items:center;height:34px}
+.checkline label{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--txt2);cursor:pointer}
+input[type=checkbox],input[type=radio]{accent-color:var(--copper);margin:0}
+.rv{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed var(--split);font-size:12px}
+.rv:last-child{border-bottom:0}
+.rv span{color:var(--muted);flex:0 0 auto}
+.rv b{font-weight:500;color:var(--txt2);text-align:right}
+
+/* ── 账号卡 / 头像 ─────────────────────────────────── */
+.avatar{width:28px;height:28px;flex:0 0 28px;border-radius:4px;background:#EDE9E0;color:var(--copper-d);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.avatar.round{border-radius:50%}
+.avatar.lg{width:36px;height:36px;flex:0 0 36px;font-size:14px;border-radius:5px}
+.acctcard{display:flex;align-items:center;gap:8px;min-width:0}
+.acctcard .nm{font-size:13px;font-weight:600;color:var(--txt);line-height:1.3}
+.acctcard .id{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;line-height:1.3}
+
+/* ── 组织树 ─────────────────────────────────────────── */
+.orgtree,.orgtree ul{list-style:none;margin:0;padding:0}
+.orgtree ul{padding-left:16px}
+.orgtree li>ul{display:none}
+.orgtree li.open>ul{display:block}
+.onode{display:flex;align-items:center;gap:6px;height:34px;padding:0 8px 0 2px;border-left:3px solid transparent;border-radius:0 4px 4px 0;cursor:pointer;color:var(--txt2)}
+.onode:hover{background:var(--card2)}
+.onode.on{background:var(--card2);border-left-color:var(--copper);color:var(--txt);font-weight:600}
+.onode .tw{width:14px;flex:0 0 14px;display:flex;justify-content:center;color:var(--muted)}
+.onode .tw svg.ic{width:12px;height:12px;stroke:var(--muted);transition:transform .15s}
+.onode li.open>.onode .tw svg.ic,li.open>.onode .tw svg.ic{transform:rotate(90deg)}
+.onode .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.onode .code{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.onode .cnt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+
+/* ── 时间轴 ─────────────────────────────────────────── */
+.tl{position:relative;padding-left:13px}
+.tl li{position:relative;padding-bottom:13px;font-size:12px;line-height:1.55}
+.tl li::before{content:"";position:absolute;left:-13px;top:5px;width:5px;height:5px;border-radius:50%;background:var(--copper)}
+.tl li::after{content:"";position:absolute;left:-11px;top:11px;bottom:0;width:1px;background:var(--line)}
+.tl li:last-child{padding-bottom:0}
+.tl li:last-child::after{display:none}
+.tl .t{display:block;color:var(--muted);font-variant-numeric:tabular-nums}
+.tl .e{color:var(--txt);font-weight:600}
+.tl .m{color:var(--muted)}
+.tl .m::before{content:" · "}
+
+/* ── 密码状态 / 会话 / 策略 ────────────────────────── */
+.pwstate{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--txt2)}
+.pwstate .d{color:var(--muted);font-variant-numeric:tabular-nums}
+.pwstate .dot{width:5px;height:5px;border-radius:50%;background:var(--ok);flex:0 0 5px}
+.pwstate.none{color:var(--copper-d)}
+.pwstate.none .dot{background:var(--copper)}
+.pwstate.two{flex-direction:column;align-items:flex-start;gap:0;line-height:1.35}
+.pwstate.two .d{font-size:12px;color:var(--txt2)}
+.pwstate.two .d2{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pwstate.two.none .d{color:var(--copper-d)}
+.sesslist tr.abn td{background:#FCF3F1}
+.sesslist tr.timeout td{background:#FBF7F0}
+.sesslist tr.abn:hover td{background:#FAEDEA}
+.sesslist tr.timeout:hover td{background:#F8F2E8}
+.policyrow td{height:44px}
+.policyrow .pg{font-size:12px;color:var(--muted)}
+.policyrow .pv{font-variant-numeric:tabular-nums}
+.sel-edit{height:26px;border:1px solid var(--copper);border-radius:4px;background:#fff;font-size:12px;padding:0 6px;color:var(--txt);outline:0;max-width:210px}
+
+/* ── 清单 / 勾选 ───────────────────────────────────── */
+.checklist{display:flex;flex-direction:column;gap:9px}
+.checklist label{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:var(--txt2);cursor:pointer;line-height:1.5}
+.checklist input{margin-top:2px}
+.checklist .h{display:block;font-size:12px;color:var(--muted)}
+.checklist .h.risk{color:var(--risk)}
+
+/* ── 环形评分 ──────────────────────────────────────── */
+.donut{width:112px;height:112px;border-radius:50%;background:conic-gradient(var(--copper) 0 var(--p,64%),#EDE9E0 var(--p,64%) 100%);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;flex:0 0 112px}
+.donut::after{content:"";position:absolute;inset:11px;background:#fff;border-radius:50%}
+.donut b{position:relative;z-index:1;font-size:22px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.donut span{position:relative;z-index:1;font-size:12px;color:var(--muted);margin-top:2px}
+.scorebox{display:flex;gap:16px;align-items:center}
+
+/* ── 待办四列 ─────────────────────────────────────── */
+.todo4{display:grid;grid-template-columns:repeat(4,1fr)}
+.tcol{padding:12px 14px;border-right:1px solid var(--split);display:flex;flex-direction:column;min-width:0}
+.tcol:last-child{border-right:0}
+.tcol .thd{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:6px}
+.tcol .thd b{color:var(--copper-d);font-size:13px;font-variant-numeric:tabular-nums}
+.ti{padding:7px 0;border-top:1px dashed var(--split)}
+.ti .e{display:block;font-size:12px;font-weight:600;color:var(--txt);font-variant-numeric:tabular-nums}
+.ti .m{display:block;font-size:12px;color:var(--txt2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ti .t{display:block;font-size:12px;color:var(--muted)}
+.tf{margin-top:auto;padding-top:8px;font-size:12px;color:var(--copper-d);cursor:pointer}
+.tf:hover{text-decoration:underline}
+
+/* ── 健康度 ───────────────────────────────────────── */
+.hbar4{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.hb .lb{font-size:12px;color:var(--muted)}
+.hb .vv{font-size:18px;font-weight:600;margin:3px 0 6px;font-variant-numeric:tabular-nums}
+.hb .ss{font-size:12px;color:var(--muted);margin-top:6px}
+
+/* ── 趋势柱 ───────────────────────────────────────── */
+.trend{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;align-items:end;padding-top:4px}
+.tgrp{display:flex;flex-direction:column;align-items:center;gap:3px}
+.tgrp .tv{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tbars{height:74px;display:flex;align-items:flex-end;gap:3px}
+.tbars i{width:8px;background:var(--copper);border-radius:1px}
+.tbars i.f{background:#C9A79A}
+.tgrp .td{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:12px;font-size:12px;color:var(--muted);align-items:center}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:1px;margin-right:4px}
+.legend .s i{background:var(--copper)}
+.legend .f i{background:#C9A79A}
+
+/* ── 账号详情栏 ───────────────────────────────────── */
+.dhead{display:flex;align-items:center;gap:10px;padding:14px;border-bottom:1px solid var(--split)}
+.dhead .dn{font-size:14px;font-weight:600;line-height:1.3}
+.dhead .dc{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.dhead .dstat{margin-left:auto}
+.df{padding:11px 14px 0}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px 12px;padding:12px 14px}
+.dgrid .it{min-width:0}
+.dgrid .k{font-size:12px;color:var(--muted)}
+.dgrid .v{font-size:12px;color:var(--txt2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dgrid .it.wide{grid-column:1/-1}
+.dsec{padding:12px 14px;border-top:1px solid var(--split)}
+.dsec .dh{font-size:12px;color:var(--muted);margin-bottom:7px}
+.dact{display:flex;gap:8px;padding:12px 14px;border-top:1px solid var(--split)}
+.dact .btn{flex:1}
+.dfoot{padding:0 14px 14px}
+
+/* ── 确认条 / 提示条 ──────────────────────────────── */
+.confirm{display:none;margin-top:10px;border:1px solid #DCC7A9;background:#FBF7F0;border-radius:4px;padding:10px 12px;font-size:12px;color:var(--txt2);align-items:center;gap:12px;justify-content:space-between}
+.confirm.on{display:flex}
+.confirm .btns{display:flex;gap:8px;flex:0 0 auto}
+.toast{position:fixed;right:20px;bottom:20px;z-index:99;max-width:380px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--copper);border-radius:4px;box-shadow:0 6px 16px rgba(34,39,43,.14);padding:10px 14px;font-size:13px;color:var(--txt);opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
+.footbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+.footbar .note{flex:1;min-width:260px}
+
+
+/* ── 第 2 批新增组件（角色与权限，前缀沿用第 1 批命名规则） ── */
+.v8grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:12px;align-items:start}
+.v8tree{grid-column:1;grid-row:1 / span 2;min-width:0}
+.v8main{grid-column:2;grid-row:1;min-width:0}
+.v8det{grid-column:2;grid-row:2;min-width:0}
+.v3grid{display:grid;grid-template-columns:240px minmax(0,1fr) 340px;gap:12px;align-items:start}
+.v3l{grid-column:1;grid-row:1;min-width:0}
+.v3m{grid-column:2;grid-row:1;min-width:0}
+.v3r{grid-column:3;grid-row:1;min-width:0;display:flex;flex-direction:column;gap:12px}
+.v3f{grid-column:2 / 4;min-width:0}
+
+/* 角色列表（左 240） */
+.rlist{max-height:534px;overflow:auto}
+.ritem{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--split);border-left:3px solid transparent;cursor:pointer}
+.ritem:hover{background:var(--card2)}
+.ritem.on{background:var(--card2);border-left-color:var(--copper)}
+.ritem .rc{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;flex:0 0 32px}
+.ritem .rn{flex:1;min-width:0;font-size:13px;color:var(--txt);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ritem.on .rn{font-weight:600}
+.ritem .rm{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;text-align:right;line-height:1.3}
+
+/* 权限树（勾选三级） */
+.ptree .pmod{display:flex;align-items:center;gap:8px;height:34px;padding:0 10px;background:var(--card2);border-bottom:1px solid var(--split);cursor:pointer}
+.ptree .pmod .mn{flex:1;min-width:0;font-size:13px;font-weight:600;color:var(--txt)}
+.ptree .pmod .mc{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ptree .pres{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:7px 10px 7px 24px;border-bottom:1px dashed var(--split)}
+.ptree .pres .rnm{flex:0 0 86px;font-size:12px;font-weight:600;color:var(--txt2)}
+.ptree .pres.mini{padding:6px 10px 6px 24px}
+.act{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 7px;border:1px solid var(--line);border-radius:4px;background:#fff;font-size:12px;color:var(--txt2);cursor:pointer;white-space:nowrap}
+.act:hover{border-color:var(--copper)}
+.act.on{border-color:#C6D3C9;background:#F6F9F6;color:var(--ok)}
+.act.sens{color:var(--risk)}
+.act.sens.on{background:#FCF3F1;border-color:#E3C4BE}
+.act::before{content:"";width:11px;height:11px;flex:0 0 11px;border:1px solid #CFC7B8;border-radius:2px;background:#fff;display:inline-block;text-align:center;font-size:9px;line-height:11px;color:#fff}
+.act.on::before{content:"✓";background:var(--ok);border-color:var(--ok)}
+.act.sens.on::before{background:var(--risk);border-color:var(--risk)}
+.act svg.ic{width:12px;height:12px;stroke:currentColor}
+.pchk{width:13px;height:13px;flex:0 0 13px}
+.toolbar{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--split);flex-wrap:wrap}
+.toolbar .cnt{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.toolbar .cnt b{color:var(--copper-d);font-weight:600}
+.toolbar .sp{flex:1}
+.tag.sens{border-color:#E3C4BE;background:#FCF3F1;color:var(--risk)}
+
+/* 审计 / 预览 */
+.arrow{color:var(--muted);padding:0 5px}
+.delta{font-variant-numeric:tabular-nums}
+.delta.up{color:var(--copper-d)}
+.delta.down{color:var(--risk)}
+.lvl{display:inline-flex;align-items:center;gap:5px;font-size:12px;white-space:nowrap}
+.lvl::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.lvl.h{color:var(--risk)}.lvl.m{color:var(--copper-d)}.lvl.l{color:var(--txt2)}
+.rev{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:11px 14px}
+.rev .fld{width:236px}
+.dgrid.five2{grid-template-columns:repeat(5,minmax(0,1fr))}
+.dgrid.four2{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tbl.dense tr.risk-row td{background:#FCF3F1}
+.actions.inline{display:flex;gap:10px;align-items:center}
+.actions.inline .lnk{padding:0;border-right:0}
+.tbl.dense .actions.inline{display:flex;gap:8px;justify-content:flex-start}
+.tbl.ell{table-layout:fixed}
+.tbl.ell td,.tbl.ell th{overflow:hidden;text-overflow:ellipsis}
+.tbl.ell td.wrap{white-space:normal;line-height:1.25;font-size:11.5px;padding-top:6px;padding-bottom:6px}
+.tbl.ell td .acctcard{min-width:0}
+.tbl.ell td .acctcard .id{font-size:11px;overflow:hidden;text-overflow:ellipsis}
+.tbl.ell td.code2{white-space:normal;word-break:break-all;overflow-wrap:anywhere;line-height:1.3;padding-top:6px;padding-bottom:6px}
+.checkline{display:flex;align-items:center;gap:8px;height:34px;font-size:13px;color:var(--txt2);white-space:nowrap}
+.checkline input[type=checkbox]{width:15px;height:15px;flex:0 0 15px;margin:0;accent-color:var(--copper)}
+
+/* ── 第 3 批新增组件（不改动前两批已有类名） ── */
+.g260{grid-template-columns:260px minmax(0,1fr)}
+.sideh{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--split)}
+.sideh h2{font-size:14px;font-weight:600}
+.sideh .n{font-size:12px;color:var(--muted)}
+.tbl .cell{height:26px;width:100%;border:1px solid var(--line);border-radius:4px;background:#fff;padding:0 6px;font-size:12px;color:var(--txt2);font-variant-numeric:tabular-nums}
+.tbl .cell:focus{outline:none;border-color:var(--copper)}
+.tbl tr.dirty td{background:#FBF6EE}
+.tbl tr.dirty td:first-child{box-shadow:inset 3px 0 0 var(--copper)}
+.tbl.dense tr.zero-row td{background:#FBF7F0}
+.sw{position:relative;display:inline-block;width:34px;height:18px;border-radius:9px;background:#DED8CC;border:1px solid var(--line);cursor:pointer;vertical-align:-3px}
+.sw i{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#fff}
+.sw.on{background:var(--ok);border-color:var(--ok)}
+.sw.on i{left:18px}
+.swtxt{font-size:12px;color:var(--txt2);margin-left:6px}
+.clr{display:inline-block;width:10px;height:10px;border-radius:2px;border:1px solid rgba(0,0,0,.08);vertical-align:-1px;margin-right:5px}
+.dim{color:var(--muted)}
+.dgrid .v.wrap{white-space:normal;line-height:1.45}
+.filterbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 14px;border-bottom:1px solid var(--split);background:var(--card2)}
+.filterbar .lb{font-size:12px;color:var(--muted)}
+.filterbar select,.filterbar input{height:28px;border:1px solid var(--line);border-radius:4px;background:#fff;padding:0 8px;font-size:12px;color:var(--txt2)}
+.filterbar input{width:170px}
+.filterbar .hint{margin-left:auto}
+.dgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}/* 窄屏回退（≤1366）：右栏下移、表格区自身横向滚动，避免页面级横向滚动与文字压线 */
+@media (max-width:1366px){
+  #v-16 .row,#v-17 .row,#v-18 .row{display:block}
+  #v-16 .rail,#v-17 .rail,#v-18 .rail{width:auto;flex:0 0 auto;margin-top:12px}
+  #v-13 .v8grid,#v-14 .v8grid{grid-template-columns:210px minmax(0,1fr)}
+  #v-13 .card-b,#v-14 .card-b,#v-15 .card-b,#v-16 .card-b,#v-17 .card-b,#v-18 .card-b{overflow-x:auto}
+}</style>
+</head>
+<body>
+<div class="app">
+  <!-- ── 侧边导航 ── -->
+  <aside class="side">
+    <div class="brand">
+      <b>维海 · 智能化信息平台</b>
+      <span>系统管理</span>
+    </div>
+    <nav id="sideNav">
+      <div class="nav-group" data-group="account">
+        <div class="gh">账号与组织</div>
+        <div class="nav-item" data-href="index.html#v-01">
+          <svg class="ic" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/></svg>
+          <span>系统管理工作台</span>
+        </div>
+        <div class="nav-item" data-href="index.html#v-02">
+          <svg class="ic" viewBox="0 0 16 16"><rect x="6" y="2" width="4" height="3" rx=".6"/><rect x="2" y="11" width="4" height="3" rx=".6"/><rect x="10" y="11" width="4" height="3" rx=".6"/><path d="M8 5v3M4 11V8h8v3"/></svg>
+          <span>组织架构管理</span>
+        </div>
+        <div class="nav-item" data-href="index.html#v-03">
+          <svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.6"/><path d="M3 13.5c0-2.2 2.2-3.6 5-3.6s5 1.4 5 3.6"/></svg>
+          <span>用户账号管理</span>
+        </div>
+        <div class="nav-item" data-href="index.html#v-04">
+          <svg class="ic" viewBox="0 0 16 16"><path d="M3 8a5 5 0 0 1 8.6-3.5M13 8a5 5 0 0 1-8.6 3.5"/><path d="M12 2v3H9M4 14v-3h3"/></svg>
+          <span>账号开通与离职停用</span>
+        </div>
+        <div class="nav-item" data-href="index.html#v-05">
+          <svg class="ic" viewBox="0 0 16 16"><path d="M8 2l5 1.8v4.1c0 3-2 5.2-5 6.1-3-.9-5-3.1-5-6.1V3.8L8 2z"/></svg>
+          <span>账号安全策略</span>
+        </div>
+        <div class="nav-item" data-href="index.html#v-06">
+          <svg class="ic" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="8" rx="1"/><path d="M5.5 13.5h5M8 11v2.5"/></svg>
+          <span>登录与会话监控</span>
+        </div>
+      </div>
+
+      <div class="nav-group" data-group="role">
+        <div class="gh">角色与权限</div>
+        <div class="nav-item" data-href="index.html#v-07">
+          <svg class="ic" viewBox="0 0 16 16"><path d="M8 2l5 1.8v4.1c0 3-2 5.2-5 6.1-3-.9-5-3.1-5-6.1V3.8L8 2z"/><path d="M6.2 8.1l1.3 1.3 2.4-2.4"/></svg>
+          <span>角色管理</span>
+        </div>
+        <div class="nav-item" data-href="index.html#v-08">
+          <svg class="ic" viewBox="0 0 16 16"><circle cx="5.5" cy="5.5" r="2.5"/><path d="M7.4 7.4L13 13M11 11l1.4-1.4M12.6 12.6L14 11.2"/></svg>
+          <span>权限点管理</span>
+        </div>
+        <div class="nav-item" data-href="index.html#v-09">
+          <svg class="ic" viewBox="0 0 16 16"><path d="M2 4h12M4 8h8M6 12h4"/></svg>
+          <span>数据权限规则</span>
+        </div>
+        <div class="nav-item" data-href="index.html#v-10">
+          <svg class="ic" viewBox="0 0 16 16"><rect x="2" y="2" width="5" height="5" rx="1"/><path d="M3.4 4.5l1 1 1.6-1.8"/><rect x="9" y="2" width="5" height="5" rx="1"/><rect x="2" y="9" width="5" height="5" rx="1"/><path d="M10.5 11.5h2M10.5 13.5h2"/></svg>
+          <span>角色授权与用户分配</span>
+        </div>
+        <div class="nav-item" data-href="index.html#v-11">
+          <svg class="ic" viewBox="0 0 16 16"><rect x="2" y="2" width="9" height="9" rx="1"/><path d="M5 13.6h8a.6.6 0 0 0 .6-.6V5"/><path d="M4.6 5.4h4M4.6 7.8h2.4"/></svg>
+          <span>权限模板与批量授权</span>
+        </div>
+        <div class="nav-item" data-href="index.html#v-12">
+          <svg class="ic" viewBox="0 0 16 16"><path d="M1.8 8S4 3.8 8 3.8 14.2 8 14.2 8 12 12.2 8 12.2 1.8 8 1.8 8z"/><circle cx="8" cy="8" r="1.9"/></svg>
+          <span>权限审计与越权检测</span>
+        </div>
+      </div>
+
+      <div class="nav-group" data-group="param">
+        <div class="gh">参数与字典</div>
+        <div class="nav-item on" data-view="v-13">
+          <svg class="ic" viewBox="0 0 16 16"><path d="M2 5h12M2 11h12"/><circle cx="6" cy="5" r="1.7"/><circle cx="10.5" cy="11" r="1.7"/></svg>
+          <span>系统参数配置</span>
+        </div>
+        <div class="nav-item" data-view="v-14">
+          <svg class="ic" viewBox="0 0 16 16"><path d="M3 2.5h7l3 3v8H3z"/><path d="M10 2.5v3h3"/><path d="M5.4 7.6h5.2M5.4 10.2h3.6"/></svg>
+          <span>业务字典管理</span>
+        </div>
+        <div class="nav-item" data-view="v-15">
+          <svg class="ic" viewBox="0 0 16 16"><path d="M5.5 3.5L4 12.5M11 3.5l-1.5 9M2.8 6.2h10.4M2.2 9.8h10.4"/></svg>
+          <span>编码规则配置</span>
+        </div>
+        <div class="nav-item" data-view="v-16">
+          <svg class="ic" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="10" rx="1"/><path d="M6 3v10M10 3v10M2 6.5h12"/></svg>
+          <span>数据字典与字段扩展</span>
+        </div>
+        <div class="nav-item" data-view="v-17">
+          <svg class="ic" viewBox="0 0 16 16"><path d="M3 3h10v7H7l-3 2.5V10H3z"/><path d="M5.6 6.4h4.8M5.6 8.4h3"/></svg>
+          <span>消息模板与通知渠道</span>
+        </div>
+        <div class="nav-item" data-view="v-18">
+          <svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6"/><path d="M8 4.6v3.8l2.6 1.6"/></svg>
+          <span>定时任务管理</span>
+        </div>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <!-- ── 顶栏 ── -->
+    <header class="top">
+      <div class="crumb">系统管理<i>/</i><span id="crumbGrp">参数与字典</span><i>/</i><b id="crumbCur">系统参数配置</b></div>
+      <div class="top-r">
+        <span class="period">2026 年度</span>
+        <span class="todo">待处理 <b>5</b></span>
+        <button class="iconbtn" type="button" title="通知" aria-label="通知">
+          <svg class="ic" viewBox="0 0 16 16"><path d="M8 2a4 4 0 0 0-4 4v3l-1 2h10l-1-2V6a4 4 0 0 0-4-4z"/><path d="M6.5 13a1.5 1.5 0 0 0 3 0"/></svg>
+        </button>
+        <div class="user">
+          <span class="avatar round">孙</span>
+          <div>
+            <div class="nm">孙倩</div>
+            <div class="dp">信息管理部 · 系统管理员</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content" id="content">
+
+      <!-- ══════════════ 视图 13 系统参数配置 ══════════════ -->
+      <section class="view on" id="v-13">
+        <div class="phead">
+          <div>
+            <h1>系统参数配置</h1>
+            <div class="sub">参数 86 项 · 6 个分组 · 修改 5 分钟内全平台生效</div>
+          </div>
+          <span class="tag">安全设置 16 项 · 敏感 2 项</span>
+        </div>
+
+        <div class="v8grid g260">
+          <div class="card v8tree">
+            <div class="sideh"><h2>参数分组</h2><span class="n">86 项</span></div>
+            <div class="rlist" id="pTree"></div>
+          </div>
+
+          <div class="col v8main">
+            <div class="card">
+              <div class="card-h"><h2>参数清单 · 安全设置</h2><span class="hint">行内直接编辑，改后点「保存全部」生效</span></div>
+              <div class="card-b tight">
+                <table class="tbl dense ell" id="pTable">
+                  <thead>
+                  <tr>
+                    <th style="width:140px">参数编码</th>
+                    <th style="width:172px">参数名称</th>
+                    <th style="width:96px">参数值</th>
+                    <th style="width:48px">值类型</th>
+                    <th style="width:50px">默认值</th>
+                    <th style="width:62px">生效范围</th>
+                    <th style="width:48px">修改人</th>
+                    <th style="width:76px">修改时间</th>
+                    <th style="width:56px">状态</th>
+                    <th style="width:68px">操作</th>
+                  </tr>
+                  </thead>
+                  <tbody id="pBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="confirm" id="pDirty">
+              <span id="pDirtyTxt">已修改 1 项 · 尚未保存</span>
+              <div class="btns"><button class="btn sm" type="button" id="pDiscard">撤销修改</button></div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><h2>参数详情</h2><span class="hint" id="pCodeHint">SYS-PWD-EXPIRE</span></div>
+              <div id="pDetail"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footbar">
+          <button class="btn primary" type="button" id="pSaveAll">保存全部</button>
+          <button class="btn" type="button" id="pResetDef">恢复默认值</button>
+          <div class="note">
+            <svg class="ic" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+            <span>参数值不允许为空；数字型参数须在允许区间内；敏感参数修改须二次确认并留痕。</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════ 视图 14 业务字典管理 ══════════════ -->
+      <section class="view" id="v-14">
+        <div class="phead">
+          <div>
+            <h1>业务字典管理</h1>
+            <div class="sub">公共字典 14 类 · 业务字典 28 类（其他模块维护，只读）· 停用 3 类</div>
+          </div>
+          <span class="tag">本模块维护 · 公共字典</span>
+        </div>
+
+        <div class="v8grid g260">
+          <div class="card v8tree">
+            <div class="sideh"><h2>字典分类</h2><span class="n">45 类</span></div>
+            <div class="rlist" id="dTree"></div>
+          </div>
+
+          <div class="col v8main">
+            <div class="card">
+              <div class="card-h"><h2>字典项清单 · 公共字典</h2><span class="hint" id="dHint">被引用的字典项不可删除，只能停用</span></div>
+              <div class="card-b tight">
+                <table class="tbl dense ell" id="dTable">
+                  <thead>
+                  <tr>
+                    <th style="width:126px">字典编码</th>
+                    <th style="width:76px">字典项名称</th>
+                    <th style="width:88px">字典值</th>
+                    <th style="width:50px">排序号</th>
+                    <th style="width:70px">颜色标记</th>
+                    <th style="width:60px">是否默认</th>
+                    <th style="width:62px">引用次数</th>
+                    <th style="width:54px">状态</th>
+                    <th style="width:112px">操作</th>
+                  </tr>
+                  </thead>
+                  <tbody id="dBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><h2>字典详情</h2><span class="hint" id="dCodeHint">DICT-GENDER</span></div>
+              <div id="dDetail"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footbar">
+          <button class="btn primary" type="button" id="dAdd">新增字典项</button>
+          <div class="note">
+            <svg class="ic" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></svg>
+            <span>字典值全局唯一；停用后历史数据仍可解析，新建时不可选。</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════ 视图 15 编码规则配置 ══════════════ -->
+      <section class="view" id="v-15">
+        <div class="phead">
+          <div>
+            <h1>编码规则配置</h1>
+            <div class="sub">编码规则 18 条 · 已使用 16 条（格式锁定）· 停用 1 条</div>
+          </div>
+          <span class="tag">单据唯一性保障</span>
+        </div>
+
+        <div class="card">
+          <div class="card-h"><h2>规则清单</h2><span class="hint">已产生单据的规则锁定前缀、日期段与流水位数</span></div>
+          <div class="card-b tight">
+            <table class="tbl dense ell" id="cTable">
+              <thead>
+                  <tr>
+                    <th style="width:66px">规则编码</th>
+                    <th style="width:70px">规则名称</th>
+                    <th style="width:62px">适用单据</th>
+                    <th style="width:44px">前缀</th>
+                    <th style="width:74px">日期段格式</th>
+                    <th style="width:62px">流水位数</th>
+                    <th style="width:74px">当前流水号</th>
+                    <th style="width:44px">步长</th>
+                    <th style="width:56px">重置周期</th>
+                    <th style="width:78px">示例编号</th>
+                    <th style="width:62px">已使用数</th>
+                    <th style="width:84px">状态</th>
+                    <th style="width:84px">操作</th>
+                  </tr>
+                  </thead>
+              <tbody id="cBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="card-h"><h2>规则详情</h2><span class="hint" id="cCodeHint">CODE-HT</span></div>
+          <div id="cDetail"></div>
+        </div>
+
+        <div class="footbar">
+          <button class="btn primary" type="button" id="cAdd">新增编码规则</button>
+          <div class="note">
+            <svg class="ic" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+            <span>已使用规则不可改前缀与流水位数；可改步长与重置周期；重置流水须二次确认并记录。停用后对应模块不可新建单据。</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════ 视图 16 数据字典与字段扩展 ══════════════ -->
+      <section class="view" id="v-16">
+        <div class="phead">
+          <div>
+            <h1>数据字典与字段扩展</h1>
+            <div class="sub">扩展字段 12 个 · 4 个实体 · 单实体上限 20 个</div>
+          </div>
+          <span class="tag">不改变业务表结构</span>
+        </div>
+
+        <div class="row">
+          <div class="col grow">
+            <div class="tabgroup">
+              <div class="tabs">
+                <button class="tab on" type="button" data-tab="e1">扩展字段 <span class="n">12</span></button>
+                <button class="tab" type="button" data-tab="e2">字段变更记录 <span class="n">6</span></button>
+              </div>
+
+              <div class="pane on" data-pane="e1">
+                <div class="card">
+                  <div class="card-h"><h2>扩展字段清单</h2><span class="hint">已有数据的字段不可更改类型</span></div>
+                  <div class="card-b tight">
+                    <table class="tbl dense ell" id="eTable">
+                      <thead>
+                  <tr>
+                    <th style="width:88px">扩展编码</th>
+                    <th style="width:56px">实体</th>
+                    <th style="width:92px">字段名称</th>
+                    <th style="width:60px">类型</th>
+                    <th style="width:56px">必填</th>
+                    <th style="width:100px">选项来源</th>
+                    <th style="width:54px">顺序</th>
+                    <th style="width:56px">状态</th>
+                    <th style="width:54px">数据量</th>
+                    <th style="width:84px">操作</th>
+                  </tr>
+                  </thead>
+                      <tbody id="eBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pane" data-pane="e2">
+                <div class="card">
+                  <div class="card-h"><h2>字段变更记录</h2><span class="hint">保留最近 12 个月</span></div>
+                  <div class="card-b tight">
+                    <table class="tbl dense ell" id="ecTable">
+                      <thead><tr>
+                        <th style="width:96px">变更时间</th>
+                        <th style="width:54px">变更人</th>
+                        <th style="width:78px">变更类型</th>
+                        <th style="width:54px">适用实体</th>
+                        <th style="width:96px">字段名称</th>
+                        <th style="width:126px">变更前</th>
+                        <th style="width:126px">变更后</th>
+                        <th style="width:62px">影响数据量</th>
+                      </tr></thead>
+                      <tbody id="ecBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="card">
+              <div class="card-h"><h2>字段规则</h2></div>
+              <div class="card-b" style="padding:6px 14px 10px">
+                <div class="rv"><span>存储方式</span><b>扩展表，不改业务表</b></div>
+                <div class="rv"><span>类型变更</span><b>已有数据不可改</b></div>
+                <div class="rv"><span>停用字段</span><b>历史数据保留</b></div>
+                <div class="rv"><span>单实体上限</span><b>20 个</b></div>
+                <div class="rv"><span>业务计算</span><b>不参与</b></div>
+              </div>
+            </div>
+            <div class="note">
+              <svg class="ic" viewBox="0 0 16 16"><path d="M8 2l5 1.8v4.1c0 3-2 5.2-5 6.1-3-.9-5-3.1-5-6.1V3.8L8 2z"/></svg>
+              <span>扩展字段仅作补充说明，不得替代业务核心字段。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="footbar">
+          <button class="btn primary" type="button" id="eAdd">新增扩展字段</button>
+          <div class="note">
+            <svg class="ic" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></svg>
+            <span>扩展字段变更即时生效，不需重启。</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════ 视图 17 消息模板与通知渠道 ══════════════ -->
+      <section class="view" id="v-17">
+        <div class="phead">
+          <div>
+            <h1>消息模板与通知渠道</h1>
+            <div class="sub">消息模板 24 个 · 启用 21 个 · 通知渠道 5 个</div>
+          </div>
+          <span class="tag">变量缺失 1 个</span>
+        </div>
+
+        <div class="row">
+          <div class="col grow">
+            <div class="tabgroup">
+              <div class="tabs">
+                <button class="tab on" type="button" data-tab="m1">消息模板 <span class="n">12</span></button>
+                <button class="tab" type="button" data-tab="m2">通知渠道 <span class="n">5</span></button>
+              </div>
+
+              <div class="pane on" data-pane="m1">
+                <div class="card">
+                  <div class="card-h"><h2>模板清单</h2><span class="hint">模板变量须与触发事件字段匹配</span></div>
+                  <div class="card-b tight">
+                    <table class="tbl dense ell" id="mTable">
+                      <thead>
+                  <tr>
+                    <th style="width:118px">模板编码</th>
+                    <th style="width:108px">模板名称</th>
+                    <th style="width:70px">业务场景</th>
+                    <th style="width:100px">触发事件</th>
+                    <th style="width:100px">渠道</th>
+                    <th style="width:48px">变量数</th>
+                    <th style="width:64px">使用次数</th>
+                    <th style="width:72px">状态</th>
+                    <th style="width:92px">操作</th>
+                  </tr>
+                  </thead>
+                      <tbody id="mBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pane" data-pane="m2">
+                <div class="card">
+                  <div class="card-h"><h2>通知渠道</h2><span class="hint">近 30 天发送情况</span></div>
+                  <div class="card-b tight">
+                    <table class="tbl dense ell" id="chTable">
+                      <thead><tr>
+                        <th style="width:110px">渠道名称</th>
+                        <th style="width:92px">类型</th>
+                        <th style="width:64px">状态</th>
+                        <th style="width:96px">发送量（30 天）</th>
+                        <th style="width:72px">成功率</th>
+                        <th style="width:82px">失败重试次数</th>
+                        <th style="width:118px">最近失败时间</th>
+                        <th style="width:96px">操作</th>
+                      </tr></thead>
+                      <tbody id="chBody"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="card">
+              <div class="card-h"><h2>模板详情</h2><span class="hint" id="mCodeHint">MSG-CON-REVIEW</span></div>
+              <div id="mDetail"></div>
+            </div>
+            <div class="note">
+              <svg class="ic" viewBox="0 0 16 16"><path d="M8 2l5 1.8v4.1c0 3-2 5.2-5 6.1-3-.9-5-3.1-5-6.1V3.8L8 2z"/></svg>
+              <span>模板变量必须与触发事件字段匹配；渠道发送失败自动降级为站内消息；模板变更即时生效。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="footbar">
+          <button class="btn primary" type="button" id="mAdd">新增模板</button>
+          <div class="note">
+            <svg class="ic" viewBox="0 0 16 16"><rect x="2" y="4" width="12" height="8" rx="1"/><path d="M2 4.6l6 4.2 6-4.2"/></svg>
+            <span>企业微信渠道的凭证配置在集成与接口，本页只选渠道不配凭证。</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════ 视图 18 定时任务管理 ══════════════ -->
+      <section class="view" id="v-18">
+        <div class="phead">
+          <div>
+            <h1>定时任务管理</h1>
+            <div class="sub">任务 16 个 · 每日 02:00 统计 · 执行日志保留 90 天</div>
+          </div>
+          <span class="tag risk">失败 2 个</span>
+        </div>
+
+        <div class="kpis five" style="margin-bottom:12px">
+          <div class="kpi"><div class="label">任务总数</div><div class="value" id="kJn">16<small>个</small></div><div class="sub">启用 12 · 暂停 2 · 失败 1 · 运行中 1</div></div>
+          <div class="kpi"><div class="label">今日执行</div><div class="value" id="kRun">42<small>次</small></div><div class="sub">含手动触发 4 次</div></div>
+          <div class="kpi"><div class="label">执行成功</div><div class="value" id="kOk">40<small>次</small></div><div class="sub">成功率 95.2%</div></div>
+          <div class="kpi is-risk"><div class="label">执行失败</div><div class="value" id="kFail">2<small>次</small></div><div class="sub">已自动重试 3 次</div></div>
+          <div class="kpi"><div class="label">平均耗时</div><div class="value">1.8<small>秒</small></div><div class="sub">最长 186 秒</div></div>
+        </div>
+
+        <div class="row">
+          <div class="col grow">
+            <div class="card">
+              <div class="filterbar">
+                <span class="lb">任务类型</span>
+                <select id="fType">
+                  <option>全部</option><option>系统清理</option><option>数据同步</option>
+                  <option>报表生成</option><option>提醒推送</option><option>归档</option><option>备份</option>
+                </select>
+                <span class="lb">状态</span>
+                <select id="fStat">
+                  <option>全部</option><option>启用</option><option>暂停</option><option>失败</option><option>运行中</option>
+                </select>
+                <input id="fKey" type="text" placeholder="任务编码 / 名称">
+                <span class="hint">共 12 条</span>
+              </div>
+              <div class="card-b tight">
+                <table class="tbl dense ell" id="jTable">
+                  <thead>
+                  <tr>
+                    <th style="width:64px">编码</th>
+                    <th style="width:96px">任务名称</th>
+                    <th style="width:62px">类型</th>
+                    <th style="width:84px">cron</th>
+                    <th style="width:76px">上次执行</th>
+                    <th style="width:48px">结果</th>
+                    <th style="width:56px">耗时</th>
+                    <th style="width:76px">下次执行</th>
+                    <th style="width:60px">连续失败</th>
+                    <th style="width:56px">状态</th>
+                    <th style="width:100px">操作</th>
+                  </tr>
+                  </thead>
+                  <tbody id="jBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="card">
+              <div class="card-h"><h2>任务详情</h2><span class="hint" id="jCodeHint">JOB-001</span></div>
+              <div id="jDetail"></div>
+            </div>
+            <div class="note">
+              <svg class="ic" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6"/><path d="M8 4.6v3.8l2.6 1.6"/></svg>
+              <span>连续失败 3 次自动暂停并通知系统管理员；手动执行须二次确认；执行日志保留 90 天。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="footbar">
+          <button class="btn primary" type="button" id="jAdd">新增任务</button>
+          <div class="note">
+            <svg class="ic" viewBox="0 0 16 16"><path d="M8 2v12M2 8h12"/></svg>
+            <span>涉及数据写入的任务须支持幂等，重复执行不产生重复数据。</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>window.__H = (location.hash || '').replace('#', '');</script>
+<script>
+(function(){
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+function toast(msg){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  clearTimeout(t._h);
+  t._h = setTimeout(() => t.classList.remove('on'), 2600);
+}
+const BADGE = {
+  '生效':'ok','启用':'ok','成功':'ok','已启用':'ok','已处理':'ok',
+  '停用':'off','暂停':'off','已停用':'off','已忽略':'off',
+  '草稿':'warn','待处理':'warn','部分':'warn',
+  '失败':'risk','不合规':'risk','变量缺失':'risk',
+  '运行中':'prog','执行中':'prog'
+};
+function stBadge(s){ return '<span class="badge ' + (BADGE[s] || 'prog') + '">' + s + '</span>'; }
+function now(){ return '2026-12-12 09:46'; }
+function fmtT(t){ if(!t || t === '—') return '—'; if(t.indexOf('2027') === 0) return t.slice(0,10); return t.slice(5,16); }
+
+/* ═════════ 路由 ═════════ */
+const TITLES = {
+  'v-13':'系统参数配置','v-14':'业务字典管理','v-15':'编码规则配置',
+  'v-16':'数据字典与字段扩展','v-17':'消息模板与通知渠道','v-18':'定时任务管理'
+};
+function go(id){
+  if(!TITLES[id]) return;
+  $$('.view').forEach(v => v.classList.toggle('on', v.id === id));
+  $$('.nav-item').forEach(n => n.classList.toggle('on', n.dataset.view === id));
+  $('#crumbCur').textContent = TITLES[id];
+  $('#crumbGrp').textContent = '参数与字典';
+  $('#content').scrollTop = 0;
+  try { history.replaceState(null, '', '#' + id); } catch(e){}
+}
+
+/* ═════════ 视图 13 系统参数 ═════════ */
+const PGROUPS = [
+  ['基础设置',12],['安全设置',16],['业务默认值',24],['通知设置',14],['文件与存储',10],['其他',10]
+];
+const PARAMS = [
+  {c:'SYS-PWD-MIN-LEN',n:'密码最小长度',v:'8',t:'数字',d:'8',sc:'全局',u:'孙倩',at:'2026-10-15 14:22',st:'生效',sens:0},
+  {c:'SYS-PWD-EXPIRE',n:'密码有效期（天）',v:'180',t:'数字',d:'180',sc:'全局',u:'孙倩',at:'2026-10-15 14:22',st:'生效',sens:1},
+  {c:'SYS-LOGIN-FAIL-LOCK',n:'连续失败锁定次数',v:'5',t:'数字',d:'5',sc:'全局',u:'孙倩',at:'2026-10-15 14:22',st:'生效',sens:0},
+  {c:'SYS-LOGIN-LOCK-MIN',n:'锁定时长（分钟）',v:'30',t:'数字',d:'30',sc:'全局',u:'孙倩',at:'2026-10-15 14:22',st:'生效',sens:0},
+  {c:'SYS-2FA-ENABLED',n:'双因素认证',v:'关闭',t:'开关',d:'关闭',sc:'全局',u:'孙倩',at:'2026-10-15 14:22',st:'生效',sens:1,nonc:1},
+  {c:'SYS-SESSION-TIMEOUT',n:'会话超时（小时）',v:'6',t:'数字',d:'8',sc:'全局',u:'孙倩',at:'2026-12-12 09:41',st:'生效',sens:0,dirty:1},
+  {c:'SYS-FILE-MAX-MB',n:'单文件上限（MB）',v:'50',t:'数字',d:'20',sc:'全局',u:'孙倩',at:'2026-09-20 10:08',st:'生效',sens:0},
+  {c:'SYS-EXPORT-MAX-ROW',n:'导出最大行数',v:'50000',t:'数字',d:'20000',sc:'指定角色',u:'孙倩',at:'2026-09-20 10:08',st:'生效',sens:0},
+  {c:'SYS-PWD-COMPLEX',n:'密码复杂度',v:'中',t:'下拉',d:'中',sc:'全局',u:'孙倩',at:'2026-09-20 10:08',st:'生效',sens:0,opts:['低','中','高']},
+  {c:'SYS-PWD-HISTORY',n:'历史密码重复校验',v:'3',t:'数字',d:'3',sc:'全局',u:'孙倩',at:'2026-09-20 10:08',st:'生效',sens:0},
+  {c:'SYS-IP-WHITELIST',n:'登录 IP 白名单',v:'已配置',t:'文本',d:'未配置',sc:'全局',u:'孙倩',at:'2026-09-20 10:08',st:'生效',sens:1},
+  {c:'SYS-ACCOUNT-IDLE-DAY',n:'账号闲置停用天数',v:'90',t:'数字',d:'90',sc:'全局',u:'孙倩',at:'2026-09-20 10:08',st:'生效',sens:0}
+];
+let curParam = 'SYS-PWD-EXPIRE';
+let pDirtySet = new Set(PARAMS.filter(p => p.dirty).map(p => p.c));
+let pApprove = false;
+
+function renderPTree(){
+  $('#pTree').innerHTML = PGROUPS.map(g =>
+    '<div class="ritem ' + (g[0] === '安全设置' ? 'on' : '') + '" data-pg="' + g[0] + '">' +
+      '<span class="rn">' + g[0] + '</span><span class="rm">' + g[1] + ' 项</span></div>'
+  ).join('');
+}
+
+function cellCtl(p){
+  if(p.t === '开关'){
+    return '<label class="sw ' + (p.v === '开启' ? 'on' : '') + '" data-sw="' + p.c + '"><i></i></label>' +
+      '<span class="swtxt" id="swt-' + p.c + '">' + p.v + '</span>';
+  }
+  if(p.t === '下拉'){
+    return '<select class="cell" data-k="' + p.c + '">' +
+      p.opts.map(o => '<option' + (o === p.v ? ' selected' : '') + '>' + o + '</option>').join('') + '</select>';
+  }
+  return '<input class="cell" type="text" data-k="' + p.c + '" value="' + p.v + '">';
+}
+
+function renderPTable(){
+  $('#pBody').innerHTML = PARAMS.map(p =>
+    '<tr data-pr="' + p.c + '" class="' + (pDirtySet.has(p.c) ? 'dirty' : '') + (p.c === curParam ? ' sel' : '') + '">' +
+      '<td class="mono" style="font-size:11px">' + p.c + '</td>' +
+      '<td>' + p.n + (p.sens ? ' <span class="tag risk" style="height:18px">敏感</span>' : '') +
+        (p.nonc ? ' <span class="badge risk">不合规</span>' : '') + '</td>' +
+      '<td>' + cellCtl(p) + '</td>' +
+      '<td>' + p.t + '</td><td class="mono">' + p.d + '</td><td>' + p.sc + '</td>' +
+      '<td>' + p.u + '</td><td class="mono" style="font-size:10.5px">' + p.at.slice(5) + '</td>' +
+      '<td>' + stBadge(p.st) + '</td>' +
+      '<td><div class="actions inline"><span class="lnk" data-preset="' + p.c + '">重置</span>' +
+        '<span class="lnk" data-hist="' + p.c + '">历史</span></div></td></tr>'
+  ).join('');
+  renderPDirty();
+}
+
+function renderPDirty(){
+  const box = $('#pDirty');
+  const n = pDirtySet.size;
+  if(!n){ box.classList.remove('on'); pApprove = false; $('#pSaveAll').textContent = '保存全部'; return; }
+  box.classList.add('on');
+  const sens = PARAMS.filter(p => pDirtySet.has(p.c) && p.sens).length;
+  $('#pDirtyTxt').innerHTML = '已修改 <b>' + n + '</b> 项 · 尚未保存' +
+    (sens ? ' · 含敏感参数 <b>' + sens + '</b> 项，保存须二次确认' : '');
+  $('#pSaveAll').textContent = (sens && !pApprove) ? '保存全部（需确认）' : '确认保存';
+}
+
+function renderPDetail(){
+  const p = PARAMS.find(x => x.c === curParam) || PARAMS[0];
+  $('#pCodeHint').textContent = p.c;
+  $('#pDetail').innerHTML =
+    '<div class="dgrid three" style="gap:10px 16px">' +
+      '<div class="it"><div class="k">参数编码</div><div class="v mono">' + p.c + '</div></div>' +
+      '<div class="it"><div class="k">参数名称</div><div class="v">' + p.n + '</div></div>' +
+      '<div class="it"><div class="k">当前值</div><div class="v">' + p.v + '</div></div>' +
+      '<div class="it"><div class="k">值类型</div><div class="v">' + p.t + '</div></div>' +
+      '<div class="it"><div class="k">默认值</div><div class="v">' + p.d + '</div></div>' +
+      '<div class="it"><div class="k">生效范围</div><div class="v">' + p.sc + '</div></div>' +
+      '<div class="it"><div class="k">是否敏感</div><div class="v">' + (p.sens ? '<span class="tag risk">敏感</span>' : '否') + '</div></div>' +
+      '<div class="it"><div class="k">影响模块</div><div class="v wrap">3 个 · 账号安全策略 / 登录校验 / 密码到期提醒</div></div>' +
+      '<div class="it"><div class="k">最近修改人</div><div class="v">' + p.u + '</div></div>' +
+      '<div class="it"><div class="k">最近修改时间</div><div class="v mono" style="font-size:11px">' + p.at + '</div></div>' +
+      '<div class="it"><div class="k">变更次数</div><div class="v">2 次</div></div>' +
+    '</div>' +
+    '<div style="border-top:1px solid var(--split);padding:10px 14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">' +
+      '<button class="btn sm" type="button" data-hist="' + p.c + '">查看变更历史</button>' +
+      '<span class="hint">最近一次：' + p.at + ' · ' + p.u + ' · 缓存 5 分钟失效</span>' +
+    '</div>';
+}
+
+/* ═════════ 视图 14 业务字典 ═════════ */
+const DTREE = [
+  {t:'公共字典', n:'14 类', items:[['DICT-GENDER','性别',2],['DICT-ID-TYPE','证件类型',3],['DICT-INDUSTRY','行业分类',6],['DICT-REGION','地区',34],['DICT-NATION','民族',56]]},
+  {t:'各模块字典（只读）', n:'28 类', ro:1, items:[['DICT-CONTRACT-TYPE','合同类型',8],['DICT-CUST-LEVEL','客户分级',5],['DICT-OPP-STAGE','商机阶段',6]]},
+  {t:'停用字典', n:'3 类', items:[['DICT-OLD-CUST','旧客户来源',3],['DICT-OLD-IND','旧行业分类',2],['DICT-OLD-IDT','旧证件类型',2]]}
+];
+const DICTS = [
+  {c:'DICT-GENDER',n:'男',v:'M',s:1,clr:'',def:0,ref:128,st:'启用'},
+  {c:'DICT-GENDER',n:'女',v:'F',s:2,clr:'',def:0,ref:96,st:'启用'},
+  {c:'DICT-ID-TYPE',n:'居民身份证',v:'ID_CARD',s:1,clr:'',def:1,ref:128,st:'启用'},
+  {c:'DICT-ID-TYPE',n:'护照',v:'PASSPORT',s:2,clr:'',def:0,ref:6,st:'启用'},
+  {c:'DICT-ID-TYPE',n:'港澳通行证',v:'HK_MO',s:3,clr:'',def:0,ref:2,st:'启用'},
+  {c:'DICT-INDUSTRY',n:'房地产开发',v:'REALESTATE',s:1,clr:'#B08A5A',def:0,ref:42,st:'启用'},
+  {c:'DICT-INDUSTRY',n:'建筑施工',v:'CONSTRUCTION',s:2,clr:'#8B6A3F',def:0,ref:28,st:'启用'},
+  {c:'DICT-INDUSTRY',n:'教育',v:'EDUCATION',s:3,clr:'#3D444A',def:0,ref:16,st:'启用'},
+  {c:'DICT-INDUSTRY',n:'医疗健康',v:'MEDICAL',s:4,clr:'#5B7C63',def:0,ref:12,st:'启用'},
+  {c:'DICT-INDUSTRY',n:'政府机构',v:'GOVERNMENT',s:5,clr:'#8A8A82',def:0,ref:8,st:'启用'},
+  {c:'DICT-INDUSTRY',n:'其他',v:'OTHER',s:6,clr:'#8A8A82',def:0,ref:4,st:'启用'},
+  {c:'DICT-CONTRACT-TYPE',n:'结构优化',v:'OPT',s:2,clr:'',def:0,ref:0,st:'停用'}
+];
+let curDict = 'DICT-GENDER';
+let dictRO = false;
+
+function renderDTree(){
+  $('#dTree').innerHTML = DTREE.map(g =>
+    '<div class="ritem grp" data-dg="' + g.t + '" style="background:var(--thead);cursor:default">' +
+      '<span class="rn" style="font-weight:600">' + g.t + '</span><span class="rm">' + g.n + '</span></div>' +
+    g.items.map(it =>
+      '<div class="ritem ' + (it[0] === curDict && g.t === '公共字典' ? 'on' : '') + '" data-dict="' + it[0] + '"' +
+        (g.ro ? ' style="color:var(--disabled)"' : '') + '>' +
+        '<span class="rn"' + (g.ro ? ' style="color:var(--disabled)"' : '') + '>' + it[1] + '</span>' +
+        '<span class="rm">' + it[2] + '</span></div>'
+    ).join('')
+  ).join('');
+}
+
+function renderDTable(){
+  $('#dBody').innerHTML = DICTS.map(d => {
+    const ro = dictRO || d.c !== 'DICT-GENDER' && false;
+    const locked = d.ref > 0;
+    return '<tr class="' + (d.st === '停用' ? 'off-row' : '') + '">' +
+      '<td class="mono" style="font-size:11px">' + d.c + '</td><td>' + d.n + '</td>' +
+      '<td class="mono" style="font-size:11px">' + d.v + '</td><td class="num">' + d.s + '</td>' +
+      '<td>' + (d.clr ? '<span class="clr" style="background:' + d.clr + '"></span><span class="mono" style="font-size:11px">' + d.clr + '</span>' : '<span class="muted">—</span>') + '</td>' +
+      '<td>' + (d.def ? '<span class="tag copper">默认</span>' : '否') + '</td>' +
+      '<td class="num">' + d.ref + '</td><td>' + stBadge(d.st) + '</td>' +
+      '<td><div class="actions inline">' +
+        '<span class="lnk' + (dictRO ? ' muted' : '') + '">编辑</span>' +
+        '<span class="lnk' + (dictRO ? ' muted' : '') + '">停用</span>' +
+        (locked ? '<span class="lock" title="被引用，禁止删除"><svg class="ic" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>删除</span>'
+                : '<span class="lnk muted" style="color:var(--disabled)">删除</span>') +
+      '</div></td></tr>';
+  }).join('');
+  $('#dHint').textContent = dictRO
+    ? '业务字典由对应业务模块维护，本页只读'
+    : '被引用的字典项不可删除，只能停用';
+}
+
+function renderDDetail(){
+  $('#dCodeHint').textContent = curDict;
+  $('#dDetail').innerHTML =
+    '<div class="dgrid three" style="gap:10px 16px">' +
+      '<div class="it"><div class="k">字典编码</div><div class="v mono">' + curDict + '</div></div>' +
+      '<div class="it"><div class="k">字典名称</div><div class="v">' + (curDict === 'DICT-GENDER' ? '性别' : '—') + '</div></div>' +
+      '<div class="it"><div class="k">字典类型</div><div class="v">公共字典</div></div>' +
+      '<div class="it"><div class="k">所属分类</div><div class="v">基础分类</div></div>' +
+      '<div class="it"><div class="k">字典项数</div><div class="v">2 项</div></div>' +
+      '<div class="it"><div class="k">总引用次数</div><div class="v">224</div></div>' +
+      '<div class="it"><div class="k">最近修改</div><div class="v mono" style="font-size:11px">2026-11-18 15:02</div></div>' +
+      '<div class="it"><div class="k">来源</div><div class="v">本模块维护</div></div>' +
+    '</div>' +
+    '<div style="border-top:1px solid var(--split);padding:10px 14px 12px">' +
+      '<div class="hint" style="margin-bottom:6px">引用分布</div>' +
+      '<table class="tbl dense" style="font-size:11.5px">' +
+        '<thead><tr><th style="width:150px">引用模块</th><th style="width:180px">字段名</th><th class="num" style="width:90px">记录数</th></tr></thead>' +
+        '<tbody>' +
+          '<tr><td>客户档案</td><td class="mono" style="font-size:11px">customer.gender</td><td class="num">128</td></tr>' +
+          '<tr><td>员工档案</td><td class="mono" style="font-size:11px">employee.gender</td><td class="num">128</td></tr>' +
+          '<tr><td>合同联系人</td><td class="mono" style="font-size:11px">contract.contactGender</td><td class="num">96</td></tr>' +
+        '</tbody></table>' +
+    '</div>';
+}
+
+/* ═════════ 视图 15 编码规则 ═════════ */
+const CODES = [
+  {c:'CODE-HT',n:'合同编号',biz:'合同管理',pre:'HT-',df:'YYYYMM',len:4,cur:88,step:1,cy:'月',ex:'HT-2026-0088',used:62,st:'启用',lock:1},
+  {c:'CODE-CG',n:'采购编号',biz:'采购管理',pre:'CG-',df:'YYYYMM',len:4,cur:26,step:1,cy:'月',ex:'CG-2026-0026',used:26,st:'启用'},
+  {c:'CODE-SJ',n:'商机编号',biz:'商机管理',pre:'SJ-',df:'YYYY',len:4,cur:121,step:1,cy:'年',ex:'SJ-2026-0121',used:62,st:'启用'},
+  {c:'CODE-XS',n:'线索编号',biz:'商机管理',pre:'XS-',df:'YYYY',len:4,cur:231,step:1,cy:'年',ex:'XS-2026-0231',used:128,st:'启用'},
+  {c:'CODE-BJ',n:'报价单号',biz:'商机管理',pre:'BJ-',df:'YYYY',len:4,cur:56,step:1,cy:'年',ex:'BJ-2026-0056',used:28,st:'启用'},
+  {c:'CODE-JS',n:'结算单号',biz:'结算管理',pre:'JS-',df:'YYYY',len:4,cur:186,step:1,cy:'年',ex:'JS-2026-0186',used:42,st:'启用'},
+  {c:'CODE-HK',n:'回款单号',biz:'回款管理',pre:'HK-',df:'YYYY',len:4,cur:241,step:1,cy:'年',ex:'HK-2026-0241',used:38,st:'启用'},
+  {c:'CODE-KP',n:'开票单号',biz:'财务管理',pre:'KP-',df:'YYYY',len:4,cur:142,step:1,cy:'年',ex:'KP-2026-0142',used:16,st:'启用'},
+  {c:'CODE-U',n:'账号编号',biz:'系统管理',pre:'U-',df:'YYYY',len:3,cur:126,step:1,cy:'年',ex:'U-2026-126',used:126,st:'启用'},
+  {c:'CODE-BG',n:'变更单号',biz:'合同管理',pre:'BG-',df:'YYYY',len:4,cur:18,step:1,cy:'年',ex:'BG-2026-0018',used:7,st:'启用'},
+  {c:'CODE-ZL',n:'资料归档编号',biz:'档案管理',pre:'ZL-',df:'YYYYMM',len:4,cur:96,step:1,cy:'月',ex:'ZL-2026-0096',used:14,st:'启用'},
+  {c:'CODE-TS',n:'测试单号',biz:'系统管理',pre:'TS-',df:'YYYY',len:4,cur:0,step:1,cy:'不重置',ex:'TS-0000',used:0,st:'停用'}
+];
+let curCode = 'CODE-HT';
+
+function renderCTable(){
+  $('#cBody').innerHTML = CODES.map(r => {
+    const locked = r.used > 0;
+    return '<tr class="' + (r.st === '停用' ? 'off-row' : (r.c === curCode ? 'sel' : '')) + '" data-code="' + r.c + '">' +
+      '<td class="mono" style="font-size:11px">' + r.c + '</td><td>' + r.n + '</td><td>' + r.biz + '</td>' +
+      '<td class="mono">' + r.pre + '</td><td class="mono" style="font-size:11px">' + r.df + '</td>' +
+      '<td class="num">' + r.len + '</td><td class="mono">' + r.cur + '</td><td class="num">' + r.step + '</td>' +
+      '<td>' + r.cy + '</td><td class="mono" style="font-size:11px">' + r.ex + '</td>' +
+      '<td class="num">' + r.used + '</td>' +
+      '<td>' + (r.lock ? '<span class="lock"><svg class="ic" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>已使用·锁定</span>' : stBadge(r.st)) + '</td>' +
+      '<td><div class="actions inline"><span class="lnk" data-cedit="' + r.c + '">编辑</span>' +
+        '<span class="lnk' + (locked ? '' : ' muted') + '" data-creset="' + r.c + '">重置流水</span></div></td></tr>';
+  }).join('');
+}
+
+function renderCDetail(){
+  const r = CODES.find(x => x.c === curCode) || CODES[0];
+  $('#cCodeHint').textContent = r.c;
+  $('#cDetail').innerHTML =
+    '<div class="dgrid five2" style="gap:10px 16px">' +
+      '<div class="it"><div class="k">规则编码</div><div class="v mono">' + r.c + '</div></div>' +
+      '<div class="it"><div class="k">规则名称</div><div class="v">' + r.n + '</div></div>' +
+      '<div class="it"><div class="k">适用单据</div><div class="v">' + r.biz + '</div></div>' +
+      '<div class="it"><div class="k">前缀</div><div class="v mono">' + r.pre + ' <span class="lock" style="font-size:11px">锁定</span></div></div>' +
+      '<div class="it"><div class="k">日期段格式</div><div class="v mono">' + r.df + ' <span class="lock" style="font-size:11px">锁定</span></div></div>' +
+      '<div class="it"><div class="k">流水位数</div><div class="v">' + r.len + ' 位 <span class="lock" style="font-size:11px">锁定</span></div></div>' +
+      '<div class="it"><div class="k">当前流水号</div><div class="v mono">' + r.cur + '</div></div>' +
+      '<div class="it"><div class="k">步长</div><div class="v">' + r.step + '</div></div>' +
+      '<div class="it"><div class="k">重置周期</div><div class="v">' + r.cy + '</div></div>' +
+      '<div class="it"><div class="k">示例编号</div><div class="v mono">' + r.ex + '</div></div>' +
+      '<div class="it"><div class="k">已使用数</div><div class="v">' + r.used + '</div></div>' +
+      '<div class="it"><div class="k">最近重置时间</div><div class="v mono" style="font-size:11px">2026-12-01 00:00</div></div>' +
+      '<div class="it"><div class="k">是否已使用</div><div class="v">' + (r.used ? '<span class="tag risk">已使用</span> 格式锁定' : '未使用') + '</div></div>' +
+    '</div>';
+}
+
+/* ═════════ 视图 16 扩展字段 ═════════ */
+const EXTS = [
+  {c:'EXT-CUS-001',e:'客户',n:'客户来源渠道',t:'下拉',req:0,src:'DICT-SOURCE',o:1,st:'启用',cnt:286,lock:1},
+  {c:'EXT-CUS-002',e:'客户',n:'战略客户等级',t:'文本',req:0,src:'—',o:2,st:'启用',cnt:42},
+  {c:'EXT-CON-001',e:'合同',n:'内部归档编号',t:'文本',req:0,src:'—',o:1,st:'启用',cnt:62},
+  {c:'EXT-CON-002',e:'合同',n:'是否含优化服务',t:'开关',req:0,src:'—',o:2,st:'启用',cnt:56,lock:1},
+  {c:'EXT-PRJ-001',e:'项目',n:'项目复杂度',t:'下拉',req:1,src:'DICT-COMPLEX',o:1,st:'启用',cnt:128},
+  {c:'EXT-EMP-001',e:'员工',n:'紧急联系人',t:'文本',req:0,src:'—',o:1,st:'启用',cnt:96},
+  {c:'EXT-CUS-003',e:'客户',n:'客户行业',t:'下拉',req:0,src:'DICT-INDUSTRY',o:3,st:'启用',cnt:328},
+  {c:'EXT-PRJ-002',e:'项目',n:'合同金额区间',t:'下拉',req:0,src:'DICT-AMOUNT',o:2,st:'启用',cnt:96},
+  {c:'EXT-EMP-002',e:'员工',n:'工位号',t:'文本',req:0,src:'—',o:2,st:'启用',cnt:112},
+  {c:'EXT-CON-003',e:'合同',n:'履约评分',t:'数字',req:0,src:'—',o:3,st:'启用',cnt:34}
+];
+const ECHG = [
+  {at:'2026-12-08 10:24',by:'孙倩',ty:'新增字段',e:'客户',n:'客户行业',b:'—',a:'下拉 · DICT-INDUSTRY',cnt:328},
+  {at:'2026-12-05 16:40',by:'孙倩',ty:'修改选项',e:'项目',n:'项目复杂度',b:'3 项选项',a:'4 项选项',cnt:128},
+  {at:'2026-11-21 09:12',by:'杨乾维',ty:'调整顺序',e:'合同',n:'内部归档编号',b:'显示顺序 3',a:'显示顺序 1',cnt:62},
+  {at:'2026-11-14 14:05',by:'孙倩',ty:'批量变更',e:'员工',n:'工位号 / 紧急联系人',b:'批量新增 2 个字段',a:'2 个字段已启用',cnt:112,batch:1},
+  {at:'2026-10-30 11:38',by:'张伟',ty:'停用字段',e:'客户',n:'客户来源渠道（旧）',b:'启用',a:'停用',cnt:0},
+  {at:'2026-10-12 15:02',by:'孙倩',ty:'修改选项',e:'客户',n:'战略客户等级',b:'文本 · 无校验',a:'文本 · 枚举校验',cnt:42}
+];
+
+function renderExt(){
+  $('#eBody').innerHTML = EXTS.map(x =>
+    '<tr>' +
+      '<td class="mono" style="font-size:11px">' + x.c + '</td><td>' + x.e + '</td><td>' + x.n + '</td>' +
+      '<td>' + x.t + '</td><td>' + (x.req ? '是' : '否') + '</td>' +
+      '<td class="mono" style="font-size:11px">' + x.src + '</td><td class="num">' + x.o + '</td>' +
+      '<td>' + stBadge(x.st) + '</td><td class="num">' + x.cnt + '</td>' +
+      '<td><div class="actions inline">' +
+        '<span class="lnk">编辑</span><span class="lnk' + (x.lock ? ' muted' : '') + '">停用</span>' +
+        (x.lock ? '<span class="lock" title="已有数据，类型不可改"><svg class="ic" viewBox="0 0 16 16"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg></span>' : '') +
+      '</div></td></tr>'
+  ).join('');
+  $('#ecBody').innerHTML = ECHG.map(x =>
+    '<tr class="' + (x.batch ? 'zero-row' : '') + '">' +
+      '<td class="mono" style="font-size:11px">' + x.at + '</td><td>' + x.by + '</td>' +
+      '<td>' + (x.batch ? '<span class="tag copper">批量变更</span>' : x.ty) + '</td>' +
+      '<td>' + x.e + '</td><td>' + x.n + '</td><td class="wrap">' + x.b + '</td>' +
+      '<td class="wrap">' + x.a + '</td><td class="num">' + x.cnt + '</td></tr>'
+  ).join('');
+}
+
+/* ═════════ 视图 17 消息模板与渠道 ═════════ */
+const MSGS = [
+  {c:'MSG-CON-REVIEW',n:'合同待评审通知',sc:'合同待评审',ev:'合同提交评审',ch:'站内 + 待办',v:3,use:62,st:'启用'},
+  {c:'MSG-APV-TODO',n:'审批待办提醒',sc:'审批待办',ev:'审批节点到达',ch:'站内 + 待办 + 企业微信',v:4,use:1286,st:'启用'},
+  {c:'MSG-TASK-OVERDUE',n:'任务超期提醒',sc:'任务超期',ev:'任务超期 1 天',ch:'站内 + 企业微信',v:4,use:38,st:'启用'},
+  {c:'MSG-COL-OVERDUE',n:'回款逾期提醒',sc:'回款逾期',ev:'回款逾期 15 天',ch:'站内 + 邮件',v:3,use:26,st:'启用'},
+  {c:'MSG-EXP-EXPIRE',n:'到期提醒',sc:'到期提醒',ev:'合同到期前 30 天',ch:'站内 + 待办',v:3,use:18,st:'启用'},
+  {c:'MSG-ACC-OPEN',n:'账号开通通知',sc:'账号开通',ev:'账号创建成功',ch:'邮件 + 企业微信',v:2,use:126,st:'启用'},
+  {c:'MSG-PWD-RESET',n:'密码重置通知',sc:'密码重置',ev:'管理员重置密码',ch:'邮件',v:2,use:8,st:'启用'},
+  {c:'MSG-X',n:'已停用模板',sc:'—',ev:'—',ch:'—',v:0,use:0,st:'停用'},
+  {c:'MSG-CON-CHANGE',n:'合同变更通知',sc:'合同变更',ev:'合同变更提交',ch:'站内 + 待办',v:4,use:6,st:'启用',miss:'缺少 ${changeAmount}'},
+  {c:'MSG-PRJ-STAGE',n:'项目阶段变更通知',sc:'项目变更',ev:'阶段推进',ch:'站内',v:2,use:14,st:'启用'},
+  {c:'MSG-INV-DUE',n:'开票到期提醒',sc:'到期提醒',ev:'开票到期前 7 天',ch:'站内 + 邮件',v:3,use:0,st:'停用'},
+  {c:'MSG-SYS-ALERT',n:'系统异常告警',sc:'系统告警',ev:'任务连续失败 3 次',ch:'站内 + 邮件',v:2,use:32,st:'启用'}
+];
+const CHANS = [
+  {n:'站内信',t:'站内信',st:'启用',cnt:'24,860',ok:'99.6%',retry:3,fail:'—'},
+  {n:'待办中心',t:'待办中心',st:'启用',cnt:'8,642',ok:'99.9%',retry:3,fail:'—'},
+  {n:'邮件',t:'邮件',st:'启用',cnt:'3,240',ok:'96.8%',retry:3,fail:'2026-12-11 09:12',risk:1},
+  {n:'企业微信',t:'企业微信',st:'启用',cnt:'12,480',ok:'98.2%',retry:3,fail:'2026-12-09 18:30',ext:1},
+  {n:'短信',t:'短信',st:'停用',cnt:'0',ok:'—',retry:0,fail:'—'}
+];
+let curMsg = 'MSG-CON-REVIEW';
+
+function renderMsgs(){
+  $('#mBody').innerHTML = MSGS.map(m =>
+    '<tr class="' + (m.st === '停用' ? 'off-row' : (m.miss ? 'risk-row' : (m.c === curMsg ? 'sel' : ''))) + '" data-msg="' + m.c + '">' +
+      '<td class="mono" style="font-size:10.5px">' + m.c + '</td><td>' + m.n + '</td>' +
+      '<td>' + m.sc + '</td><td class="wrap">' + m.ev + '</td><td class="wrap">' + m.ch + '</td>' +
+      '<td class="num">' + m.v + '</td><td class="num">' + m.use + '</td>' +
+      '<td>' + (m.miss ? '<span class="tag risk">变量缺失</span>' : stBadge(m.st)) + '</td>' +
+      '<td><div class="actions inline"><span class="lnk">编辑</span><span class="lnk">预览</span>' +
+        '<span class="lnk' + (m.st === '停用' ? ' muted' : '') + '">停用</span></div></td></tr>'
+  ).join('');
+  $('#chBody').innerHTML = CHANS.map(c =>
+    '<tr class="' + (c.st === '停用' ? 'off-row' : (c.risk ? 'risk-row' : '')) + '">' +
+      '<td>' + c.n + (c.ext ? ' <span class="tag">引用 企业微信集成</span>' : '') + '</td>' +
+      '<td>' + c.t + '</td><td>' + stBadge(c.st) + '</td><td class="num">' + c.cnt + '</td>' +
+      '<td class="num">' + c.ok + '</td><td class="num">' + c.retry + ' 次</td>' +
+      '<td class="mono" style="font-size:11px">' + c.fail + '</td>' +
+      '<td><div class="actions inline"><span class="lnk" data-test="' + c.n + '">测试</span>' +
+        '<span class="lnk' + (c.st === '停用' ? ' muted' : '') + '">停用</span></div></td></tr>'
+  ).join('');
+}
+
+function renderMDetail(){
+  const m = MSGS.find(x => x.c === curMsg) || MSGS[0];
+  $('#mCodeHint').textContent = m.c;
+  $('#mDetail').innerHTML =
+    '<div class="dgrid" style="gap:9px 12px">' +
+      '<div class="it"><div class="k">模板编码</div><div class="v mono">' + m.c + '</div></div>' +
+      '<div class="it"><div class="k">业务场景</div><div class="v">' + m.sc + '</div></div>' +
+      '<div class="it wide"><div class="k">触发事件</div><div class="v">' + m.ev + '</div></div>' +
+      '<div class="it wide"><div class="k">渠道</div><div class="v">' + m.ch + '</div></div>' +
+      '<div class="it wide"><div class="k">标题模板</div><div class="v">【${projectName}】合同待评审</div></div>' +
+      '<div class="it wide"><div class="k">正文模板</div><div class="v wrap">${userName} 提交的合同已进入评审，请于 ${dueDate} 前处理</div></div>' +
+      '<div class="it wide"><div class="k">变量清单</div><div class="v"><span class="chips">' +
+        '<span class="chip">${userName}</span><span class="chip">${projectName}</span><span class="chip">${dueDate}</span>' +
+      '</span></div></div>' +
+      '<div class="it"><div class="k">最近发送</div><div class="v mono" style="font-size:11px">12-12 09:12</div></div>' +
+      '<div class="it"><div class="k">发送成功率</div><div class="v">99.2%</div></div>' +
+    '</div>';
+}
+
+/* ═════════ 视图 18 定时任务 ═════════ */
+const JOBS = [
+  {c:'JOB-001',n:'登录日志归档',t:'归档',cron:'0 0 2 * * ?',last:'2026-12-11 02:00',rs:'成功',ms:'12.4 秒',next:'2026-12-12 02:00',f:0,st:'启用'},
+  {c:'JOB-002',n:'组织架构同步',t:'数据同步',cron:'0 0 6 * * ?',last:'2026-12-11 06:00',rs:'成功',ms:'3.2 秒',next:'2026-12-12 06:00',f:0,st:'启用'},
+  {c:'JOB-003',n:'企业微信同步',t:'数据同步',cron:'0 30 6 * * ?',last:'2026-12-11 06:30',rs:'失败',ms:'30 秒',next:'2026-12-12 06:30',f:3,st:'失败'},
+  {c:'JOB-004',n:'合同到期提醒',t:'提醒推送',cron:'0 0 9 * * ?',last:'2026-12-11 09:00',rs:'成功',ms:'8.6 秒',next:'2026-12-12 09:00',f:0,st:'启用'},
+  {c:'JOB-005',n:'回款逾期提醒',t:'提醒推送',cron:'0 0 10 * * ?',last:'2026-12-11 10:00',rs:'成功',ms:'6.2 秒',next:'2026-12-12 10:00',f:0,st:'启用'},
+  {c:'JOB-006',n:'商机停滞扫描',t:'提醒推送',cron:'0 0 8 * * ?',last:'2026-12-11 08:00',rs:'成功',ms:'4.8 秒',next:'2026-12-12 08:00',f:0,st:'启用'},
+  {c:'JOB-007',n:'全量数据备份',t:'备份',cron:'0 0 1 * * ?',last:'2026-12-11 01:00',rs:'成功',ms:'186 秒',next:'2026-12-12 01:00',f:0,st:'启用'},
+  {c:'JOB-008',n:'报表预生成',t:'报表生成',cron:'0 0 5 1 * ?',last:'—',rs:'跳过',ms:'—',next:'2027-01-01 05:00',f:0,st:'暂停'},
+  {c:'JOB-009',n:'临时文件清理',t:'系统清理',cron:'0 0 3 * * ?',last:'2026-12-11 03:00',rs:'成功',ms:'22 秒',next:'2026-12-12 03:00',f:0,st:'启用'},
+  {c:'JOB-010',n:'会话超时清理',t:'系统清理',cron:'0 */10 * * * ?',last:'2026-12-11 09:40',rs:'运行中',ms:'—',next:'2026-12-11 09:50',f:0,st:'启用',running:1},
+  {c:'JOB-011',n:'档案索引重建',t:'数据同步',cron:'0 0 4 * * ?',last:'2026-12-11 04:00',rs:'失败',ms:'78 秒',next:'2026-12-12 04:00',f:2,st:'失败'},
+  {c:'JOB-012',n:'对账数据抽取',t:'数据同步',cron:'0 0 7 1 * ?',last:'—',rs:'跳过',ms:'—',next:'2027-01-01 07:00',f:0,st:'暂停'}
+];
+let curJob = 'JOB-001';
+let runState = {};
+
+function jobRow(j){
+  const rs = runState[j.c] || j.rs;
+  const st = runState[j.c] ? '执行中' : j.st;
+  const cls = (runState[j.c] || j.running) ? 'zero-row' : (j.st === '暂停' ? 'off-row' : (j.st === '失败' ? 'risk-row' : (j.c === curJob ? 'sel' : '')));
+  return '<tr class="' + cls + '" data-job="' + j.c + '">' +
+    '<td class="mono" style="font-size:10.5px">' + j.c + '</td>' +
+    '<td>' + j.n + '</td><td>' + j.t + '</td>' +
+    '<td class="mono cron" style="font-size:10.5px">' + j.cron + '</td>' +
+    '<td class="mono" style="font-size:10.5px">' + (runState[j.c] ? '12-12 09:46' : fmtT(j.last)) + '</td>' +
+    '<td>' + (rs === '成功' ? '<span class="badge ok">成功</span>'
+            : rs === '失败' ? '<span class="badge risk">失败</span>'
+            : rs === '运行中' || runState[j.c] ? '<span class="badge prog">执行中</span>'
+            : '<span class="badge off">跳过</span>') + '</td>' +
+    '<td class="num">' + (runState[j.c] ? '…' : j.ms) + '</td>' +
+    '<td class="mono" style="font-size:10.5px">' + fmtT(j.next) + '</td>' +
+    '<td class="num">' + j.f + '</td>' +
+    '<td>' + stBadge(st) + '</td>' +
+    '<td><div class="actions inline">' +
+      '<span class="lnk' + (runState[j.c] ? ' muted' : '') + '" data-run="' + j.c + '">执行</span>' +
+      '<span class="lnk" data-pause="' + j.c + '">' + (j.st === '暂停' ? '启用' : '暂停') + '</span>' +
+      '<span class="lnk" data-log="' + j.c + '">日志</span>' +
+    '</div></td></tr>';
+}
+
+function renderJobs(){
+  const ft = $('#fType').value, fs = $('#fStat').value, fk = $('#fKey').value.trim();
+  const list = JOBS.filter(j =>
+    (ft === '全部' || j.t === ft) &&
+    (fs === '全部' || (fs === '运行中' ? !!j.running : j.st === fs)) &&
+    (!fk || j.c.toLowerCase().includes(fk.toLowerCase()) || j.n.includes(fk))
+  );
+  $('#jBody').innerHTML = list.map(jobRow).join('');
+  $('.filterbar .hint').textContent = '共 ' + (fs === '全部' && ft === '全部' && !fk ? '12' : list.length) + ' 条';
+}
+
+function renderJDetail(){
+  const j = JOBS.find(x => x.c === curJob) || JOBS[0];
+  $('#jCodeHint').textContent = j.c;
+  const recs = [
+    ['2026-12-11 02:00','成功','12.4 秒','—'],
+    ['2026-12-10 02:00','成功','11.8 秒','—'],
+    ['2026-12-09 02:00','成功','13.1 秒','—'],
+    ['2026-12-08 02:00','失败','30 秒','锁等待超时（已重试成功）'],
+    ['2026-12-07 02:00','成功','10.6 秒','—']
+  ];
+  $('#jDetail').innerHTML =
+    '<div class="card-b" style="padding:6px 14px 10px">' +
+      '<div class="rv"><span>任务名称</span><b>' + j.n + '</b></div>' +
+      '<div class="rv"><span>任务类型</span><b>' + j.t + '</b></div>' +
+      '<div class="rv"><span>cron 表达式</span><b class="mono">' + j.cron + '</b></div>' +
+      '<div class="rv"><span>下次执行</span><b>' + j.next + '</b></div>' +
+      '<div class="rv"><span>执行策略</span><b>禁止并发 · 超时 300 秒</b></div>' +
+      '<div class="rv"><span>失败重试</span><b>3 次 · 间隔 5 分钟</b></div>' +
+      '<div class="rv"><span>失败通知人</span><b>孙倩、杨乾维</b></div>' +
+    '</div>' +
+    '<div style="border-top:1px solid var(--split);padding:8px 14px 12px">' +
+      '<div class="hint" style="margin-bottom:6px">最近 5 次执行</div>' +
+      '<table class="tbl dense" style="font-size:11px">' +
+        '<thead><tr><th style="width:104px">时间</th><th style="width:46px">结果</th><th style="width:52px">耗时</th><th>错误摘要</th></tr></thead>' +
+        '<tbody>' + recs.map(r =>
+          '<tr><td class="mono" style="font-size:10.5px">' + r[0] + '</td>' +
+          '<td>' + (r[1] === '成功' ? '<span class="badge ok">成功</span>' : '<span class="badge risk">失败</span>') + '</td>' +
+          '<td class="num">' + r[2] + '</td><td class="wrap" style="font-size:11px">' + r[3] + '</td></tr>'
+        ).join('') + '</tbody></table>' +
+    '</div>';
+}
+
+/* ═════════ 委托 ═════════ */
+document.addEventListener('click', e => {
+  const nl = e.target.closest('.nav-item');
+  if(nl){
+    if(nl.dataset.href){ location.href = nl.dataset.href; return; }
+    if(nl.dataset.view){ go(nl.dataset.view); return; }
+  }
+
+  const tab = e.target.closest('.tab');
+  if(tab){
+    const grp = tab.closest('.tabgroup');
+    if(grp){
+      $$('.tab', grp).forEach(x => x.classList.toggle('on', x === tab));
+      $$('.pane', grp).forEach(p => p.classList.toggle('on', p.dataset.pane === tab.dataset.tab));
+    }
+    return;
+  }
+
+  /* v-13 */
+  const pg = e.target.closest('[data-pg]');
+  if(pg){ $$('#pTree .ritem').forEach(x => x.classList.toggle('on', x === pg)); return; }
+
+  const prow = e.target.closest('[data-pr]');
+  if(prow && !e.target.closest('input,select,label,.lnk')){
+    curParam = prow.dataset.pr; renderPTable(); renderPDetail(); return;
+  }
+
+  const hist = e.target.closest('[data-hist]');
+  if(hist){
+    curParam = hist.dataset.hist; renderPDetail();
+    toast(hist.dataset.hist + ' 变更历史：2 次，最近 2026-10-15 14:22 由孙倩修改');
+    return;
+  }
+
+  const reset = e.target.closest('[data-preset]');
+  if(reset){
+    const p = PARAMS.find(x => x.c === reset.dataset.preset);
+    p.v = p.d; pDirtySet.add(p.c); p.dirty = 1;
+    renderPTable(); renderPDetail();
+    toast('已恢复 ' + p.c + ' 为默认值，待保存');
+    return;
+  }
+
+  /* v-14 */
+  const dict = e.target.closest('[data-dict]');
+  if(dict){
+    curDict = dict.dataset.dict;
+    dictRO = DTREE[1].items.some(i => i[0] === curDict);
+    $$('#dTree .ritem').forEach(x => x.classList.toggle('on', x === dict));
+    renderDTable(); renderDDetail(); return;
+  }
+
+  /* v-15 */
+  const crow = e.target.closest('[data-code]');
+  if(crow && !e.target.closest('.lnk')){
+    curCode = crow.dataset.code; renderCTable(); renderCDetail(); return;
+  }
+  const cedit = e.target.closest('[data-cedit]');
+  if(cedit){
+    const r = CODES.find(x => x.c === cedit.dataset.cedit);
+    curCode = r.c; renderCTable(); renderCDetail();
+    toast(r.used ? '已使用规则 ' + r.c + '：前缀、日期段与流水位数锁定，仅可改步长与重置周期'
+                 : '可编辑 ' + r.c + ' 的全部字段');
+    return;
+  }
+  const creset = e.target.closest('[data-creset]');
+  if(creset){
+    const r = CODES.find(x => x.c === creset.dataset.creset);
+    if(!r.used){ toast('未使用规则无需重置流水号'); return; }
+    r.cur = 0;
+    renderCTable(); renderCDetail();
+    toast('已重置 ' + r.c + ' 流水号为 0，操作已记录审计日志');
+    return;
+  }
+
+  /* v-17 */
+  const mrow = e.target.closest('[data-msg]');
+  if(mrow && !e.target.closest('.lnk')){
+    curMsg = mrow.dataset.msg; renderMsgs(); renderMDetail(); return;
+  }
+  const test = e.target.closest('[data-test]');
+  if(test){ toast('已向 孙倩 发送 ' + test.dataset.test + ' 测试消息，队列已受理'); return; }
+
+  /* v-18 */
+  const jrow = e.target.closest('[data-job]');
+  if(jrow && !e.target.closest('.lnk')){
+    curJob = jrow.dataset.job; renderJobs(); renderJDetail(); return;
+  }
+  const run = e.target.closest('[data-run]');
+  if(run){
+    const c = run.dataset.run;
+    if(runState[c]) return;
+    runState[c] = 1; curJob = c;
+    renderJobs(); renderJDetail();
+    toast('已手动触发 ' + c + '，执行日志实时写入');
+    setTimeout(() => {
+      delete runState[c];
+      const j = JOBS.find(x => x.c === c);
+      j.last = '2026-12-12 09:46'; j.rs = '成功'; j.ms = '1.2 秒'; j.f = 0;
+      if(j.st === '失败') j.st = '启用';
+      renderJobs(); renderJDetail();
+      toast(c + ' 执行成功，耗时 1.2 秒');
+    }, 1600);
+    return;
+  }
+  const pause = e.target.closest('[data-pause]');
+  if(pause){
+    const j = JOBS.find(x => x.c === pause.dataset.pause);
+    j.st = j.st === '暂停' ? '启用' : '暂停';
+    renderJobs(); toast(j.c + (j.st === '暂停' ? ' 已暂停调度' : ' 已恢复调度'));
+    return;
+  }
+  const log = e.target.closest('[data-log]');
+  if(log){ curJob = log.dataset.log; renderJDetail(); toast(log.dataset.log + ' 执行日志：保留 90 天，已加载最近 5 条'); return; }
+});
+
+document.addEventListener('change', e => {
+  const inp = e.target.closest('[data-k]');
+  if(inp){
+    const p = PARAMS.find(x => x.c === inp.dataset.k);
+    p.v = inp.value;
+    pDirtySet.add(p.c);
+    const tr = inp.closest('tr');
+    tr.classList.add('dirty');
+    renderPDirty(); renderPDetail();
+    return;
+  }
+  if(e.target.id === 'fType' || e.target.id === 'fStat'){ renderJobs(); return; }
+});
+document.addEventListener('input', e => { if(e.target.id === 'fKey') renderJobs(); });
+
+document.addEventListener('click', e => {
+  const sw = e.target.closest('[data-sw]');
+  if(!sw) return;
+  const p = PARAMS.find(x => x.c === sw.dataset.sw);
+  p.v = p.v === '开启' ? '关闭' : '开启';
+  sw.classList.toggle('on', p.v === '开启');
+  const t = $('#swt-' + p.c); if(t) t.textContent = p.v;
+  pDirtySet.add(p.c);
+  sw.closest('tr').classList.add('dirty');
+  renderPDirty(); renderPDetail();
+});
+
+/* 保存 / 撤销 */
+$('#pSaveAll').addEventListener('click', () => {
+  const n = pDirtySet.size;
+  if(!n){ toast('没有待保存的参数修改'); return; }
+  const sens = PARAMS.filter(p => pDirtySet.has(p.c) && p.sens).length;
+  if(sens && !pApprove){
+    pApprove = true; renderPDirty();
+    toast('已修改项含敏感参数 ' + sens + ' 项，请再次点击确认保存');
+    return;
+  }
+  PARAMS.forEach(p => {
+    if(pDirtySet.has(p.c)){ p.u = '孙倩'; p.at = now(); p.dirty = 0; }
+  });
+  pDirtySet.clear(); pApprove = false;
+  renderPTable(); renderPDetail();
+  toast('已保存 ' + n + ' 项参数' + (sens ? '（敏感项已审批留痕）' : '') + '，缓存 5 分钟内失效');
+});
+$('#pDiscard').addEventListener('click', () => {
+  PARAMS.forEach(p => { if(p.dirty && !pDirtySet.has(p.c)) return; });
+  pDirtySet.clear(); pApprove = false;
+  renderPTable(); renderPDetail();
+  toast('已撤销未保存的修改');
+});
+$('#pResetDef').addEventListener('click', () => {
+  PARAMS.forEach(p => { p.v = p.d; p.dirty = 0; });
+  pDirtySet.clear(); pApprove = false;
+  renderPTable(); renderPDetail();
+  toast('已恢复安全设置全部参数为默认值，待保存');
+});
+$('#dAdd').addEventListener('click', () => {
+  if(dictRO){ toast('业务字典由对应业务模块维护，本页只读'); return; }
+  toast('新增字典项：校验字典值全局唯一后写入 DICT-GENDER');
+});
+$('#cAdd').addEventListener('click', () => toast('新增编码规则：前缀 + 日期段 + 流水位数一经使用即锁定'));
+$('#eAdd').addEventListener('click', () => toast('新增扩展字段：单实体上限 20 个，当前客户 3 个 / 合同 3 个'));
+$('#mAdd').addEventListener('click', () => toast('新增模板：变量须与触发事件字段匹配，保存前自动校验'));
+$('#jAdd').addEventListener('click', () => toast('新增任务：须配置 cron、超时、重试次数与失败通知人'));
+
+/* ═════════ 初始化 ═════════ */
+renderPTree();
+renderPTable();
+renderPDetail();
+renderDTree();
+renderDTable();
+renderDDetail();
+renderCTable();
+renderCDetail();
+renderExt();
+renderMsgs();
+renderMDetail();
+renderJobs();
+renderJDetail();
+
+const h = window.__H || (location.hash || '').replace('#', '');
+if(TITLES[h]) go(h);
+window.addEventListener('hashchange', () => {
+  const k = (location.hash || '').replace('#', '');
+  if(TITLES[k]) go(k);
+});
+})();
+
+</script>
+</body>
+</html>
