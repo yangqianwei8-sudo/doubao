@@ -3425,3 +3425,306 @@
   renderBid();
 })();
 
+/* ===== v-12 登记到货（#grMask） ===== */
+(function(){
+  "use strict";
+  var mask=document.getElementById('grMask'); if(!mask) return;
+  var $=function(id){return document.getElementById(id);};
+  var TODAY='2026-12-12', seq=43, cur='PO-2026-0125', rows=[], done={};
+  var E={
+    hdNo:$('grHdNo'), hdMeta:$('grHdMeta'), no:$('grNo'), order:$('grOrder'), sup:$('grSup'), title:$('grTitle'),
+    due:$('grDue'), date:$('grDate'), batch:$('grBatch'), logi:$('grLogi'),
+    body:$('grBody'), itemCnt:$('grItemCnt'), addItem:$('grAddItem'),
+    docs:$('grDocs'), docCnt:$('grDocCnt'), resultRo:$('grResultRo'), deal:$('grDeal'), memo:$('grMemo'),
+    rate:$('grRate'), sumQty:$('grSumQty'), sumArr:$('grSumArr'), sumGood:$('grSumGood'), sumBad:$('grSumBad'),
+    sumAmt:$('grSumAmt'), left:$('grLeft'), rk:$('grRk'), store:$('grStore'), storeTag:$('grStoreTag'),
+    storeQty:$('grStoreQty'), asset:$('grAsset'),
+    chkCnt:$('grChkCnt'), chkList:$('grChkList'), err:$('grErr'), submit:$('grSubmit'), draft:$('grDraft'), toast:$('grToast')
+  };
+  var ORDERS={
+    'PO-2026-0125':{sup:'精工设备服务部', title:'绘图仪维修配件', due:'2026-11-18', batch:'首次到货', logi:'顺丰速运 · SF7482910365',
+      items:[{name:'进纸辊组件', spec:'IR-4500', ord:2, arr:0, unit:'套', price:1850, ok:false},
+             {name:'定影组件',   spec:'FX-3300', ord:1, arr:0, unit:'套', price:3200, ok:true}]},
+    'PO-2026-0121':{sup:'卓越云服', title:'图形工作站内存条', due:'2026-11-15', batch:'首次到货', logi:'京东物流 · JD5520188447',
+      items:[{name:'内存条 32G DDR5', spec:'DDR5-5600', ord:8, arr:0, unit:'条', price:760, ok:true}]},
+    'PO-2026-0131':{sup:'成都联创电子', title:'结构计算工作站', due:'2026-12-05', batch:'首次到货', logi:'德邦物流 · DB9013772506',
+      items:[{name:'塔式工作站', spec:'32C/128G/2T', ord:2, arr:0, unit:'台', price:26800, ok:true}]},
+    'PO-2026-0127':{sup:'成都文印耗材有限公司', title:'大幅面绘图纸', due:'2026-11-25', batch:'第 2 批', logi:'自送', hist:[{b:'第 1 批', d:'2026-11-24', q:3, g:3, bad:0, deal:'—', rk:'RK-2026-0090'}],
+      items:[{name:'绘图纸 914mm', spec:'卷装 50m', ord:10, arr:3, unit:'卷', price:186, ok:true}]},
+    'PO-2026-0134':{sup:'卓越云服', title:'审图软件年度授权', due:'2026-12-05', batch:'首次到货', logi:'电子交付',
+      items:[{name:'软件授权 50 节点', spec:'年度', ord:1, arr:0, unit:'套', price:96000, ok:true}]}
+  };
+
+  function money(n){ return '￥'+Number(n).toLocaleString('en-US'); }
+  function toast(msg){
+    E.toast.innerHTML=msg; E.toast.classList.add('on');
+    clearTimeout(toast._t); toast._t=setTimeout(function(){E.toast.classList.remove('on');},4600);
+  }
+  function orderKeys(){ return Object.keys(ORDERS); }
+
+  function fillOrders(){
+    E.order.innerHTML=orderKeys().map(function(k){
+      return '<option value="'+k+'">'+k+' · '+ORDERS[k].title+'</option>';
+    }).join('');
+  }
+
+  function loadOrder(k){
+    cur=k;
+    var o=ORDERS[k];
+    rows=o.items.map(function(it){
+      return {name:it.name, spec:it.spec, ord:it.ord, arr:it.arr,
+              qty:Math.max(it.ord-it.arr,0), unit:it.unit, price:it.price, ok:it.ok};
+    });
+    E.order.value=k; E.sup.textContent=o.sup; E.title.textContent=o.title; E.due.textContent=o.due;
+    E.batch.value=o.batch; E.logi.value=o.logi;
+    E.hdNo.textContent='GR-2026-00'+seq;
+    var late=Math.round((new Date(TODAY)-new Date(o.due))/86400000);
+    E.hdMeta.textContent=k+' · '+o.sup+' · 约定到货 '+o.due+(late>0?' · 逾期 '+late+' 天':' · 正常');
+    renderHist(o);
+    render();
+  }
+
+function renderHist(o){
+    var tb=document.getElementById('grHist'), c=document.getElementById('grHistCnt');
+    var hist=o.hist||[];
+    if(!hist.length){
+      tb.innerHTML='<tr><td colspan="7" class="mini" style="text-align:center;color:var(--muted);padding:16px 0">该订单尚无历史到货记录，本次为首次到货</td></tr>';
+      c.textContent='该订单尚无历史到货';
+      return;
+    }
+    tb.innerHTML=hist.map(function(h){
+      return '<tr><td>'+h.b+'</td><td class="num">'+h.d+'</td><td class="num">'+h.q+'</td><td class="num">'+h.g+'</td><td class="num">'+h.bad+'</td><td>'+h.deal+'</td><td class="num">'+h.rk+'</td></tr>';
+    }).join('');
+    var arrSum=hist.reduce(function(s,h){return s+h.q;},0);
+    var ordSum=o.items.reduce(function(s,i){return s+i.ord;},0);
+    c.textContent='累计已到 '+arrSum+' / '+ordSum;
+  }
+
+  function render(){
+    E.body.innerHTML=rows.map(function(r,i){
+      return '<tr data-i="'+i+'">'
+        +'<td class="num">'+(i+1)+'</td>'
+        +'<td><input type="text" data-gr-name="'+i+'" value="'+r.name+'"></td>'
+        +'<td><input type="text" data-gr-spec="'+i+'" value="'+r.spec+'"></td>'
+        +'<td class="num">'+r.ord+'</td>'
+        +'<td class="num">'+r.arr+'</td>'
+        +'<td><input type="text" data-gr-qty="'+i+'" value="'+r.qty+'" style="text-align:right"></td>'
+        +'<td>'+r.unit+'</td>'
+        +'<td class="num">'+money(r.price)+'</td>'
+        +'<td><select data-gr-ok="'+i+'"><option value="1"'+(r.ok?' selected':'')+'>合格</option><option value="0"'+(!r.ok?' selected':'')+'>不合格</option></select></td>'
+        +'<td><button class="lk" data-gr-del="'+i+'">×</button></td>'
+        +'</tr>';
+    }).join('');
+    sum();
+  }
+
+  function sum(){
+    var ordN=0, arrN=0, good=0, bad=0, amt=0;
+    rows.forEach(function(r){
+      ordN+=r.ord; arrN+=r.qty; amt+=r.qty*r.price;
+      if(r.ok) good+=r.qty; else bad+=r.qty;
+    });
+    E.sumQty.textContent=ordN;
+    E.sumArr.textContent=arrN;
+    E.sumGood.textContent=good;
+    E.sumBad.textContent=bad;
+    E.sumAmt.textContent=money(amt);
+    var leftTotal=0;
+    rows.forEach(function(r){ leftTotal+=Math.max(r.ord-r.arr-r.qty,0); });
+    E.left.textContent=leftTotal;
+    var _prev=0; rows.forEach(function(r){ _prev+=r.arr; });
+    E.rate.textContent='到货率 '+(ordN?Math.round((_prev+arrN)/ordN*100):0)+'%'+(rows.some(function(r){return r.arr>0;})?'（含前序到货）':'');
+    E.storeQty.textContent=good;
+    E.itemCnt.textContent=rows.length+' 行 · 本次 '+arrN+' 件';
+    var res = bad===0 ? 'ok' : (good===0 ? 'no' : 'part');
+    var map={ok:['合格','badge ok'], part:['部分合格','badge run'], no:['不合格','badge bad']};
+    E.resultRo.innerHTML='<span class="'+map[res][1]+'">'+map[res][0]+'</span>';
+    E.storeTag.textContent = (good>0 ? '生成入库单' : '不生成入库');
+    chk(res);
+    return {ordN:ordN, arrN:arrN, good:good, bad:bad, amt:amt, res:res, left:leftTotal};
+  }
+
+  function docCount(){
+    var n=0, must=0;
+    [].forEach.call(E.docs.querySelectorAll('input[type=checkbox]'),function(c){
+      var name=c.getAttribute('data-gr-doc');
+      if(c.checked) n++;
+      if(name!=='发票' && c.checked) must++;
+    });
+    E.docCnt.textContent=n+' / 4 项';
+    return {n:n, must:must};
+  }
+
+  function chk(res){
+    var d=docCount(), s=sumSilent();
+    var list=[
+      {t:'已选关联订单', ok:!!cur},
+      {t:'实际到货日 ≤ 今天（2026-12-12）', ok:!!E.date.value && E.date.value<=TODAY},
+      {t:'至少 1 行本次到货 > 0', ok:rows.some(function(r){return r.qty>0;})},
+      {t:'本次到货不超过订单剩余', ok:rows.every(function(r){return r.qty<=Math.max(r.ord-r.arr,0);})},
+      {t:'送货单 / 装箱单 / 合格证齐全', ok:d.must===3},
+      {t:'不合格须选处理方式且意见 ≥10 字', ok:(res==='ok')||(!!E.deal.value && (E.memo.value||'').trim().length>=10)},
+      {t:'入库需选择存放地点', ok:s.good===0 || !!E.store.value}
+    ];
+    var ok=list.filter(function(x){return x.ok;}).length;
+    E.chkList.innerHTML=list.map(function(x){
+      return '<div class="ck'+(x.ok?' ok':'')+'">'+(x.ok?'✓':'·')+' '+x.t+'</div>';
+    }).join('');
+    E.chkCnt.textContent=ok+' / '+list.length;
+    E.chkCnt.style.color = ok===list.length ? 'var(--ok)' : 'var(--bad)';
+    return {ok:ok, total:list.length, pass:ok===list.length, res:res};
+  }
+
+  function sumSilent(){
+    var good=0; rows.forEach(function(r){ if(r.ok) good+=r.qty; });
+    return {good:good};
+  }
+
+  function refresh(){ render(); }
+
+  /* 事件：明细编辑 */
+  E.body.addEventListener('input',function(e){
+    var t=e.target;
+    if(t.hasAttribute('data-gr-name')){ rows[+t.getAttribute('data-gr-name')].name=t.value; sum(); }
+    else if(t.hasAttribute('data-gr-spec')){ rows[+t.getAttribute('data-gr-spec')].spec=t.value; }
+    else if(t.hasAttribute('data-gr-qty')){
+      var i=+t.getAttribute('data-gr-qty'); var v=Math.max(0,parseInt(t.value.replace(/[^\d]/g,''),10)||0);
+      rows[i].qty=v; sum();
+    }
+  });
+  E.body.addEventListener('change',function(e){
+    var t=e.target;
+    if(t.hasAttribute('data-gr-ok')){
+      rows[+t.getAttribute('data-gr-ok')].ok = t.value==='1';
+      sum();
+    }
+  });
+  E.body.addEventListener('click',function(e){
+    var b=e.target.closest('[data-gr-del]');
+    if(!b) return;
+    if(rows.length<=1){ toast('至少保留一行到货明细'); return; }
+    rows.splice(+b.getAttribute('data-gr-del'),1); render();
+  });
+
+  if(E.addItem) E.addItem.addEventListener('click',function(){
+    rows.push({name:'', spec:'', ord:0, arr:0, qty:1, unit:'件', price:0, ok:true});
+    render();
+  });
+
+  if(E.order) E.order.addEventListener('change',function(){ loadOrder(E.order.value); });
+  if(E.date) E.date.addEventListener('change',function(){ chk(); });
+  if(E.docs) E.docs.addEventListener('change',function(){ chk(); });
+  if(E.deal) E.deal.addEventListener('change',function(){ chk(); });
+  if(E.memo) E.memo.addEventListener('input',function(){ chk(); });
+  if(E.store) E.store.addEventListener('change',function(){ chk(); });
+
+  function open(k){
+    mask.hidden=false; document.body.classList.add('masked');
+    E.memo.value='';
+    fillOrders();
+    loadOrder(k && ORDERS[k] ? k : 'PO-2026-0125');
+    E.err.textContent='';
+    refresh();
+  }
+  function close(){
+    mask.hidden=true; document.body.classList.remove('masked');
+  }
+
+  [].forEach.call(document.querySelectorAll('[data-gr-open]'),function(b){
+    b.addEventListener('click',function(){ open(b.getAttribute('data-gr-open')); });
+  });
+  if(E.draft) E.draft.addEventListener('click',function(){
+    close(); toast('到货单已存草稿 GR-2026-00'+seq+'，未生成入库');
+  });
+  [].forEach.call(document.querySelectorAll('[data-gr-close]'),function(b){ b.addEventListener('click',close); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && !mask.hidden) close(); });
+
+  if(E.submit) E.submit.addEventListener('click',function(){
+    var s=sum(); var c=chk(s.res);
+    if(!c.pass){ E.err.textContent='提交校验未通过，请补齐红字项'; return; }
+    if(done[cur]){ toast('该订单已登记到货 <b>'+done[cur]+'</b>，不能重复登记；如需更正请在「已验收」页签处理'); return; }
+    var grNo='GR-2026-00'+seq, rkNo='RK-2026-00'+(94);
+    var good=s.good, bad=s.bad, res=s.res;
+
+    /* 1) 待到货台账 */
+    var tr=document.querySelector('#v-12 [data-pane="arrive"] tbody tr');
+    if(tr){
+      var tds=tr.children;
+      var arrTxt=(s.arrN>=s.ordN ? '已到货 '+s.arrN+'/'+s.ordN : '部分到货 '+s.arrN+'/'+s.ordN);
+      tds[5].innerHTML='<span class="mini">'+arrTxt+'</span>';
+      tds[6].innerHTML='<button class="lk" data-gr-done="1">查看到货</button>';
+    }
+    /* 2) 页头 meta */
+    var meta=document.querySelector('#v-12 .vh-meta');
+    if(meta){
+      [].forEach.call(meta.querySelectorAll('span'),function(sp){
+        if(/待收货\s*\d+\s*单/.test(sp.textContent) && s.arrN>=s.ordN){ sp.textContent='待收货 4 单'; }
+      });
+    }
+    /* 3) 页签计数 */
+    var tabArr=document.querySelector('#v-12 .tab[data-tab="arrive"] .cnt');
+    var tabAcc=document.querySelector('#v-12 .tab[data-tab="accepted"] .cnt');
+    var tabStk=document.querySelector('#v-12 .tab[data-tab="stock"] .cnt');
+    if(tabArr && s.arrN>=s.ordN) tabArr.textContent='4';
+    if(tabAcc) tabAcc.textContent=String((parseInt(tabAcc.textContent,10)||0)+1);
+    if(tabStk && good>0) tabStk.textContent=String((parseInt(tabStk.textContent,10)||0)+1);
+
+    /* 4) 已验收页签插行 */
+    var accBody=document.querySelector('#v-12 [data-pane="accepted"] tbody');
+    if(accBody){
+      var resMap={ok:['合格','badge ok'], part:['部分合格','badge run'], no:['不合格','badge bad']};
+      var dealTxt = res==='ok' ? '—' : E.deal.value;
+      var stMap = good>0 ? ['待入库','badge run'] : ['退货中','badge bad'];
+      var html='<tr><td class="num">'+cur+'</td>'
+        +'<td>'+E.title.textContent+' · '+rows[0].name+'</td>'
+        +'<td class="num">'+E.date.value+'</td>'
+        +'<td><span class="'+resMap[res][1]+'">'+resMap[res][0]+'</span></td>'
+        +'<td class="num">'+good+'</td><td class="num">'+bad+'</td>'
+        +'<td>'+dealTxt+'</td>'
+        +'<td><span class="'+stMap[1]+'">'+stMap[0]+'</span></td></tr>';
+      accBody.insertAdjacentHTML('afterbegin',html);
+    }
+    /* 5) 入库页签插行 */
+    var stkBody=document.querySelector('#v-12 [data-pane="stock"] tbody');
+    if(stkBody && good>0){
+      var html2='<tr><td class="num">'+rkNo+'</td><td class="num">'+cur+'</td><td class="num">PC-2026-0038</td>'
+        +'<td>'+E.title.textContent+'</td><td class="num">'+good+'</td>'
+        +'<td>'+E.store.value+'</td><td class="num">'+E.date.value+'</td><td>王敏</td>'
+        +'<td><span class="badge wait">待确认</span></td></tr>';
+      stkBody.insertAdjacentHTML('afterbegin',html2);
+    }
+    /* 6) 库存台账：按首个品名匹配入库 */
+    var stkRows=document.querySelectorAll('#v-12 [data-pane="stock"] .aside tbody tr');
+    [].forEach.call(stkRows,function(r){
+      var nm=r.children[0].textContent;
+      if(nm && (rows[0].name.indexOf(nm)>-1 || nm.indexOf(rows[0].name)>-1)){
+        var inCell=r.children[2], balCell=r.children[4];
+        inCell.textContent=String((parseInt(inCell.textContent,10)||0)+good);
+        balCell.textContent=String((parseInt(balCell.textContent,10)||0)+good);
+        balCell.classList.remove('red');
+      }
+    });
+
+    done[cur]=grNo;
+    close();
+    toast('已登记到货 <b>'+grNo+'</b> · '+E.title.textContent+' · 本次 '+s.arrN+' 件（合格 '+good+' / 不合格 '+bad+'）'
+      +(good>0?' · 入库单 '+rkNo+' 待确认':' · 全部不合格，不生成入库'));
+  });
+
+  /* 页头与卡片入口统一绑定 */
+  [].forEach.call(document.querySelectorAll('#v-12 .vh-r .btn.pri'),function(b){
+    b.addEventListener('click',function(){ open(cur); });
+  });
+  var _oc=document.getElementById('grOpenCard');
+  if(_oc) _oc.addEventListener('click',function(){ open(cur); });
+
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-gr-done]');
+    if(!b) return;
+    var tr=b.closest('tr'), no=tr?tr.children[0].textContent.trim():'';
+    toast('订单 '+no+' 已登记到货 '+(done[no]||'')+' · 可在「已验收」页签查看');
+  });
+
+  open.__ready=true;
+  window.__grOpen=open;
+})();
