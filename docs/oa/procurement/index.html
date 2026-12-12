@@ -537,6 +537,22 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
 #dpTable td { white-space:nowrap; }
 #dpTable td:nth-child(8) { white-space:normal; }
 #dpTable td { padding:6px 8px; }
+/* 第六批：新增采购计划（#plMask） */
+.pl-tbl{table-layout:fixed}
+.pl-tbl th{white-space:nowrap;font-size:11.5px;padding:6px 6px}
+.pl-tbl td{padding:4px 6px;vertical-align:middle;height:34px}
+.pl-tbl input,.pl-tbl select{height:28px;font-size:12px;width:100%}
+.pl-tbl input{text-align:right;font-variant-numeric:tabular-nums}
+.pl-tbl td.money,.pl-tbl th.money{white-space:nowrap}
+#plBody .mini{white-space:nowrap}
+#plBody td.num{color:var(--muted)}
+#plMask .card-hd .lk{height:auto;padding:0 2px;font-size:11.5px}
+#plMask .card-hd .lk+.lk{margin-left:12px}
+#plMask .kv dd{font-variant-numeric:tabular-nums}
+#plMask .sh-title em{font-size:11.5px}
+.pl-toast{position:fixed;left:50%;bottom:42px;transform:translateX(-50%) translateY(8px);z-index:95;max-width:660px;background:var(--ink);color:#fff;font-size:12.5px;line-height:1.5;padding:10px 16px;border-radius:6px;box-shadow:0 10px 26px rgba(34,39,43,.28);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
+.pl-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.pl-toast b{color:#F2D9AE}
 </style>
 </head>
 <body>
@@ -1037,7 +1053,7 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
       <div class="vh-title">采购计划与预算</div>
       <div class="vh-meta"><span>2026 年度计划</span><span class="sep">·</span><span>7 个预算科目</span><span class="sep">·</span><span>年度预算 ￥1,280,000</span></div>
     </div>
-    <div class="vh-r"><button class="btn">导出计划表</button><button class="btn pri">新增计划</button></div>
+    <div class="vh-r"><button class="btn">导出计划表</button><button class="btn pri" id="plOpen" data-pl-open>新增计划</button></div>
   </div>
 
   <div class="withside s320">
@@ -1066,30 +1082,19 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
           </div>
         </div>
 
-        <div class="card" style="margin-top:14px">
-          <div class="card-hd">计划编制<div class="hd-r">编制周期 2026-11-20 至 2026-12-05</div></div>
+        <div class="card" style="margin-top:14px" id="plCard">
+          <div class="card-hd">2027 年度计划<div class="hd-r" id="plCardMeta">尚未编制 · 预算盘子 ￥1,400,000</div></div>
           <div class="card-bd">
             <div class="fields f4">
-              <div class="fld"><label>计划年度</label><select><option selected>2027</option><option>2026</option></select></div>
-              <div class="fld"><label>预算科目</label><select><option selected>设备购置费</option><option>办公耗材</option><option>软件与信息服务</option><option>维保服务</option><option>办公家具</option><option>车辆与差旅</option></select></div>
-              <div class="fld"><label>采购类型</label><select><option selected>货物类</option><option>服务类</option><option>框架协议</option></select></div>
-              <div class="fld"><label>计划金额</label><input type="text" value="￥420,000"></div>
+              <div class="fld"><label>计划编号</label><div class="ro" id="plCardNo">—</div></div>
+              <div class="fld"><label>计划总额</label><div class="ro" id="plCardAmt" style="font-weight:600">—</div></div>
+              <div class="fld"><label>科目数</label><div class="ro" id="plCardCnt">—</div></div>
+              <div class="fld"><label>状态</label><div class="ro" id="plCardSt"><span class="badge">未编制</span></div></div>
             </div>
-            <div class="fld" style="margin-top:12px"><label>季度安排（按季度下达金额）</label>
-              <div class="q4">
-                <input type="text" value="Q1 ￥96,000">
-                <input type="text" value="Q2 ￥104,000">
-                <input type="text" value="Q3 ￥112,000">
-                <input type="text" value="Q4 ￥108,000">
-              </div>
-            </div>
-            <div class="fields f2" style="margin-top:12px">
-              <div class="fld"><label>编制说明</label><textarea rows="2">按结构设计二所工作站更新节奏分季下达，Q3 预留 ￥52,000 用于绘图仪配套。</textarea></div>
-              <div class="fld"><label>编制人</label><div class="ro">王敏 · 行政管理部</div></div>
-            </div>
-            <div class="inline" style="justify-content:flex-end;margin-top:12px">
-              <button class="btn">保存草稿</button>
-              <button class="btn pri">提交计划</button>
+            <div class="mini" id="plCardHint" style="margin-top:10px;line-height:1.65">年度计划按预算科目编制，季度分解合计须等于该科目年度金额；提交后进入预算复核与总经理批准（≥￥1,000,000 加签）。</div>
+            <div class="inline" style="justify-content:flex-end;margin-top:10px">
+              <button class="btn" id="plView" disabled>查看计划</button>
+              <button class="btn pri" data-pl-open>编制 2027 计划</button>
             </div>
           </div>
         </div>
@@ -5290,6 +5295,170 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
 </div>
 <div class="pe-toast" id="peToast"></div>
 
+<div class="sheet" id="plMask" hidden>
+  <div class="sheet-hd">
+    <div class="sh-title"><b>新增采购计划<span class="mini" id="plHdNo" style="margin-left:8px">PL-2027-0001</span></b><em id="plHdMeta">2027 年度计划 · 预算盘子 ￥1,400,000 · 编制人 王敏（行政管理部）</em></div>
+    <div class="sh-act">
+      <span class="derr" id="plErr"></span>
+      <button class="btn" data-pl-close>返回计划</button>
+      <button class="btn" id="plDraft">保存草稿</button>
+      <button class="btn pri" id="plSubmit">提交审批</button>
+    </div>
+  </div>
+  <div class="sheet-bd">
+    <div class="sheet-main">
+      <section class="card">
+        <div class="card-hd"><span>计划基本信息</span><span class="mini">年度计划按预算科目编制，季度分解合计须等于该科目年度金额</span></div>
+        <div class="card-bd">
+          <div class="fields f4">
+            <div class="fld"><label>计划编号</label><div class="ro" id="plNo">PL-2027-0001</div></div>
+            <div class="fld"><label>计划年度<i class="req">*</i></label><select id="plYear"><option value="2027" selected>2027</option><option value="2028">2028</option><option value="2029">2029</option></select></div>
+            <div class="fld"><label>计划类型</label><select id="plType"><option>年度计划</option><option>季度计划</option><option>月度追加</option></select></div>
+            <div class="fld"><label>归口部门</label><div class="ro">行政管理部</div></div>
+            <div class="fld"><label>编制人</label><div class="ro">王敏 · 行政管理部</div></div>
+            <div class="fld"><label>编制日期<i class="req">*</i></label><input type="date" id="plDate" value="2026-12-12"></div>
+            <div class="fld"><label>资金来源</label><select id="plFund"><option>自有资金</option><option>专项预算</option><option>集团下拨</option></select></div>
+            <div class="fld"><label>关联需求批次</label><select id="plDemand"><option>不关联</option><option>DEM-2026-11（11 月汇总）</option><option>DEM-2026-10（10 月汇总）</option></select></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd">
+          <span>预算科目明细</span><span class="mini" id="plRowCnt">3 个科目</span>
+          <button class="lk" id="plFillAll">按季度均分</button>
+          <button class="lk" id="plAdd">＋ 添加科目</button>
+        </div>
+        <div class="card-bd flush">
+          <div class="tblwrap">
+            <table class="tbl dense pl-tbl">
+              <thead><tr>
+                <th style="width:30px">#</th>
+                <th style="width:126px">预算科目</th>
+                <th style="width:64px">采购类型</th>
+                <th class="money" style="width:78px">上年预算</th>
+                <th class="money" style="width:88px">年度计划</th>
+                <th class="money" style="width:68px">Q1</th>
+                <th class="money" style="width:68px">Q2</th>
+                <th class="money" style="width:68px">Q3</th>
+                <th class="money" style="width:68px">Q4</th>
+                <th class="money" style="width:80px">季度合计</th>
+                <th style="width:52px">占比</th>
+                <th style="width:26px"></th>
+              </tr></thead>
+              <tbody id="plBody">
+                <tr>
+                  <td class="num">1</td>
+                  <td><select data-pl-cat="0"><option selected>设备购置费</option><option>办公耗材</option><option>软件与信息服务</option><option>维保服务</option><option>办公家具</option><option>车辆与差旅</option><option>框架协议额度</option></select></td>
+                  <td class="mini">货物类</td>
+                  <td class="money">￥380,000</td>
+                  <td class="money"><input type="text" inputmode="decimal" data-pl-amt="0" value="420,000"></td>
+                  <td class="money"><input type="text" inputmode="decimal" data-pl-q="0-0" value="96,000"></td>
+                  <td class="money"><input type="text" inputmode="decimal" data-pl-q="0-1" value="104,000"></td>
+                  <td class="money"><input type="text" inputmode="decimal" data-pl-q="0-2" value="112,000"></td>
+                  <td class="money"><input type="text" inputmode="decimal" data-pl-q="0-3" value="108,000"></td>
+                  <td class="money" id="plRowSum0">￥420,000</td>
+                  <td class="mini" id="plRowPct0">50.6%</td>
+                  <td><button class="lk" data-pldel="0">×</button></td>
+                </tr>
+                <tr>
+                  <td class="num">2</td>
+                  <td><select data-pl-cat="1"><option>设备购置费</option><option>办公耗材</option><option selected>软件与信息服务</option><option>维保服务</option><option>办公家具</option><option>车辆与差旅</option><option>框架协议额度</option></select></td>
+                  <td class="mini">服务类</td>
+                  <td class="money">￥260,000</td>
+                  <td class="money"><input type="text" inputmode="decimal" data-pl-amt="1" value="280,000"></td>
+                  <td class="money"><input type="text" inputmode="decimal" data-pl-q="1-0" value="70,000"></td>
+                  <td class="money"><input type="text" inputmode="decimal" data-pl-q="1-1" value="70,000"></td>
+                  <td class="money"><input type="text" inputmode="decimal" data-pl-q="1-2" value="70,000"></td>
+                  <td class="money"><input type="text" inputmode="decimal" data-pl-q="1-3" value="70,000"></td>
+                  <td class="money" id="plRowSum1">￥280,000</td>
+                  <td class="mini" id="plRowPct1">33.7%</td>
+                  <td><button class="lk" data-pldel="1">×</button></td>
+                </tr>
+                <tr>
+                  <td class="num">3</td>
+                  <td><select data-pl-cat="2"><option>设备购置费</option><option>办公耗材</option><option>软件与信息服务</option><option selected>维保服务</option><option>办公家具</option><option>车辆与差旅</option><option>框架协议额度</option></select></td>
+                  <td class="mini">服务类</td>
+                  <td class="money">￥120,000</td>
+                  <td class="money"><input type="text" inputmode="decimal" data-pl-amt="2" value="130,000"></td>
+                  <td class="money"><input type="text" inputmode="decimal" data-pl-q="2-0" value="32,500"></td>
+                  <td class="money"><input type="text" inputmode="decimal" data-pl-q="2-1" value="32,500"></td>
+                  <td class="money"><input type="text" inputmode="decimal" data-pl-q="2-2" value="32,500"></td>
+                  <td class="money"><input type="text" inputmode="decimal" data-pl-q="2-3" value="32,500"></td>
+                  <td class="money" id="plRowSum2">￥130,000</td>
+                  <td class="mini" id="plRowPct2">15.7%</td>
+                  <td><button class="lk" data-pldel="2">×</button></td>
+                </tr>
+              </tbody>
+              <tfoot><tr>
+                <td class="num">合</td>
+                <td colspan="3">合计 <span id="plFootCnt">3</span> 个科目</td>
+                <td class="money" id="plSumAmt">￥830,000</td>
+                <td colspan="4" class="money" id="plSumQ">￥830,000</td>
+                <td class="money" id="plSumRow">￥830,000</td>
+                <td class="mini" id="plSumPct">100%</td>
+                <td></td>
+              </tr></tfoot>
+            </table>
+          </div>
+          <div class="pager"><span id="plFoot">季度分解已平衡 · 差额 ￥0（合计 ￥830,000 / 盘子 ￥1,400,000）</span></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>编制说明与依据</span><span class="mini">同比偏离超 ±30% 须写明原因</span></div>
+        <div class="card-bd">
+          <div class="fields f2">
+            <div class="fld"><label>计划说明<i class="req">*</i></label><textarea id="plMemo" rows="3" placeholder="说明编制依据、增减原因与季度节奏（≥10 字；同比偏离超 ±30% 时 ≥20 字）"></textarea></div>
+            <div class="fld"><label>编制依据附件</label>
+              <div class="files"><div class="file">2026-年度预算批复.pdf<span>386KB</span></div><div class="file">各部门需求汇总-11月.xlsx<span>212KB</span></div></div>
+              <div class="upload" style="margin-top:8px;padding:8px">上传依据 <b>PDF / XLSX</b></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="sheet-side">
+      <section class="card pl-sum">
+        <div class="card-hd"><span>计划汇总</span><span class="mini">2027 年度</span></div>
+        <div class="card-bd">
+          <dl class="kv">
+            <dt>计划总额</dt><dd class="b" id="plTotal">￥830,000</dd>
+            <dt>季度分解合计</dt><dd id="plQSum">￥830,000</dd>
+            <dt>分解差额</dt><dd id="plDiff">￥0</dd>
+            <dt>与上年同比</dt><dd id="plYoy" class="red">-31.4%</dd>
+            <dt>占预算盘子</dt><dd id="plRatio">59.3%</dd>
+          </dl>
+          <div class="cap" style="margin-top:8px"><em>人民币大写</em><span id="plBig">捌拾叁万元整</span></div>
+          <div class="divider"></div>
+          <div class="kvline"><span>预算盘子</span><b id="plCap">￥1,400,000</b></div>
+          <div class="kvline"><span>剩余可编</span><b id="plLeft">￥570,000</b></div>
+          <div class="kvline"><span>2026 年度预算</span><b>￥1,210,000</b></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>审批流</span><span class="mini">3 节点</span></div>
+        <div class="card-bd">
+          <div class="tl">
+            <div class="tl-it cur"><i class="tl-dot"></i><div><div class="tl-t">编制 · 王敏</div><div class="tl-m">行政管理部 · 当前节点</div></div></div>
+            <div class="tl-it"><i class="tl-dot"></i><div><div class="tl-t">预算复核 · 李静</div><div class="tl-m">核对盘子、科目与季度节奏</div></div></div>
+            <div class="tl-it"><i class="tl-dot"></i><div><div class="tl-t">总经理批准</div><div class="tl-m">≥￥1,000,000 加签</div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>提交校验</span><span class="mini" id="plChkCnt">0 / 8</span></div>
+        <div class="card-bd"><div class="chklist" id="plChkList"></div></div>
+      </section>
+    </div>
+  </div>
+</div>
+<div class="pl-toast" id="plToast"></div>
+
+
 <script>
 (function(){
   "use strict";
@@ -7778,7 +7947,7 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
   };
   var cur=null, vseq=113, manual=[], lastDr=0, lastCr=0;
 
-  function num(v){var n=parseFloat(v);return isFinite(n)?n:0;}
+  function num(v){var n=parseFloat(String(v).replace(/[,￥\s]/g,''));return isFinite(n)?n:0;}
   function money(n){return '￥'+Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});}
   function money0(n){return '￥'+Number(n||0).toLocaleString('zh-CN',{maximumFractionDigits:2});}
   function toast(msg){
@@ -7981,6 +8150,255 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
   E.peDraft.addEventListener('click',function(){ if(!cur) return; close(); toast('付款登记已存草稿，凭证号未占用，可稍后继续'); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!mask.hidden) close(); });
 })();
+/* ── 采购计划与预算 · 新增计划（#plMask 全屏工作台） ── */
+(function(){
+  "use strict";
+  var mask=document.getElementById('plMask');
+  if(!mask) return;
+  var E={};
+  ['plHdNo','plHdMeta','plNo','plYear','plType','plDate','plFund','plDemand','plMemo','plBody','plRowCnt','plFootCnt','plSumAmt','plSumQ','plSumRow','plSumPct','plFoot','plTotal','plQSum','plDiff','plYoy','plRatio','plBig','plCap','plLeft','plChkCnt','plChkList','plErr','plSubmit','plDraft','plAdd','plFillAll','plToast'].forEach(function(id){E[id]=document.getElementById(id);});
+
+  var CATS={
+    '设备购置费':{type:'货物类',last:380000},
+    '办公耗材':{type:'货物类',last:180000},
+    '软件与信息服务':{type:'服务类',last:260000},
+    '维保服务':{type:'服务类',last:120000},
+    '办公家具':{type:'货物类',last:90000},
+    '车辆与差旅':{type:'服务类',last:60000},
+    '框架协议额度':{type:'框架协议',last:120000}
+  };
+  var CAP=1400000, LAST=1210000, TODAY='2026-12-12';
+  var rows=[], ver=1, submitted=false;
+
+  function num(v){var n=parseFloat(String(v).replace(/[,￥\s]/g,''));return isFinite(n)?n:0;}
+  function money0(n){return '￥'+Number(n||0).toLocaleString('zh-CN',{maximumFractionDigits:0});}
+  function fmt0(n){return Number(n||0).toLocaleString('zh-CN',{maximumFractionDigits:0});}
+  function qs(r){return r.q.reduce(function(a,b){return a+num(b);},0);}
+  function tot(){return rows.reduce(function(a,r){return a+num(r.amt);},0);}
+  function qall(){return rows.reduce(function(a,r){return a+qs(r);},0);}
+  function toast(msg){
+    E.plToast.innerHTML=msg; E.plToast.classList.add('on');
+    clearTimeout(toast._t); toast._t=setTimeout(function(){E.plToast.classList.remove('on');},4800);
+  }
+  function bigAmt(n){
+    var x=Math.round(n);
+    if(!x) return '零元整';
+    var D='零壹贰叁肆伍陆柒捌玖', U=['','拾','佰','仟'], G=['','万','亿','万亿'];
+    var s='', gi=0, rest=x;
+    while(rest>0){
+      var part=rest%10000, ps='', zero=false;
+      for(var i=3;i>=0;i--){
+        var d=Math.floor(part/Math.pow(10,i))%10;
+        if(d){ ps+=(zero&&ps?'零':'')+D.charAt(d)+U[i]; zero=false; }
+        else if(ps){ zero=true; }
+      }
+      if(ps){ s=ps+G[gi]+(s&&part<1000?'零':'')+s; }
+      rest=Math.floor(rest/10000); gi++;
+    }
+    return s+'元整';
+  }
+
+  function defaults(){
+    return [
+      {cat:'设备购置费',amt:420000,q:[96000,104000,112000,108000]},
+      {cat:'软件与信息服务',amt:280000,q:[70000,70000,70000,70000]},
+      {cat:'维保服务',amt:130000,q:[32500,32500,32500,32500]}
+    ];
+  }
+  function opts(sel){
+    return Object.keys(CATS).map(function(k){return '<option'+(k===sel?' selected':'')+'>'+k+'</option>';}).join('');
+  }
+
+  function render(){
+    var h='', t=tot();
+    rows.forEach(function(r,i){
+      var c=CATS[r.cat]||{type:'—',last:0};
+      h+='<tr><td class="num">'+(i+1)+'</td>'
+        +'<td><select data-pl-cat="'+i+'">'+opts(r.cat)+'</select></td>'
+        +'<td class="mini">'+c.type+'</td>'
+        +'<td class="money">'+money0(c.last)+'</td>'
+        +'<td class="money"><input type="text" inputmode="decimal" data-pl-amt="'+i+'" value="'+fmt0(r.amt)+'"></td>';
+      for(var j=0;j<4;j++){
+        h+='<td class="money"><input type="text" inputmode="decimal" data-pl-q="'+i+'-'+j+'" value="'+fmt0(r.q[j])+'"></td>';
+      }
+      h+='<td class="money'+(Math.abs(qs(r)-num(r.amt))>0.5?' red':'')+'" id="plRowSum'+i+'">'+money0(qs(r))+'</td>'
+        +'<td class="mini" id="plRowPct'+i+'">'+(t?((num(r.amt)/t*100).toFixed(1)+'%'):'—')+'</td>'
+        +'<td><button class="lk" data-pldel="'+i+'" title="删除该科目">×</button></td></tr>';
+    });
+    E.plBody.innerHTML=h;
+    E.plRowCnt.textContent=rows.length+' 个科目';
+    E.plFootCnt.textContent=rows.length;
+    sum();
+  }
+
+  function sum(){
+    var t=tot(), q=qall(), diff=Math.round((t-q)*100)/100;
+    E.plSumAmt.textContent=money0(t);
+    E.plSumQ.textContent=money0(q);
+    E.plSumRow.textContent=money0(t);
+    E.plSumPct.textContent='100%';
+    E.plTotal.textContent=money0(t);
+    E.plQSum.textContent=money0(q);
+    E.plDiff.textContent=money0(diff);
+    E.plDiff.className=diff===0?'':'red';
+    var yoy=LAST?(t-LAST)/LAST:0;
+    E.plYoy.textContent=(yoy>0?'+':'')+(yoy*100).toFixed(1)+'%';
+    E.plYoy.className=yoy<0?'red':'green';
+    E.plRatio.textContent=(t/CAP*100).toFixed(1)+'%';
+    E.plBig.textContent=bigAmt(t);
+    E.plLeft.textContent=money0(CAP-t);
+    E.plFoot.textContent=(diff===0?'季度分解已平衡 · 差额 ￥0':'季度分解差额 '+money0(diff)+'，须调平')+'（合计 '+money0(t)+' / 盘子 '+money0(CAP)+'）';
+    rows.forEach(function(r,i){
+      var s=document.getElementById('plRowSum'+i);
+      if(s){ s.textContent=money0(qs(r)); s.className='money'+(Math.abs(qs(r)-num(r.amt))>0.5?' red':''); }
+      var p=document.getElementById('plRowPct'+i);
+      if(p) p.textContent=t?((num(r.amt)/t*100).toFixed(1)+'%'):'—';
+    });
+    check();
+  }
+
+  function check(){
+    var t=tot(), memo=E.plMemo.value.trim(), year=parseInt(E.plYear.value,10)||0;
+    var cats=rows.map(function(r){return r.cat;});
+    var dup=cats.some(function(c,i){return cats.indexOf(c)!==i;});
+    var zero=rows.some(function(r){return num(r.amt)<=0;});
+    var badq=rows.some(function(r){return Math.abs(qs(r)-num(r.amt))>0.5;});
+    var yoy=LAST?(t-LAST)/LAST:0;
+    var over=Math.abs(yoy)>0.3;
+    var list=[
+      {ok:year>=2027&&year<=2029,t:'计划年度 '+year+' 在可编区间（2027–2029）',bad:'计划年度须为 2027–2029（提前一年编制）'},
+      {ok:rows.length>=3&&!dup,t:'科目 '+rows.length+' 个、无重复',bad:dup?'存在重复预算科目':'明细科目少于 3 个'},
+      {ok:!zero,t:'每个科目年度计划金额 > 0',bad:'有科目年度金额为 0'},
+      {ok:!badq,t:'各科目季度分解 = 年度金额',bad:'季度分解与年度金额不一致'},
+      {ok:t<=CAP,t:'计划总额 '+money0(t)+' ≤ 盘子 '+money0(CAP),bad:'计划总额超出预算盘子 '+money0(CAP)},
+      {ok:!over||memo.length>=20,t:'同比 '+((yoy*100).toFixed(1))+'% '+(over?'（已说明）':'（±30% 内）'),bad:'同比偏离超 ±30%，说明须 ≥20 字'},
+      {ok:memo.length>=10,t:'计划说明 '+memo.length+' 字（≥10）',bad:'计划说明少于 10 字'},
+      {ok:!!E.plDate.value&&E.plDate.value<=TODAY,t:'编制日期不晚于今天（'+TODAY+'）',bad:'编制日期不得晚于今天'}
+    ];
+    var okN=0, h='';
+    list.forEach(function(c){
+      if(c.ok) okN++;
+      h+='<div class="ck'+(c.ok?' ok':'')+'"><i>'+(c.ok?'✓':'·')+'</i><span>'+(c.ok?c.t:c.bad)+'</span></div>';
+    });
+    E.plChkList.innerHTML=h;
+    E.plChkCnt.textContent=okN+' / '+list.length;
+    if(okN===list.length) E.plErr.textContent='';
+    return okN===list.length;
+  }
+
+  function open(){
+    rows=defaults();
+    E.plMemo.value='';
+    E.plYear.value='2027';
+    E.plType.selectedIndex=0;
+    E.plDate.value=TODAY;
+    E.plNo.textContent='PL-2027-'+('000'+ver).slice(-4);
+    E.plHdNo.textContent=E.plNo.textContent;
+    E.plHdMeta.textContent='2027 年度计划 · 预算盘子 '+money0(CAP)+' · 编制人 王敏（行政管理部）';
+    E.plErr.textContent='';
+    mask.hidden=false; document.body.classList.add('masked');
+    render();
+  }
+  function close(){
+    mask.hidden=true; document.body.classList.remove('masked');
+  }
+
+  function submit(){
+    if(!check()){ E.plErr.textContent='提交校验未通过，请补齐红字项'; return; }
+    var t=tot(), n=rows.length, no=E.plNo.textContent, yoy=LAST?(t-LAST)/LAST:0;
+    var cNo=document.getElementById('plCardNo'), cAmt=document.getElementById('plCardAmt'),
+        cCnt=document.getElementById('plCardCnt'), cSt=document.getElementById('plCardSt'),
+        cMeta=document.getElementById('plCardMeta'), cView=document.getElementById('plView'),
+        cHint=document.getElementById('plCardHint');
+    if(cNo){
+      cNo.textContent=no;
+      cAmt.textContent=money0(t);
+      cCnt.textContent=n+' 个科目';
+      cSt.innerHTML='<span class="badge wait">待批准</span>';
+      cMeta.textContent='已提交 · 待预算复核';
+      if(cView) cView.disabled=false;
+      if(cHint) cHint.textContent='计划已提交：'+no+' · '+money0(t)+' · '+n+' 个科目 · 待预算复核 → 总经理批准（≥￥1,000,000 加签）。';
+    }
+    var meta=document.querySelector('#v-05 .vh-meta');
+    if(meta){
+      if(!document.getElementById('plMetaVal')){
+        var sep=document.createElement('span'); sep.className='sep'; sep.textContent='·';
+        var val=document.createElement('span'); val.id='plMetaVal';
+        meta.appendChild(sep); meta.appendChild(val);
+      }
+      document.getElementById('plMetaVal').textContent='2027 计划 '+money0(t)+' 待批准';
+    }
+    submitted=true; ver++;
+    close();
+    toast('已提交 '+E.plYear.value+' 年度计划 <b>'+no+'</b> · '+money0(t)+' · '+n+' 个科目 · 待预算复核（同比 '+((yoy*100).toFixed(1))+'%）');
+  }
+
+  document.addEventListener('click',function(e){
+    if(e.target.closest('[data-pl-open]')){
+      e.preventDefault();
+      if(submitted) toast('已有待批准计划，本次编制将生成新版本 PL-'+E.plYear.value+'-'+('000'+ver).slice(-4));
+      open(); return;
+    }
+    if(e.target.closest('[data-pl-close]')){ close(); return; }
+    var del=e.target.closest('[data-pldel]');
+    if(del){
+      if(rows.length<=1){ toast('至少保留一个预算科目'); return; }
+      rows.splice(parseInt(del.getAttribute('data-pldel'),10),1);
+      render(); return;
+    }
+  });
+
+  E.plBody.addEventListener('input',function(e){
+    var t=e.target;
+    if(t.dataset.plAmt!==undefined){ rows[parseInt(t.dataset.plAmt,10)].amt=num(t.value); sum(); return; }
+    if(t.dataset.plQ!==undefined){
+      var p=t.dataset.plQ.split('-');
+      rows[parseInt(p[0],10)].q[parseInt(p[1],10)]=num(t.value);
+      sum(); return;
+    }
+  });
+  E.plBody.addEventListener('change',function(e){
+    var t=e.target;
+    if(t.dataset.plCat!==undefined){
+      rows[parseInt(t.dataset.plCat,10)].cat=t.value;
+      render();
+    }
+  });
+  E.plAdd.addEventListener('click',function(){
+    var used=rows.map(function(r){return r.cat;});
+    var free=Object.keys(CATS).filter(function(k){return used.indexOf(k)<0;})[0];
+    if(!free){ toast('7 个预算科目已全部列入计划'); return; }
+    rows.push({cat:free,amt:0,q:[0,0,0,0]});
+    render();
+  });
+  E.plFillAll.addEventListener('click',function(){
+    rows.forEach(function(r){
+      var a=num(r.amt), base=Math.round(a/4/100)*100;
+      r.q=[base,base,base,Math.round(a-base*3)];
+    });
+    render();
+    toast('已按季度均分（余数计入 Q4）');
+  });
+  E.plYear.addEventListener('change',function(){
+    E.plNo.textContent='PL-'+E.plYear.value+'-'+('000'+ver).slice(-4);
+    E.plHdNo.textContent=E.plNo.textContent;
+    E.plHdMeta.textContent=E.plYear.value+' 年度计划 · 预算盘子 '+money0(CAP)+' · 编制人 王敏（行政管理部）';
+    check();
+  });
+  E.plBody.addEventListener('focusout',function(e){
+    var t=e.target;
+    if(t.dataset.plAmt!==undefined){ t.value=fmt0(rows[parseInt(t.dataset.plAmt,10)].amt); }
+    else if(t.dataset.plQ!==undefined){ var a=t.dataset.plQ.split('-'); t.value=fmt0(rows[parseInt(a[0],10)].q[parseInt(a[1],10)]); }
+  },true);
+  E.plMemo.addEventListener('input',check);
+  E.plDate.addEventListener('input',check);
+  E.plSubmit.addEventListener('click',submit);
+  E.plDraft.addEventListener('click',function(){ close(); toast('已保存草稿 '+E.plNo.textContent+'，未提交审批'); });
+  var view=document.getElementById('plView');
+  if(view) view.addEventListener('click',function(){ toast('计划待预算复核，批准后可查看版本与科目对比'); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!mask.hidden) close(); });
+})();
+
 </script>
 </body>
 </html>

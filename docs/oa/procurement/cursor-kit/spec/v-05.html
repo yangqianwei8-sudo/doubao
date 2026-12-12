@@ -4,7 +4,7 @@
       <div class="vh-title">采购计划与预算</div>
       <div class="vh-meta"><span>2026 年度计划</span><span class="sep">·</span><span>7 个预算科目</span><span class="sep">·</span><span>年度预算 ￥1,280,000</span></div>
     </div>
-    <div class="vh-r"><button class="btn">导出计划表</button><button class="btn pri">新增计划</button></div>
+    <div class="vh-r"><button class="btn">导出计划表</button><button class="btn pri" id="plOpen" data-pl-open>新增计划</button></div>
   </div>
 
   <div class="withside s320">
@@ -33,30 +33,19 @@
           </div>
         </div>
 
-        <div class="card" style="margin-top:14px">
-          <div class="card-hd">计划编制<div class="hd-r">编制周期 2026-11-20 至 2026-12-05</div></div>
+        <div class="card" style="margin-top:14px" id="plCard">
+          <div class="card-hd">2027 年度计划<div class="hd-r" id="plCardMeta">尚未编制 · 预算盘子 ￥1,400,000</div></div>
           <div class="card-bd">
             <div class="fields f4">
-              <div class="fld"><label>计划年度</label><select><option selected>2027</option><option>2026</option></select></div>
-              <div class="fld"><label>预算科目</label><select><option selected>设备购置费</option><option>办公耗材</option><option>软件与信息服务</option><option>维保服务</option><option>办公家具</option><option>车辆与差旅</option></select></div>
-              <div class="fld"><label>采购类型</label><select><option selected>货物类</option><option>服务类</option><option>框架协议</option></select></div>
-              <div class="fld"><label>计划金额</label><input type="text" value="￥420,000"></div>
+              <div class="fld"><label>计划编号</label><div class="ro" id="plCardNo">—</div></div>
+              <div class="fld"><label>计划总额</label><div class="ro" id="plCardAmt" style="font-weight:600">—</div></div>
+              <div class="fld"><label>科目数</label><div class="ro" id="plCardCnt">—</div></div>
+              <div class="fld"><label>状态</label><div class="ro" id="plCardSt"><span class="badge">未编制</span></div></div>
             </div>
-            <div class="fld" style="margin-top:12px"><label>季度安排（按季度下达金额）</label>
-              <div class="q4">
-                <input type="text" value="Q1 ￥96,000">
-                <input type="text" value="Q2 ￥104,000">
-                <input type="text" value="Q3 ￥112,000">
-                <input type="text" value="Q4 ￥108,000">
-              </div>
-            </div>
-            <div class="fields f2" style="margin-top:12px">
-              <div class="fld"><label>编制说明</label><textarea rows="2">按结构设计二所工作站更新节奏分季下达，Q3 预留 ￥52,000 用于绘图仪配套。</textarea></div>
-              <div class="fld"><label>编制人</label><div class="ro">王敏 · 行政管理部</div></div>
-            </div>
-            <div class="inline" style="justify-content:flex-end;margin-top:12px">
-              <button class="btn">保存草稿</button>
-              <button class="btn pri">提交计划</button>
+            <div class="mini" id="plCardHint" style="margin-top:10px;line-height:1.65">年度计划按预算科目编制，季度分解合计须等于该科目年度金额；提交后进入预算复核与总经理批准（≥￥1,000,000 加签）。</div>
+            <div class="inline" style="justify-content:flex-end;margin-top:10px">
+              <button class="btn" id="plView" disabled>查看计划</button>
+              <button class="btn pri" data-pl-open>编制 2027 计划</button>
             </div>
           </div>
         </div>

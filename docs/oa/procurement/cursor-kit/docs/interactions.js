@@ -2480,12 +2480,12 @@
 
   var TODAY='2026-12-11';
   var DATA={
-    '421':{key:'421',no:'FK-2026-0421',sup:'精工设备服务部',ct:'PC-2026-0038',per:'第 3 期（2026 Q3）',due:8500,paid:0,payee:'建设银行 ****3186',appr:'2026-11-20',tag:'待执行',tagCls:'run'},
+    '421':{key:'421',no:'FK-2026-0421',sup:'精工设备服务部',ct:'PC-2026-0038',per:'第 3 期（2026 Q3）',due:8500,paid:0,payee:'招商银行 ****3186',appr:'2026-11-20',tag:'待执行',tagCls:'run'},
     '422':{key:'422',no:'FK-2026-0422',sup:'卓越云服',ct:'PC-2026-0042',per:'第 2 期',due:27166,paid:0,payee:'招商银行 ****7742',appr:'2026-12-01',tag:'待审批',tagCls:'wait'}
   };
   var cur=null, vseq=113, manual=[], lastDr=0, lastCr=0;
 
-  function num(v){var n=parseFloat(v);return isFinite(n)?n:0;}
+  function num(v){var n=parseFloat(String(v).replace(/[,￥\s]/g,''));return isFinite(n)?n:0;}
   function money(n){return '￥'+Number(n||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2});}
   function money0(n){return '￥'+Number(n||0).toLocaleString('zh-CN',{maximumFractionDigits:2});}
   function toast(msg){
@@ -2686,5 +2686,253 @@
   });
   E.peSubmit.addEventListener('click',submit);
   E.peDraft.addEventListener('click',function(){ if(!cur) return; close(); toast('付款登记已存草稿，凭证号未占用，可稍后继续'); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!mask.hidden) close(); });
+})();
+/* ── 采购计划与预算 · 新增计划（#plMask 全屏工作台） ── */
+(function(){
+  "use strict";
+  var mask=document.getElementById('plMask');
+  if(!mask) return;
+  var E={};
+  ['plHdNo','plHdMeta','plNo','plYear','plType','plDate','plFund','plDemand','plMemo','plBody','plRowCnt','plFootCnt','plSumAmt','plSumQ','plSumRow','plSumPct','plFoot','plTotal','plQSum','plDiff','plYoy','plRatio','plBig','plCap','plLeft','plChkCnt','plChkList','plErr','plSubmit','plDraft','plAdd','plFillAll','plToast'].forEach(function(id){E[id]=document.getElementById(id);});
+
+  var CATS={
+    '设备购置费':{type:'货物类',last:380000},
+    '办公耗材':{type:'货物类',last:180000},
+    '软件与信息服务':{type:'服务类',last:260000},
+    '维保服务':{type:'服务类',last:120000},
+    '办公家具':{type:'货物类',last:90000},
+    '车辆与差旅':{type:'服务类',last:60000},
+    '框架协议额度':{type:'框架协议',last:120000}
+  };
+  var CAP=1400000, LAST=1210000, TODAY='2026-12-12';
+  var rows=[], ver=1, submitted=false;
+
+  function num(v){var n=parseFloat(String(v).replace(/[,￥\s]/g,''));return isFinite(n)?n:0;}
+  function money0(n){return '￥'+Number(n||0).toLocaleString('zh-CN',{maximumFractionDigits:0});}
+  function fmt0(n){return Number(n||0).toLocaleString('zh-CN',{maximumFractionDigits:0});}
+  function qs(r){return r.q.reduce(function(a,b){return a+num(b);},0);}
+  function tot(){return rows.reduce(function(a,r){return a+num(r.amt);},0);}
+  function qall(){return rows.reduce(function(a,r){return a+qs(r);},0);}
+  function toast(msg){
+    E.plToast.innerHTML=msg; E.plToast.classList.add('on');
+    clearTimeout(toast._t); toast._t=setTimeout(function(){E.plToast.classList.remove('on');},4800);
+  }
+  function bigAmt(n){
+    var x=Math.round(n);
+    if(!x) return '零元整';
+    var D='零壹贰叁肆伍陆柒捌玖', U=['','拾','佰','仟'], G=['','万','亿','万亿'];
+    var s='', gi=0, rest=x;
+    while(rest>0){
+      var part=rest%10000, ps='', zero=false;
+      for(var i=3;i>=0;i--){
+        var d=Math.floor(part/Math.pow(10,i))%10;
+        if(d){ ps+=(zero&&ps?'零':'')+D.charAt(d)+U[i]; zero=false; }
+        else if(ps){ zero=true; }
+      }
+      if(ps){ s=ps+G[gi]+(s&&part<1000?'零':'')+s; }
+      rest=Math.floor(rest/10000); gi++;
+    }
+    return s+'元整';
+  }
+
+  function defaults(){
+    return [
+      {cat:'设备购置费',amt:420000,q:[96000,104000,112000,108000]},
+      {cat:'软件与信息服务',amt:280000,q:[70000,70000,70000,70000]},
+      {cat:'维保服务',amt:130000,q:[32500,32500,32500,32500]}
+    ];
+  }
+  function opts(sel){
+    return Object.keys(CATS).map(function(k){return '<option'+(k===sel?' selected':'')+'>'+k+'</option>';}).join('');
+  }
+
+  function render(){
+    var h='', t=tot();
+    rows.forEach(function(r,i){
+      var c=CATS[r.cat]||{type:'—',last:0};
+      h+='<tr><td class="num">'+(i+1)+'</td>'
+        +'<td><select data-pl-cat="'+i+'">'+opts(r.cat)+'</select></td>'
+        +'<td class="mini">'+c.type+'</td>'
+        +'<td class="money">'+money0(c.last)+'</td>'
+        +'<td class="money"><input type="text" inputmode="decimal" data-pl-amt="'+i+'" value="'+fmt0(r.amt)+'"></td>';
+      for(var j=0;j<4;j++){
+        h+='<td class="money"><input type="text" inputmode="decimal" data-pl-q="'+i+'-'+j+'" value="'+fmt0(r.q[j])+'"></td>';
+      }
+      h+='<td class="money'+(Math.abs(qs(r)-num(r.amt))>0.5?' red':'')+'" id="plRowSum'+i+'">'+money0(qs(r))+'</td>'
+        +'<td class="mini" id="plRowPct'+i+'">'+(t?((num(r.amt)/t*100).toFixed(1)+'%'):'—')+'</td>'
+        +'<td><button class="lk" data-pldel="'+i+'" title="删除该科目">×</button></td></tr>';
+    });
+    E.plBody.innerHTML=h;
+    E.plRowCnt.textContent=rows.length+' 个科目';
+    E.plFootCnt.textContent=rows.length;
+    sum();
+  }
+
+  function sum(){
+    var t=tot(), q=qall(), diff=Math.round((t-q)*100)/100;
+    E.plSumAmt.textContent=money0(t);
+    E.plSumQ.textContent=money0(q);
+    E.plSumRow.textContent=money0(t);
+    E.plSumPct.textContent='100%';
+    E.plTotal.textContent=money0(t);
+    E.plQSum.textContent=money0(q);
+    E.plDiff.textContent=money0(diff);
+    E.plDiff.className=diff===0?'':'red';
+    var yoy=LAST?(t-LAST)/LAST:0;
+    E.plYoy.textContent=(yoy>0?'+':'')+(yoy*100).toFixed(1)+'%';
+    E.plYoy.className=yoy<0?'red':'green';
+    E.plRatio.textContent=(t/CAP*100).toFixed(1)+'%';
+    E.plBig.textContent=bigAmt(t);
+    E.plLeft.textContent=money0(CAP-t);
+    E.plFoot.textContent=(diff===0?'季度分解已平衡 · 差额 ￥0':'季度分解差额 '+money0(diff)+'，须调平')+'（合计 '+money0(t)+' / 盘子 '+money0(CAP)+'）';
+    rows.forEach(function(r,i){
+      var s=document.getElementById('plRowSum'+i);
+      if(s){ s.textContent=money0(qs(r)); s.className='money'+(Math.abs(qs(r)-num(r.amt))>0.5?' red':''); }
+      var p=document.getElementById('plRowPct'+i);
+      if(p) p.textContent=t?((num(r.amt)/t*100).toFixed(1)+'%'):'—';
+    });
+    check();
+  }
+
+  function check(){
+    var t=tot(), memo=E.plMemo.value.trim(), year=parseInt(E.plYear.value,10)||0;
+    var cats=rows.map(function(r){return r.cat;});
+    var dup=cats.some(function(c,i){return cats.indexOf(c)!==i;});
+    var zero=rows.some(function(r){return num(r.amt)<=0;});
+    var badq=rows.some(function(r){return Math.abs(qs(r)-num(r.amt))>0.5;});
+    var yoy=LAST?(t-LAST)/LAST:0;
+    var over=Math.abs(yoy)>0.3;
+    var list=[
+      {ok:year>=2027&&year<=2029,t:'计划年度 '+year+' 在可编区间（2027–2029）',bad:'计划年度须为 2027–2029（提前一年编制）'},
+      {ok:rows.length>=3&&!dup,t:'科目 '+rows.length+' 个、无重复',bad:dup?'存在重复预算科目':'明细科目少于 3 个'},
+      {ok:!zero,t:'每个科目年度计划金额 > 0',bad:'有科目年度金额为 0'},
+      {ok:!badq,t:'各科目季度分解 = 年度金额',bad:'季度分解与年度金额不一致'},
+      {ok:t<=CAP,t:'计划总额 '+money0(t)+' ≤ 盘子 '+money0(CAP),bad:'计划总额超出预算盘子 '+money0(CAP)},
+      {ok:!over||memo.length>=20,t:'同比 '+((yoy*100).toFixed(1))+'% '+(over?'（已说明）':'（±30% 内）'),bad:'同比偏离超 ±30%，说明须 ≥20 字'},
+      {ok:memo.length>=10,t:'计划说明 '+memo.length+' 字（≥10）',bad:'计划说明少于 10 字'},
+      {ok:!!E.plDate.value&&E.plDate.value<=TODAY,t:'编制日期不晚于今天（'+TODAY+'）',bad:'编制日期不得晚于今天'}
+    ];
+    var okN=0, h='';
+    list.forEach(function(c){
+      if(c.ok) okN++;
+      h+='<div class="ck'+(c.ok?' ok':'')+'"><i>'+(c.ok?'✓':'·')+'</i><span>'+(c.ok?c.t:c.bad)+'</span></div>';
+    });
+    E.plChkList.innerHTML=h;
+    E.plChkCnt.textContent=okN+' / '+list.length;
+    if(okN===list.length) E.plErr.textContent='';
+    return okN===list.length;
+  }
+
+  function open(){
+    rows=defaults();
+    E.plMemo.value='';
+    E.plYear.value='2027';
+    E.plType.selectedIndex=0;
+    E.plDate.value=TODAY;
+    E.plNo.textContent='PL-2027-'+('000'+ver).slice(-4);
+    E.plHdNo.textContent=E.plNo.textContent;
+    E.plHdMeta.textContent='2027 年度计划 · 预算盘子 '+money0(CAP)+' · 编制人 王敏（行政管理部）';
+    E.plErr.textContent='';
+    mask.hidden=false; document.body.classList.add('masked');
+    render();
+  }
+  function close(){
+    mask.hidden=true; document.body.classList.remove('masked');
+  }
+
+  function submit(){
+    if(!check()){ E.plErr.textContent='提交校验未通过，请补齐红字项'; return; }
+    var t=tot(), n=rows.length, no=E.plNo.textContent, yoy=LAST?(t-LAST)/LAST:0;
+    var cNo=document.getElementById('plCardNo'), cAmt=document.getElementById('plCardAmt'),
+        cCnt=document.getElementById('plCardCnt'), cSt=document.getElementById('plCardSt'),
+        cMeta=document.getElementById('plCardMeta'), cView=document.getElementById('plView'),
+        cHint=document.getElementById('plCardHint');
+    if(cNo){
+      cNo.textContent=no;
+      cAmt.textContent=money0(t);
+      cCnt.textContent=n+' 个科目';
+      cSt.innerHTML='<span class="badge wait">待批准</span>';
+      cMeta.textContent='已提交 · 待预算复核';
+      if(cView) cView.disabled=false;
+      if(cHint) cHint.textContent='计划已提交：'+no+' · '+money0(t)+' · '+n+' 个科目 · 待预算复核 → 总经理批准（≥￥1,000,000 加签）。';
+    }
+    var meta=document.querySelector('#v-05 .vh-meta');
+    if(meta){
+      if(!document.getElementById('plMetaVal')){
+        var sep=document.createElement('span'); sep.className='sep'; sep.textContent='·';
+        var val=document.createElement('span'); val.id='plMetaVal';
+        meta.appendChild(sep); meta.appendChild(val);
+      }
+      document.getElementById('plMetaVal').textContent='2027 计划 '+money0(t)+' 待批准';
+    }
+    submitted=true; ver++;
+    close();
+    toast('已提交 '+E.plYear.value+' 年度计划 <b>'+no+'</b> · '+money0(t)+' · '+n+' 个科目 · 待预算复核（同比 '+((yoy*100).toFixed(1))+'%）');
+  }
+
+  document.addEventListener('click',function(e){
+    if(e.target.closest('[data-pl-open]')){
+      e.preventDefault();
+      if(submitted) toast('已有待批准计划，本次编制将生成新版本 PL-'+E.plYear.value+'-'+('000'+ver).slice(-4));
+      open(); return;
+    }
+    if(e.target.closest('[data-pl-close]')){ close(); return; }
+    var del=e.target.closest('[data-pldel]');
+    if(del){
+      if(rows.length<=1){ toast('至少保留一个预算科目'); return; }
+      rows.splice(parseInt(del.getAttribute('data-pldel'),10),1);
+      render(); return;
+    }
+  });
+
+  E.plBody.addEventListener('input',function(e){
+    var t=e.target;
+    if(t.dataset.plAmt!==undefined){ rows[parseInt(t.dataset.plAmt,10)].amt=num(t.value); sum(); return; }
+    if(t.dataset.plQ!==undefined){
+      var p=t.dataset.plQ.split('-');
+      rows[parseInt(p[0],10)].q[parseInt(p[1],10)]=num(t.value);
+      sum(); return;
+    }
+  });
+  E.plBody.addEventListener('change',function(e){
+    var t=e.target;
+    if(t.dataset.plCat!==undefined){
+      rows[parseInt(t.dataset.plCat,10)].cat=t.value;
+      render();
+    }
+  });
+  E.plAdd.addEventListener('click',function(){
+    var used=rows.map(function(r){return r.cat;});
+    var free=Object.keys(CATS).filter(function(k){return used.indexOf(k)<0;})[0];
+    if(!free){ toast('7 个预算科目已全部列入计划'); return; }
+    rows.push({cat:free,amt:0,q:[0,0,0,0]});
+    render();
+  });
+  E.plFillAll.addEventListener('click',function(){
+    rows.forEach(function(r){
+      var a=num(r.amt), base=Math.round(a/4/100)*100;
+      r.q=[base,base,base,Math.round(a-base*3)];
+    });
+    render();
+    toast('已按季度均分（余数计入 Q4）');
+  });
+  E.plYear.addEventListener('change',function(){
+    E.plNo.textContent='PL-'+E.plYear.value+'-'+('000'+ver).slice(-4);
+    E.plHdNo.textContent=E.plNo.textContent;
+    E.plHdMeta.textContent=E.plYear.value+' 年度计划 · 预算盘子 '+money0(CAP)+' · 编制人 王敏（行政管理部）';
+    check();
+  });
+  E.plBody.addEventListener('focusout',function(e){
+    var t=e.target;
+    if(t.dataset.plAmt!==undefined){ t.value=fmt0(rows[parseInt(t.dataset.plAmt,10)].amt); }
+    else if(t.dataset.plQ!==undefined){ var a=t.dataset.plQ.split('-'); t.value=fmt0(rows[parseInt(a[0],10)].q[parseInt(a[1],10)]); }
+  },true);
+  E.plMemo.addEventListener('input',check);
+  E.plDate.addEventListener('input',check);
+  E.plSubmit.addEventListener('click',submit);
+  E.plDraft.addEventListener('click',function(){ close(); toast('已保存草稿 '+E.plNo.textContent+'，未提交审批'); });
+  var view=document.getElementById('plView');
+  if(view) view.addEventListener('click',function(){ toast('计划待预算复核，批准后可查看版本与科目对比'); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!mask.hidden) close(); });
 })();

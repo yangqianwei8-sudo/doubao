@@ -32,4 +32,4 @@
 - 导航项使用 `data-view` / `data-label`，不得改 id；`v-19` 是采购分类，`v-20` 是操作日志，不得对调；`v-21` 是采购结算单，插在 `v-14` 与 `v-15` 之间，DOM 位置在 `#viewHost` 末尾（显示顺序只由导航与 active 决定）
 - 点击导航写 `#crumbView` 面包屑末段，并只切换 `#viewHost` 下对应 `.view`
 - 视图 DOM 必须全部挂在 `#viewHost`（`main.content`）内，禁止任何 `.view` 成为 `.app` 的直接子元素（会造成右侧被裁）
-- 弹窗 / 工作台（`#niMask`、`#svMask`、`#ctMask`、`#stMask`、`#poMask`、`#dpMask`、`#pmMask`、`#slMask`、`#peMask`）一律位于 `.app` 之外，不进入导航
+- 弹窗 / 工作台（`#niMask`、`#svMask`、`#ctMask`、`#stMask`、`#poMask`、`#dpMask`、`#pmMask`、`#slMask`、`#peMask`、`#plMask`）一律位于 `.app` 之外，不进入导航
