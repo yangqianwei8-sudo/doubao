@@ -1,3 +1,4 @@
+
 (function(){
   "use strict";
   var host=document.getElementById('viewHost');
@@ -2936,3 +2937,491 @@
   if(view) view.addEventListener('click',function(){ toast('计划待预算复核，批准后可查看版本与科目对比'); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!mask.hidden) close(); });
 })();
+
+/* ── 询价比价与定标（v-08 重做：报价可编辑 + 权重评分 + 定标回写 + 新建询价单） ── */
+(function(){
+  "use strict";
+  var view=document.getElementById('v-08');
+  if(!view) return;
+
+  var E={};
+  ['rfOpen','rfKpiOpen','rfKpiQuote','rfKpiQuoteS','rfKpiBid','rfKpiSave','rfKpiSaveS',
+   'rfBody','rfTabQuote','rfToast','rfMask','rfHdNo','rfHdMeta','rfNo','rfType','rfTitle','rfDemand','rfCat',
+   'rfBudget','rfDue','rfItemCnt','rfItemBody','rfAddItem','rfSupCnt','rfSupList','rfMode','rfModeTag',
+   'rfWeights','rfWSum','rfChkCnt','rfChkList','rfErr','rfSubmit','rfDraft',
+   'qtHead','qtTitle','qtBudget','qtDue','qtMode','qtGuardHead','qtBody','qtFoot','qtCnt','qtSpread','qtLow',
+   'qtInvite','qtInviteCnt','rfTabQuote',
+   'bdHead','bdBody','bdNote','bdWin','bdAmt','bdWhy','bdMeet','bdMeetNote','bdChk','bdSubmit','bdSpNo',
+   'wPrice','wDeliver','wBiz','wGuard','wServe','wSum','wReset'].forEach(function(id){E[id]=document.getElementById(id);});
+
+  var RFQ={
+    goods:{
+      no:'XJ-2026-0021', cat:'货物类', title:'审图软件年度授权 · 50 节点', budget:96000,
+      due:'2026-11-26 18:00', unit:'节点', qty:50, deliverUnit:'天', guardLabel:'质保期',
+      invite:['成都智联软件','天启信息','卓越云服'],
+      quotes:[
+        {sup:'成都智联软件', total:86000, days:7,  pay:80,  term:12, team:0, serve:4},
+        {sup:'天启信息',     total:92000, days:10, pay:60,  term:24, team:0, serve:3},
+        {sup:'卓越云服',     total:81500, days:5,  pay:100, term:12, team:0, serve:6}
+      ]
+    },
+    svc:{
+      no:'XJ-2026-0022', cat:'服务类', title:'办公区空调维保年度服务 · 季度 4 次', budget:72000,
+      due:'2026-11-30 18:00', unit:'年', qty:1, deliverUnit:'h', guardLabel:'服务团队',
+      invite:['恒达机电工程','精工设备服务部','卓越云服'],
+      quotes:[
+        {sup:'恒达机电工程',  total:62000, days:4, pay:80,  term:12, team:3, serve:5},
+        {sup:'精工设备服务部', total:68000, days:4, pay:80,  term:12, team:4, serve:6},
+        {sup:'卓越云服',      total:59800, days:2, pay:100, term:12, team:6, serve:8}
+      ]
+    }
+  };
+
+  var ledger=[
+    {no:'XJ-2026-0021', cat:'货物类', title:'审图软件年度授权 · 50 节点', budget:96000, inv:3, rep:3, due:'2026-11-26 18:00', st:'评审中', key:'goods'},
+    {no:'XJ-2026-0022', cat:'服务类', title:'办公区空调维保年度服务 · 季度 4 次', budget:72000, inv:3, rep:3, due:'2026-11-30 18:00', st:'待定标', key:'svc'},
+    {no:'XJ-2026-0023', cat:'货物类', title:'大幅面工程复印纸 A0 · 20 箱', budget:48000, inv:4, rep:0, due:'2026-12-03 18:00', st:'未发起', key:null}
+  ];
+
+  var type='goods';
+  var W={price:50,deliver:15,biz:10,guard:10,serve:15};
+  var DEF={price:50,deliver:15,biz:10,guard:10,serve:15};
+  var doneSet={goods:false,svc:false}, spNo='SP-2026-0052', TODAY='2026-12-12';
+  var items=[{name:'',spec:'',qty:'',unit:'箱',note:''}];
+  var supSel={};
+
+  function num(v){var n=parseFloat(String(v).replace(/[,￥\s]/g,''));return isFinite(n)?n:0;}
+  function fmt(n){return Number(n||0).toLocaleString('zh-CN',{maximumFractionDigits:0});}
+  function money(n){return '￥'+fmt(n);}
+  function one(n){return (Math.round(n*10)/10).toFixed(1);}
+  function cur(){return RFQ[type];}
+  function toast(m){E.rfToast.innerHTML=m;E.rfToast.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){E.rfToast.classList.remove('on');},4600);}
+  function qOf(sup){var q=cur().quotes;for(var i=0;i<q.length;i++){if(q[i].sup===sup)return q[i];}return null;}
+  function payText(p){return p>=100?'验收后月结 30 天':(p>=80?'预付 30% · 验收后 70%':'预付 50% · 验收后 50%');}
+  function payOpts(p){
+    var o=[[100,'验收后月结 30 天'],[80,'预付 30% · 验收后 70%'],[60,'预付 50% · 验收后 50%']];
+    return o.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===p?' selected':'')+'>'+x[1]+'</option>';}).join('');
+  }
+  function termOpts(t){
+    var o=[[12,'12 个月'],[24,'24 个月'],[36,'36 个月']];
+    return o.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===t?' selected':'')+'>'+x[1]+'</option>';}).join('');
+  }
+
+  /* ── 台账 ── */
+  function renderLedger(){
+    var h='';
+    ledger.forEach(function(x,i){
+      var st=x.st==='评审中'?'run':(x.st==='待定标'?'wait':(x.st==='已定标'?'ok':'off'));
+      var ops;
+      if(x.key) ops='<button class="lk" data-rf-go="'+x.key+'">报价</button><button class="lk" data-rf-cmp="'+x.key+'">比价</button>';
+      else if(x.st==='未发起') ops='<button class="lk mut" data-rf-start="'+i+'">发起</button>';
+      else ops='<button class="lk" data-rf-view="'+i+'">查看</button>';
+      h+='<tr><td class="num">'+x.no+'</td>'
+        +'<td><span class="type '+(x.cat==='货物类'?'goods':'svc')+'">'+x.cat+'</span></td>'
+        +'<td>'+x.title+'</td><td class="money">'+money(x.budget)+'</td>'
+        +'<td class="num">'+x.inv+'</td><td class="num">'+x.rep+'</td>'
+        +'<td class="num">'+x.due+'</td><td><span class="badge '+st+'">'+x.st+'</span></td>'
+        +'<td>'+ops+'</td></tr>';
+    });
+    E.rfBody.innerHTML=h;
+  }
+
+  /* ── 评分 ── */
+  function calc(){
+    var d=cur(), q=d.quotes, i;
+    if(!q.length) return [];
+    var minT=Infinity,minD=Infinity,maxS=0;
+    for(i=0;i<q.length;i++){
+      minT=Math.min(minT,q[i].total);
+      minD=Math.min(minD,q[i].days||999);
+      maxS=Math.max(maxS,q[i].serve||0);
+    }
+    var list=q.map(function(r,idx){
+      var sP=minT/r.total*W.price;
+      var sD=(r.days?minD/r.days:0)*W.deliver;
+      var sB=r.pay/100*W.biz;
+      var sG=(type==='svc')?Math.min((r.team||0)/6,1)*W.guard:Math.min((r.term||0)/24,1)*W.guard;
+      var sS=maxS?((r.serve||0)/maxS)*W.serve:0;
+      return {idx:idx,r:r,price:sP,deliver:sD,biz:sB,guard:sG,serve:sS,total:sP+sD+sB+sG+sS,rank:0};
+    });
+    var sorted=list.slice().sort(function(a,b){return b.total-a.total;});
+    sorted.forEach(function(x,k){x.rank=k+1;});
+    return list;
+  }
+
+  /* ── 报价登记 ── */
+  function renderQuotes(){
+    var d=cur();
+    E.qtHead.textContent=d.no+' · 已报价 '+d.quotes.length+' 家';
+    E.qtTitle.textContent=d.title;
+    E.qtBudget.textContent=money(d.budget);
+    E.qtDue.textContent=d.due;
+    E.qtMode.textContent='综合评分 · 价格 '+W.price+' / 交付 '+W.deliver+' / 商务 '+W.biz+' / 保障 '+W.guard+' / 服务 '+W.serve;
+    E.qtGuardHead.textContent=d.guardLabel;
+    var h='';
+    d.quotes.forEach(function(r,i){
+      var up=d.qty?Math.round(r.total/d.qty):r.total;
+      h+='<tr><td class="num">'+(i+1)+'</td>'
+        +'<td class="nm">'+r.sup+'</td>'
+        +'<td class="money"><input class="money" type="text" inputmode="decimal" data-qt="up" data-i="'+i+'" value="'+fmt(up)+'"></td>'
+        +'<td class="money"><input class="money" type="text" inputmode="decimal" data-qt="total" data-i="'+i+'" value="'+fmt(r.total)+'"></td>'
+        +'<td class="money"><input class="money" type="text" inputmode="decimal" data-qt="days" data-i="'+i+'" value="'+r.days+'"></td>'
+        +'<td><select data-qt="pay" data-i="'+i+'">'+payOpts(r.pay)+'</select></td>'
+        +'<td class="money">'+(type==='svc'
+            ? '<input class="money" type="text" inputmode="decimal" data-qt="team" data-i="'+i+'" value="'+r.team+'">'
+            : '<select data-qt="term" data-i="'+i+'">'+termOpts(r.term)+'</select>')+'</td>'
+        +'<td class="money"><input class="money" type="text" inputmode="decimal" data-qt="serve" data-i="'+i+'" value="'+r.serve+'"></td>'
+        +'<td><button class="lk" data-qt-del="'+i+'" title="移除该报价">×</button></td></tr>';
+    });
+    E.qtBody.innerHTML=h;
+    updateAside();
+  }
+
+  function updateAside(){
+    var d=cur(), q=d.quotes;
+    var maxT=0,minT=Infinity;
+    q.forEach(function(r){maxT=Math.max(maxT,r.total);minT=Math.min(minT,r.total);});
+    if(!q.length){maxT=0;minT=0;}
+    var spread=minT?((maxT-minT)/minT*100).toFixed(1):'0.0';
+    E.qtCnt.textContent=q.length+' 家';
+    E.qtSpread.textContent=spread+'%';
+    E.qtLow.textContent=money(minT);
+    E.qtInviteCnt.textContent=q.length+' / '+d.invite.length+' 已报';
+    E.qtFoot.textContent='有效报价 '+q.length+' 家 · 价差 '+spread+'% · '+(q.length>=3?'满足 ≥3 家比价要求':'不足 3 家，不得定标');
+    E.qtInvite.innerHTML=d.invite.map(function(s){
+      var got=q.some(function(r){return r.sup===s;});
+      return '<div class="inv-i"><i class="dot'+(got?'':' off')+'"></i><span>'+s+'</span><span class="st">'+(got?'已报价':'待报价')+'</span></div>';
+    }).join('');
+    E.rfTabQuote.textContent=q.length;
+    E.rfKpiQuote.innerHTML=q.length+' <small>家</small>';
+    E.rfKpiQuoteS.textContent=d.no+' · '+(q.length>=3?'已满足 ≥3 家':'不足 3 家');
+    var save=minT?d.budget-minT:0;
+    E.rfKpiSave.textContent=money(save);
+    E.rfKpiSaveS.textContent='相对预算 '+fmt(d.budget)+' · 让价 '+(minT?((save/d.budget)*100).toFixed(1):'0.0')+'%';
+  }
+
+  /* ── 比价与定标 ── */
+  function renderBid(){
+    var d=cur(), list=calc();
+    E.bdHead.textContent=d.no+' · 综合评分法';
+    var h='';
+    list.forEach(function(x){
+      var b=x.rank===1;
+      h+='<tr>'
+        +'<td>'+x.r.sup+(b?'<span class="rec">推荐</span>':'')+'</td>'
+        +'<td class="money'+(b?' best':'')+'">'+money(x.r.total)+'</td>'
+        +'<td class="num">'+one(x.price)+'</td>'
+        +'<td class="num">'+one(x.deliver)+'</td>'
+        +'<td class="num">'+one(x.biz)+'</td>'
+        +'<td class="num">'+one(x.guard)+'</td>'
+        +'<td class="num">'+one(x.serve)+'</td>'
+        +'<td class="num'+(b?' best':'')+'">'+one(x.total)+(b?'<span class="rec">推荐</span>':'')+'</td>'
+        +'<td class="ctr'+(b?' best':'')+'">'+x.rank+'</td></tr>';
+    });
+    E.bdBody.innerHTML=h;
+
+    var maxT=0,minT=Infinity;
+    d.quotes.forEach(function(r){maxT=Math.max(maxT,r.total);minT=Math.min(minT,r.total);});
+    var spread=minT?((maxT-minT)/minT*100).toFixed(1):'0.0';
+    var top=list.filter(function(x){return x.rank===1;})[0];
+    E.bdNote.textContent='价差 '+spread+'%，'+(d.quotes.length>=3?'满足':'不足')+' 3 家比价要求 · 推荐依据：综合得分最高'+(top&&top.r.total===minT?'且报价最低':'，报价高于最低价 '+money(top?top.r.total-minT:0))+'。';
+
+    var prev=E.bdWin.value;
+    var keep=d.quotes.some(function(r){return r.sup===prev;});
+    E.bdWin.innerHTML=d.quotes.map(function(r){return '<option>'+r.sup+'</option>';}).join('');
+    var pick=keep?prev:(top?top.r.sup:(d.quotes[0]?d.quotes[0].sup:''));
+    E.bdWin.value=pick;
+    if(!keep||!E.bdAmt.value){
+      var q0=qOf(pick);
+      if(q0) E.bdAmt.value=money(q0.total);
+    }
+    bidCheck();
+  }
+
+  function bidCheck(){
+    var d=cur(), win=E.bdWin.value, amt=num(E.bdAmt.value), why=E.bdWhy.value.trim();
+    var row=qOf(win), cap=row?row.total:0;
+    var meets=amt>=50000;
+    E.bdMeet.classList.toggle('on',meets||doneSet[type]);
+    E.bdMeetNote.textContent=meets?'≥￥50,000 · 已列总经理审批':'<￥50,000 · 部门负责人审批即可';
+    var list=[
+      {ok:d.quotes.length>=3,t:'有效报价 '+d.quotes.length+' 家（≥3）',bad:'有效报价不足 3 家，不得定标'},
+      {ok:!!row,t:'中标供应商：'+(win||'未选'),bad:'请选择中标供应商'},
+      {ok:amt>0&&amt<=cap,t:'定标金额 '+money(amt)+' ≤ 该家报价 '+money(cap),bad:'定标金额须 >0 且不超过该家报价 '+money(cap)},
+      {ok:why.length>=15,t:'定标理由 '+why.length+' 字（≥15）',bad:'定标理由少于 15 字'},
+      {ok:true,t:meets?'审批路径：总经理批准':'审批路径：部门负责人批准',bad:''}
+    ];
+    var ok=0,h='';
+    list.forEach(function(c){
+      if(c.ok)ok++;
+      h+='<div class="ck'+(c.ok?' ok':'')+'"><i>'+(c.ok?'✓':'·')+'</i><span>'+(c.ok?c.t:c.bad)+'</span></div>';
+    });
+    E.bdChk.innerHTML=h;
+    return ok===list.length;
+  }
+
+  /* ── 权重 ── */
+  function syncW(){
+    E.wPrice.value=W.price;E.wDeliver.value=W.deliver;E.wBiz.value=W.biz;E.wGuard.value=W.guard;E.wServe.value=W.serve;
+    var s=W.price+W.deliver+W.biz+W.guard+W.serve;
+    E.wSum.textContent='合计 '+s+' / 100';
+    E.wSum.className=(s===100?'':'bad');
+  }
+  function bindW(id,k){
+    var el=document.getElementById(id); if(!el)return;
+    el.addEventListener('input',function(){
+      W[k]=Math.max(0,Math.min(100,num(el.value)));
+      syncW();renderBid();renderQuotes();
+    });
+  }
+  bindW('wPrice','price');bindW('wDeliver','deliver');bindW('wBiz','biz');bindW('wGuard','guard');bindW('wServe','serve');
+  if(E.wReset) E.wReset.addEventListener('click',function(){
+    W={price:DEF.price,deliver:DEF.deliver,biz:DEF.biz,guard:DEF.guard,serve:DEF.serve};
+    syncW();renderBid();renderQuotes();
+  });
+
+  /* ── 定标 ── */
+  if(E.bdWin) E.bdWin.addEventListener('change',function(){
+    var q=qOf(E.bdWin.value);
+    if(q) E.bdAmt.value=money(q.total);
+    bidCheck();
+  });
+  if(E.bdAmt) E.bdAmt.addEventListener('input',bidCheck);
+  if(E.bdWhy) E.bdWhy.addEventListener('input',bidCheck);
+  if(E.bdMeet) E.bdMeet.addEventListener('click',function(){
+    if(num(E.bdAmt.value)>=50000){ toast('定标金额 ≥￥50,000，必须经总经理审批，不能取消上会'); return; }
+    E.bdMeet.classList.toggle('on');
+  });
+
+  if(E.bdSubmit) E.bdSubmit.addEventListener('click',function(){
+    var d=cur();
+    if(doneSet[type]){ toast('该询价单已定标 '+spNo+'，如需变更请走「定标变更」并重新审批'); return; }
+    if(!bidCheck()){ toast('定标校验未通过：有效报价、中标价与理由须全部合规'); return; }
+    var win=E.bdWin.value, amt=num(E.bdAmt.value), row=qOf(win);
+    ledger.forEach(function(x){
+      if(x.key===type){ x.st='已定标'; }
+    });
+    d.quotes.forEach(function(r){ if(r.sup!==win){} });
+    doneSet[type]=true;
+    renderLedger();renderBid();
+    var k=num((E.rfKpiOpen.textContent||'3').replace(/[^\d.]/g,''))-1;
+    E.rfKpiOpen.innerHTML=Math.max(0,k)+' <small>单</small>';
+    E.rfKpiBid.innerHTML='0 <small>单</small>';
+    toast('已定标 <b>'+spNo+'</b> · 中标 '+win+' · '+money(amt)+' · 综合得分 '+one((calc().filter(function(x){return x.r.sup===win;})[0]||{total:0}).total)+' · '+(amt>=50000?'已提交总经理审批':'部门负责人审批')+'（下一步生成采购合同）');
+  });
+
+  /* ── 报价表编辑 ── */
+  if(E.qtBody) E.qtBody.addEventListener('input',function(e){
+    var t=e.target, k=t.getAttribute('data-qt'), i=parseInt(t.getAttribute('data-i'),10);
+    if(!k||isNaN(i))return;
+    var d=cur(), r=d.quotes[i];
+    if(!r)return;
+    if(k==='up'){
+      r.total=Math.round(num(t.value)*(d.qty||1));
+      var sib=t.parentNode.parentNode.querySelector('[data-qt="total"]');
+      if(sib)sib.value=fmt(r.total);
+    }else if(k==='total'){
+      r.total=num(t.value);
+      var up=t.parentNode.parentNode.querySelector('[data-qt="up"]');
+      if(up&&d.qty)up.value=fmt(Math.round(r.total/d.qty));
+    }else if(k==='days'){ r.days=Math.max(1,num(t.value)); }
+    else if(k==='term'){ r.term=num(t.value); }
+    else if(k==='team'){ r.team=num(t.value); }
+    else if(k==='serve'){ r.serve=num(t.value); }
+    updateAside();renderBid();
+  });
+  if(E.qtBody) E.qtBody.addEventListener('change',function(e){
+    var t=e.target, k=t.getAttribute('data-qt'), i=parseInt(t.getAttribute('data-i'),10);
+    if(k==='pay'){ var r=cur().quotes[i]; if(r)r.pay=num(t.value); renderBid(); }
+  });
+  if(E.qtBody) E.qtBody.addEventListener('focusout',function(e){
+    var t=e.target, k=t.getAttribute('data-qt');
+    if(k==='total'||k==='up'||k==='days'||k==='team'||k==='serve'){ t.value=fmt(num(t.value)); }
+  },true);
+  if(E.qtBody) E.qtBody.addEventListener('click',function(e){
+    var b=e.target.closest('[data-qt-del]');
+    if(!b)return;
+    var i=parseInt(b.getAttribute('data-qt-del'),10);
+    cur().quotes.splice(i,1);
+    renderQuotes();renderBid();
+  });
+
+  /* ── 类型切换 + 台账跳转 ── */
+  view.querySelectorAll('.seg[data-role="doctype"] button').forEach(function(b){
+    b.addEventListener('click',function(){
+      type=b.getAttribute('data-type');
+      renderLedger();renderQuotes();renderBid();
+    });
+  });
+  function goTab(name){
+    var t=view.querySelector('.tabgroup[data-scope="rfq"] .tab[data-tab="'+name+'"]');
+    if(t)t.click();
+  }
+  if(E.rfBody) E.rfBody.addEventListener('click',function(e){
+    var go=e.target.closest('[data-rf-go]'), cmp=e.target.closest('[data-rf-cmp]'),
+        st=e.target.closest('[data-rf-start]'), vw=e.target.closest('[data-rf-view]');
+    if(go||cmp){
+      var k=(go||cmp).getAttribute(go?'data-rf-go':'data-rf-cmp');
+      var btn=view.querySelector('.seg[data-role="doctype"] button[data-type="'+k+'"]');
+      if(btn)btn.click();
+      type=k;renderLedger();renderQuotes();renderBid();
+      goTab(go?'quote':'bid');
+      return;
+    }
+    if(st){ toast('该单尚未发起询价，发起后供应商才能报价'); return; }
+    if(vw){
+      var row=ledger[parseInt(vw.getAttribute('data-rf-view'),10)];
+      toast(row.no+' 已报价 '+row.rep+' / '+row.inv+' 家，报价齐备后可进入比价'); return;
+    }
+  });
+
+  /* ── 新建询价单工作台 ── */
+  var SUPPLIERS={
+    goods:[{n:'成都智联软件',m:'软件 · 在用'},{n:'天启信息',m:'软件 · 在用'},{n:'卓越云服',m:'云服务 · 在用'},{n:'精工设备服务部',m:'设备维保 · 在用'},{n:'恒达机电工程',m:'机电 · 暂停准入',off:1}],
+    svc:[{n:'恒达机电工程',m:'机电 · 在用'},{n:'精工设备服务部',m:'设备维保 · 在用'},{n:'卓越云服',m:'云服务 · 在用'},{n:'成都智联软件',m:'软件 · 在用'},{n:'天启信息',m:'软件 · 暂停准入',off:1}]
+  };
+
+  function renderItems(){
+    var h='';
+    items.forEach(function(it,i){
+      h+='<tr><td class="num">'+(i+1)+'</td>'
+        +'<td><input type="text" data-rf-name="'+i+'" value="'+it.name+'" placeholder="品名 / 服务项"></td>'
+        +'<td><input type="text" data-rf-spec="'+i+'" value="'+it.spec+'" placeholder="规格型号"></td>'
+        +'<td><input type="text" data-rf-qty="'+i+'" value="'+it.qty+'" placeholder="0"></td>'
+        +'<td><input type="text" data-rf-unit="'+i+'" value="'+it.unit+'"></td>'
+        +'<td><input type="text" data-rf-note="'+i+'" value="'+it.note+'" placeholder="选填"></td>'
+        +'<td><button class="lk" data-rf-del="'+i+'">×</button></td></tr>';
+    });
+    E.rfItemBody.innerHTML=h;
+    E.rfItemCnt.textContent=items.length+' 行';
+  }
+  function renderSupList(){
+    var t=E.rfType.value, list=SUPPLIERS[t]||[];
+    E.rfSupList.innerHTML=list.map(function(s){
+      var on=!!supSel[s.n];
+      return '<label class="pick'+(on?' on':'')+'"><input type="checkbox" data-rf-sup="'+s.n+'"'+(on?' checked':'')+(s.off?' disabled':'')+'><b>'+s.n+'</b><span class="meta">'+s.m+'</span></label>';
+    }).join('');
+    var n=Object.keys(supSel).filter(function(k){return supSel[k];}).length;
+    E.rfSupCnt.textContent='已选 '+n+' 家（比价需 ≥3 家）';
+  }
+  function rfCheck(){
+    var title=E.rfTitle.value.trim(), budget=num(E.rfBudget.value);
+    var supN=Object.keys(supSel).filter(function(k){return supSel[k];}).length;
+    var itemOk=items.length>=1&&items.every(function(it){return it.name.trim()&&num(it.qty)>0;});
+    var dueOk=!!E.rfDue.value&&E.rfDue.value.replace('T',' ')>TODAY+' 00:00';
+    var wsum=W.price+W.deliver+W.biz+W.guard+W.serve;
+    var wOk=E.rfMode.value!=='综合评分'||wsum===100;
+    var list=[
+      {ok:title.length>=8,t:'采购内容 '+title.length+' 字（≥8）',bad:'采购内容少于 8 字'},
+      {ok:budget>0,t:'预算金额 '+money(budget),bad:'预算金额须 > 0'},
+      {ok:itemOk,t:'询价明细 '+items.length+' 行且数量 > 0',bad:'明细须有品名且数量 > 0'},
+      {ok:supN>=3,t:'邀请供应商 '+supN+' 家（≥3）',bad:'邀请供应商少于 3 家（暂停准入不可选）'},
+      {ok:dueOk,t:'报价截止 '+E.rfDue.value.replace('T',' '),bad:'报价截止不得早于今天'},
+      {ok:wOk,t:'权重合计 '+wsum+'（须 100）',bad:'综合评分权重合计须为 100'}
+    ];
+    var ok=0,h='';
+    list.forEach(function(c){ if(c.ok)ok++; h+='<div class="ck'+(c.ok?' ok':'')+'"><i>'+(c.ok?'✓':'·')+'</i><span>'+(c.ok?c.t:c.bad)+'</span></div>'; });
+    E.rfChkList.innerHTML=h;
+    E.rfChkCnt.textContent=ok+' / '+list.length;
+    refreshHd();
+    return ok===list.length;
+  }
+  function refreshHd(){
+    var n=Object.keys(supSel).filter(function(k){return supSel[k];}).length;
+    E.rfHdMeta.textContent=(E.rfType.value==='goods'?'货物类':'服务类')+' · 预算 '+money(num(E.rfBudget.value))+' · 邀请 '+n+' 家 · 报价截止 '+(E.rfDue.value||'').replace('T',' ');
+  }
+  function rfOpen(){
+    items=[{name:'',spec:'',qty:'',unit:E.rfType.value==='goods'?'箱':'年',note:''}];
+    supSel={};
+    E.rfTitle.value='';
+    E.rfBudget.value='';
+    E.rfType.value='goods';
+    E.rfDue.value='2026-12-19T18:00';
+    E.rfErr.textContent='';
+    renderItems();renderSupList();
+    E.rfMask.hidden=false;document.body.classList.add('masked');
+    rfCheck();
+  }
+  function rfClose(){E.rfMask.hidden=true;document.body.classList.remove('masked');}
+
+  if(E.rfOpen) E.rfOpen.addEventListener('click',rfOpen);
+  if(E.rfMask) E.rfMask.addEventListener('click',function(e){ if(e.target.closest('[data-rf-close]')) rfClose(); });
+  if(E.rfAddItem) E.rfAddItem.addEventListener('click',function(){
+    items.push({name:'',spec:'',qty:'',unit:E.rfType.value==='goods'?'箱':'年',note:''});
+    renderItems();rfCheck();
+  });
+  if(E.rfItemBody) E.rfItemBody.addEventListener('input',function(e){
+    var t=e.target,k=t.getAttribute('data-rf-name'),s=t.getAttribute('data-rf-spec'),
+        q=t.getAttribute('data-rf-qty'),u=t.getAttribute('data-rf-unit'),n=t.getAttribute('data-rf-note');
+    var i=parseInt(k||s||q||u||n,10);
+    if(isNaN(i))return;
+    if(k!==null)items[i].name=t.value;
+    else if(s!==null)items[i].spec=t.value;
+    else if(q!==null)items[i].qty=t.value;
+    else if(u!==null)items[i].unit=t.value;
+    else if(n!==null)items[i].note=t.value;
+    rfCheck();
+  });
+  if(E.rfItemBody) E.rfItemBody.addEventListener('click',function(e){
+    var b=e.target.closest('[data-rf-del]'); if(!b)return;
+    if(items.length<=1){toast('至少保留一行明细');return;}
+    items.splice(parseInt(b.getAttribute('data-rf-del'),10),1);
+    renderItems();rfCheck();
+  });
+  if(E.rfType) E.rfType.addEventListener('change',function(){
+    var t=E.rfType.value;
+    items.forEach(function(it){ it.unit=(t==='goods'?'箱':'年'); });
+    supSel={};
+    renderItems();renderSupList();rfCheck();
+  });
+  if(E.rfSupList) E.rfSupList.addEventListener('change',function(e){
+    var t=e.target, n=t.getAttribute('data-rf-sup');
+    if(!n)return;
+    supSel[n]=t.checked;
+    t.parentNode.classList.toggle('on',t.checked);
+    E.rfSupCnt.textContent='已选 '+Object.keys(supSel).filter(function(k){return supSel[k];}).length+' 家（比价需 ≥3 家）';
+    rfCheck();
+  });
+  if(E.rfTitle) E.rfTitle.addEventListener('input',rfCheck);
+  if(E.rfBudget) E.rfBudget.addEventListener('input',rfCheck);
+  if(E.rfFiles) E.rfFiles.addEventListener('click',function(e){
+    var b=e.target.closest('[data-rf-fdel]');
+    if(!b)return;
+    var row=b.parentNode;
+    row.parentNode.removeChild(row);
+    toast('已移除附件（原型演示，未实际删除文件）');
+  });
+  if(E.rfFileAdd) E.rfFileAdd.addEventListener('click',function(){
+    toast('附件随询价单归档，发起后供应商可在报价页下载');
+  });
+  if(E.rfDue) E.rfDue.addEventListener('change',rfCheck);
+  if(E.rfMode) E.rfMode.addEventListener('change',function(){ E.rfModeTag.textContent=E.rfMode.value+'法'; rfCheck(); });
+  ['rwPrice','rwDeliver','rwBiz','rwGuard','rwServe'].forEach(function(id,i){
+    var el=document.getElementById(id); if(!el)return;
+    var k=['price','deliver','biz','guard','serve'][i];
+    el.addEventListener('input',function(){ W[k]=Math.max(0,Math.min(100,num(el.value))); syncW(); rfCheck(); });
+  });
+  if(E.rfDraft) E.rfDraft.addEventListener('click',function(){ rfClose(); toast('已保存询价草稿，未生成单号'); });
+  if(E.rfSubmit) E.rfSubmit.addEventListener('click',function(){
+    if(!rfCheck()){ E.rfErr.textContent='提交校验未通过，请补齐红字项'; return; }
+    var t=E.rfType.value, budget=num(E.rfBudget.value);
+    var supN=Object.keys(supSel).filter(function(k){return supSel[k];}).length;
+    var no='XJ-2026-0024';
+    ledger.unshift({no:no, cat:t==='goods'?'货物类':'服务类', title:E.rfTitle.value.trim(), budget:budget,
+      inv:supN, rep:0, due:E.rfDue.value.replace('T',' '), st:'报价中', key:null});
+    renderLedger();
+    var k=parseInt((E.rfKpiOpen.textContent||'3').replace(/[^\d.]/g,''),10)+1;
+    E.rfKpiOpen.innerHTML=k+' <small>单</small>';
+    rfClose();
+    toast('已发起询价 <b>'+no+'</b> · '+E.rfTitle.value.trim()+' · 邀请 '+supN+' 家 · 报价截止 '+E.rfDue.value.replace('T',' ')+'（密封报价，截止后统一开启）');
+  });
+
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&E.rfMask&&!E.rfMask.hidden) rfClose(); });
+
+  /* ── 初始化 ── */
+  syncW();
+  renderLedger();
+  renderQuotes();
+  renderBid();
+})();
+

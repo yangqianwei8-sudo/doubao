@@ -553,6 +553,58 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
 .pl-toast{position:fixed;left:50%;bottom:42px;transform:translateX(-50%) translateY(8px);z-index:95;max-width:660px;background:var(--ink);color:#fff;font-size:12.5px;line-height:1.5;padding:10px 16px;border-radius:6px;box-shadow:0 10px 26px rgba(34,39,43,.28);opacity:0;pointer-events:none;transition:opacity .18s,transform .18s}
 .pl-toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 .pl-toast b{color:#F2D9AE}
+/* 第七批：询价比价与定标（v-08） */
+.flow4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.fl-it{display:flex;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:6px;background:var(--paper)}
+.fl-it.on{border-color:var(--copper);background:#FBF3E8}
+.fl-it>b{flex:none;width:19px;height:19px;border:1px solid var(--line);border-radius:50%;background:#fff;font-size:11px;font-weight:600;line-height:17px;text-align:center;color:var(--muted)}
+.fl-it.on>b{border-color:var(--copper);background:var(--copper);color:#fff}
+.fl-t{font-size:12.5px;font-weight:600;line-height:1.4}
+.fl-m{font-size:11px;color:var(--muted);margin-top:4px;line-height:1.55}
+.wt{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+.wt .wt-l{font-weight:600;color:var(--ink)}
+.wt label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.wt input{width:50px;height:26px;padding:0 6px;font-size:12px;text-align:right;border:1px solid var(--line);border-radius:4px;background:#fff;font-variant-numeric:tabular-nums}
+.wt em{font-style:normal;font-weight:600;color:var(--ink)}
+.wt em.bad{color:#B4433A}
+.qt-tbl{table-layout:fixed}
+.qt-tbl td{padding:4px 6px;vertical-align:middle;height:34px}
+.qt-tbl input,.qt-tbl select{height:28px;font-size:12px;width:100%}
+.qt-tbl input.money{text-align:right;font-variant-numeric:tabular-nums}
+.qt-tbl td.nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.inv{display:flex;flex-direction:column;gap:9px}
+.inv-i{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.inv-i .dot{flex:none;width:6px;height:6px;border-radius:50%;background:var(--copper)}
+.inv-i .dot.off{background:#C9C3B6}
+.inv-i .st{margin-left:auto;font-size:11px;color:var(--muted)}
+.picklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pick{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:#fff;font-size:12.5px;cursor:pointer}
+.pick input{margin:0;flex:none}
+.pick b{font-weight:600}
+.pick .meta{margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+.pick.on{border-color:var(--copper);background:#FBF3E8}
+.rf-item{table-layout:fixed}
+.rf-item td{padding:4px 6px;vertical-align:middle;height:34px}
+.rf-item input{height:28px;font-size:12px;width:100%}
+.rf-item input[data-rf-qty]{text-align:right;font-variant-numeric:tabular-nums}
+.eff3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.eff-l{font-size:11.5px;color:var(--muted)}
+.eff-v{font-size:19px;font-weight:600;margin-top:5px;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.eff-v small{font-size:11px;font-weight:400;color:var(--muted);margin-left:3px}
+.eff-m{font-size:11px;color:var(--muted);margin-top:6px;line-height:1.55}
+.bidleft{display:grid;gap:14px;align-content:start}
+.score5{display:grid;gap:0}
+.sc-it{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:baseline;padding:8px 0;border-bottom:1px dashed var(--line)}
+.sc-it:last-child{border-bottom:0}
+.sc-it b{font-size:12px;margin:0;font-weight:600}
+.sc-it span{font-size:11.5px;color:var(--muted);line-height:1.6}
+.rules2{display:grid;gap:8px;font-size:12px;color:var(--muted);line-height:1.75}
+.uplist{display:grid;gap:6px;margin-top:10px}
+.up{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:7px 10px;background:var(--paper);font-size:12px}
+.up-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.up-m{color:var(--muted);font-size:11px;white-space:nowrap}
+.up .lk{margin-left:8px;font-size:11.5px;color:var(--muted)}
+.upadd{margin-top:8px;border:1px dashed var(--line);border-radius:6px;padding:9px 10px;text-align:center;font-size:11.5px;color:var(--muted);background:var(--paper)}
 </style>
 </head>
 <body>
@@ -1529,155 +1581,185 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
   </div>
 </section>
 
-<section class="view" id="v-08" data-name="询价比价与定标" data-doctype="goods">
+<section class="view" id="v-08" data-name="询价比价与定标">
   <div class="view-head">
     <div class="vh-l">
       <div class="vh-title">询价比价与定标</div>
-      <div class="vh-meta"><span>在办询价 3 单</span><span class="sep">·</span><span>比价要求 ≥3 家有效报价</span><span class="sep">·</span><span>定标需审批</span></div>
+      <div class="vh-meta"><span>在办询价 3 单</span><span class="sep">·</span><span>比价要求 ≥3 家有效报价</span><span class="sep">·</span><span>定标 ≥￥50,000 需总经理审批</span></div>
     </div>
     <div class="vh-r">
       <div class="seg" data-role="doctype"><button class="on" data-type="goods">货物类</button><button data-type="svc">服务类</button></div>
-      <button class="btn pri">新建询价单</button>
+      <button class="btn pri" id="rfOpen">新建询价单</button>
     </div>
+  </div>
+
+  <div class="kpis c4">
+    <div class="kpi"><div class="k-l">在办询价</div><div class="k-v" id="rfKpiOpen">3 <small>单</small></div><div class="k-s">评审中 1 · 待定标 1 · 未发起 1</div></div>
+    <div class="kpi"><div class="k-l">当前单有效报价</div><div class="k-v" id="rfKpiQuote">3 <small>家</small></div><div class="k-s" id="rfKpiQuoteS">XJ-2026-0021 · 已满足 ≥3 家</div></div>
+    <div class="kpi"><div class="k-l">待定标</div><div class="k-v" id="rfKpiBid">1 <small>单</small></div><div class="k-s">超报价截止 2 天</div></div>
+    <div class="kpi"><div class="k-l">比价节约</div><div class="k-v" id="rfKpiSave">￥14,500</div><div class="k-s" id="rfKpiSaveS">相对预算 96,000 · 让价 15.1%</div></div>
   </div>
 
   <div class="tabgroup" data-scope="rfq">
     <div class="tabs">
-      <button class="tab active" data-tab="list">询价单</button>
-      <button class="tab" data-tab="quote">报价登记</button>
+      <button class="tab active" data-tab="list">询价单<span class="cnt">3</span></button>
+      <button class="tab" data-tab="quote">报价登记<span class="cnt" id="rfTabQuote">3</span></button>
       <button class="tab" data-tab="bid">比价与定标</button>
     </div>
 
     <div class="pane active" data-pane="list">
       <div class="card">
+        <div class="card-hd">询价单台账<div class="hd-r">2026 年 · 3 单 · 合计预算 ￥216,000</div></div>
         <div class="tblwrap">
-          <table class="tbl">
-            <thead><tr><th>询价单号</th><th>类型</th><th>采购内容</th><th class="num">邀请供应商数</th><th>报价截止</th><th class="num">已报价</th><th>状态</th><th>操作</th></tr></thead>
-            <tbody>
-              <tr><td class="num">XJ-2026-0021</td><td><span class="type goods">货物类</span></td><td>审图软件年度授权 · 50 节点</td><td class="num">3</td><td class="num">2026-11-26 18:00</td><td class="num">3</td><td><span class="badge run">评审中</span></td><td><button class="lk">查看</button></td></tr>
-              <tr><td class="num">XJ-2026-0022</td><td><span class="type svc">服务类</span></td><td>办公区空调维保年度服务 · 季度 4 次</td><td class="num">3</td><td class="num">2026-11-30 18:00</td><td class="num">2</td><td><span class="badge wait">报价中</span></td><td><button class="lk">查看</button></td></tr>
-              <tr><td class="num">XJ-2026-0023</td><td><span class="type goods">货物类</span></td><td>大幅面工程复印纸 A0 · 20 箱</td><td class="num">4</td><td class="num">2026-12-03 18:00</td><td class="num">0</td><td><span class="badge off">未发起</span></td><td><button class="lk mut">发起</button></td></tr>
-            </tbody>
+          <table class="tbl" id="rfTable">
+            <thead><tr><th style="width:112px">询价单号</th><th style="width:76px">类型</th><th>采购内容</th><th class="money" style="width:100px">预算金额</th><th class="num" style="width:62px">邀请</th><th class="num" style="width:62px">已报</th><th style="width:132px">报价截止</th><th style="width:88px">状态</th><th style="width:112px">操作</th></tr></thead>
+            <tbody id="rfBody"></tbody>
           </table>
         </div>
       </div>
 
       <div class="card" style="margin-top:14px">
-        <div class="card-hd">询价单<div class="hd-r">XJ-2026-0021 · <span class="type goods" data-typetag>货物类</span></div></div>
+        <div class="card-hd">询价流程与规则<span class="mini">全流程 4 步，比价通过才能定标</span></div>
         <div class="card-bd">
-          <div class="fields f3">
-            <div class="fld" style="grid-column:span 2"><label>采购内容摘要</label><div class="ro">审图软件年度授权 · 50 节点 · 1 年</div></div>
-            <div class="fld"><label>报价截止</label><input type="date" value="2026-11-26"></div>
+          <div class="flow4">
+            <div class="fl-it on"><b>1</b><div><div class="fl-t">建单邀请</div><div class="fl-m">选需求来源、明细与 ≥3 家在用供应商</div></div></div>
+            <div class="fl-it"><b>2</b><div><div class="fl-t">密封报价</div><div class="fl-m">截止后统一开启，未报不得进入比价</div></div></div>
+            <div class="fl-it"><b>3</b><div><div class="fl-t">比价评分</div><div class="fl-m">综合评分法：价格 / 交付 / 商务 / 保障 / 服务</div></div></div>
+            <div class="fl-it"><b>4</b><div><div class="fl-t">定标审批</div><div class="fl-m">≥￥50,000 加签总经理，通过后转合同</div></div></div>
           </div>
-
-          <div class="pt-goods" style="margin-top:12px">
-            <div class="mini" style="margin-bottom:6px">询价明细</div>
-            <div class="tblwrap">
-              <table class="tbl">
-                <thead><tr><th>品名</th><th>规格型号</th><th class="num">数量</th><th>备注</th></tr></thead>
-                <tbody>
-                  <tr><td>审图软件年度授权</td><td>50 节点 · 网络许可</td><td class="num">50</td><td>含一年版本升级</td></tr>
-                  <tr><td>部署与培训服务</td><td>现场部署 2 天 · 培训 1 场</td><td class="num">1</td><td>含差旅</td></tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-
-          <div class="pt-svc" style="margin-top:12px" hidden>
-            <div class="mini" style="margin-bottom:6px">服务范围与 SLA</div>
-            <div class="fields f4">
-              <div class="fld"><label>服务期限</label><div class="ro">2026-01-01 至 2026-12-31</div></div>
-              <div class="fld"><label>服务频次</label><div class="ro">季度 4 次</div></div>
-              <div class="fld"><label>计价方式</label><div class="ro">年度总包</div></div>
-              <div class="fld"><label>服务地点</label><div class="ro">行政管理部办公区</div></div>
-            </div>
-            <div class="fields f3" style="margin-top:10px">
-              <div class="fld"><label>SLA 响应</label><div class="ro">≤4h</div></div>
-              <div class="fld"><label>SLA 到场</label><div class="ro">≤24h</div></div>
-              <div class="fld"><label>SLA 修复</label><div class="ro">≤48h</div></div>
-            </div>
-            <div class="fld" style="margin-top:10px"><label>服务范围</label><div class="ro" style="height:auto;padding:8px 10px;line-height:1.6">办公区 12 台空调季度保养、滤网清洗、制冷剂补充与故障处理。</div></div>
-          </div>
-
-          <div class="divider"></div>
-          <div class="fld"><label>邀请供应商</label>
-            <div class="inline pt-goods"><span class="chip">成都智联软件<span class="x">×</span></span><span class="chip">天启信息<span class="x">×</span></span><span class="chip">卓越云服<span class="x">×</span></span><span class="chip add">+ 邀请</span></div>
-            <div class="inline pt-svc" hidden><span class="chip">恒达机电工程<span class="x">×</span></span><span class="chip">精工设备服务部<span class="x">×</span></span><span class="chip">卓越云服<span class="x">×</span></span><span class="chip add">+ 邀请</span></div>
-          </div>
-          <div class="fields f3" style="margin-top:12px">
-            <div class="fld"><label>密封报价</label><div class="inline" style="height:34px"><span class="sw on"></span><span class="mini">截止后统一开启</span></div></div>
-            <div class="fld"><label>评审方式</label><select><option>最低价</option><option selected>综合评分</option></select></div>
-            <div class="fld"><label>技术 / 服务要求</label><input type="text" value="满足技术参数与服务标准"></div>
-          </div>
-          <div class="inline" style="justify-content:flex-end;margin-top:12px"><button class="btn">保存</button><button class="btn pri" data-goto="v-08">发起询价</button></div>
         </div>
       </div>
-    </div>
+          <div class="card" style="margin-top:14px">
+        <div class="card-hd">比价成效<span class="mini">2026 年累计 · 12 单已完成</span></div>
+        <div class="card-bd">
+          <div class="eff3">
+            <div><div class="eff-l">询价完成</div><div class="eff-v">12 <small>单</small></div><div class="eff-m">平均邀请 3.6 家 · 有效报价 3.2 家</div></div>
+            <div><div class="eff-l">平均降价幅度</div><div class="eff-v">8.6 <small>%</small></div><div class="eff-m">按预算金额加权，货物 7.9% · 服务 9.6%</div></div>
+            <div><div class="eff-l">累计节约</div><div class="eff-v">￥126,000</div><div class="eff-m">已定标 12 单 · 相对预算合计</div></div>
+          </div>
+        </div>
+      </div>
+</div>
+
+
 
     <div class="pane" data-pane="quote">
-      <div class="card">
-        <div class="card-hd">报价登记<div class="hd-r">XJ-2026-0021 · 已报价 3 家</div></div>
-        <div class="tblwrap">
-          <table class="tbl pt-goods">
-            <thead><tr><th>供应商</th><th class="money">单价</th><th class="money">总价</th><th>交货期</th><th>付款条件</th><th>质保期</th><th>有效期</th></tr></thead>
-            <tbody>
-              <tr><td>成都智联软件</td><td class="money">￥86,000</td><td class="money">￥86,000</td><td class="num">7 天</td><td>预付 30% · 验收后 70%</td><td>12 个月</td><td class="num">90 天</td></tr>
-              <tr><td>天启信息</td><td class="money">￥92,000</td><td class="money">￥92,000</td><td class="num">10 天</td><td>预付 50% · 验收后 50%</td><td>24 个月</td><td class="num">90 天</td></tr>
-              <tr><td>卓越云服</td><td class="money">￥81,500</td><td class="money">￥81,500</td><td class="num">5 天</td><td>验收后月结 30 天</td><td>12 个月</td><td class="num">90 天</td></tr>
-            </tbody>
-          </table>
-          <table class="tbl pt-svc" hidden>
-            <thead><tr><th>供应商</th><th>计价方式</th><th class="money">年度总价</th><th>响应承诺</th><th>到场承诺</th><th>修复承诺</th><th class="num">服务团队</th><th class="num">同类案例</th><th>有效期</th></tr></thead>
-            <tbody>
-              <tr><td>恒达机电工程</td><td>年度总包</td><td class="money">￥62,000</td><td class="num">≤4h</td><td class="num">≤24h</td><td class="num">≤48h</td><td class="num">3 人</td><td class="num">5 个</td><td class="num">60 天</td></tr>
-              <tr><td>精工设备服务部</td><td>年度总包</td><td class="money">￥68,000</td><td class="num">≤4h</td><td class="num">≤24h</td><td class="num">≤24h</td><td class="num">4 人</td><td class="num">6 个</td><td class="num">60 天</td></tr>
-              <tr><td>卓越云服</td><td>年度总包</td><td class="money">￥59,800</td><td class="num">≤2h</td><td class="num">≤24h</td><td class="num">≤24h</td><td class="num">6 人</td><td class="num">8 个</td><td class="num">60 天</td></tr>
-            </tbody>
-          </table>
+      <div class="dual">
+        <div class="card">
+          <div class="card-hd">报价登记<div class="hd-r" id="qtHead">XJ-2026-0021 · 已报价 3 家</div></div>
+          <div class="card-bd" style="padding-bottom:4px">
+            <div class="fields f4">
+              <div class="fld"><label>采购内容</label><div class="ro" id="qtTitle">审图软件年度授权 · 50 节点</div></div>
+              <div class="fld"><label>预算金额</label><div class="ro" id="qtBudget">￥96,000</div></div>
+              <div class="fld"><label>报价截止</label><div class="ro" id="qtDue">2026-11-26 18:00</div></div>
+              <div class="fld"><label>评审方式</label><div class="ro" id="qtMode">综合评分</div></div>
+            </div>
+          </div>
+          <div class="tblwrap" style="margin-top:6px">
+            <table class="tbl qt-tbl" id="qtTable">
+              <thead><tr>
+                <th style="width:32px">#</th>
+                <th>供应商</th>
+                <th class="money" style="width:104px">单价</th>
+                <th class="money" style="width:112px">总价</th>
+                <th class="money" style="width:88px">交期 / 响应</th>
+                <th>付款条件</th>
+                <th class="money" style="width:96px" id="qtGuardHead">质保期</th>
+                <th class="num" style="width:72px">案例数</th>
+                <th style="width:44px"></th>
+              </tr></thead>
+              <tbody id="qtBody"></tbody>
+            </table>
+          </div>
+          <div class="pager"><span id="qtFoot">有效报价 3 家 · 价差 12.9% · 满足 ≥3 家比价要求</span><span class="mini">单价 / 交期 / 质保 / 案例可直接改，评分实时重算</span></div>
         </div>
+
+        <aside class="aside">
+          <div class="card">
+            <div class="card-hd">邀请与回执<div class="hd-r" id="qtInviteCnt">3 / 3 已报</div></div>
+            <div class="card-bd"><div class="inv" id="qtInvite"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-hd">报价规则</div>
+            <div class="card-bd">
+              <div class="kvline"><span>有效报价下限</span><b>3 家</b></div>
+              <div class="kvline"><span>当前有效</span><b id="qtCnt">3 家</b></div>
+              <div class="kvline"><span>价差（最高 / 最低）</span><b id="qtSpread">12.9%</b></div>
+              <div class="kvline"><span>最低价</span><b id="qtLow">￥81,500</b></div>
+              <div class="note" style="margin-top:10px"><span class="nk">规则</span>截止后开启密封报价；报价一经登记不可撤回，只能追加补正说明；少于 3 家有效报价不得进入定标。</div>
+            </div>
+          </div>
+        </aside>
       </div>
     </div>
 
     <div class="pane" data-pane="bid">
       <div class="dual">
         <div class="card">
-          <div class="card-hd">比价矩阵<div class="hd-r">XJ-2026-0021 · 综合评分法</div></div>
+          <div class="card-hd">比价矩阵<div class="hd-r" id="bdHead">XJ-2026-0021 · 综合评分法</div></div>
+          <div class="card-bd" style="padding-bottom:2px">
+            <div class="wt" id="bdWeights">
+              <span class="wt-l">权重</span>
+              <label>价格<input type="number" id="wPrice" value="50" min="0" max="100"></label>
+              <label>交付<input type="number" id="wDeliver" value="15" min="0" max="100"></label>
+              <label>商务<input type="number" id="wBiz" value="10" min="0" max="100"></label>
+              <label>保障<input type="number" id="wGuard" value="10" min="0" max="100"></label>
+              <label>服务<input type="number" id="wServe" value="15" min="0" max="100"></label>
+              <em id="wSum">合计 100 / 100</em>
+              <button class="lk" id="wReset">恢复默认</button>
+            </div>
+          </div>
           <div class="tblwrap">
-            <table class="tbl matrix pt-goods">
-              <thead><tr><th>供应商</th><th class="money">单价</th><th class="money">总价</th><th>交货期</th><th>付款条件</th><th>质保期</th><th class="num">综合得分</th><th class="ctr">排名</th></tr></thead>
-              <tbody>
-                <tr><td>成都智联软件</td><td class="money">￥86,000</td><td class="money">￥86,000</td><td class="num">7 天</td><td>预付 30%</td><td>12 个月</td><td class="num">88.6</td><td class="ctr">2</td></tr>
-                <tr><td>天启信息</td><td class="money">￥92,000</td><td class="money">￥92,000</td><td class="num">10 天</td><td>预付 50%</td><td>24 个月</td><td class="num">84.2</td><td class="ctr">3</td></tr>
-                <tr><td>卓越云服</td><td class="money">￥81,500</td><td class="money best">￥81,500<span class="rec">推荐</span></td><td class="num">5 天</td><td>验收后月结</td><td>12 个月</td><td class="num best">92.5<span class="rec">推荐</span></td><td class="ctr best">1</td></tr>
-              </tbody>
-            </table>
-            <table class="tbl matrix pt-svc" hidden>
-              <thead><tr><th>供应商</th><th class="money">年度总价</th><th>SLA 响应承诺</th><th>SLA 修复承诺</th><th class="num">服务团队</th><th class="num">案例数</th><th class="num">综合得分</th><th class="ctr">排名</th></tr></thead>
-              <tbody>
-                <tr><td>恒达机电工程</td><td class="money">￥62,000</td><td class="num">≤4h</td><td class="num">≤48h</td><td class="num">3 人</td><td class="num">5 个</td><td class="num">87.4</td><td class="ctr">3</td></tr>
-                <tr><td>精工设备服务部</td><td class="money">￥68,000</td><td class="num">≤4h</td><td class="num">≤24h</td><td class="num">4 人</td><td class="num">6 个</td><td class="num">89.8</td><td class="ctr">2</td></tr>
-                <tr><td>卓越云服</td><td class="money best">￥59,800<span class="rec">推荐</span></td><td class="num best">≤2h</td><td class="num">≤24h</td><td class="num best">6 人</td><td class="num best">8 个</td><td class="num best">91.0<span class="rec">推荐</span></td><td class="ctr best">1</td></tr>
-              </tbody>
+            <table class="tbl matrix" id="bdTable">
+              <thead><tr>
+                <th>供应商</th>
+                <th class="money" style="width:104px">报价</th>
+                <th class="num" style="width:72px">价格分</th>
+                <th class="num" style="width:72px">交付分</th>
+                <th class="num" style="width:72px">商务分</th>
+                <th class="num" style="width:72px">保障分</th>
+                <th class="num" style="width:72px">服务分</th>
+                <th class="num" style="width:88px">综合得分</th>
+                <th class="ctr" style="width:56px">排名</th>
+              </tr></thead>
+              <tbody id="bdBody"></tbody>
             </table>
           </div>
-          <div class="matnote pt-goods">价差 12.6%，满足 3 家比价要求 · 推荐依据：综合得分最高且总价最低。</div>
-          <div class="matnote pt-svc" hidden>价差 12.1%，满足 3 家比价要求 · 推荐依据：综合得分最高，SLA 响应承诺最优。</div>
+          <div class="matnote" id="bdNote">价差 12.9%，满足 3 家比价要求 · 推荐依据：综合得分最高且报价最低。</div>
+        </div>
+        <div class="card" style="grid-column:1;grid-row:2">
+          <div class="card-hd">评分口径与定标规则<span class="mini">权重可调，得分与排名实时重算</span></div>
+          <div class="card-bd">
+            <div class="score5">
+              <div class="sc-it"><b>价格分</b><span>最低价 ÷ 本家报价 × 价格权重（默认 50）</span></div>
+              <div class="sc-it"><b>交付分</b><span>最短交期 ÷ 本家交期 × 交付权重（默认 15）；服务类按 SLA 响应小时</span></div>
+              <div class="sc-it"><b>商务分</b><span>月结 100 / 预付 30% 80 / 预付 50% 60，× 商务权重（默认 10）</span></div>
+              <div class="sc-it"><b>保障分</b><span>货物按质保月数 ÷ 24、服务按团队人数 ÷ 6（封顶 1）× 保障权重</span></div>
+              <div class="sc-it"><b>服务分</b><span>本家案例数 ÷ 最高案例数 × 服务权重（默认 15）</span></div>
+            </div>
+            <div class="divider"></div>
+            <div class="rules2">
+              <div><span class="nk">定标</span>有效报价 ≥3 家且已过报价截止方可定标；定标金额不得高于中标家报价，理由 ≥15 字。</div>
+              <div><span class="nk">审批</span>单笔 ≥￥50,000 加签总经理；定标生成 <b>SP-2026-00xx</b>，审批通过后转采购合同（v-09）。</div>
+              <div><span class="nk">变更</span>已定标单不可重复定标，需走「定标变更」重新审批；改报价或改权重只影响未定标单的推荐结果。</div>
+            </div>
+          </div>
         </div>
 
-        <aside class="aside">
+        <aside class="aside" style="grid-column:2;grid-row:1 / span 2">
           <div class="card">
-            <div class="card-hd">定标<div class="hd-r">SP-2026-0051</div></div>
+            <div class="card-hd">定标<div class="hd-r" id="bdSpNo">SP-2026-0052</div></div>
             <div class="card-bd">
-              <div class="fld pt-goods"><label>中标供应商</label><select><option>成都智联软件</option><option>天启信息</option><option selected>卓越云服</option></select></div>
-              <div class="fld pt-svc" hidden><label>中标供应商</label><select><option>恒达机电工程</option><option>精工设备服务部</option><option selected>卓越云服</option></select></div>
-              <div class="fld" style="margin-top:12px"><label>定标金额</label><div class="ro num" data-g="￥81,500" data-s="￥59,800">￥81,500</div></div>
-              <div class="fld" style="margin-top:12px"><label>定标理由</label><textarea rows="3">综合得分最高，报价最低，交货 / 响应周期满足使用部门要求。</textarea></div>
+              <div class="fld"><label>中标供应商</label><select id="bdWin"></select></div>
+              <div class="fld" style="margin-top:12px"><label>定标金额</label><input type="text" id="bdAmt" value="￥81,500"></div>
+              <div class="fld" style="margin-top:12px"><label>定标理由</label><textarea id="bdWhy" rows="3">综合得分最高，报价最低，交付周期满足使用部门要求。</textarea></div>
               <div class="fld" style="margin-top:12px"><label>是否需上会</label>
-                <div class="inline" style="height:34px"><span class="sw on"></span><span class="mini">单笔 ≥5 万需总经理审批（引用本模块审批规则）</span></div>
+                <div class="inline" style="height:34px"><span class="sw on" id="bdMeet"></span><span class="mini" id="bdMeetNote">≥￥50,000 需总经理审批</span></div>
               </div>
               <div class="fld" style="margin-top:12px"><label>审批人</label><div class="ro">杨乾维 · 总经理</div></div>
-              <button class="btn pri" style="width:100%;justify-content:center;margin-top:14px">提交定标</button>
-              <div class="note" style="margin:12px 0 0"><span class="nk">下一步</span>生成采购合同（本模块）</div>
+              <div class="chklist" id="bdChk" style="margin-top:14px"></div>
+              <button class="btn pri" id="bdSubmit" style="width:100%;justify-content:center;margin-top:12px">提交定标</button>
+              <div class="note" style="margin:10px 0 0"><span class="nk">下一步</span>生成采购合同（v-09）</div>
             </div>
           </div>
         </aside>
@@ -5459,6 +5541,110 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
 <div class="pl-toast" id="plToast"></div>
 
 
+<div class="sheet" id="rfMask" hidden>
+  <div class="sheet-hd">
+    <div class="sh-title"><b>新建询价单<span class="mini" id="rfHdNo" style="margin-left:8px">XJ-2026-0024</span></b><em id="rfHdMeta">货物类 · 预算 ￥0 · 邀请 0 家 · 报价截止 2026-12-19 18:00</em></div>
+    <div class="sh-act">
+      <span class="derr" id="rfErr"></span>
+      <button class="btn" data-rf-close>返回</button>
+      <button class="btn" id="rfDraft">保存草稿</button>
+      <button class="btn pri" id="rfSubmit">发起询价</button>
+    </div>
+  </div>
+  <div class="sheet-bd">
+    <div class="sheet-main">
+      <section class="card">
+        <div class="card-hd"><span>询价基本信息</span><span class="mini">密封报价，截止后统一开启</span></div>
+        <div class="card-bd">
+          <div class="fields f4">
+            <div class="fld"><label>询价单号</label><div class="ro" id="rfNo">XJ-2026-0024</div></div>
+            <div class="fld"><label>采购类型<i class="req">*</i></label><select id="rfType"><option value="goods">货物类</option><option value="svc">服务类</option></select></div>
+            <div class="fld" style="grid-column:span 2"><label>采购内容<i class="req">*</i></label><input type="text" id="rfTitle" placeholder="如：大幅面工程复印纸 A0 · 20 箱..."></div>
+            <div class="fld"><label>需求来源</label><select id="rfDemand"><option>DEM-2026-11（11 月汇总）</option><option>DEM-2026-10（10 月汇总）</option><option>手工发起</option></select></div>
+            <div class="fld"><label>预算科目</label><select id="rfCat"><option selected>设备购置费</option><option>办公耗材</option><option>软件与信息服务</option><option>维保服务</option><option>办公家具</option><option>车辆与差旅</option><option>框架协议额度</option></select></div>
+            <div class="fld"><label>预算金额<i class="req">*</i></label><input type="text" id="rfBudget" placeholder="￥"></div>
+            <div class="fld"><label>报价截止<i class="req">*</i></label><input type="datetime-local" id="rfDue" value="2026-12-19T18:00"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>询价明细</span><span class="mini" id="rfItemCnt">1 行</span><button class="lk" id="rfAddItem">＋ 添加明细</button></div>
+        <div class="card-bd flush">
+          <div class="tblwrap">
+            <table class="tbl dense rf-item">
+              <thead><tr><th style="width:28px">#</th><th>品名 / 服务项</th><th style="width:196px">规格型号</th><th style="width:74px">数量</th><th style="width:62px">单位</th><th style="width:150px">备注</th><th style="width:30px"></th></tr></thead>
+              <tbody id="rfItemBody">
+                <tr><td class="num">1</td><td><input type="text" data-rf-name="0" placeholder="品名"></td><td><input type="text" data-rf-spec="0" placeholder="规格型号"></td><td><input type="text" data-rf-qty="0" placeholder="0"></td><td><input type="text" data-rf-unit="0" value="箱"></td><td><input type="text" data-rf-note="0" placeholder="选填"></td><td><button class="lk" data-rf-del="0">×</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>邀请供应商</span><span class="mini" id="rfSupCnt">已选 0 家（比价需 ≥3 家）</span></div>
+        <div class="card-bd"><div class="picklist" id="rfSupList"></div></div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>询价说明与附件</span><span class="mini">随询价单一并发送给受邀供应商</span></div>
+        <div class="card-bd">
+          <div class="fld"><label>报价与供货要求</label><textarea id="rfNote" rows="3">报价须含 13% 增值税专用发票、送货上门；合同签订后 15 个工作日内到货；质保 24 个月；验收合格后 30 天付款。</textarea></div>
+          <div class="uplist" id="rfFiles">
+            <div class="up"><span class="up-t">采购需求单 DEM-2026-11.pdf</span><span class="up-m">386 KB · 王敏 上传</span><button class="lk" data-rf-fdel>移除</button></div>
+            <div class="up"><span class="up-t">技术规格书 · 大幅面复印纸.docx</span><span class="up-m">128 KB · 王敏 上传</span><button class="lk" data-rf-fdel>移除</button></div>
+            <div class="up"><span class="up-t">历史成交价参考 2024-2026.xlsx</span><span class="up-m">64 KB · 系统引用</span><button class="lk" data-rf-fdel>移除</button></div>
+          </div>
+          <div class="upadd">拖拽文件到此处，或 <button class="lk" id="rfFileAdd">选择文件</button> 上传（单个 ≤20 MB）</div>
+        </div>
+      </section>
+    </div>
+
+    <div class="sheet-side">
+      <section class="card">
+        <div class="card-hd"><span>评审设置</span><span class="mini" id="rfModeTag">综合评分法</span></div>
+        <div class="card-bd">
+          <div class="fld"><label>评审方式</label><select id="rfMode"><option>综合评分</option><option>最低价</option></select></div>
+          <div class="wt" style="margin-top:12px" id="rfWeights">
+            <label>价格<input type="number" id="rwPrice" value="50" min="0" max="100"></label>
+            <label>交付<input type="number" id="rwDeliver" value="15" min="0" max="100"></label>
+            <label>商务<input type="number" id="rwBiz" value="10" min="0" max="100"></label>
+            <label>保障<input type="number" id="rwGuard" value="10" min="0" max="100"></label>
+            <label>服务<input type="number" id="rwServe" value="15" min="0" max="100"></label>
+          </div>
+          <div class="kvline" style="margin-top:10px"><span>权重合计</span><b id="rfWSum">100</b></div>
+          <div class="divider"></div>
+          <div class="kvline"><span>密封报价</span><b>开启</b></div>
+          <div class="kvline"><span>报价有效期</span><b>90 天</b></div>
+          <div class="kvline"><span>评标人</span><b>王敏 · 采购执行</b></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>预算与历史参考</span><span class="mini">辅助定价</span></div>
+        <div class="card-bd">
+          <div class="kvline"><span>科目 2026 余额</span><b>￥412,600</b></div>
+          <div class="kvline"><span>科目已执行</span><b>￥587,400 / ￥1,000,000</b></div>
+          <div class="bar" style="margin-top:8px"><i style="width:58.7%"></i></div>
+          <div class="divider"></div>
+          <div class="kvline"><span>同类历史中标价</span><b>￥43,800 - ￥51,200</b></div>
+          <div class="kvline"><span>上期成交</span><b>￥46,500（2026-06）</b></div>
+          <div class="kvline"><span>建议预算区间</span><b>￥44,000 - ￥48,000</b></div>
+          <div class="hint" style="margin-top:10px">预算低于建议区间下限 10% 时提示「预算偏低」，仍可发起但需在说明中注明原因。</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>提交校验</span><span class="mini" id="rfChkCnt">0 / 6</span></div>
+        <div class="card-bd"><div class="chklist" id="rfChkList"></div></div>
+      </section>
+    </div>
+  </div>
+</div>
+<div class="pl-toast" id="rfToast"></div>
+
+
 <script>
 (function(){
   "use strict";
@@ -8397,6 +8583,493 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
   var view=document.getElementById('plView');
   if(view) view.addEventListener('click',function(){ toast('计划待预算复核，批准后可查看版本与科目对比'); });
   document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!mask.hidden) close(); });
+})();
+
+/* ── 询价比价与定标（v-08 重做：报价可编辑 + 权重评分 + 定标回写 + 新建询价单） ── */
+(function(){
+  "use strict";
+  var view=document.getElementById('v-08');
+  if(!view) return;
+
+  var E={};
+  ['rfOpen','rfKpiOpen','rfKpiQuote','rfKpiQuoteS','rfKpiBid','rfKpiSave','rfKpiSaveS',
+   'rfBody','rfTabQuote','rfToast','rfMask','rfHdNo','rfHdMeta','rfNo','rfType','rfTitle','rfDemand','rfCat',
+   'rfBudget','rfDue','rfItemCnt','rfItemBody','rfAddItem','rfSupCnt','rfSupList','rfMode','rfModeTag',
+   'rfWeights','rfWSum','rfChkCnt','rfChkList','rfErr','rfSubmit','rfDraft',
+   'qtHead','qtTitle','qtBudget','qtDue','qtMode','qtGuardHead','qtBody','qtFoot','qtCnt','qtSpread','qtLow',
+   'qtInvite','qtInviteCnt','rfTabQuote',
+   'bdHead','bdBody','bdNote','bdWin','bdAmt','bdWhy','bdMeet','bdMeetNote','bdChk','bdSubmit','bdSpNo',
+   'wPrice','wDeliver','wBiz','wGuard','wServe','wSum','wReset'].forEach(function(id){E[id]=document.getElementById(id);});
+
+  var RFQ={
+    goods:{
+      no:'XJ-2026-0021', cat:'货物类', title:'审图软件年度授权 · 50 节点', budget:96000,
+      due:'2026-11-26 18:00', unit:'节点', qty:50, deliverUnit:'天', guardLabel:'质保期',
+      invite:['成都智联软件','天启信息','卓越云服'],
+      quotes:[
+        {sup:'成都智联软件', total:86000, days:7,  pay:80,  term:12, team:0, serve:4},
+        {sup:'天启信息',     total:92000, days:10, pay:60,  term:24, team:0, serve:3},
+        {sup:'卓越云服',     total:81500, days:5,  pay:100, term:12, team:0, serve:6}
+      ]
+    },
+    svc:{
+      no:'XJ-2026-0022', cat:'服务类', title:'办公区空调维保年度服务 · 季度 4 次', budget:72000,
+      due:'2026-11-30 18:00', unit:'年', qty:1, deliverUnit:'h', guardLabel:'服务团队',
+      invite:['恒达机电工程','精工设备服务部','卓越云服'],
+      quotes:[
+        {sup:'恒达机电工程',  total:62000, days:4, pay:80,  term:12, team:3, serve:5},
+        {sup:'精工设备服务部', total:68000, days:4, pay:80,  term:12, team:4, serve:6},
+        {sup:'卓越云服',      total:59800, days:2, pay:100, term:12, team:6, serve:8}
+      ]
+    }
+  };
+
+  var ledger=[
+    {no:'XJ-2026-0021', cat:'货物类', title:'审图软件年度授权 · 50 节点', budget:96000, inv:3, rep:3, due:'2026-11-26 18:00', st:'评审中', key:'goods'},
+    {no:'XJ-2026-0022', cat:'服务类', title:'办公区空调维保年度服务 · 季度 4 次', budget:72000, inv:3, rep:3, due:'2026-11-30 18:00', st:'待定标', key:'svc'},
+    {no:'XJ-2026-0023', cat:'货物类', title:'大幅面工程复印纸 A0 · 20 箱', budget:48000, inv:4, rep:0, due:'2026-12-03 18:00', st:'未发起', key:null}
+  ];
+
+  var type='goods';
+  var W={price:50,deliver:15,biz:10,guard:10,serve:15};
+  var DEF={price:50,deliver:15,biz:10,guard:10,serve:15};
+  var doneSet={goods:false,svc:false}, spNo='SP-2026-0052', TODAY='2026-12-12';
+  var items=[{name:'',spec:'',qty:'',unit:'箱',note:''}];
+  var supSel={};
+
+  function num(v){var n=parseFloat(String(v).replace(/[,￥\s]/g,''));return isFinite(n)?n:0;}
+  function fmt(n){return Number(n||0).toLocaleString('zh-CN',{maximumFractionDigits:0});}
+  function money(n){return '￥'+fmt(n);}
+  function one(n){return (Math.round(n*10)/10).toFixed(1);}
+  function cur(){return RFQ[type];}
+  function toast(m){E.rfToast.innerHTML=m;E.rfToast.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(function(){E.rfToast.classList.remove('on');},4600);}
+  function qOf(sup){var q=cur().quotes;for(var i=0;i<q.length;i++){if(q[i].sup===sup)return q[i];}return null;}
+  function payText(p){return p>=100?'验收后月结 30 天':(p>=80?'预付 30% · 验收后 70%':'预付 50% · 验收后 50%');}
+  function payOpts(p){
+    var o=[[100,'验收后月结 30 天'],[80,'预付 30% · 验收后 70%'],[60,'预付 50% · 验收后 50%']];
+    return o.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===p?' selected':'')+'>'+x[1]+'</option>';}).join('');
+  }
+  function termOpts(t){
+    var o=[[12,'12 个月'],[24,'24 个月'],[36,'36 个月']];
+    return o.map(function(x){return '<option value="'+x[0]+'"'+(x[0]===t?' selected':'')+'>'+x[1]+'</option>';}).join('');
+  }
+
+  /* ── 台账 ── */
+  function renderLedger(){
+    var h='';
+    ledger.forEach(function(x,i){
+      var st=x.st==='评审中'?'run':(x.st==='待定标'?'wait':(x.st==='已定标'?'ok':'off'));
+      var ops;
+      if(x.key) ops='<button class="lk" data-rf-go="'+x.key+'">报价</button><button class="lk" data-rf-cmp="'+x.key+'">比价</button>';
+      else if(x.st==='未发起') ops='<button class="lk mut" data-rf-start="'+i+'">发起</button>';
+      else ops='<button class="lk" data-rf-view="'+i+'">查看</button>';
+      h+='<tr><td class="num">'+x.no+'</td>'
+        +'<td><span class="type '+(x.cat==='货物类'?'goods':'svc')+'">'+x.cat+'</span></td>'
+        +'<td>'+x.title+'</td><td class="money">'+money(x.budget)+'</td>'
+        +'<td class="num">'+x.inv+'</td><td class="num">'+x.rep+'</td>'
+        +'<td class="num">'+x.due+'</td><td><span class="badge '+st+'">'+x.st+'</span></td>'
+        +'<td>'+ops+'</td></tr>';
+    });
+    E.rfBody.innerHTML=h;
+  }
+
+  /* ── 评分 ── */
+  function calc(){
+    var d=cur(), q=d.quotes, i;
+    if(!q.length) return [];
+    var minT=Infinity,minD=Infinity,maxS=0;
+    for(i=0;i<q.length;i++){
+      minT=Math.min(minT,q[i].total);
+      minD=Math.min(minD,q[i].days||999);
+      maxS=Math.max(maxS,q[i].serve||0);
+    }
+    var list=q.map(function(r,idx){
+      var sP=minT/r.total*W.price;
+      var sD=(r.days?minD/r.days:0)*W.deliver;
+      var sB=r.pay/100*W.biz;
+      var sG=(type==='svc')?Math.min((r.team||0)/6,1)*W.guard:Math.min((r.term||0)/24,1)*W.guard;
+      var sS=maxS?((r.serve||0)/maxS)*W.serve:0;
+      return {idx:idx,r:r,price:sP,deliver:sD,biz:sB,guard:sG,serve:sS,total:sP+sD+sB+sG+sS,rank:0};
+    });
+    var sorted=list.slice().sort(function(a,b){return b.total-a.total;});
+    sorted.forEach(function(x,k){x.rank=k+1;});
+    return list;
+  }
+
+  /* ── 报价登记 ── */
+  function renderQuotes(){
+    var d=cur();
+    E.qtHead.textContent=d.no+' · 已报价 '+d.quotes.length+' 家';
+    E.qtTitle.textContent=d.title;
+    E.qtBudget.textContent=money(d.budget);
+    E.qtDue.textContent=d.due;
+    E.qtMode.textContent='综合评分 · 价格 '+W.price+' / 交付 '+W.deliver+' / 商务 '+W.biz+' / 保障 '+W.guard+' / 服务 '+W.serve;
+    E.qtGuardHead.textContent=d.guardLabel;
+    var h='';
+    d.quotes.forEach(function(r,i){
+      var up=d.qty?Math.round(r.total/d.qty):r.total;
+      h+='<tr><td class="num">'+(i+1)+'</td>'
+        +'<td class="nm">'+r.sup+'</td>'
+        +'<td class="money"><input class="money" type="text" inputmode="decimal" data-qt="up" data-i="'+i+'" value="'+fmt(up)+'"></td>'
+        +'<td class="money"><input class="money" type="text" inputmode="decimal" data-qt="total" data-i="'+i+'" value="'+fmt(r.total)+'"></td>'
+        +'<td class="money"><input class="money" type="text" inputmode="decimal" data-qt="days" data-i="'+i+'" value="'+r.days+'"></td>'
+        +'<td><select data-qt="pay" data-i="'+i+'">'+payOpts(r.pay)+'</select></td>'
+        +'<td class="money">'+(type==='svc'
+            ? '<input class="money" type="text" inputmode="decimal" data-qt="team" data-i="'+i+'" value="'+r.team+'">'
+            : '<select data-qt="term" data-i="'+i+'">'+termOpts(r.term)+'</select>')+'</td>'
+        +'<td class="money"><input class="money" type="text" inputmode="decimal" data-qt="serve" data-i="'+i+'" value="'+r.serve+'"></td>'
+        +'<td><button class="lk" data-qt-del="'+i+'" title="移除该报价">×</button></td></tr>';
+    });
+    E.qtBody.innerHTML=h;
+    updateAside();
+  }
+
+  function updateAside(){
+    var d=cur(), q=d.quotes;
+    var maxT=0,minT=Infinity;
+    q.forEach(function(r){maxT=Math.max(maxT,r.total);minT=Math.min(minT,r.total);});
+    if(!q.length){maxT=0;minT=0;}
+    var spread=minT?((maxT-minT)/minT*100).toFixed(1):'0.0';
+    E.qtCnt.textContent=q.length+' 家';
+    E.qtSpread.textContent=spread+'%';
+    E.qtLow.textContent=money(minT);
+    E.qtInviteCnt.textContent=q.length+' / '+d.invite.length+' 已报';
+    E.qtFoot.textContent='有效报价 '+q.length+' 家 · 价差 '+spread+'% · '+(q.length>=3?'满足 ≥3 家比价要求':'不足 3 家，不得定标');
+    E.qtInvite.innerHTML=d.invite.map(function(s){
+      var got=q.some(function(r){return r.sup===s;});
+      return '<div class="inv-i"><i class="dot'+(got?'':' off')+'"></i><span>'+s+'</span><span class="st">'+(got?'已报价':'待报价')+'</span></div>';
+    }).join('');
+    E.rfTabQuote.textContent=q.length;
+    E.rfKpiQuote.innerHTML=q.length+' <small>家</small>';
+    E.rfKpiQuoteS.textContent=d.no+' · '+(q.length>=3?'已满足 ≥3 家':'不足 3 家');
+    var save=minT?d.budget-minT:0;
+    E.rfKpiSave.textContent=money(save);
+    E.rfKpiSaveS.textContent='相对预算 '+fmt(d.budget)+' · 让价 '+(minT?((save/d.budget)*100).toFixed(1):'0.0')+'%';
+  }
+
+  /* ── 比价与定标 ── */
+  function renderBid(){
+    var d=cur(), list=calc();
+    E.bdHead.textContent=d.no+' · 综合评分法';
+    var h='';
+    list.forEach(function(x){
+      var b=x.rank===1;
+      h+='<tr>'
+        +'<td>'+x.r.sup+(b?'<span class="rec">推荐</span>':'')+'</td>'
+        +'<td class="money'+(b?' best':'')+'">'+money(x.r.total)+'</td>'
+        +'<td class="num">'+one(x.price)+'</td>'
+        +'<td class="num">'+one(x.deliver)+'</td>'
+        +'<td class="num">'+one(x.biz)+'</td>'
+        +'<td class="num">'+one(x.guard)+'</td>'
+        +'<td class="num">'+one(x.serve)+'</td>'
+        +'<td class="num'+(b?' best':'')+'">'+one(x.total)+(b?'<span class="rec">推荐</span>':'')+'</td>'
+        +'<td class="ctr'+(b?' best':'')+'">'+x.rank+'</td></tr>';
+    });
+    E.bdBody.innerHTML=h;
+
+    var maxT=0,minT=Infinity;
+    d.quotes.forEach(function(r){maxT=Math.max(maxT,r.total);minT=Math.min(minT,r.total);});
+    var spread=minT?((maxT-minT)/minT*100).toFixed(1):'0.0';
+    var top=list.filter(function(x){return x.rank===1;})[0];
+    E.bdNote.textContent='价差 '+spread+'%，'+(d.quotes.length>=3?'满足':'不足')+' 3 家比价要求 · 推荐依据：综合得分最高'+(top&&top.r.total===minT?'且报价最低':'，报价高于最低价 '+money(top?top.r.total-minT:0))+'。';
+
+    var prev=E.bdWin.value;
+    var keep=d.quotes.some(function(r){return r.sup===prev;});
+    E.bdWin.innerHTML=d.quotes.map(function(r){return '<option>'+r.sup+'</option>';}).join('');
+    var pick=keep?prev:(top?top.r.sup:(d.quotes[0]?d.quotes[0].sup:''));
+    E.bdWin.value=pick;
+    if(!keep||!E.bdAmt.value){
+      var q0=qOf(pick);
+      if(q0) E.bdAmt.value=money(q0.total);
+    }
+    bidCheck();
+  }
+
+  function bidCheck(){
+    var d=cur(), win=E.bdWin.value, amt=num(E.bdAmt.value), why=E.bdWhy.value.trim();
+    var row=qOf(win), cap=row?row.total:0;
+    var meets=amt>=50000;
+    E.bdMeet.classList.toggle('on',meets||doneSet[type]);
+    E.bdMeetNote.textContent=meets?'≥￥50,000 · 已列总经理审批':'<￥50,000 · 部门负责人审批即可';
+    var list=[
+      {ok:d.quotes.length>=3,t:'有效报价 '+d.quotes.length+' 家（≥3）',bad:'有效报价不足 3 家，不得定标'},
+      {ok:!!row,t:'中标供应商：'+(win||'未选'),bad:'请选择中标供应商'},
+      {ok:amt>0&&amt<=cap,t:'定标金额 '+money(amt)+' ≤ 该家报价 '+money(cap),bad:'定标金额须 >0 且不超过该家报价 '+money(cap)},
+      {ok:why.length>=15,t:'定标理由 '+why.length+' 字（≥15）',bad:'定标理由少于 15 字'},
+      {ok:true,t:meets?'审批路径：总经理批准':'审批路径：部门负责人批准',bad:''}
+    ];
+    var ok=0,h='';
+    list.forEach(function(c){
+      if(c.ok)ok++;
+      h+='<div class="ck'+(c.ok?' ok':'')+'"><i>'+(c.ok?'✓':'·')+'</i><span>'+(c.ok?c.t:c.bad)+'</span></div>';
+    });
+    E.bdChk.innerHTML=h;
+    return ok===list.length;
+  }
+
+  /* ── 权重 ── */
+  function syncW(){
+    E.wPrice.value=W.price;E.wDeliver.value=W.deliver;E.wBiz.value=W.biz;E.wGuard.value=W.guard;E.wServe.value=W.serve;
+    var s=W.price+W.deliver+W.biz+W.guard+W.serve;
+    E.wSum.textContent='合计 '+s+' / 100';
+    E.wSum.className=(s===100?'':'bad');
+  }
+  function bindW(id,k){
+    var el=document.getElementById(id); if(!el)return;
+    el.addEventListener('input',function(){
+      W[k]=Math.max(0,Math.min(100,num(el.value)));
+      syncW();renderBid();renderQuotes();
+    });
+  }
+  bindW('wPrice','price');bindW('wDeliver','deliver');bindW('wBiz','biz');bindW('wGuard','guard');bindW('wServe','serve');
+  if(E.wReset) E.wReset.addEventListener('click',function(){
+    W={price:DEF.price,deliver:DEF.deliver,biz:DEF.biz,guard:DEF.guard,serve:DEF.serve};
+    syncW();renderBid();renderQuotes();
+  });
+
+  /* ── 定标 ── */
+  if(E.bdWin) E.bdWin.addEventListener('change',function(){
+    var q=qOf(E.bdWin.value);
+    if(q) E.bdAmt.value=money(q.total);
+    bidCheck();
+  });
+  if(E.bdAmt) E.bdAmt.addEventListener('input',bidCheck);
+  if(E.bdWhy) E.bdWhy.addEventListener('input',bidCheck);
+  if(E.bdMeet) E.bdMeet.addEventListener('click',function(){
+    if(num(E.bdAmt.value)>=50000){ toast('定标金额 ≥￥50,000，必须经总经理审批，不能取消上会'); return; }
+    E.bdMeet.classList.toggle('on');
+  });
+
+  if(E.bdSubmit) E.bdSubmit.addEventListener('click',function(){
+    var d=cur();
+    if(doneSet[type]){ toast('该询价单已定标 '+spNo+'，如需变更请走「定标变更」并重新审批'); return; }
+    if(!bidCheck()){ toast('定标校验未通过：有效报价、中标价与理由须全部合规'); return; }
+    var win=E.bdWin.value, amt=num(E.bdAmt.value), row=qOf(win);
+    ledger.forEach(function(x){
+      if(x.key===type){ x.st='已定标'; }
+    });
+    d.quotes.forEach(function(r){ if(r.sup!==win){} });
+    doneSet[type]=true;
+    renderLedger();renderBid();
+    var k=num((E.rfKpiOpen.textContent||'3').replace(/[^\d.]/g,''))-1;
+    E.rfKpiOpen.innerHTML=Math.max(0,k)+' <small>单</small>';
+    E.rfKpiBid.innerHTML='0 <small>单</small>';
+    toast('已定标 <b>'+spNo+'</b> · 中标 '+win+' · '+money(amt)+' · 综合得分 '+one((calc().filter(function(x){return x.r.sup===win;})[0]||{total:0}).total)+' · '+(amt>=50000?'已提交总经理审批':'部门负责人审批')+'（下一步生成采购合同）');
+  });
+
+  /* ── 报价表编辑 ── */
+  if(E.qtBody) E.qtBody.addEventListener('input',function(e){
+    var t=e.target, k=t.getAttribute('data-qt'), i=parseInt(t.getAttribute('data-i'),10);
+    if(!k||isNaN(i))return;
+    var d=cur(), r=d.quotes[i];
+    if(!r)return;
+    if(k==='up'){
+      r.total=Math.round(num(t.value)*(d.qty||1));
+      var sib=t.parentNode.parentNode.querySelector('[data-qt="total"]');
+      if(sib)sib.value=fmt(r.total);
+    }else if(k==='total'){
+      r.total=num(t.value);
+      var up=t.parentNode.parentNode.querySelector('[data-qt="up"]');
+      if(up&&d.qty)up.value=fmt(Math.round(r.total/d.qty));
+    }else if(k==='days'){ r.days=Math.max(1,num(t.value)); }
+    else if(k==='term'){ r.term=num(t.value); }
+    else if(k==='team'){ r.team=num(t.value); }
+    else if(k==='serve'){ r.serve=num(t.value); }
+    updateAside();renderBid();
+  });
+  if(E.qtBody) E.qtBody.addEventListener('change',function(e){
+    var t=e.target, k=t.getAttribute('data-qt'), i=parseInt(t.getAttribute('data-i'),10);
+    if(k==='pay'){ var r=cur().quotes[i]; if(r)r.pay=num(t.value); renderBid(); }
+  });
+  if(E.qtBody) E.qtBody.addEventListener('focusout',function(e){
+    var t=e.target, k=t.getAttribute('data-qt');
+    if(k==='total'||k==='up'||k==='days'||k==='team'||k==='serve'){ t.value=fmt(num(t.value)); }
+  },true);
+  if(E.qtBody) E.qtBody.addEventListener('click',function(e){
+    var b=e.target.closest('[data-qt-del]');
+    if(!b)return;
+    var i=parseInt(b.getAttribute('data-qt-del'),10);
+    cur().quotes.splice(i,1);
+    renderQuotes();renderBid();
+  });
+
+  /* ── 类型切换 + 台账跳转 ── */
+  view.querySelectorAll('.seg[data-role="doctype"] button').forEach(function(b){
+    b.addEventListener('click',function(){
+      type=b.getAttribute('data-type');
+      renderLedger();renderQuotes();renderBid();
+    });
+  });
+  function goTab(name){
+    var t=view.querySelector('.tabgroup[data-scope="rfq"] .tab[data-tab="'+name+'"]');
+    if(t)t.click();
+  }
+  if(E.rfBody) E.rfBody.addEventListener('click',function(e){
+    var go=e.target.closest('[data-rf-go]'), cmp=e.target.closest('[data-rf-cmp]'),
+        st=e.target.closest('[data-rf-start]'), vw=e.target.closest('[data-rf-view]');
+    if(go||cmp){
+      var k=(go||cmp).getAttribute(go?'data-rf-go':'data-rf-cmp');
+      var btn=view.querySelector('.seg[data-role="doctype"] button[data-type="'+k+'"]');
+      if(btn)btn.click();
+      type=k;renderLedger();renderQuotes();renderBid();
+      goTab(go?'quote':'bid');
+      return;
+    }
+    if(st){ toast('该单尚未发起询价，发起后供应商才能报价'); return; }
+    if(vw){
+      var row=ledger[parseInt(vw.getAttribute('data-rf-view'),10)];
+      toast(row.no+' 已报价 '+row.rep+' / '+row.inv+' 家，报价齐备后可进入比价'); return;
+    }
+  });
+
+  /* ── 新建询价单工作台 ── */
+  var SUPPLIERS={
+    goods:[{n:'成都智联软件',m:'软件 · 在用'},{n:'天启信息',m:'软件 · 在用'},{n:'卓越云服',m:'云服务 · 在用'},{n:'精工设备服务部',m:'设备维保 · 在用'},{n:'恒达机电工程',m:'机电 · 暂停准入',off:1}],
+    svc:[{n:'恒达机电工程',m:'机电 · 在用'},{n:'精工设备服务部',m:'设备维保 · 在用'},{n:'卓越云服',m:'云服务 · 在用'},{n:'成都智联软件',m:'软件 · 在用'},{n:'天启信息',m:'软件 · 暂停准入',off:1}]
+  };
+
+  function renderItems(){
+    var h='';
+    items.forEach(function(it,i){
+      h+='<tr><td class="num">'+(i+1)+'</td>'
+        +'<td><input type="text" data-rf-name="'+i+'" value="'+it.name+'" placeholder="品名 / 服务项"></td>'
+        +'<td><input type="text" data-rf-spec="'+i+'" value="'+it.spec+'" placeholder="规格型号"></td>'
+        +'<td><input type="text" data-rf-qty="'+i+'" value="'+it.qty+'" placeholder="0"></td>'
+        +'<td><input type="text" data-rf-unit="'+i+'" value="'+it.unit+'"></td>'
+        +'<td><input type="text" data-rf-note="'+i+'" value="'+it.note+'" placeholder="选填"></td>'
+        +'<td><button class="lk" data-rf-del="'+i+'">×</button></td></tr>';
+    });
+    E.rfItemBody.innerHTML=h;
+    E.rfItemCnt.textContent=items.length+' 行';
+  }
+  function renderSupList(){
+    var t=E.rfType.value, list=SUPPLIERS[t]||[];
+    E.rfSupList.innerHTML=list.map(function(s){
+      var on=!!supSel[s.n];
+      return '<label class="pick'+(on?' on':'')+'"><input type="checkbox" data-rf-sup="'+s.n+'"'+(on?' checked':'')+(s.off?' disabled':'')+'><b>'+s.n+'</b><span class="meta">'+s.m+'</span></label>';
+    }).join('');
+    var n=Object.keys(supSel).filter(function(k){return supSel[k];}).length;
+    E.rfSupCnt.textContent='已选 '+n+' 家（比价需 ≥3 家）';
+  }
+  function rfCheck(){
+    var title=E.rfTitle.value.trim(), budget=num(E.rfBudget.value);
+    var supN=Object.keys(supSel).filter(function(k){return supSel[k];}).length;
+    var itemOk=items.length>=1&&items.every(function(it){return it.name.trim()&&num(it.qty)>0;});
+    var dueOk=!!E.rfDue.value&&E.rfDue.value.replace('T',' ')>TODAY+' 00:00';
+    var wsum=W.price+W.deliver+W.biz+W.guard+W.serve;
+    var wOk=E.rfMode.value!=='综合评分'||wsum===100;
+    var list=[
+      {ok:title.length>=8,t:'采购内容 '+title.length+' 字（≥8）',bad:'采购内容少于 8 字'},
+      {ok:budget>0,t:'预算金额 '+money(budget),bad:'预算金额须 > 0'},
+      {ok:itemOk,t:'询价明细 '+items.length+' 行且数量 > 0',bad:'明细须有品名且数量 > 0'},
+      {ok:supN>=3,t:'邀请供应商 '+supN+' 家（≥3）',bad:'邀请供应商少于 3 家（暂停准入不可选）'},
+      {ok:dueOk,t:'报价截止 '+E.rfDue.value.replace('T',' '),bad:'报价截止不得早于今天'},
+      {ok:wOk,t:'权重合计 '+wsum+'（须 100）',bad:'综合评分权重合计须为 100'}
+    ];
+    var ok=0,h='';
+    list.forEach(function(c){ if(c.ok)ok++; h+='<div class="ck'+(c.ok?' ok':'')+'"><i>'+(c.ok?'✓':'·')+'</i><span>'+(c.ok?c.t:c.bad)+'</span></div>'; });
+    E.rfChkList.innerHTML=h;
+    E.rfChkCnt.textContent=ok+' / '+list.length;
+    refreshHd();
+    return ok===list.length;
+  }
+  function refreshHd(){
+    var n=Object.keys(supSel).filter(function(k){return supSel[k];}).length;
+    E.rfHdMeta.textContent=(E.rfType.value==='goods'?'货物类':'服务类')+' · 预算 '+money(num(E.rfBudget.value))+' · 邀请 '+n+' 家 · 报价截止 '+(E.rfDue.value||'').replace('T',' ');
+  }
+  function rfOpen(){
+    items=[{name:'',spec:'',qty:'',unit:E.rfType.value==='goods'?'箱':'年',note:''}];
+    supSel={};
+    E.rfTitle.value='';
+    E.rfBudget.value='';
+    E.rfType.value='goods';
+    E.rfDue.value='2026-12-19T18:00';
+    E.rfErr.textContent='';
+    renderItems();renderSupList();
+    E.rfMask.hidden=false;document.body.classList.add('masked');
+    rfCheck();
+  }
+  function rfClose(){E.rfMask.hidden=true;document.body.classList.remove('masked');}
+
+  if(E.rfOpen) E.rfOpen.addEventListener('click',rfOpen);
+  if(E.rfMask) E.rfMask.addEventListener('click',function(e){ if(e.target.closest('[data-rf-close]')) rfClose(); });
+  if(E.rfAddItem) E.rfAddItem.addEventListener('click',function(){
+    items.push({name:'',spec:'',qty:'',unit:E.rfType.value==='goods'?'箱':'年',note:''});
+    renderItems();rfCheck();
+  });
+  if(E.rfItemBody) E.rfItemBody.addEventListener('input',function(e){
+    var t=e.target,k=t.getAttribute('data-rf-name'),s=t.getAttribute('data-rf-spec'),
+        q=t.getAttribute('data-rf-qty'),u=t.getAttribute('data-rf-unit'),n=t.getAttribute('data-rf-note');
+    var i=parseInt(k||s||q||u||n,10);
+    if(isNaN(i))return;
+    if(k!==null)items[i].name=t.value;
+    else if(s!==null)items[i].spec=t.value;
+    else if(q!==null)items[i].qty=t.value;
+    else if(u!==null)items[i].unit=t.value;
+    else if(n!==null)items[i].note=t.value;
+    rfCheck();
+  });
+  if(E.rfItemBody) E.rfItemBody.addEventListener('click',function(e){
+    var b=e.target.closest('[data-rf-del]'); if(!b)return;
+    if(items.length<=1){toast('至少保留一行明细');return;}
+    items.splice(parseInt(b.getAttribute('data-rf-del'),10),1);
+    renderItems();rfCheck();
+  });
+  if(E.rfType) E.rfType.addEventListener('change',function(){
+    var t=E.rfType.value;
+    items.forEach(function(it){ it.unit=(t==='goods'?'箱':'年'); });
+    supSel={};
+    renderItems();renderSupList();rfCheck();
+  });
+  if(E.rfSupList) E.rfSupList.addEventListener('change',function(e){
+    var t=e.target, n=t.getAttribute('data-rf-sup');
+    if(!n)return;
+    supSel[n]=t.checked;
+    t.parentNode.classList.toggle('on',t.checked);
+    E.rfSupCnt.textContent='已选 '+Object.keys(supSel).filter(function(k){return supSel[k];}).length+' 家（比价需 ≥3 家）';
+    rfCheck();
+  });
+  if(E.rfTitle) E.rfTitle.addEventListener('input',rfCheck);
+  if(E.rfBudget) E.rfBudget.addEventListener('input',rfCheck);
+  if(E.rfFiles) E.rfFiles.addEventListener('click',function(e){
+    var b=e.target.closest('[data-rf-fdel]');
+    if(!b)return;
+    var row=b.parentNode;
+    row.parentNode.removeChild(row);
+    toast('已移除附件（原型演示，未实际删除文件）');
+  });
+  if(E.rfFileAdd) E.rfFileAdd.addEventListener('click',function(){
+    toast('附件随询价单归档，发起后供应商可在报价页下载');
+  });
+  if(E.rfDue) E.rfDue.addEventListener('change',rfCheck);
+  if(E.rfMode) E.rfMode.addEventListener('change',function(){ E.rfModeTag.textContent=E.rfMode.value+'法'; rfCheck(); });
+  ['rwPrice','rwDeliver','rwBiz','rwGuard','rwServe'].forEach(function(id,i){
+    var el=document.getElementById(id); if(!el)return;
+    var k=['price','deliver','biz','guard','serve'][i];
+    el.addEventListener('input',function(){ W[k]=Math.max(0,Math.min(100,num(el.value))); syncW(); rfCheck(); });
+  });
+  if(E.rfDraft) E.rfDraft.addEventListener('click',function(){ rfClose(); toast('已保存询价草稿，未生成单号'); });
+  if(E.rfSubmit) E.rfSubmit.addEventListener('click',function(){
+    if(!rfCheck()){ E.rfErr.textContent='提交校验未通过，请补齐红字项'; return; }
+    var t=E.rfType.value, budget=num(E.rfBudget.value);
+    var supN=Object.keys(supSel).filter(function(k){return supSel[k];}).length;
+    var no='XJ-2026-0024';
+    ledger.unshift({no:no, cat:t==='goods'?'货物类':'服务类', title:E.rfTitle.value.trim(), budget:budget,
+      inv:supN, rep:0, due:E.rfDue.value.replace('T',' '), st:'报价中', key:null});
+    renderLedger();
+    var k=parseInt((E.rfKpiOpen.textContent||'3').replace(/[^\d.]/g,''),10)+1;
+    E.rfKpiOpen.innerHTML=k+' <small>单</small>';
+    rfClose();
+    toast('已发起询价 <b>'+no+'</b> · '+E.rfTitle.value.trim()+' · 邀请 '+supN+' 家 · 报价截止 '+E.rfDue.value.replace('T',' ')+'（密封报价，截止后统一开启）');
+  });
+
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&E.rfMask&&!E.rfMask.hidden) rfClose(); });
+
+  /* ── 初始化 ── */
+  syncW();
+  renderLedger();
+  renderQuotes();
+  renderBid();
 })();
 
 </script>
