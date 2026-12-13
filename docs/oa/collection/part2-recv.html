@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<!--
+  维海 · 智能化信息平台 / 回款管理 · 第 2 批「到账与核销」6 屏（v-07 ~ v-12）
+  共享三层沿用第 1 批（part1-plan.html）：唯一 :root 令牌、唯一组件区（本批仅追加 2.24 节新增类名）、
+  唯一工具区（fmtMoney / fmtPct / dateDiff / maskPhone / maskIp / statusClass / sumBy / checkClosure，逐字一致）。
+  本批假设与口径（工程实现依据，后续批次沿用，不得单独改动）：
+  1. 流水与回款单 1:N：银行流水先入待认领池，认领后生成回款单（HK-*）；未认领流水不得计入已回款。
+     待认领口径：原 3 笔 ￥386,000.00 + LS-2026-0486 ￥500,000.00（2026-12-13 新增）= 4 笔 ￥886,000.00（视同口径）。
+  2. 匹配置信度算法：名称关键词命中 40 + 付款方账号与客户账户一致 25 + 摘要含合同编号或期次 20 + 金额与应收误差 ≤ 1.0% 得 15
+     （误差 ≤ 5% 得 8）；≥ 85% 为高置信（绿）、55%–84% 为低置信（铜）、< 55% 或无所属甲方为无法匹配（红）。
+     置信度仅作建议，认领必须人工确认。
+  3. 拆分规则：一笔流水可拆多笔应收，拆分合计必须等于到账金额（按分比较，差额 ≠ 0 禁用确认认领）；
+     单行认领金额不得超该应收未回款额；一笔应收可由多笔到账共同核销，核销合计不得超可核销余额。
+  4. 核销规则：回款单可核销余额 = 到账金额 − 已核销金额；本次核销合计须等于可核销余额方可提交（差额 ≠ 0 禁用）；
+     核销后应收状态自动更新为已收 / 部分收；核销完成推送财务管理生成凭证，本模块仅回写凭证号（PZ-*）。
+  5. 冲销规则：冲销不删除原回款单，生成负数冲销单（CX-*）并关联原单号；单笔冲销金额不得超可冲销余额；
+     须审批通过（SP-2026-0092，引用 审批管理）后执行；跨月冲销须在次月 5 日前完成；已生成凭证由财务管理红冲。
+     冲销后应收状态回退，逾期天数 = 基准日 − 应收日期 重新计算。
+  6. 差异阈值：票款差额绝对值 > 应收金额 × 1.0% 自动生成差异单（CY-*）；发票开具与红冲在财务管理，本页只做匹配核对与差异登记。
+  7. 金额以「分」为整数存储，展示层 ÷100 后按「￥ + 千分位 + 两位小数」渲染；百分比一位小数；日期 YYYY-MM-DD。
+  8. 模块边界：银行账户与资金账户、凭证、总账、开票、税务在财务管理（只读引用账户掩码与凭证号、发票号）；
+     合同、结算、履约在合同管理与结算管理（只读引用编号与期次）；客户与联系人在客户管理（只读引用）；
+     审批走审批引擎；本模块不建账户、不做余额、不生成凭证、不开票、不改合同金额。
+  9. 账户掩码仅保留后 4 位（****8821 基本户 / ****9033 一般户 / ****7712 承兑专户）；严禁完整银行账号与完整 IP。
+  10. 硬约束三条：未认领不得计入已回款；核销金额不得超可核销余额；原回款单禁止删除。
+-->
+<title>回款管理 · 到账与核销</title>
+<style>
+/* ==========================================================================
+   ① 令牌层（唯一 :root，后四批只引用，不新增、不改名、不写死色值）
+   ========================================================================== */
+:root{
+  /* 底色 / 承载 */
+  --c-shell:#EDE9E0; --c-page:#F5F2EC; --c-card:#FFFFFF; --c-card2:#FAF8F4;
+  /* 文字 */
+  --c-text:#22272B; --c-text2:#3D444A; --c-text3:#8A8A82; --c-disabled:#9CA3AF;
+  /* 主色（墨铜） */
+  --c-brass:#B08A5A; --c-brass-d:#8B6A3F;
+  /* 线 / 面 */
+  --c-border:#E3DDD1; --c-divide:#EDE9E0; --c-thead:#FAF8F4;
+  /* 状态语义 */
+  --c-ok:#5B7C63; --c-warn:#B08A5A; --c-todo:#3D444A; --c-danger:#A34A3A; --c-off:#9CA3AF;
+  /* 状态衍生面色 */
+  --c-brass-l:#FBF7F0; --c-brass-b:#DCC9AC;
+  --c-ok-l:#F3F7F4;   --c-ok-b:#BCCDBF;
+  --c-danger-l:#FBF2F0; --c-danger-l2:#F7E7E3; --c-danger-h:#F3DDD8; --c-danger-b:#D9B7B0; --c-danger-d:#8E3A2C;
+  --c-brass-h:#F7F0E6;
+  --c-ag1:#E8DFCD; --c-ag2:#DCC9AC; --c-ag3:#CBAE86;
+  --c-sel:#EADFCC; --c-scroll:#D8D2C5;
+  --c-todo-b:#C9CDD1; --c-hover:#EFEBE2;
+  /* 圆角 / 阴影 */
+  --r-sm:4px; --r-md:6px; --sd-1:0 1px 2px rgba(34,39,43,.06);
+  /* 字号 / 行高 */
+  --fs-title:16px; --fs-group:14px; --fs-body:13px; --fs-th:13px; --fs-aux:12px; --lh:1.6;
+  /* 间距 */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px;
+}
+
+/* ==========================================================================
+   ② 组件层（唯一组件区，后四批只加类名，不改样式）
+   2.1 基础
+   ========================================================================== */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--c-page);color:var(--c-text);font-size:var(--fs-body);line-height:var(--lh);
+  font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+svg{display:block;flex:0 0 auto}
+::selection{background:var(--c-sel)}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--c-scroll);border-radius:5px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* 2.2 外壳 */
+.app{display:flex;height:100vh;min-width:1280px;min-height:800px;background:var(--c-shell);overflow:hidden}
+.side{width:240px;flex:0 0 240px;height:100%;display:flex;flex-direction:column;background:var(--c-page);border-right:1px solid var(--c-border)}
+.brand{flex:0 0 auto;padding:14px 16px 12px;border-bottom:1px solid var(--c-border)}
+.brand b{display:block;font-size:13px;font-weight:600;letter-spacing:.3px;color:var(--c-text)}
+.brand span{display:block;margin-top:4px;font-size:var(--fs-aux);color:var(--c-text3)}
+#sideNav{flex:1;overflow-y:auto;padding:8px 0 16px}
+.navgroup{margin-bottom:2px}
+.gtitle{padding:8px 16px 6px;font-size:var(--fs-aux);color:var(--c-text3);letter-spacing:.5px}
+.navitem{display:flex;align-items:center;gap:9px;height:34px;margin:0 8px;padding:0 8px;border-radius:var(--r-sm);
+  color:var(--c-text2);font-size:var(--fs-body);cursor:pointer;user-select:none;position:relative}
+.navitem:hover{background:var(--c-hover)}
+.navitem.on{background:var(--c-card);color:var(--c-text);font-weight:600;box-shadow:var(--sd-1)}
+.navitem.on::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:2px;border-radius:2px;background:var(--c-brass)}
+.navitem span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.main{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;background:var(--c-page)}
+.topbar{height:56px;flex:0 0 56px;display:flex;align-items:center;gap:var(--sp-3);padding:0 var(--sp-5);
+  background:var(--c-card);border-bottom:1px solid var(--c-border)}
+.crumb{font-size:var(--fs-aux);color:var(--c-text3);white-space:nowrap}
+.crumb i{font-style:normal;margin:0 6px;color:var(--c-disabled)}
+.crumb b{color:var(--c-text);font-weight:500}
+.topright{margin-left:auto;display:flex;align-items:center;gap:var(--sp-3)}
+.period{height:26px;display:inline-flex;align-items:center;padding:0 9px;border:1px solid var(--c-border);
+  border-radius:var(--r-sm);background:var(--c-card2);font-size:var(--fs-aux);color:var(--c-text2);white-space:nowrap}
+.todobadge{height:26px;display:inline-flex;align-items:center;gap:6px;padding:0 8px;border:1px solid var(--c-brass-b);
+  border-radius:var(--r-sm);background:var(--c-brass-l);font-size:var(--fs-aux);color:var(--c-brass-d);cursor:pointer;white-space:nowrap}
+.todobadge b{font-weight:600}
+.iconbtn{width:28px;height:28px;display:grid;place-items:center;border:1px solid transparent;border-radius:var(--r-sm);
+  background:none;color:var(--c-text2);cursor:pointer;position:relative}
+.iconbtn:hover{background:var(--c-card2);border-color:var(--c-border)}
+.iconbtn .dot{position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--c-danger)}
+.usr{display:flex;align-items:center;gap:var(--sp-2);padding-left:var(--sp-3);border-left:1px solid var(--c-divide)}
+.usr .nm{font-size:var(--fs-aux);font-weight:600;line-height:1.35;color:var(--c-text)}
+.usr .dp{font-size:11px;color:var(--c-text3);line-height:1.35}
+
+/* 2.3 版式 */
+#scrollArea{flex:1;overflow-y:auto;overflow-x:hidden;padding:var(--sp-4) var(--sp-5) 28px}
+.view{display:none}
+.view.active{display:block}
+.pagehead{display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-3);min-height:32px}
+.pagehead h1{margin:0;font-size:var(--fs-title);font-weight:600}
+.pagehead .meta{font-size:var(--fs-aux);color:var(--c-text3)}
+.pagehead .right{margin-left:auto;display:flex;align-items:center;gap:var(--sp-2)}
+.stack{display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:var(--sp-3);align-items:start}
+.cols3{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:var(--sp-3);align-items:start}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
+.footbar{display:flex;align-items:center;gap:var(--sp-2);padding:11px 14px;background:var(--c-card);
+  border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-1)}
+.footbar .sp{margin-left:auto;display:flex;align-items:center;gap:var(--sp-2)}
+.hr{height:1px;background:var(--c-divide);margin:var(--sp-3) 0}
+
+/* 2.4 按钮 / 链接 */
+.btn{height:32px;padding:0 13px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);
+  color:var(--c-text2);font-size:var(--fs-body);font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;
+  gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--c-brass-b);background:var(--c-card2)}
+.btn.pri{background:var(--c-brass);border-color:var(--c-brass);color:#fff}
+.btn.pri:hover{background:var(--c-brass-d);border-color:var(--c-brass-d)}
+.btn.pri:disabled{background:var(--c-brass-b);border-color:var(--c-brass-b);color:#fff;cursor:not-allowed}
+.btn.sm{height:26px;padding:0 9px;font-size:var(--fs-aux)}
+.link{border:0;background:none;padding:0;font-family:inherit;color:var(--c-brass-d);font-size:var(--fs-aux);
+  cursor:pointer;white-space:nowrap;line-height:1.4}
+.link:hover{text-decoration:underline}
+.link.mute{color:var(--c-text3)}
+.link.dg{color:var(--c-danger)}
+.link+.link{margin-left:10px}
+
+/* 2.5 卡片 / 面板 */
+.card{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-1);min-width:0}
+.card>.ch{display:flex;align-items:center;gap:var(--sp-2);padding:11px 14px;border-bottom:1px solid var(--c-divide);min-height:44px}
+.card>.ch h2{font-size:var(--fs-group);font-weight:600;white-space:nowrap}
+.card>.ch .right{margin-left:auto;display:flex;align-items:center;gap:var(--sp-2)}
+.card>.cb{padding:14px}
+.card>.cb.tight{padding:6px 14px 10px}
+.card>.cb.zero{padding:0}
+
+/* 2.6 KPI */
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--sp-3);margin-bottom:var(--sp-3)}
+.kpi{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-1);
+  padding:12px 13px;cursor:pointer;min-width:0}
+.kpi:hover{border-color:var(--c-brass-b)}
+.kpi .label{font-size:var(--fs-aux);color:var(--c-text3);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.kpi .value{font-size:19px;font-weight:600;line-height:1.15;margin-top:7px;letter-spacing:-.3px;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .value.dg{color:var(--c-danger)}
+.kpi .sub{font-size:11px;color:var(--c-text3);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .sub em{font-style:normal;color:var(--c-brass-d)}
+
+/* 2.7 状态徽标 / 类型标签 */
+.badge{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border:1px solid var(--c-border);
+  border-radius:var(--r-sm);background:var(--c-card);font-size:11.5px;line-height:1;white-space:nowrap;color:var(--c-text2)}
+.badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.badge.ok{color:var(--c-ok);border-color:var(--c-ok-b);background:var(--c-ok-l)}
+.badge.warn{color:var(--c-warn);border-color:var(--c-brass-b);background:var(--c-brass-l)}
+.badge.todo{color:var(--c-todo);border-color:var(--c-todo-b)}
+.badge.danger{color:var(--c-danger);border-color:var(--c-danger-b);background:var(--c-danger-l)}
+.badge.off{color:var(--c-off);border-color:var(--c-border);background:var(--c-card2)}
+.tag{display:inline-flex;align-items:center;height:19px;padding:0 6px;border:1px solid var(--c-border);
+  border-radius:var(--r-sm);background:var(--c-card);font-size:11px;color:var(--c-text2);white-space:nowrap}
+.tag.brass{color:var(--c-brass-d);border-color:var(--c-brass-b);background:var(--c-brass-l)}
+.tag.danger{color:var(--c-danger);border-color:var(--c-danger-b);background:var(--c-danger-l)}
+.tag.ok{color:var(--c-ok);border-color:var(--c-ok-b);background:var(--c-ok-l)}
+
+/* 2.8 进度条 */
+.bar{height:6px;background:var(--c-divide);border-radius:3px;overflow:hidden;min-width:48px}
+.bar>i{display:block;height:100%;background:var(--c-brass);border-radius:3px;transition:width .2s}
+.bar>i.ok{background:var(--c-ok)}
+.bar>i.bad{background:var(--c-danger)}
+.bar>i.off{background:var(--c-off)}
+.pbar{display:flex;align-items:center;gap:var(--sp-2);min-width:104px}
+.pbar .bar{flex:1}
+.pbar em{font-style:normal;font-size:11.5px;color:var(--c-text2);font-variant-numeric:tabular-nums;width:38px;text-align:right}
+
+/* 2.9 表格（行高 42px，单元格左右 12px，金额右对齐 tabular-nums 不换行） */
+.tblwrap{overflow-x:auto;overflow-y:hidden}
+.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-body)}
+.tbl thead th{background:var(--c-thead);color:var(--c-text2);font-weight:500;text-align:left;height:38px;
+  padding:0 var(--sp-3);border-bottom:1px solid var(--c-border);white-space:nowrap;font-size:var(--fs-th)}
+.tbl tbody td{height:42px;padding:0 var(--sp-3);border-bottom:1px solid var(--c-divide);white-space:nowrap;vertical-align:middle}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover td{background:var(--c-card2)}
+.tbl.compact thead th{font-size:var(--fs-aux);padding:0 8px}
+.tbl.compact tbody td{padding:0 8px;font-size:12.5px}
+.tbl td.c,.tbl th.c{text-align:center}
+.tbl td.r,.tbl th.r{text-align:right}
+.money{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-feature-settings:"tnum"}
+.money.dg{color:var(--c-danger);font-weight:600}
+.tbl .two{display:block;line-height:1.3;white-space:nowrap}
+.tbl .two b{display:block;font-weight:400;color:var(--c-brass-d);font-variant-numeric:tabular-nums;font-size:11.5px}
+.tbl .two span{display:block;color:var(--c-text3);font-size:11px}
+.tbl tr.over td{background:var(--c-danger-l)}
+.tbl tr.over td:first-child{box-shadow:inset 2px 0 0 var(--c-danger)}
+.tbl tr.over:hover td{background:var(--c-danger-l2)}
+.tbl tr.deep td{background:var(--c-danger-l2)}
+.tbl tr.deep td:first-child{box-shadow:inset 2px 0 0 var(--c-danger)}
+.tbl tr.deep:hover td{background:var(--c-danger-h)}
+.tbl tr.deep td.money{color:var(--c-danger-d);font-weight:600}
+.tbl tr.mute td{color:var(--c-text3)}
+.tbl tr.mute td:first-child{box-shadow:inset 2px 0 0 var(--c-border)}
+.tbl tr.draft td{background:var(--c-brass-l)}
+.tbl tr.draft td:first-child{box-shadow:inset 2px 0 0 var(--c-brass)}
+.tbl tr.draft:hover td{background:var(--c-brass-h)}
+.tbl tr.part td{background:var(--c-brass-l)}
+.tbl tr.part td:first-child{box-shadow:inset 2px 0 0 var(--c-brass)}
+.tbl tr.part:hover td{background:var(--c-brass-h)}
+/* 2.9b 宽表冻结首列与操作列（只加类名调用，不改样式） */
+.tbl.stick tbody td:first-child,.tbl.stick thead th:first-child{position:sticky;left:0;z-index:2;background:var(--c-card)}
+.tbl.stick tbody td.ops,.tbl.stick thead th.ops{position:sticky;right:0;z-index:2;background:var(--c-card);
+  box-shadow:inset 1px 0 0 var(--c-divide)}
+.tbl.stick thead th:first-child,.tbl.stick thead th.ops{background:var(--c-thead);z-index:3}
+.tbl.stick tbody tr:hover td:first-child,.tbl.stick tbody tr:hover td.ops{background:var(--c-card2)}
+.tbl.stick tr.over td:first-child,.tbl.stick tr.over td.ops{background:var(--c-danger-l)}
+.tbl.stick tr.over:hover td:first-child,.tbl.stick tr.over:hover td.ops{background:var(--c-danger-l2)}
+.tbl.stick tr.deep td:first-child,.tbl.stick tr.deep td.ops{background:var(--c-danger-l2)}
+.tbl.stick tr.deep:hover td:first-child,.tbl.stick tr.deep:hover td.ops{background:var(--c-danger-h)}
+.tbl.stick tr.draft td:first-child,.tbl.stick tr.draft td.ops{background:var(--c-brass-l)}
+.tbl.stick tr.draft:hover td:first-child,.tbl.stick tr.draft:hover td.ops{background:var(--c-brass-h)}
+.tbl.stick tr.part td:first-child,.tbl.stick tr.part td.ops{background:var(--c-brass-l)}
+.tbl.stick tr.part:hover td:first-child,.tbl.stick tr.part:hover td.ops{background:var(--c-brass-h)}
+.sumrow{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:11px 14px;border-top:1px solid var(--c-border);
+  background:var(--c-card2);font-size:var(--fs-aux)}
+.sumrow .k{color:var(--c-text3);margin-right:5px}
+.sumrow .v{font-weight:600;font-variant-numeric:tabular-nums;color:var(--c-text)}
+.sumrow .v.dg{color:var(--c-danger)}
+.sumrow .sp{margin-left:auto;color:var(--c-text3);font-size:11.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+/* 2.10 页签（作用域限定最近的 .tabgroup） */
+.tabgroup{display:flex;gap:18px;border-bottom:1px solid var(--c-border)}
+.tabs{display:flex;gap:18px}
+.tab{position:relative;padding:9px 0;border:0;background:none;font-family:inherit;font-size:var(--fs-body);
+  color:var(--c-text2);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--c-text)}
+.tab.on{color:var(--c-brass-d);font-weight:600}
+.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--c-brass)}
+
+/* 2.11 字段 */
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fld>label{font-size:var(--fs-aux);color:var(--c-text3);display:flex;align-items:center;gap:4px}
+.fld>label .req{color:var(--c-danger)}
+.fld input,.fld select{width:100%;height:34px;border:1px solid var(--c-border);border-radius:var(--r-sm);
+  background:var(--c-card);padding:0 9px;font-size:var(--fs-body);font-family:inherit;color:var(--c-text);outline:none}
+.fld input:focus,.fld select:focus{border-color:var(--c-brass);box-shadow:0 0 0 2px rgba(176,138,90,.12)}
+.fld input[readonly]{background:var(--c-card2);color:var(--c-text2)}
+.fld input:disabled{background:var(--c-card2);color:var(--c-disabled)}
+.fld .hint{font-size:11px;color:var(--c-text3)}
+.frm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+
+/* 2.12 筛选条 */
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px 14px;padding:13px 14px;
+  border-bottom:1px solid var(--c-divide)}
+.filters .f{display:flex;flex-direction:column;gap:5px;min-width:0}
+.filters .f>label{font-size:var(--fs-aux);color:var(--c-text3)}
+.filters input,.filters select{height:32px;border:1px solid var(--c-border);border-radius:var(--r-sm);
+  background:var(--c-card);padding:0 8px;font-size:var(--fs-aux);font-family:inherit;color:var(--c-text);outline:none;width:100%}
+.filters select{padding-right:4px}
+.filters input:focus,.filters select:focus{border-color:var(--c-brass)}
+.filters .range{display:flex;align-items:center;gap:6px}
+.filters .range input{min-width:0}
+.filters .range span{color:var(--c-text3);font-size:11px}
+.filters .acts{display:flex;align-items:flex-end;gap:var(--sp-2)}
+
+/* 2.13 待办清单 */
+.taskgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.taskcol{min-width:0;padding:0 14px}
+.taskcol:first-child{padding-left:0}
+.taskcol:last-child{padding-right:0}
+.taskcol+.taskcol{border-left:1px solid var(--c-divide)}
+.taskcol .thd{display:flex;align-items:center;gap:6px;font-size:var(--fs-aux);color:var(--c-text2);
+  padding-bottom:7px;border-bottom:1px solid var(--c-divide);margin-bottom:2px;white-space:nowrap}
+.taskcol .n{margin-left:auto;font-size:11px;color:var(--c-brass-d);border:1px solid var(--c-brass-b);
+  background:var(--c-brass-l);border-radius:2px;padding:0 5px}
+.taskrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px var(--sp-2);padding:7px 0;
+  border-bottom:1px dashed var(--c-divide);cursor:pointer}
+.taskrow:last-child{border-bottom:0}
+.taskrow:hover{background:var(--c-card2)}
+.taskrow .id{font-size:11.5px;color:var(--c-brass-d);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.taskrow .am{font-size:11.5px;color:var(--c-text2);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.taskrow .nm{grid-column:1/-1;font-size:11.5px;color:var(--c-text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.taskrow .nm.dg{color:var(--c-danger)}
+
+/* 2.14 时间轴 */
+.tl{list-style:none;margin:0;padding:2px 0 0 14px;position:relative}
+.tl::before{content:"";position:absolute;left:3px;top:8px;bottom:8px;width:1px;background:var(--c-border)}
+.tl li{position:relative;padding:0 0 14px 10px}
+.tl li::before{content:"";position:absolute;left:-14px;top:4px;width:7px;height:7px;border-radius:50%;
+  background:var(--c-brass);box-shadow:0 0 0 2px var(--c-card)}
+.tl li.ok::before{background:var(--c-ok)}
+.tl li.bad::before{background:var(--c-danger)}
+.tl li:last-child{padding-bottom:0}
+.tl .t{font-size:11px;color:var(--c-text3);font-variant-numeric:tabular-nums}
+.tl .h{font-size:var(--fs-aux);color:var(--c-text);margin-top:2px;line-height:1.5}
+.tl .d{font-size:11px;color:var(--c-text3);margin-top:1px;font-variant-numeric:tabular-nums}
+
+/* 2.15 头像 / 标签片 */
+.avatar{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:var(--r-sm);
+  background:var(--c-hover);color:var(--c-brass-d);font-size:var(--fs-aux);font-weight:600;flex:0 0 auto}
+.avatar.round{border-radius:50%}
+.avatar.sm{width:22px;height:22px;font-size:11px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border:1px solid var(--c-border);
+  border-radius:var(--r-sm);background:var(--c-card2);font-size:var(--fs-aux);color:var(--c-text2);white-space:nowrap}
+.chip b{font-weight:400;color:var(--c-text3);font-variant-numeric:tabular-nums}
+
+/* 2.16 校验清单 */
+.checklist{list-style:none;margin:0;padding:0}
+.checklist li{display:flex;gap:var(--sp-2);padding:6px 0;border-bottom:1px dashed var(--c-divide);
+  font-size:var(--fs-aux);color:var(--c-text2);line-height:1.5}
+.checklist li:last-child{border-bottom:0}
+.checklist .ic{flex:0 0 auto;margin-top:2px;color:var(--c-ok)}
+.checklist .i-no{display:none;color:var(--c-danger)}
+.checklist li.no{color:var(--c-danger)}
+.checklist li.no .i-ok{display:none}
+.checklist li.no .i-no{display:block}
+.checklist .tx{min-width:0}
+.checklist .why{display:none;font-size:11px;color:var(--c-danger);margin-top:1px}
+.checklist li.no .why{display:block}
+
+/* 2.17 只读提示条 / 规则摘要 */
+.lock{display:flex;align-items:flex-start;gap:var(--sp-2);padding:9px 12px;border:1px dashed var(--c-border);
+  border-radius:var(--r-sm);background:var(--c-card2);font-size:var(--fs-aux);color:var(--c-text3);line-height:1.6}
+.lock svg{margin-top:2px}
+.note{display:flex;align-items:flex-start;gap:var(--sp-2);padding:10px 12px;border:1px solid var(--c-border);
+  border-left:2px solid var(--c-brass);border-radius:0 var(--r-sm) var(--r-sm) 0;background:var(--c-card2);
+  font-size:var(--fs-aux);color:var(--c-text2);line-height:1.65}
+.note svg{margin-top:2px}
+.note.dg{border-left-color:var(--c-danger)}
+
+/* 2.18 回款计划分期条 */
+.planbar{display:flex;gap:var(--sp-1);align-items:stretch}
+.planbar .pb{min-width:0;padding:7px 6px 8px;border:1px solid var(--c-border);border-radius:var(--r-sm);
+  background:var(--c-card2);overflow:hidden}
+.planbar .pb .t{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--c-text3);white-space:nowrap}
+.planbar .pb .dot{width:6px;height:6px;border-radius:50%;background:var(--c-todo);flex:0 0 auto}
+.planbar .pb .m{font-size:11.5px;color:var(--c-text);font-variant-numeric:tabular-nums;margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.2px}
+.planbar .pb .d{font-size:10.5px;color:var(--c-text3);font-variant-numeric:tabular-nums;margin-top:1px;white-space:nowrap}
+.planbar .pb.ok{border-color:var(--c-ok-b);background:var(--c-ok-l)}
+.planbar .pb.ok .dot{background:var(--c-ok)}
+.planbar .pb.bad{border-color:var(--c-danger-b);background:var(--c-danger-l)}
+.planbar .pb.bad .dot{background:var(--c-danger)}
+.planbar .pb.off{background:var(--c-card)}
+.planbar .pb.off .dot{background:var(--c-off)}
+.planbar .pb.now{border-color:var(--c-brass);box-shadow:inset 0 0 0 1px var(--c-brass)}
+
+/* 2.19 账龄条 */
+.aging{display:flex;height:12px;border-radius:3px;overflow:hidden;background:var(--c-divide)}
+.aging i{display:block;height:100%}
+.aging i.s1{background:var(--c-ag1)}
+.aging i.s2{background:var(--c-ag2)}
+.aging i.s3{background:var(--c-ag3)}
+.aging i.s4{background:var(--c-brass)}
+.aging i.s5{background:var(--c-brass-d)}
+.aginglist{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-2);margin-top:10px}
+.aginglist .ai{border-top:1px solid var(--c-divide);padding-top:6px;min-width:0}
+.aginglist .k{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--c-text3);white-space:nowrap}
+.aginglist .k i{width:8px;height:8px;border-radius:2px;flex:0 0 auto}
+.aginglist .v{font-size:12px;color:var(--c-text);margin-top:3px;font-variant-numeric:tabular-nums;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aginglist .c{font-size:11px;color:var(--c-text3);margin-top:1px}
+.agv{display:flex;align-items:center;gap:var(--sp-2);padding:6px 0;border-bottom:1px dashed var(--c-divide);font-size:var(--fs-aux)}
+.agv:last-child{border-bottom:0}
+.agv .sw{width:8px;height:8px;border-radius:2px;flex:0 0 auto}
+.agv .lb{color:var(--c-text2);flex:1;min-width:0;white-space:nowrap}
+.agv .vv{font-variant-numeric:tabular-nums;color:var(--c-text);white-space:nowrap}
+.agv .cc{font-size:11px;color:var(--c-text3);width:44px;text-align:right}
+
+/* 2.20 应收-已回配对行 */
+.recvpair{display:grid;grid-template-columns:96px minmax(56px,1fr) 96px;align-items:center;gap:9px;min-width:0}
+.recvpair .l,.recvpair .r{font-size:var(--fs-aux);font-variant-numeric:tabular-nums;white-space:nowrap}
+.recvpair .l{text-align:right;color:var(--c-text3)}
+.recvpair .r{text-align:left;color:var(--c-text)}
+.recvpair .bar{width:100%}
+
+/* 2.21 纯 CSS 环形进度 */
+.progressring{width:132px;height:132px;flex:0 0 132px;border-radius:50%;position:relative;
+  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1px;
+  background:conic-gradient(var(--c-brass) calc(var(--p,0) * 1%), var(--c-divide) 0)}
+.progressring::after{content:"";position:absolute;inset:11px;border-radius:50%;background:var(--c-card);
+  box-shadow:inset 0 0 0 1px var(--c-divide)}
+.progressring .val{position:relative;z-index:1;font-size:21px;font-weight:600;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+.progressring .cap{position:relative;z-index:1;font-size:11px;color:var(--c-text3)}
+
+/* 2.22 合同抬头 */
+.contracthead{display:flex;gap:var(--sp-4);align-items:flex-start;padding:13px 16px;background:var(--c-card);
+  border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-1)}
+.contracthead .no{font-size:var(--fs-aux);color:var(--c-brass-d);font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.contracthead h2{margin:5px 0 9px;font-size:var(--fs-title);font-weight:600;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.contracthead .meta{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:var(--fs-aux);color:var(--c-text3)}
+.contracthead .meta b{font-weight:600;color:var(--c-text);font-variant-numeric:tabular-nums}
+.contracthead .meta b.dg{color:var(--c-danger)}
+.contracthead .acts{margin-left:auto;flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:9px;min-width:196px}
+.contracthead .prog{display:flex;align-items:center;gap:var(--sp-2);font-size:11.5px;color:var(--c-text3);width:196px}
+.contracthead .prog .bar{flex:1}
+.contracthead .prog em{font-style:normal;color:var(--c-text2);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* 2.23 详情双列字段块 */
+.dtl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 18px}
+.dtl.one{grid-template-columns:minmax(0,1fr)}
+.dtl .d{min-width:0}
+.dtl .d.w2{grid-column:span 2}
+.dtl .k{font-size:var(--fs-aux);color:var(--c-text3)}
+.dtl .v{margin-top:3px;font-size:var(--fs-body);color:var(--c-text);line-height:1.5;word-break:break-all}
+.dtl .v.num{font-variant-numeric:tabular-nums}
+.dtl .v.dg{color:var(--c-danger);font-weight:600}
+.dtl .v .lk{font-size:var(--fs-aux);color:var(--c-brass-d)}
+
+/* 2.24 纯 CSS 双色柱 */
+.bars{display:flex;align-items:flex-end;gap:6px;height:158px}
+.bcol{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%}
+.bpair{display:flex;align-items:flex-end;gap:3px;height:112px}
+.bpair i{width:9px;border-radius:2px 2px 0 0;display:block}
+.bpair i.p{background:var(--c-ok-b)}
+.bpair i.r{background:var(--c-brass)}
+.blab{font-size:10.5px;color:var(--c-text3);font-variant-numeric:tabular-nums}
+.bval{font-size:10px;color:var(--c-text3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.legend{display:flex;align-items:center;gap:var(--sp-3);font-size:11px;color:var(--c-text3);flex-wrap:wrap}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.legend i.p{background:var(--c-ok-b)}
+.legend i.r{background:var(--c-brass)}
+
+/* 2.25 计划编制专用 */
+.progwrap{display:flex;gap:var(--sp-4);align-items:center}
+.prlist{flex:1;min-width:0}
+.prrow{display:grid;grid-template-columns:52px 104px minmax(56px,1fr) 48px;gap:9px;align-items:center;
+  padding:6px 0;border-bottom:1px dashed var(--c-divide)}
+.prrow:last-child{border-bottom:0}
+.prrow .pl{font-size:var(--fs-aux);color:var(--c-text3);white-space:nowrap}
+.prrow .pp{font-style:normal;font-size:11.5px;color:var(--c-text2);text-align:right;font-variant-numeric:tabular-nums}
+.tbl.edit tbody td{padding:0 6px}
+.tbl.edit tbody td.money{padding-right:10px}
+.cin{width:100%;height:30px;border:1px solid transparent;border-radius:var(--r-sm);background:transparent;
+  padding:0 6px;font-size:12.5px;font-family:inherit;color:var(--c-text);outline:none;font-variant-numeric:tabular-nums}
+.cin:hover{border-color:var(--c-border);background:var(--c-card)}
+.cin:focus{border-color:var(--c-brass);background:var(--c-card);box-shadow:0 0 0 2px rgba(176,138,90,.12)}
+.cin.r{text-align:right}
+.cin.sel{appearance:none;background-image:none;cursor:pointer}
+.cin[type=number]{appearance:textfield;-moz-appearance:textfield}
+.cin[type=number]::-webkit-outer-spin-button,.cin[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.tbl.fixed{table-layout:fixed}
+.tbl.edit .pct{width:calc(100% - 16px);text-align:right}
+.tbl.edit .pc{font-size:11px;color:var(--c-text3);margin-left:2px}
+.tbl.edit .term{width:100%;text-align:center;color:var(--c-text2)}
+.tbl.edit .due,.tbl.edit .js{font-size:12px}
+.planstate{width:44px;font-variant-numeric:tabular-nums}
+/* ==========================================================================
+   2.24 批二新增：到账与核销（仅新增类名，不改既有组件）
+   ========================================================================== */
+.threecol{display:grid;grid-template-columns:260px minmax(0,1fr) 324px;gap:var(--sp-3);align-items:start}
+.srcgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-3)}
+.srcopt{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-1);
+  padding:12px 14px 13px;min-width:0}
+.srcopt.on{border-color:var(--c-brass);box-shadow:inset 0 0 0 1px var(--c-brass)}
+.srcopt .t{display:flex;align-items:center;gap:8px;font-size:var(--fs-body);font-weight:600}
+.srcopt .d{font-size:11.5px;color:var(--c-text3);line-height:1.75;margin-top:8px}
+.srcopt .d b{color:var(--c-text2);font-weight:600;font-variant-numeric:tabular-nums}
+.srcopt .go{margin-top:9px;display:flex;align-items:center;gap:8px}
+.poollist{display:flex;flex-direction:column;gap:var(--sp-2)}
+.poollist .pc{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);padding:10px 11px;
+  cursor:pointer;min-width:0}
+.poollist .pc:hover{border-color:var(--c-brass-b)}
+.poollist .pc.on{border-color:var(--c-brass);background:var(--c-brass-l);box-shadow:inset 2px 0 0 var(--c-brass)}
+.pc .l1{display:flex;align-items:baseline;gap:7px}
+.pc .l1 .no{font-size:11px;color:var(--c-brass-d);font-variant-numeric:tabular-nums}
+.pc .l1 .am{margin-left:auto;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pc .l2{font-size:11.5px;color:var(--c-text2);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .l3{display:flex;align-items:center;gap:5px;margin-top:7px;min-width:0;font-size:11px;color:var(--c-text3)}
+.pc .l3 .sug{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conf{display:inline-flex;align-items:center;height:18px;padding:0 5px;border-radius:2px;font-size:11px;
+  font-variant-numeric:tabular-nums;white-space:nowrap;flex:0 0 auto}
+.conf.hi{color:var(--c-ok);background:var(--c-ok-l);border:1px solid var(--c-ok-b)}
+.conf.mid{color:var(--c-brass-d);background:var(--c-brass-l);border:1px solid var(--c-brass-b)}
+.conf.lo{color:var(--c-danger);background:var(--c-danger-l);border:1px solid var(--c-danger-b)}
+.ck{width:15px;height:15px;border:1px solid var(--c-border);border-radius:2px;background:var(--c-card);
+  display:inline-grid;place-items:center;cursor:pointer;color:transparent;flex:0 0 auto}
+.ck.on{background:var(--c-brass);border-color:var(--c-brass);color:#fff}
+.ck.dis{background:var(--c-card2);border-color:var(--c-divide);cursor:not-allowed}
+.tbl tr.bad td{background:var(--c-danger-l)}
+.tbl tr.bad td.money{color:var(--c-danger);font-weight:600}
+.mini{font-size:11px;color:var(--c-text3)}
+.att{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 18px}
+.head-dtl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 18px;padding:12px 14px;background:var(--c-card2);
+  border-bottom:1px solid var(--c-divide)}
+.head-dtl .k{font-size:11px;color:var(--c-text3)}
+.head-dtl .v{font-size:12.5px;color:var(--c-text);margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tbl.fix{table-layout:fixed}
+.tbl.dense thead th{padding:0 5px;font-size:11px}
+.tbl.dense tbody td{padding:0 5px;font-size:12px}
+.tbl.dense td,.tbl.dense th{overflow:hidden;text-overflow:ellipsis}
+.tbl.xs thead th{padding:0 4px;font-size:10.5px;height:32px}
+.tbl.xs tbody td{padding:0 4px;font-size:11.5px;height:34px}
+.tbl.xs td,.tbl.xs th{overflow:hidden;text-overflow:ellipsis}
+.tbl.xs .cin{height:24px;font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <b>维海 · 智能化信息平台</b>
+      <span>回款管理</span>
+    </div>
+    <nav id="sideNav">
+      <div class="navgroup" data-group="plan">
+        <div class="gtitle">计划与台账</div>
+        <a class="navitem" style="text-decoration:none" href="part1-plan.html#v-01">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 2.5h4v4h-4zM9.5 2.5h4v4h-4zM2.5 9.5h4v4h-4zM9.5 9.5h4v4h-4z"/></svg>
+          <span>回款工作台</span>
+        </a>
+        <a class="navitem" style="text-decoration:none" href="part1-plan.html#v-02">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4h11M2.5 8h11M2.5 12h7"/></svg>
+          <span>回款计划列表</span>
+        </a>
+        <a class="navitem" style="text-decoration:none" href="part1-plan.html#v-03">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2.5l2.5 2.5L6 12.5 3 13l.5-3z"/><path d="M2.5 13.5h11"/></svg>
+          <span>回款计划编制</span>
+        </a>
+        <a class="navitem" style="text-decoration:none" href="part1-plan.html#v-04">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h12v8H2zM2 7h12M6 7v5"/></svg>
+          <span>应收台账</span>
+        </a>
+        <a class="navitem" style="text-decoration:none" href="part1-plan.html#v-05">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4.5h12v8H2zM2 7.5h8M10.5 9h3"/></svg>
+          <span>回款台账</span>
+        </a>
+        <a class="navitem" style="text-decoration:none" href="part1-plan.html#v-06">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2l5.8 2.9L8 8 2.2 5.1z"/><path d="M2.2 8L8 10.9 13.8 8M2.2 10.9L8 13.8l5.8-2.9"/></svg>
+          <span>合同回款全景</span>
+        </a>
+      </div>
+
+      <div class="navgroup" data-group="recv">
+        <div class="gtitle">到账与核销</div>
+        <div class="navitem on" data-view="v-07">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v7M5 6.5L8 9.5 11 6.5"/><path d="M2.5 11.5v2h11v-2"/></svg>
+          <span>银行流水导入</span>
+        </div>
+        <div class="navitem" data-view="v-08">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11v9h-11z"/><path d="M5 6.5h6M5 9.5h4"/></svg>
+          <span>到账登记</span>
+        </div>
+        <div class="navitem" data-view="v-09">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3.5h10v9H3z"/><path d="M6 6.5h4M6 9.5h4M6.8 3.5v9"/></svg>
+          <span>到账认领</span>
+        </div>
+        <div class="navitem" data-view="v-10">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3 3 7-7"/></svg>
+          <span>回款核销</span>
+        </div>
+        <div class="navitem" data-view="v-11">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.5h7a3 3 0 010 6H7"/><path d="M5 3.5L2.5 6.5 5 9.5"/></svg>
+          <span>核销冲销</span>
+        </div>
+        <div class="navitem" data-view="v-12">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5h6M2.5 9.5h6M12 3.5v9M10 7.5l2 2 2-2"/></svg>
+          <span>开票回款匹配</span>
+        </div>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">回款管理<i>/</i><b id="crumbGroup">到账与核销</b><i>/</i><b id="crumbCur">银行流水导入</b></div>
+      <div class="topright">
+        <span class="period">2026 年度</span>
+        <span class="todobadge">待认领 <b>4</b></span>
+        <button class="iconbtn" type="button" aria-label="通知">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a4 4 0 018 0c0 3 1 4 1 4H3s1-1 1-4z"/><path d="M6.5 13h3"/></svg>
+          <span class="dot"></span>
+        </button>
+        <div class="usr">
+          <span class="avatar round">陈</span>
+          <div>
+            <div class="nm">陈静</div>
+            <div class="dp">商务发展部 · 回款专员</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div id="scrollArea">
+      <!-- ============ 视图 07 银行流水导入 ============ -->
+      <section class="view active" id="v-07">
+        <div class="pagehead">
+          <h1>银行流水导入</h1>
+          <span class="meta">基准日 2026-12-13 · 待认领池 4 笔 ￥886,000.00</span>
+          <div class="right">
+            <span class="chip">本月导入 <b>4</b> 批</span>
+            <span class="chip">流水 <b>31</b> 笔</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="ch"><h2>导入方式</h2><div class="right"><span class="tag ok">银企直连 正常</span></div></div>
+          <div class="cb">
+            <div class="srcgrid">
+              <div class="srcopt on">
+                <div class="t">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v7M5 6.5L8 9.5 11 6.5"/><path d="M2.5 11.5v2h11v-2"/></svg>
+                  银企直连自动获取
+                </div>
+                <div class="d">
+                  同步频次 <b>每日 08:00 / 12:00 / 18:00</b><br>
+                  最近同步 <b>2026-12-13 08:00</b><br>
+                  本次获取 <b>8</b> 笔 · 账户 ****8821 / ****9033
+                </div>
+                <div class="go"><button class="btn sm" type="button">立即同步</button><span class="tag">直连</span></div>
+              </div>
+              <div class="srcopt">
+                <div class="t">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2.5H4a1 1 0 00-1 1v9a1 1 0 001 1h8a1 1 0 001-1V6.5z"/><path d="M9 2.5v4h4"/></svg>
+                  手工上传文件
+                </div>
+                <div class="d">
+                  支持 <b>xlsx / csv</b> · 模板 <b>v3</b><br>
+                  必填列 <b>6</b> 个：流水号 / 到账日期 / 付款方名称 / 付款方账号 / 金额 / 用途摘要<br>
+                  单批上限 <b>2,000</b> 行
+                </div>
+                <div class="go"><button class="btn sm" type="button">选择文件</button><span class="tag">模板 v3</span></div>
+              </div>
+              <div class="srcopt">
+                <div class="t">
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11v9h-11z"/><path d="M5 6.5h6M5 9.5h4"/></svg>
+                  手工录入单笔
+                </div>
+                <div class="d">
+                  单笔录入后直接进入待认领池<br>
+                  流水号 <b>按日自增</b> · 录入人 <b>陈静</b><br>
+                  适用 <b>抵扣 / 现金 / 补录</b>
+                </div>
+                <div class="go"><button class="btn sm" type="button" data-go="v-08">录入到账</button><span class="tag brass">跳转 08</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cols" style="grid-template-columns:minmax(0,1fr) 296px">
+          <div class="stack">
+            <div class="card">
+              <div class="ch">
+                <h2>待入池流水</h2>
+                <div class="right">
+                  <span class="tag">待认领&nbsp;<b id="poolCnt">4</b>&nbsp;笔</span>
+                  <span class="tag brass">待认领金额 ￥886,000.00</span>
+                </div>
+              </div>
+              <div class="tblwrap">
+                <table class="tbl compact dense fix">
+                  <colgroup>
+                    <col style="width:20px"><col style="width:92px"><col style="width:78px"><col style="width:108px">
+                    <col style="width:72px"><col style="width:72px"><col style="width:86px"><col style="width:74px">
+                    <col style="width:100px"><col style="width:56px"><col style="width:72px">
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th class="c"></th><th>流水号</th><th>到账日期</th><th>付款方名称</th>
+                      <th title="付款方账号">付款账号</th><th>收款账户</th><th class="r">金额</th><th>用途摘要</th>
+                      <th>匹配建议</th><th title="入池状态">状态</th><th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="flowBody"></tbody>
+                </table>
+              </div>
+              <div class="sumrow" id="flowSum"></div>
+            </div>
+
+            <div class="card">
+              <div class="ch"><h2>导入记录</h2><div class="right"><span class="tag">近 4 批</span></div></div>
+              <div class="tblwrap">
+                <table class="tbl compact">
+                  <thead>
+                    <tr><th>批次号</th><th>导入方式</th><th>导入时间</th><th class="r">总条数</th><th class="r">成功</th><th class="r">重复</th><th class="r">失败</th><th>状态</th><th>操作</th></tr>
+                  </thead>
+                  <tbody id="impBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="ch"><h2>匹配规则</h2><div class="right"><span class="tag">自动匹配</span></div></div>
+              <div class="cb">
+                <div class="dtl one">
+                  <div class="d"><div class="k">规则 1</div><div class="v">付款方名称含甲方名称关键词</div></div>
+                  <div class="d"><div class="k">规则 2</div><div class="v">付款方账号与客户账户一致</div></div>
+                  <div class="d"><div class="k">规则 3</div><div class="v">用途摘要含合同编号或期次</div></div>
+                  <div class="d"><div class="k">规则 4</div><div class="v">金额与应收金额匹配（误差 ≤ 1.0%）</div></div>
+                  <div class="d"><div class="k">规则 5</div><div class="v">历史打款账户优先</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="note">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v4M8 5h.01"/></svg>
+              <span>自动匹配仅供参考，认领必须人工确认；重复流水按流水号 + 金额 + 日期去重。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="footbar" style="margin-top:12px">
+          <button class="btn" type="button">导入模板下载</button>
+          <button class="btn pri" type="button" id="btnBatchClaim" disabled>批量认领</button>
+          <span class="sp"><span class="tag" id="selTag">已选 0 笔</span></span>
+        </div>
+        <div class="note" style="margin-top:10px">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v4M8 5h.01"/></svg>
+          <span>流水入池后 30 天未认领自动标记为异常并提醒。</span>
+        </div>
+      </section>
+
+      <!-- ============ 视图 08 到账登记 ============ -->
+      <section class="view" id="v-08">
+        <div class="pagehead">
+          <h1>到账登记</h1>
+          <span class="meta">回款单 128 笔 · 未认领 3 笔 ￥614,000.00</span>
+          <div class="right"><span class="chip">待认领流水 <b>4</b> 笔 ￥886,000.00</span><span class="chip">本月登记 <b>42</b> 笔</span></div>
+        </div>
+
+        <div class="card" data-tabscope>
+          <div class="tabgroup" style="padding:0 14px">
+            <button class="tab on" type="button" data-tab="list">到账登记列表</button>
+            <button class="tab" type="button" data-tab="new">新建到账</button>
+          </div>
+
+          <div data-scope="list">
+            <div class="filters">
+              <div class="f"><label>到账日期区间</label>
+                <div class="range"><input type="text" id="f08from" value="2026-11-01"><span>至</span><input type="text" id="f08to" value="2026-12-31"></div>
+              </div>
+              <div class="f"><label>甲方</label>
+                <select id="f08cust"><option value="">全部</option><option>某建设集团</option><option>某区教育局</option><option>成都某医院</option><option>某商业地产</option></select>
+              </div>
+              <div class="f"><label>回款方式</label>
+                <select id="f08way"><option value="">全部</option><option>银行转账</option><option>银行承兑汇票</option><option>抵扣</option></select>
+              </div>
+              <div class="f"><label>认领状态</label>
+                <select id="f08claim"><option value="">全部</option><option>已认领</option><option>未认领</option></select>
+              </div>
+            </div>
+            <div class="tblwrap">
+              <table class="tbl compact">
+                <thead>
+                  <tr><th>回款单号</th><th>到账日期</th><th>甲方</th><th class="r">到账金额</th><th>回款方式</th><th>收款账户</th><th>来源</th><th>认领状态</th><th>核销状态</th><th>经办人</th><th class="ops">操作</th></tr>
+                </thead>
+                <tbody id="regBody"></tbody>
+              </table>
+            </div>
+            <div class="sumrow" id="regSum"></div>
+          </div>
+
+          <div data-scope="new" style="display:none">
+            <div class="cb">
+              <div class="card" style="box-shadow:none">
+                <div class="ch"><h2>基本信息</h2><div class="right"><span class="tag brass">回款单 HK-2026-0268</span></div></div>
+                <div class="cb">
+                  <div class="g3">
+                    <div class="fld"><label>到账日期 <span class="req">*</span></label><input type="text" value="2026-12-08"></div>
+                    <div class="fld"><label>甲方 <span class="req">*</span></label><input type="text" value="某建设集团 KH-2024-0007" readonly></div>
+                    <div class="fld"><label>到账金额 <span class="req">*</span></label><input type="text" id="f08amt" value="￥500,000.00"></div>
+                    <div class="fld"><label>回款方式 <span class="req">*</span></label>
+                      <select id="f08way2">
+                        <option>银行转账</option><option>银行承兑汇票</option><option>商业承兑汇票</option><option>现金</option><option>抵扣</option>
+                      </select>
+                    </div>
+                    <div class="fld"><label>收款账户 <span class="req">*</span></label><input type="text" value="****8821 基本户（引用 财务管理）" readonly></div>
+                    <div class="fld"><label>流水号</label><input type="text" value="LS-2026-0486（引用 流水池）" readonly></div>
+                    <div class="fld"><label>来源</label>
+                      <select><option>手工登记</option><option>流水认领</option></select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" id="billBox" style="box-shadow:none;display:none">
+                <div class="ch"><h2>票据信息</h2><div class="right"><span class="tag">仅承兑汇票</span></div></div>
+                <div class="cb">
+                  <div class="g3">
+                    <div class="fld"><label>票据号</label><input type="text" value="AC-2026-0071"></div>
+                    <div class="fld"><label>出票日期</label><input type="text" value="2026-09-09"></div>
+                    <div class="fld"><label>到期日</label><input type="text" value="2027-03-09"></div>
+                    <div class="fld"><label>出票人</label><input type="text" value="某商业地产有限公司"></div>
+                    <div class="fld"><label>承兑人</label><input type="text" value="中国某银行成都分行"></div>
+                    <div class="fld"><label>是否可贴现</label><select><option>可贴现</option><option>不可贴现</option></select></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="box-shadow:none">
+                <div class="ch"><h2>关联信息</h2><div class="right"><span class="tag">合同管理 只读</span></div></div>
+                <div class="cb">
+                  <div class="g3" style="margin-bottom:12px">
+                    <div class="fld"><label>合同编号 <span class="req">*</span></label><input type="text" value="HT-2026-0088" readonly></div>
+                    <div class="fld"><label>期次（可多选）</label><input type="text" value="第 3 期 / 第 4 期" readonly></div>
+                    <div class="fld"><label>用途摘要</label><input type="text" value="工程款"></div>
+                  </div>
+                  <div class="tblwrap">
+                    <table class="tbl compact edit">
+                      <thead><tr><th>期次</th><th class="r">应收金额</th><th class="r">未回款</th><th class="r">本次认领金额</th><th>备注</th></tr></thead>
+                      <tbody id="regSplitBody"></tbody>
+                    </table>
+                  </div>
+                  <div class="sumrow" id="regSplitSum"></div>
+                  <div class="fld" style="margin-top:12px"><label>备注</label><input type="text" value="客户合并支付第 3、4 期款项"></div>
+                </div>
+              </div>
+
+              <div class="card" style="box-shadow:none">
+                <div class="ch"><h2>附件</h2><div class="right"><span class="tag">3 个</span></div></div>
+                <div class="cb">
+                  <div class="att">
+                    <span class="chip">银行回单.pdf</span>
+                    <span class="chip">承兑汇票扫描件.jpg</span>
+                    <span class="chip">收款说明.docx</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="footbar" style="border:0;border-top:1px solid var(--c-border);border-radius:0;box-shadow:none">
+              <button class="btn" type="button">保存草稿</button>
+              <button class="btn pri" type="button" id="btnRegOk">确认到账</button>
+              <span class="sp"><span class="tag" id="regFlag">分配合计 = 到账金额</span></span>
+            </div>
+            <div class="note" style="margin:10px 14px 14px">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v4M8 5h.01"/></svg>
+              <span>到账仅生成回款单，核销在核销页完成；承兑汇票按到期日计入现金流的，须在预测页标注。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cols" style="margin-top:12px">
+          <div class="stack">
+            <div class="card">
+              <div class="ch"><h2>登记口径</h2><div class="right"><span class="tag">只读引用</span></div></div>
+              <div class="cb">
+                <div class="dtl">
+                  <div class="d"><div class="k">收款账户</div><div class="v">****8821 基本户</div></div>
+                  <div class="d"><div class="k">账户来源</div><div class="v">引用 财务管理</div></div>
+                  <div class="d"><div class="k">合同</div><div class="v">HT-2026-0088</div></div>
+                  <div class="d"><div class="k">客户</div><div class="v">KH-2024-0007</div></div>
+                  <div class="d w2"><div class="k">待认领流水</div><div class="v num">4 笔 ￥886,000.00</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="card">
+              <div class="ch"><h2>登记校验</h2><div class="right"><span class="tag danger" id="ck8Count">未通过 1 项</span></div></div>
+              <div class="cb">
+                <ul class="checklist" id="ck8">
+                  <li><span class="ic i-ok">✓</span><span class="tx">甲方已选</span></li>
+                  <li><span class="ic i-ok">✓</span><span class="tx">金额大于 0</span></li>
+                  <li><span class="ic i-ok">✓</span><span class="tx">收款账户有效</span></li>
+                  <li><span class="ic i-ok">✓</span><span class="tx">关联合同存在</span></li>
+                  <li><span class="ic i-ok">✓</span><span class="tx">分配合计 = 到账金额</span></li>
+                  <li class="no"><span class="ic i-no">×</span><span class="tx">附件已上传<span class="why">缺少银行回单原件</span></span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 视图 09 到账认领 ============ -->
+      <section class="view" id="v-09">
+        <div class="pagehead">
+          <h1>到账认领</h1>
+          <span class="meta">待认领池 4 笔 ￥886,000.00 · 当前流水 LS-2026-0486</span>
+          <div class="right"><span class="chip">今日已认领 <b>6</b> 笔</span></div>
+        </div>
+
+        <div class="threecol">
+          <div class="stack">
+            <div class="card">
+              <div class="ch"><h2>待认领流水</h2><div class="right"><span class="tag">3 笔</span></div></div>
+              <div class="cb" style="padding:10px">
+                <div class="poollist" id="poolList"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="ch">
+                <h2>应收候选</h2>
+                <div class="right">
+                  <span class="tag">甲方 2 家</span>
+                  <span class="tag brass">可勾选 5 行</span>
+                </div>
+              </div>
+              <div class="tblwrap">
+                <table class="tbl compact dense fix">
+                  <colgroup><col style="width:20px"><col style="width:92px"><col style="width:58px"><col style="width:48px"><col style="width:86px"><col style="width:86px"><col style="width:78px"><col style="width:58px"></colgroup>
+                  <thead>
+                    <tr><th class="c"></th><th>应收编号 / 合同</th><th>甲方</th><th>期次</th>
+                      <th class="r">应收 / 已回</th><th class="r">未回款</th><th>应收日期</th><th>状态</th></tr>
+                  </thead>
+                  <tbody id="candBody"></tbody>
+                </table>
+              </div>
+              <div class="sumrow" id="candSum"></div>
+            </div>
+
+            <div class="card">
+              <div class="ch"><h2>已认领记录</h2><div class="right"><span class="tag">今日 3 笔</span></div></div>
+              <div class="tblwrap">
+                <table class="tbl compact">
+                  <thead><tr><th>时间</th><th>流水号</th><th>合同编号</th><th>期次</th><th class="r">认领金额</th><th>认领人</th></tr></thead>
+                  <tbody id="claimedBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="ch"><h2>拆分认领明细</h2><div class="right"><span class="tag" id="splitTag">2 期</span></div></div>
+              <div class="tblwrap">
+                <table class="tbl compact edit xs fix">
+                  <colgroup><col style="width:70px"><col style="width:68px"><col style="width:90px"><col style="width:40px"></colgroup>
+                  <thead><tr><th>应收编号 / 期次</th><th class="r">未回款</th><th class="r">本次认领</th><th class="r">占比</th></tr></thead>
+                  <tbody id="splitBody"></tbody>
+                </table>
+              </div>
+              <div class="sumrow" id="splitSum"></div>
+              <div class="cb" style="padding:10px 12px 12px">
+                <div style="display:flex;gap:8px">
+                  <button class="btn pri" type="button" id="btnClaim">确认认领</button>
+                  <button class="btn" type="button">标记无法匹配</button>
+                </div>
+              </div>
+              <div class="note" style="margin:0 12px 12px">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v4M8 5h.01"/></svg>
+                <span>认领只建立流水与应收的关联，不改变应收状态；核销后才计入已回款。</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 视图 10 回款核销 ============ -->
+      <section class="view" id="v-10">
+        <div class="pagehead">
+          <h1>回款核销</h1>
+          <span class="meta">待核销 4 笔 · 可核销 ￥528,000.00</span>
+          <div class="right"><span class="chip">已核销 <b>￥23,860,000.00</b></span></div>
+        </div>
+
+        <div class="card" data-tabscope>
+          <div class="tabgroup" style="padding:0 14px">
+            <button class="tab on" type="button" data-tab="list">待核销列表</button>
+            <button class="tab" type="button" data-tab="new">新建核销</button>
+          </div>
+
+          <div data-scope="list">
+            <div class="filters" style="grid-template-columns:repeat(3,minmax(0,1fr)) 136px">
+              <div class="f"><label>到账日期区间</label>
+                <div class="range"><input type="text" id="f10from" value="2026-11-01"><span>至</span><input type="text" id="f10to" value="2026-12-31"></div>
+              </div>
+              <div class="f"><label>甲方</label>
+                <select id="f10cust"><option value="">全部</option><option>某建设集团</option><option>某区教育局</option><option>成都某医院</option><option>某商业地产</option></select>
+              </div>
+              <div class="f"><label>核销状态</label>
+                <select id="f10st"><option value="">全部</option><option>未核销</option><option>部分核销</option><option>已核销</option></select>
+              </div>
+              <div class="f acts"><button class="btn pri" type="button">查询</button><button class="btn" type="button">重置</button></div>
+            </div>
+            <div class="tblwrap">
+              <table class="tbl compact">
+                <thead>
+                  <tr><th>回款单号</th><th>到账日期</th><th>甲方</th><th class="r">到账金额</th><th class="r">已核销</th><th class="r">未核销</th>
+                    <th>认领状态</th><th>核销状态</th><th>经办人</th><th class="ops">操作</th></tr>
+                </thead>
+                <tbody id="wriBody"></tbody>
+              </table>
+            </div>
+            <div class="sumrow" id="wriSum"></div>
+          </div>
+
+          <div data-scope="new" style="display:none">
+            <div class="head-dtl">
+              <div><div class="k">回款单号</div><div class="v">HK-2026-0258</div></div>
+              <div><div class="k">到账金额</div><div class="v">￥500,000.00</div></div>
+              <div><div class="k">已核销</div><div class="v">￥280,000.00</div></div>
+              <div><div class="k">可核销</div><div class="v">￥220,000.00</div></div>
+              <div><div class="k">甲方</div><div class="v">某建设集团</div></div>
+              <div><div class="k">到账日期</div><div class="v">2026-12-08</div></div>
+              <div><div class="k">收款账户</div><div class="v">****8821</div></div>
+              <div><div class="k">来源</div><div class="v">流水认领 LS-2026-0486</div></div>
+            </div>
+            <div class="tblwrap">
+              <table class="tbl compact edit">
+                <thead>
+                  <tr><th>应收编号</th><th>期次</th><th class="r">应收金额</th><th class="r">已核销</th><th class="r">本次核销金额</th><th class="r">核销后余额</th><th class="c">是否结清</th><th class="c">操作</th></tr>
+                </thead>
+                <tbody id="wriDtlBody"></tbody>
+              </table>
+            </div>
+            <div class="sumrow" id="wriDtlSum"></div>
+            <div class="cb">
+              <div class="g3">
+                <div class="fld"><label>核销日期</label><input type="text" value="2026-12-13"></div>
+                <div class="fld"><label>核销人</label><input type="text" value="陈静" readonly></div>
+                <div class="fld"><label>附件</label><input type="text" value="核销说明.pdf" readonly></div>
+              </div>
+              <div class="fld" style="margin-top:12px"><label>核销说明</label><input type="text" value="按客户付款说明核销第 3 期全款及第 4 期部分款"></div>
+            </div>
+            <div class="footbar" style="border:0;border-top:1px solid var(--c-border);border-radius:0;box-shadow:none">
+              <button class="btn" type="button">保存草稿</button>
+              <button class="btn pri" type="button" id="btnWrite">提交核销</button>
+              <span class="sp"><span class="tag" id="wriFlag">差额 ￥0.00</span></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cols" style="margin-top:12px">
+          <div class="stack">
+            <div class="card">
+              <div class="ch"><h2>核销后联动</h2><div class="right"><span class="tag">实时</span></div></div>
+              <div class="cb">
+                <div class="dtl">
+                  <div class="d"><div class="k">应收状态</div><div class="v" id="lxAr">已收 2 期 / 未收 1 期</div></div>
+                  <div class="d"><div class="k">回款单状态</div><div class="v" id="lxRec">已核销</div></div>
+                  <div class="d"><div class="k">合同回款率</div><div class="v num" id="lxRate">69.6%</div></div>
+                  <div class="d"><div class="k">凭证号</div><div class="v num">PZ-2026-1213（引用 财务管理）</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="card">
+              <div class="ch"><h2>核销规则</h2><div class="right"><span class="tag">强约束</span></div></div>
+              <div class="cb">
+                <div class="dtl one">
+                  <div class="d"><div class="k">规则 1</div><div class="v">本次核销金额不得超可核销余额</div></div>
+                  <div class="d"><div class="k">规则 2</div><div class="v">核销后应收状态自动更新为已收 / 部分收</div></div>
+                  <div class="d"><div class="k">规则 3</div><div class="v">核销完成推送财务生成凭证（引用凭证号）</div></div>
+                  <div class="d"><div class="k">规则 4</div><div class="v">核销后不可直接修改，须走冲销</div></div>
+                  <div class="d"><div class="k">规则 5</div><div class="v">核销金额按分计算，不允许小数误差</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="note">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v4M8 5h.01"/></svg>
+              <span>冲销必须在次月 5 日前发起；已生成凭证由财务管理红冲。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 视图 11 核销冲销 ============ -->
+      <section class="view" id="v-11">
+        <div class="pagehead">
+          <h1>核销冲销</h1>
+          <span class="meta">冲销单 6 笔 · 待审批 2 笔</span>
+          <div class="right"><span class="chip">本月冲销 <b>4</b> 笔</span></div>
+        </div>
+
+        <div class="card" data-tabscope>
+          <div class="tabgroup" style="padding:0 14px">
+            <button class="tab on" type="button" data-tab="list">冲销申请</button>
+            <button class="tab" type="button" data-tab="new">冲销执行</button>
+          </div>
+
+          <div data-scope="list">
+            <div class="tblwrap">
+              <table class="tbl compact">
+                <thead>
+                  <tr><th>冲销单号</th><th>原回款单号</th><th>原核销日期</th><th class="r">冲销金额</th><th>冲销原因</th>
+                    <th>申请人</th><th>申请日期</th><th>审批单号</th><th>状态</th><th class="ops">操作</th></tr>
+                </thead>
+                <tbody id="revBody"></tbody>
+              </table>
+            </div>
+            <div class="sumrow" id="revSum"></div>
+          </div>
+
+          <div data-scope="new" style="display:none">
+            <div class="head-dtl">
+              <div><div class="k">原回款单号</div><div class="v">HK-2026-0258</div></div>
+              <div><div class="k">到账日期</div><div class="v">2026-12-08</div></div>
+              <div><div class="k">原金额</div><div class="v">￥500,000.00</div></div>
+              <div><div class="k">已冲销金额</div><div class="v">￥0.00</div></div>
+              <div><div class="k">可冲销金额</div><div class="v">￥220,000.00</div></div>
+              <div><div class="k">甲方</div><div class="v">某建设集团</div></div>
+              <div><div class="k">冲销单号</div><div class="v">CX-2026-0008</div></div>
+              <div><div class="k">审批单号</div><div class="v">SP-2026-0092（引用 审批管理）</div></div>
+            </div>
+            <div class="tblwrap">
+              <table class="tbl compact edit">
+                <thead>
+                  <tr><th>应收编号</th><th>期次</th><th class="r">原核销金额</th><th class="r">本次冲销金额</th><th class="r">冲销后应收余额</th><th>应收状态回退为</th></tr>
+                </thead>
+                <tbody id="revDtlBody"></tbody>
+              </table>
+            </div>
+            <div class="sumrow" id="revDtlSum"></div>
+            <div class="cb">
+              <div class="g3">
+                <div class="fld"><label>冲销原因</label>
+                  <select id="revReason">
+                    <option>归属错误（应核销第 5 期）</option><option>银行退票</option><option>金额错误（多记 8,000）</option>
+                    <option>重复核销</option><option>其他</option>
+                  </select>
+                </div>
+                <div class="fld"><label>冲销日期</label><input type="text" value="2026-12-13"></div>
+                <div class="fld"><label>附件</label><input type="text" value="冲销说明.pdf" readonly></div>
+              </div>
+              <div class="fld" style="margin-top:12px"><label>冲销说明</label><input type="text" value="第 4 期核销归属错误，冲销后重新核销至第 5 期"></div>
+            </div>
+            <div class="footbar" style="border:0;border-top:1px solid var(--c-border);border-radius:0;box-shadow:none">
+              <button class="btn pri" type="button" id="btnRev">提交冲销</button>
+              <span class="sp"><span class="tag">负数冲销单 CX-2026-0008</span></span>
+            </div>
+            <div class="note" style="margin:10px 14px 14px">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v4M8 5h.01"/></svg>
+              <span>冲销生成负数冲销单并关联原单号，原单保留不可删除；冲销后应收状态回退，逾期天数重新计算。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cols" style="margin-top:12px">
+          <div class="stack">
+            <div class="card">
+              <div class="ch"><h2>冲销留痕</h2><div class="right"><span class="tag">永久保留</span></div></div>
+              <div class="cb">
+                <div class="dtl one">
+                  <div class="d"><div class="k">原单状态</div><div class="v">保留 · 冲销后标记部分冲销</div></div>
+                  <div class="d"><div class="k">负数单</div><div class="v">CX-2026-0008 关联 HK-2026-0258</div></div>
+                  <div class="d"><div class="k">凭证处理</div><div class="v">由财务管理红冲（引用 凭证号）</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="card">
+              <div class="ch"><h2>冲销规则</h2><div class="right"><span class="tag">强约束</span></div></div>
+              <div class="cb">
+                <div class="dtl one">
+                  <div class="d"><div class="k">规则 1</div><div class="v">冲销须审批通过后执行（SP-2026-0092）</div></div>
+                  <div class="d"><div class="k">规则 2</div><div class="v">单笔冲销金额不得超可冲销余额</div></div>
+                  <div class="d"><div class="k">规则 3</div><div class="v">冲销后已生成凭证须由财务管理红冲</div></div>
+                  <div class="d"><div class="k">规则 4</div><div class="v">跨月冲销须在次月 5 日前完成</div></div>
+                  <div class="d"><div class="k">规则 5</div><div class="v">冲销记录永久保留</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="note">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v4M8 5h.01"/></svg>
+              <span>原回款单禁止删除；冲销不改变原单金额，仅以负数单抵减。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 视图 12 开票回款匹配 ============ -->
+      <section class="view" id="v-12">
+        <div class="pagehead">
+          <h1>开票回款匹配</h1>
+          <span class="meta">匹配 10 期 · 差异 4 笔</span>
+          <div class="right"><span class="chip">已开票 <b>￥1,358,800.00</b></span></div>
+        </div>
+
+        <div class="card" data-tabscope>
+          <div class="tabgroup" style="padding:0 14px">
+            <button class="tab on" type="button" data-tab="list">三单匹配</button>
+            <button class="tab" type="button" data-tab="diff">差异处理</button>
+          </div>
+
+          <div data-scope="list">
+            <div class="tblwrap">
+              <table class="tbl compact">
+                <thead>
+                  <tr><th>合同编号</th><th>期次</th><th class="r">应收金额</th><th class="r">已开票金额</th><th class="r">已回款金额</th>
+                    <th class="r">票款差额</th><th>开票状态</th><th>回款状态</th><th>匹配结果</th><th class="ops">操作</th></tr>
+                </thead>
+                <tbody id="matchBody"></tbody>
+              </table>
+            </div>
+            <div class="sumrow" id="matchSum"></div>
+          </div>
+
+          <div data-scope="diff" style="display:none">
+            <div class="tblwrap">
+              <table class="tbl compact">
+                <thead>
+                  <tr><th>差异编号</th><th>合同编号</th><th>期次</th><th>差异类型</th><th class="r">差异金额</th><th>原因</th><th>处理方式</th><th>状态</th><th class="ops">操作</th></tr>
+                </thead>
+                <tbody id="diffBody"></tbody>
+              </table>
+            </div>
+            <div class="sumrow" id="diffSum"></div>
+          </div>
+        </div>
+
+        <div class="cols" style="margin-top:12px">
+          <div class="stack">
+            <div class="card">
+              <div class="ch"><h2>匹配口径</h2><div class="right"><span class="tag">只读引用</span></div></div>
+              <div class="cb">
+                <div class="dtl">
+                  <div class="d"><div class="k">开票依据</div><div class="v">结算单（引用 结算管理）</div></div>
+                  <div class="d"><div class="k">发票来源</div><div class="v">引用 财务管理</div></div>
+                  <div class="d"><div class="k">差异阈值</div><div class="v">1.0%</div></div>
+                  <div class="d"><div class="k">先款后票</div><div class="v">须登记备案</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="stack">
+            <div class="card">
+              <div class="ch"><h2>匹配规则</h2><div class="right"><span class="tag">自动计算</span></div></div>
+              <div class="cb">
+                <div class="dtl one">
+                  <div class="d"><div class="k">规则 1</div><div class="v">开票以结算单为依据</div></div>
+                  <div class="d"><div class="k">规则 2</div><div class="v">先款后票须登记备案</div></div>
+                  <div class="d"><div class="k">规则 3</div><div class="v">票款差额超过 1.0% 自动生成差异</div></div>
+                  <div class="d"><div class="k">规则 4</div><div class="v">红冲与重开由财务管理处理</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="note">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v4M8 5h.01"/></svg>
+              <span>发票开具与红冲在财务管理，本页只做匹配核对与差异登记。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  /* ==========================================================================
+     ③ 共享工具区（与第一批逐字一致，禁止重写）
+     ========================================================================== */
+  function fmtMoney(n){
+    n = Math.round((Number(n) || 0) * 100) / 100;
+    var neg = n < 0, abs = Math.abs(n).toFixed(2).split('.');
+    abs[0] = abs[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + '￥' + abs[0] + '.' + abs[1];
+  }
+  function fmtPct(v, d){
+    d = (d === undefined ? 1 : d);
+    var p = Math.pow(10, d);
+    return (Math.round((Number(v) || 0) * p) / p).toFixed(d) + '%';
+  }
+  function dateDiff(a, b){
+    if(!a || !b) return 0;
+    var A = new Date(a + 'T00:00:00'), B = new Date(b + 'T00:00:00');
+    return Math.round((B - A) / 86400000);
+  }
+  function maskPhone(p){
+    p = String(p || '');
+    return p.length >= 7 ? p.slice(0, 3) + '****' + p.slice(-4) : p;
+  }
+  function maskIp(ip){
+    var a = String(ip || '').split('.');
+    return a.length === 4 ? a[0] + '.' + a[1] + '.*.*' : String(ip || '');
+  }
+  function statusClass(s){
+    var m = {
+      '已回款':'ok','已收':'ok','已核销':'ok','已生效':'ok','已认领':'ok','通过':'ok',
+      '未到期':'todo','已提交':'todo','未核销':'todo','已确认':'todo',
+      '草稿':'warn','部分收':'warn','部分核销':'warn','部分认领':'warn','未认领':'warn','已提交审批':'warn',
+      '逾期':'danger','坏账':'danger','已调整':'off','已作废':'off','停用':'off'
+    };
+    return m[s] || 'todo';
+  }
+  function sumBy(arr, key){
+    return (arr || []).reduce(function(t, o){ return t + (Number(o[key]) || 0); }, 0);
+  }
+  function checkClosure(total, paid, pending, overdue, bad){
+    return Math.abs((paid + (pending || 0) + (overdue || 0) + (bad || 0)) - total) < 0.005;
+  }
+  function el(id){ return document.getElementById(id); }
+  function qsa(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+
+  /* 批二状态色补充（不替换 statusClass） */
+  var SC2 = {
+    '待认领':'warn','已认领':'ok','已忽略':'off','待补流水':'warn',
+    '待审批':'warn','已批准':'todo','已冲销':'off','已驳回':'danger',
+    '一致':'ok','票大于款':'warn','款大于票':'danger','均未发生':'off',
+    '部分开票':'warn','已开票':'ok','未开票':'todo','部分失败':'danger','成功':'ok'
+  };
+  function badge2(t){
+    var c = SC2[t] || statusClass(t);
+    return '<span class="badge ' + c + '">' + t + '</span>';
+  }
+  function pctOf(a, b){ return b ? fmtPct(a / b * 100) : '0.0%'; }
+  function fmtNum(n){
+    return (Math.round((Number(n) || 0) * 100) / 100).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function parseAmt(v){ return parseFloat(String(v).replace(/[^\d.\-]/g, '')) || 0; }
+
+  /* ==========================================================================
+     数据：流水 / 回款单 / 应收 / 核销 / 冲销 / 匹配
+     ========================================================================== */
+  var FLOW = [
+    { no:'LS-2026-0486', date:'2026-12-13', payer:'某建设集团有限公司', pacct:'****8821', racct:'****8821', amt:500000,
+      memo:'工程款', sug:'0088 · 第 3 / 4 期', conf:92, level:'hi', st:'待认领' },
+    { no:'LS-2026-0485', date:'2026-12-13', payer:'某区教育局', pacct:'****9033', racct:'****8821', amt:179000,
+      memo:'教学楼层审图费', sug:'0098 · 第 1 期', conf:98, level:'hi', st:'待认领' },
+    { no:'LS-2026-0484', date:'2026-12-12', payer:'成都某医院', pacct:'****7712', racct:'****8821', amt:68000,
+      memo:'审图款', sug:'0077 · 第 1 期', conf:86, level:'hi', st:'待认领' },
+    { no:'LS-2026-0483', date:'2026-12-12', payer:'某商业地产', pacct:'****8821', racct:'****9033', amt:139000,
+      memo:'款项', sug:'可能 0042 · 第 3 期', conf:52, level:'mid', st:'待认领' },
+    { no:'LS-2026-0482', date:'2026-12-11', payer:'个人 张某某', pacct:'****3345', racct:'****9033', amt:20000,
+      memo:'转账', sug:'—', conf:0, level:'lo', st:'已忽略' },
+    { no:'LS-2026-0481', date:'2026-12-11', payer:'某建设集团', pacct:'****8821', racct:'****8821', amt:2000,
+      memo:'保证金退回', sug:'—', conf:0, level:'lo', st:'已忽略' },
+    { no:'LS-2026-0480', date:'2026-12-10', payer:'某商业地产', pacct:'****8821', racct:'****9033', amt:80000,
+      memo:'审图费', sug:'0042 · 第 3 期', conf:95, level:'hi', st:'已认领' },
+    { no:'LS-2026-0479', date:'2026-12-10', payer:'某区教育局', pacct:'****9033', racct:'****8821', amt:36000,
+      memo:'补充审图', sug:'0098 · 第 2 期', conf:61, level:'mid', st:'已认领' },
+    { no:'LS-2026-0478', date:'2026-12-09', payer:'某建设集团', pacct:'****8821', racct:'****8821', amt:112000,
+      memo:'尾款', sug:'0088 · 第 5 期', conf:90, level:'hi', st:'已认领' },
+    { no:'LS-2026-0477', date:'2026-12-09', payer:'成都某医院', pacct:'****7712', racct:'****8821', amt:145800,
+      memo:'中期款', sug:'0077 · 第 2 期', conf:97, level:'hi', st:'已认领' }
+  ];
+
+  var IMP = [
+    { batch:'PL-20261213-01', way:'银企直连', time:'2026-12-13 08:00', total:8, ok:8, dup:0, fail:0, st:'成功' },
+    { batch:'PL-20261212-03', way:'银企直连', time:'2026-12-12 18:00', total:6, ok:6, dup:0, fail:0, st:'成功' },
+    { batch:'PL-20261212-01', way:'手工上传', time:'2026-12-12 10:24', total:12, ok:11, dup:1, fail:0, st:'成功' },
+    { batch:'PL-20261211-02', way:'手工上传', time:'2026-12-11 09:10', total:5, ok:3, dup:0, fail:2, st:'部分失败' }
+  ];
+
+  var REG = [
+    { no:'HK-2026-0241', date:'2026-11-18', cust:'某建设集团', amt:336000, way:'银行转账', acct:'****8821', src:'流水认领', claim:'已认领', wri:'已核销', owner:'陈静' },
+    { no:'HK-2026-0248', date:'2026-12-12', cust:'某建设集团', amt:224000, way:'银行转账', acct:'****8821', src:'流水认领', claim:'已认领', wri:'已核销', owner:'陈静' },
+    { no:'HK-2026-0252', date:'2026-12-10', cust:'某区教育局', amt:179000, way:'银行转账', acct:'****9033', src:'流水认领', claim:'已认领', wri:'已核销', owner:'陈静' },
+    { no:'HK-2026-0256', date:'2026-12-09', cust:'某商业地产', amt:160000, way:'银行承兑汇票', note:'到期 2027-03-09', acct:'****7712', src:'流水认领', claim:'未认领', wri:'未核销', owner:'陈静' },
+    { no:'HK-2026-0258', date:'2026-12-08', cust:'某建设集团', amt:500000, way:'银行转账', acct:'****8821', src:'手工登记', tag:'待补流水', claim:'已认领', wri:'部分核销', owner:'陈静' },
+    { no:'HK-2026-0260', date:'2026-12-07', cust:'某建设集团', amt:112000, way:'银行转账', acct:'****8821', src:'流水认领', claim:'已认领', wri:'未核销', owner:'陈静' },
+    { no:'HK-2026-0262', date:'2026-12-06', cust:'某区教育局', amt:36000, way:'抵扣', acct:'—', src:'流水认领', claim:'已认领', wri:'未核销', owner:'陈静' },
+    { no:'HK-2026-0266', date:'2026-12-11', cust:'某建设集团', amt:386000, way:'银行转账', acct:'****8821', src:'流水认领', claim:'未认领', wri:'未核销', owner:'陈静' },
+    { no:'HK-2026-0267', date:'2026-12-10', cust:'成都某医院', amt:68000, way:'银行转账', acct:'****8821', src:'流水认领', claim:'未认领', wri:'未核销', owner:'陈静' },
+    { no:'HK-2026-0245', date:'2026-11-22', cust:'成都某医院', amt:145800, way:'银行转账', acct:'****8821', src:'流水认领', claim:'已认领', wri:'已核销', owner:'陈静' }
+  ];
+
+  var CAND = [
+    { id:'YS-2026-0256', ht:'HT-2026-0088', cust:'某建设集团', term:'第 3 期', amt:224000, paid:0, due:'2027-01-05', days:15, st:'逾期', on:true },
+    { id:'YS-2026-0261', ht:'HT-2026-0088', cust:'某建设集团', term:'第 4 期', amt:224000, paid:0, due:'2027-02-20', days:null, st:'未到期', on:true },
+    { id:'YS-2026-0266', ht:'HT-2026-0088', cust:'某建设集团', term:'第 5 期', amt:112000, paid:0, due:'2027-06-15', days:null, st:'未到期', on:false },
+    { id:'YS-2026-0241', ht:'HT-2026-0088', cust:'某建设集团', term:'第 1 期', amt:336000, paid:336000, due:'2026-11-20', days:null, st:'已收', on:false, lock:true },
+    { id:'YS-2026-0248', ht:'HT-2026-0088', cust:'某建设集团', term:'第 2 期', amt:224000, paid:224000, due:'2026-12-15', days:null, st:'已收', on:false, lock:true },
+    { id:'YS-2026-0188', ht:'HT-2026-0077', cust:'成都某医院', term:'第 2 期', amt:145800, paid:0, due:'2026-12-01', days:12, st:'逾期', on:false },
+    { id:'YS-2026-0175', ht:'HT-2026-0077', cust:'成都某医院', term:'第 1 期', amt:145800, paid:145800, due:'2026-09-30', days:null, st:'已收', on:false, lock:true },
+    { id:'YS-2026-0182', ht:'HT-2026-0077', cust:'成都某医院', term:'第 3 期', amt:194400, paid:0, due:'2027-03-31', days:null, st:'未到期', on:false }
+  ];
+
+  var SPLIT = [
+    { ar:'YS-2026-0256', term:'第 3 期', open:224000, amt:224000 },
+    { ar:'YS-2026-0261', term:'第 4 期', open:224000, amt:276000 }
+  ];
+  var TARGET = 500000;
+
+  var CLAIMED = [
+    { t:'2026-12-12 15:40', no:'LS-2026-0480', ht:'HT-2025-0042', term:'第 3 期', amt:80000, by:'陈静' },
+    { t:'2026-12-10 11:20', no:'LS-2026-0478', ht:'HT-2026-0088', term:'第 5 期', amt:112000, by:'陈静' },
+    { t:'2026-12-10 09:05', no:'LS-2026-0477', ht:'HT-2026-0077', term:'第 2 期', amt:145800, by:'陈静' }
+  ];
+
+  var WRI = [
+    { no:'HK-2026-0258', date:'2026-12-08', cust:'某建设集团', amt:500000, used:280000, claim:'已认领', st:'部分核销', owner:'陈静' },
+    { no:'HK-2026-0256', date:'2026-12-09', cust:'某商业地产', amt:160000, used:0, claim:'已认领', st:'未核销', owner:'陈静' },
+    { no:'HK-2026-0260', date:'2026-12-07', cust:'某建设集团', amt:112000, used:0, claim:'已认领', st:'未核销', owner:'陈静' },
+    { no:'HK-2026-0262', date:'2026-12-06', cust:'某区教育局', amt:36000, used:0, claim:'已认领', st:'未核销', owner:'陈静' },
+    { no:'HK-2026-0248', date:'2026-12-12', cust:'某建设集团', amt:224000, used:224000, claim:'已认领', st:'已核销', owner:'陈静' },
+    { no:'HK-2026-0252', date:'2026-12-10', cust:'某区教育局', amt:179000, used:179000, claim:'已认领', st:'已核销', owner:'陈静' },
+    { no:'HK-2026-0241', date:'2026-11-18', cust:'某建设集团', amt:336000, used:336000, claim:'已认领', st:'已核销', owner:'陈静' },
+    { no:'HK-2026-0245', date:'2026-11-22', cust:'成都某医院', amt:145800, used:145800, claim:'已认领', st:'已核销', owner:'陈静' },
+    { no:'HK-2026-0238', date:'2026-10-08', cust:'某商业地产', amt:120000, used:120000, claim:'已认领', st:'已核销', owner:'陈静' },
+    { no:'HK-2026-0226', date:'2026-09-18', cust:'某商业地产', amt:80000, used:80000, claim:'已认领', st:'已核销', owner:'陈静' }
+  ];
+
+  var WD = [
+    { ar:'YS-2026-0256', term:'第 3 期', amt:224000, used:224000, now:0, lock:true },
+    { ar:'YS-2026-0261', term:'第 4 期', amt:224000, used:56000, now:168000 },
+    { ar:'YS-2026-0266', term:'第 5 期', amt:112000, used:0, now:52000 }
+  ];
+  var AVAIL = 220000;
+
+  var REVS = [
+    { no:'CX-2026-0008', rec:'HK-2026-0258', wdate:'2026-12-10', amt:220000, why:'归属错误（应核销第 5 期）', by:'陈静', apply:'2026-12-12', sp:'SP-2026-0092', st:'待审批' },
+    { no:'CX-2026-0007', rec:'HK-2026-0256', wdate:'2026-12-09', amt:160000, why:'金额错误（多记 8,000）', by:'陈静', apply:'2026-12-11', sp:'SP-2026-0092', st:'待审批' },
+    { no:'CX-2026-0006', rec:'HK-2026-0238', wdate:'2026-12-05', amt:145800, why:'银行退票', by:'陈静', apply:'2026-12-08', sp:'SP-2026-0088', st:'已批准' },
+    { no:'CX-2026-0005', rec:'HK-2026-0230', wdate:'2026-12-02', amt:96000, why:'重复核销', by:'陈静', apply:'2026-12-04', sp:'SP-2026-0086', st:'已冲销' },
+    { no:'CX-2026-0004', rec:'HK-2026-0221', wdate:'2026-11-28', amt:80000, why:'金额错误（多记 8,000）', by:'陈静', apply:'2026-12-01', sp:'SP-2026-0080', st:'已冲销' },
+    { no:'CX-2026-0002', rec:'HK-2026-0218', wdate:'2026-11-20', amt:336000, why:'重复核销', by:'陈静', apply:'2026-11-25', sp:'SP-2026-0076', st:'已驳回' }
+  ];
+
+  var RD = [
+    { ar:'YS-2026-0261', term:'第 4 期', orig:220000, rev:220000 },
+    { ar:'YS-2026-0256', term:'第 3 期', orig:0, rev:0 }
+  ];
+
+  var MATCH = [
+    { ht:'HT-2026-0088', term:'第 1 期', ar:336000, inv:336000, paid:336000, invst:'已开票', payst:'已回款' },
+    { ht:'HT-2026-0088', term:'第 2 期', ar:224000, inv:224000, paid:224000, invst:'已开票', payst:'已回款' },
+    { ht:'HT-2026-0088', term:'第 3 期', ar:224000, inv:224000, paid:0, invst:'已开票', payst:'逾期' },
+    { ht:'HT-2026-0088', term:'第 4 期', ar:224000, inv:0, paid:0, invst:'未开票', payst:'未到期' },
+    { ht:'HT-2026-0088', term:'第 5 期', ar:112000, inv:0, paid:0, invst:'未开票', payst:'未到期' },
+    { ht:'HT-2026-0098', term:'第 1 期', ar:179000, inv:179000, paid:179000, invst:'已开票', payst:'已回款' },
+    { ht:'HT-2026-0098', term:'第 2 期', ar:179000, inv:90000, paid:0, invst:'部分开票', payst:'未到期' },
+    { ht:'HT-2026-0077', term:'第 1 期', ar:145800, inv:145800, paid:145800, invst:'已开票', payst:'已回款' },
+    { ht:'HT-2026-0077', term:'第 2 期', ar:145800, inv:0, paid:145800, invst:'未开票', payst:'逾期' },
+    { ht:'HT-2025-0042', term:'第 3 期', ar:160000, inv:160000, paid:80000, invst:'已开票', payst:'逾期' }
+  ];
+
+  var DIFF = [
+    { no:'CY-2026-0011', ht:'HT-2026-0077', term:'第 2 期', type:'款大于票', amt:-145800, why:'客户先付款未开票', way:'补开发票', st:'待处理' },
+    { no:'CY-2026-0010', ht:'HT-2026-0088', term:'第 3 期', type:'票大于款', amt:224000, why:'已开票未回款', way:'调整核销', st:'待处理' },
+    { no:'CY-2026-0009', ht:'HT-2025-0042', term:'第 3 期', type:'票大于款', amt:80000, why:'部分回款', way:'无需处理', st:'已处理' },
+    { no:'CY-2026-0008', ht:'HT-2026-0098', term:'第 2 期', type:'票大于款', amt:90000, why:'部分开票未回款', way:'红冲重开', st:'待处理' }
+  ];
+
+  /* ==========================================================================
+     渲染：07 流水
+     ========================================================================== */
+  var picked = {};
+  function confCls(f){ return f.level === 'hi' ? 'hi' : (f.level === 'mid' ? 'mid' : 'lo'); }
+  function confTxt(f){
+    if(f.level === 'lo' && f.conf === 0) return '无法匹配';
+    return (f.level === 'hi' ? '高置信' : '低置信') + ' · ' + f.conf + '%';
+  }
+  function renderFlow(){
+    el('flowBody').innerHTML = FLOW.map(function(f){
+      var cls = f.st === '已忽略' ? 'mute' : (f.level === 'lo' && f.st === '待认领' ? 'bad' : (f.level === 'mid' ? 'draft' : ''));
+      var ckCls = 'ck' + (picked[f.no] ? ' on' : '') + (f.st !== '待认领' ? ' dis' : '');
+      var sug = (f.sug === '—')
+        ? '<span style="color:var(--c-danger)">无法匹配</span>'
+        : '<span class="two"><b>' + f.sug + '</b><span>' + confTxt(f) + '</span></span>';
+      var acts = f.st === '待认领'
+        ? '<button class="link" type="button" data-go="v-09">认领</button><button class="link mute" type="button">忽略</button>'
+        : '<span style="color:var(--c-text3)">—</span>';
+      return '<tr class="' + cls + '">' +
+        '<td class="c"><span class="' + ckCls + '" data-pick="' + f.no + '">✓</span></td>' +
+        '<td>' + f.no + '</td><td>' + f.date + '</td><td>' + f.payer + '</td>' +
+        '<td>' + f.pacct + '</td><td>' + f.racct + '</td>' +
+        '<td class="money">' + fmtMoney(f.amt) + '</td><td>' + f.memo + '</td>' +
+        '<td>' + sug + '</td><td>' + badge2(f.st) + '</td><td>' + acts + '</td></tr>';
+    }).join('');
+
+    var pool = FLOW.filter(function(f){ return f.st === '待认领'; });
+    var pickedList = FLOW.filter(function(f){ return picked[f.no] && f.st === '待认领'; });
+    el('flowSum').innerHTML =
+      '<span><span class="k">当前</span><span class="v">' + FLOW.length + ' 笔</span></span>' +
+      '<span><span class="k">到账</span><span class="v">' + fmtMoney(sumBy(FLOW, 'amt')) + '</span></span>' +
+      '<span><span class="k">待认领</span><span class="v">' + pool.length + ' 笔 ' + fmtMoney(sumBy(pool, 'amt')) + '</span></span>' +
+      '<span><span class="k">已认领</span><span class="v">' + FLOW.filter(function(f){ return f.st === '已认领'; }).length + ' 笔</span></span>' +
+      '<span><span class="k">已忽略</span><span class="v">' + FLOW.filter(function(f){ return f.st === '已忽略'; }).length + ' 笔</span></span>' +
+      '<span class="sp">规则：名称 / 账号 / 摘要 / 金额 / 历史账户</span>';
+    el('selTag').textContent = '已选 ' + pickedList.length + ' 笔';
+    el('btnBatchClaim').disabled = pickedList.length === 0;
+    el('poolCnt').textContent = pool.length;
+  }
+  function renderImp(){
+    el('impBody').innerHTML = IMP.map(function(b){
+      return '<tr><td>' + b.batch + '</td><td>' + b.way + '</td><td>' + b.time + '</td>' +
+        '<td class="money">' + b.total + '</td><td class="money">' + b.ok + '</td>' +
+        '<td class="money' + (b.dup ? ' dg' : '') + '">' + b.dup + '</td>' +
+        '<td class="money' + (b.fail ? ' dg' : '') + '">' + b.fail + '</td>' +
+        '<td>' + badge2(b.st) + '</td><td><button class="link" type="button">查看</button></td></tr>';
+    }).join('');
+  }
+
+  /* ==========================================================================
+     渲染：08 到账登记
+     ========================================================================== */
+  function renderReg(){
+    el('regBody').innerHTML = REG.map(function(r){
+      var cls = r.claim === '未认领' ? 'draft' : '';
+      var way = r.note
+        ? '<span class="two"><span>' + r.way + '</span><b>' + r.note + '</b></span>'
+        : r.way;
+      var src = r.tag
+        ? '<span class="two"><span>' + r.src + '</span><b>' + r.tag + '</b></span>'
+        : r.src;
+      return '<tr class="' + cls + '"><td>' + r.no + '</td><td>' + r.date + '</td><td>' + r.cust + '</td>' +
+        '<td class="money">' + fmtMoney(r.amt) + '</td><td>' + way + '</td><td>' + r.acct + '</td>' +
+        '<td>' + src + '</td><td>' + badge2(r.claim) + '</td><td>' + badge2(r.wri) + '</td>' +
+        '<td>' + r.owner + '</td>' +
+        '<td class="ops"><button class="link" type="button">查看</button><button class="link mute" type="button" data-go="v-10">核销</button></td></tr>';
+    }).join('');
+    var un = REG.filter(function(r){ return r.claim === '未认领'; });
+    el('regSum').innerHTML =
+      '<span><span class="k">当前</span><span class="v">' + REG.length + ' 笔</span></span>' +
+      '<span><span class="k">到账</span><span class="v">' + fmtMoney(sumBy(REG, 'amt')) + '</span></span>' +
+      '<span><span class="k">未认领</span><span class="v dg">' + un.length + ' 笔 ' + fmtMoney(sumBy(un, 'amt')) + '</span></span>' +
+      '<span><span class="k">已核销</span><span class="v">' + REG.filter(function(r){ return r.wri === '已核销'; }).length + ' 笔</span></span>' +
+      '<span class="sp">未认领不得计入已回款</span>';
+  }
+  var REG_SPLIT = [
+    { term:'第 3 期', ar:224000, open:224000, amt:224000, memo:'逾期 15 天' },
+    { term:'第 4 期', ar:224000, open:224000, amt:276000, memo:'含预收 52,000' }
+  ];
+  function renderRegSplit(full){
+    if(full !== false){
+    el('regSplitBody').innerHTML = REG_SPLIT.map(function(s, i){
+      return '<tr data-rs="' + i + '"><td>' + s.term + '</td>' +
+        '<td class="money">' + fmtMoney(s.ar) + '</td>' +
+        '<td class="money">' + fmtNum(s.open) + '</td>' +
+        '<td class="money"><input class="cin r rsamt" type="text" inputmode="decimal" value="' + fmtNum(s.amt) + '"></td>' +
+        '<td class="mini">' + s.memo + '</td></tr>';
+    }).join('');
+    }
+    var tot = TARGET, alloc = REG_SPLIT.reduce(function(t, s){ return t + s.amt; }, 0);
+    var diff = Math.round((tot - alloc) * 100) / 100;
+    el('regSplitSum').innerHTML =
+      '<span><span class="k">到账金额</span><span class="v">' + fmtMoney(tot) + '</span></span>' +
+      '<span><span class="k">分配合计</span><span class="v">' + fmtMoney(alloc) + '</span></span>' +
+      '<span><span class="k">差额</span><span class="v' + (diff ? ' dg' : '') + '">' + fmtMoney(diff) + '</span></span>' +
+      '<span class="sp"><span class="tag ' + (diff ? 'danger' : 'ok') + '">' + (diff ? '分配合计 ≠ 到账金额' : '校验通过') + '</span></span>';
+    el('btnRegOk').disabled = diff !== 0;
+    el('regFlag').textContent = diff ? '差额 ' + fmtMoney(diff) : '分配合计 = 到账金额';
+    el('regFlag').className = 'tag' + (diff ? ' danger' : ' ok');
+  }
+
+  /* ==========================================================================
+     渲染：09 认领
+     ========================================================================== */
+  var CUR_FLOW = 'LS-2026-0486';
+  function renderPool(){
+    el('poolList').innerHTML = FLOW.filter(function(f){ return f.st === '待认领' && f.conf >= 50; }).slice(0, 3).map(function(f){
+      return '<div class="pc' + (f.no === CUR_FLOW ? ' on' : '') + '" data-flow="' + f.no + '">' +
+        '<div class="l1"><span class="no">' + f.no + '</span><span class="am">' + fmtMoney(f.amt) + '</span></div>' +
+        '<div class="l2">' + f.payer + ' · ' + f.memo + '</div>' +
+        '<div class="l3"><span class="conf ' + confCls(f) + '">' + confTxt(f) + '</span><span class="sug">' + f.sug + '</span></div>' +
+        '</div>';
+    }).join('');
+  }
+  var CUST_SHORT = {'某建设集团':'建设集团','某区教育局':'教育局','成都某医院':'医院','某商业地产':'商业地产'};
+  function renderCand(){
+    el('candBody').innerHTML = CAND.map(function(c){
+      var open = c.amt - c.paid;
+      var cls = c.days ? 'over' : (c.st === '已收' ? 'mute' : '');
+      var ck = c.lock
+        ? '<span class="lock" style="padding:2px 4px;border-style:solid"><svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3.5" y="7" width="9" height="6" rx="1"/><path d="M5.8 7V5.2a2.2 2.2 0 014.4 0V7"/></svg></span>'
+        : '<span class="ck' + (c.on ? ' on' : '') + '" data-cand="' + c.id + '">✓</span>';
+      var dateCell = c.st === '已收'
+        ? '<span style="color:var(--c-text3)">—</span>'
+        : '<span class="two"><b>' + c.due + '</b><span>' + (c.days ? '逾期 ' + c.days + ' 天' : '未到期') + '</span></span>';
+      return '<tr class="' + cls + '"><td class="c">' + ck + '</td>' +
+        '<td><div>' + c.id + '</div><div class="mini">' + c.ht.replace('HT-2026-', 'HT-') + '</div></td>' +
+        '<td>' + (CUST_SHORT[c.cust] || c.cust) + '</td><td>' + c.term + '</td>' +
+        '<td class="money"><div>' + fmtMoney(c.amt) + '</div><div class="mini">已回 ' + fmtNum(c.paid).replace('.00', '') + '</div></td>' +
+        '<td class="money' + (open ? ' dg' : '') + '">' + fmtMoney(open) + '</td>' +
+        '<td>' + dateCell + '</td><td>' + badge2(c.st) + '</td></tr>';
+    }).join('');
+    var on = CAND.filter(function(c){ return c.on; });
+    el('candSum').innerHTML =
+      '<span><span class="k">候选</span><span class="v">' + CAND.length + ' 期</span></span>' +
+      '<span><span class="k">已勾选</span><span class="v">' + on.length + ' 期</span></span>' +
+      '<span><span class="k">勾选未回款</span><span class="v">' + fmtMoney(on.reduce(function(t, c){ return t + (c.amt - c.paid); }, 0)) + '</span></span>' +
+      '<span class="sp">已满额行锁定</span>';
+  }
+  function renderSplit(full){
+    if(full !== false){
+    el('splitBody').innerHTML = SPLIT.map(function(s, i){
+      var pct = TARGET ? s.amt / TARGET * 100 : 0;
+      return '<tr data-sp="' + i + '"><td><div>' + s.ar + '</div><div class="mini">' + s.term + '</div></td>' +
+        '<td class="money">' + fmtNum(s.open) + '</td>' +
+        '<td class="money"><input class="cin r spamt" type="text" inputmode="decimal" value="' + fmtNum(s.amt) + '"></td>' +
+        '<td class="money">' + fmtPct(pct) + '</td></tr>';
+    }).join('');
+    }
+    var alloc = SPLIT.reduce(function(t, s){ return t + s.amt; }, 0);
+    var left = Math.round((TARGET - alloc) * 100) / 100;
+    var pre = SPLIT.reduce(function(t, s){ return t + Math.max(0, s.amt - s.open); }, 0);
+    el('splitSum').innerHTML =
+      '<span><span class="k">到账金额</span><span class="v">' + fmtMoney(TARGET) + '</span></span>' +
+      '<span><span class="k">已分配</span><span class="v">' + fmtMoney(alloc) + '</span></span>' +
+      '<span><span class="k">待分配</span><span class="v' + (left ? ' dg' : '') + '">' + fmtMoney(left) + '</span></span>' +
+      '<span class="sp"><span class="tag ' + (left ? 'danger' : 'ok') + '">' +
+      (left ? '待分配 ≠ 0，确认认领已禁用' : (pre ? '含预收 ' + fmtMoney(pre) : '校验通过')) + '</span></span>';
+    el('splitTag').textContent = SPLIT.length + ' 期';
+    el('btnClaim').disabled = (left !== 0) || SPLIT.length === 0;
+  }
+  function renderClaimed(){
+    el('claimedBody').innerHTML = CLAIMED.map(function(c){
+      return '<tr><td>' + c.t + '</td><td>' + c.no + '</td><td>' + c.ht + '</td><td>' + c.term + '</td>' +
+        '<td class="money">' + fmtMoney(c.amt) + '</td><td>' + c.by + '</td></tr>';
+    }).join('');
+  }
+
+  /* ==========================================================================
+     渲染：10 核销
+     ========================================================================== */
+  function renderWri(){
+    el('wriBody').innerHTML = WRI.map(function(r){
+      var open = r.amt - r.used;
+      var cls = r.st === '部分核销' || r.st === '未核销' ? 'draft' : (r.st === '已核销' ? 'mute' : '');
+      return '<tr class="' + cls + '"><td>' + r.no + '</td><td>' + r.date + '</td><td>' + r.cust + '</td>' +
+        '<td class="money">' + fmtMoney(r.amt) + '</td><td class="money">' + fmtMoney(r.used) + '</td>' +
+        '<td class="money' + (open ? ' dg' : '') + '">' + fmtMoney(open) + '</td>' +
+        '<td>' + badge2(r.claim) + '</td><td>' + badge2(r.st) + '</td><td>' + r.owner + '</td>' +
+        '<td class="ops"><button class="link" type="button">核销</button></td></tr>';
+    }).join('');
+    var open = WRI.filter(function(r){ return r.st !== '已核销'; });
+    el('wriSum').innerHTML =
+      '<span><span class="k">当前</span><span class="v">' + WRI.length + ' 笔</span></span>' +
+      '<span><span class="k">到账</span><span class="v">' + fmtMoney(sumBy(WRI, 'amt')) + '</span></span>' +
+      '<span><span class="k">已核销</span><span class="v">' + fmtMoney(sumBy(WRI, 'used')) + '</span></span>' +
+      '<span><span class="k">未核销</span><span class="v dg">' + fmtMoney(sumBy(WRI, 'amt') - sumBy(WRI, 'used')) + '</span></span>' +
+      '<span class="sp">待核销 ' + open.length + ' 笔 · 可核销 ' + fmtMoney(open.reduce(function(t, r){ return t + (r.amt - r.used); }, 0)) + '</span>';
+  }
+  function renderWD(full){
+    if(full !== false){
+    el('wriDtlBody').innerHTML = WD.map(function(d, i){
+      var raw = d.amt - d.used - d.now;
+      var remain = Math.max(0, raw);
+      var over = d.now > (d.amt - d.used) || d.now > 0 && d.now > AVAIL;
+      var lock = d.lock;
+      var cls = over ? 'bad' : '';
+      var inp = lock
+        ? '<span class="mini">0.00</span>'
+        : '<input class="cin r wdamt" type="text" inputmode="decimal" value="' + fmtNum(d.now) + '">';
+      return '<tr data-wd="' + i + '" class="' + cls + '"><td>' + d.ar + '</td><td>' + d.term + '</td>' +
+        '<td class="money">' + fmtMoney(d.amt) + '</td><td class="money">' + fmtMoney(d.used) + '</td>' +
+        '<td class="money">' + inp + '</td>' +
+        '<td class="money' + (remain > 0 ? ' dg' : '') + '">' + fmtMoney(remain) + '</td>' +
+        '<td class="c">' + (raw <= 0 ? '<span class="tag ok">是</span>' : '<span class="tag">否</span>') + '</td>' +
+        '<td class="c">' + (lock ? '<span class="mini">已满额</span>' : '<button class="link dg" type="button" data-wdel="' + i + '">移除</button>') + '</td></tr>';
+    }).join('');
+    }
+    var total = sumBy(WD, 'now');
+    var diff = Math.round((total - AVAIL) * 100) / 100;
+    var overRow = WD.some(function(d){ return d.now > (d.amt - d.used); });
+    el('wriDtlSum').innerHTML =
+      '<span><span class="k">本次核销合计</span><span class="v">' + fmtMoney(total) + '</span></span>' +
+      '<span><span class="k">可核销</span><span class="v">' + fmtMoney(AVAIL) + '</span></span>' +
+      '<span><span class="k">差额</span><span class="v' + (diff ? ' dg' : '') + '">' + fmtMoney(diff) + '</span></span>' +
+      '<span class="sp"><span class="tag ' + (diff || overRow ? 'danger' : 'ok') + '">' +
+      (overRow ? '单行核销超应收余额' : (diff ? '差额 ≠ 0，提交核销已禁用' : '校验通过')) + '</span></span>';
+    el('btnWrite').disabled = diff !== 0 || overRow || total === 0;
+    el('wriFlag').textContent = (diff || overRow) ? ('差额 ' + fmtMoney(diff)) : '差额 ￥0.00';
+    el('wriFlag').className = 'tag' + ((diff || overRow) ? ' danger' : ' ok');
+    var settled = WD.filter(function(d){ return d.amt - d.used - d.now <= 0; }).length;
+    el('lxAr').textContent = '已结清 ' + settled + ' 期 / 未结清 ' + (WD.length - settled) + ' 期';
+    el('lxRec').textContent = (WD.reduce(function(t, d){ return t + d.now; }, 0) >= AVAIL) ? '已核销' : '部分核销';
+    el('lxRate').textContent = fmtPct((560000 + 220000) / 1120000 * 100);
+  }
+
+  /* ==========================================================================
+     渲染：11 冲销
+     ========================================================================== */
+  function renderRev(){
+    el('revBody').innerHTML = REVS.map(function(r){
+      var cls = r.st === '待审批' ? 'draft' : (r.st === '已冲销' ? 'mute' : (r.st === '已驳回' ? 'bad' : ''));
+      return '<tr class="' + cls + '"><td>' + r.no + '</td><td>' + r.rec + '</td><td>' + r.wdate + '</td>' +
+        '<td class="money">' + fmtMoney(r.amt) + '</td><td>' + r.why + '</td><td>' + r.by + '</td>' +
+        '<td>' + r.apply + '</td><td>' + r.sp + '</td><td>' + badge2(r.st) + '</td>' +
+        '<td class="ops"><button class="link" type="button" data-go="v-11">查看</button></td></tr>';
+    }).join('');
+    el('revSum').innerHTML =
+      '<span><span class="k">冲销单</span><span class="v">' + REVS.length + ' 笔</span></span>' +
+      '<span><span class="k">冲销金额</span><span class="v">' + fmtMoney(sumBy(REVS, 'amt')) + '</span></span>' +
+      '<span><span class="k">待审批</span><span class="v">' + REVS.filter(function(r){ return r.st === '待审批'; }).length + ' 笔</span></span>' +
+      '<span><span class="k">已冲销</span><span class="v">' + REVS.filter(function(r){ return r.st === '已冲销'; }).length + ' 笔</span></span>' +
+      '<span class="sp">原单保留，负数单抵减</span>';
+  }
+  function renderRD(full){
+    if(full !== false){
+    el('revDtlBody').innerHTML = RD.map(function(d, i){
+      var arAmt = d.ar === 'YS-2026-0261' ? 224000 : 224000;
+      var balAfter = arAmt - Math.max(0, d.orig - d.rev);
+      var st = balAfter >= arAmt ? '逾期' : (d.rev > 0 ? '部分收' : '逾期');
+      return '<tr data-rd="' + i + '"><td>' + d.ar + '</td><td>' + d.term + '</td>' +
+        '<td class="money">' + fmtMoney(d.orig) + '</td>' +
+        '<td class="money"><input class="cin r revamt" type="text" inputmode="decimal" value="' + fmtNum(d.rev) + '"></td>' +
+        '<td class="money">' + fmtMoney(balAfter) + '</td><td>' + badge2(st) + '</td></tr>';
+    }).join('');
+    }
+    var total = sumBy(RD, 'rev');
+    el('revDtlSum').innerHTML =
+      '<span><span class="k">本次冲销合计</span><span class="v">' + fmtMoney(total) + '</span></span>' +
+      '<span><span class="k">可冲销</span><span class="v">' + fmtMoney(220000) + '</span></span>' +
+      '<span><span class="k">差额</span><span class="v' + (total > 220000 ? ' dg' : '') + '">' + fmtMoney(220000 - total) + '</span></span>' +
+      '<span class="sp"><span class="tag ' + (total > 220000 ? 'danger' : 'ok') + '">' +
+      (total > 220000 ? '冲销金额超可冲销余额' : '校验通过') + '</span></span>';
+    el('btnRev').disabled = total > 220000 || total === 0;
+  }
+
+  /* ==========================================================================
+     渲染：12 匹配
+     ========================================================================== */
+  function matchType(m){
+    var diff = Math.round((m.inv - m.paid) * 100) / 100;
+    if(m.inv === 0 && m.paid === 0) return '均未发生';
+    if(Math.abs(diff) < 0.005) return '一致';
+    return diff > 0 ? '票大于款' : '款大于票';
+  }
+  function renderMatch(){
+    el('matchBody').innerHTML = MATCH.map(function(m){
+      var diff = Math.round((m.inv - m.paid) * 100) / 100;
+      var type = matchType(m);
+      var cls = type === '票大于款' ? 'draft' : (type === '款大于票' ? 'bad' : '');
+      var extra = (type === '款大于票' ? ' <span class="tag danger">先款后票</span>' : '');
+      return '<tr class="' + cls + '"><td>' + m.ht + '</td><td>' + m.term + '</td>' +
+        '<td class="money">' + fmtMoney(m.ar) + '</td><td class="money">' + fmtMoney(m.inv) + '</td>' +
+        '<td class="money">' + fmtMoney(m.paid) + '</td>' +
+        '<td class="money' + (diff ? (diff > 0 ? '' : ' dg') : '') + '">' + fmtMoney(diff) + '</td>' +
+        '<td>' + badge2(m.invst) + '</td><td>' + badge2(m.payst) + '</td>' +
+        '<td>' + badge2(type) + extra + '</td><td class="ops"><button class="link" type="button">查看</button></td></tr>';
+    }).join('');
+    var inv = sumBy(MATCH, 'inv'), paidM = sumBy(MATCH, 'paid');
+    el('matchSum').innerHTML =
+      '<span><span class="k">匹配</span><span class="v">' + MATCH.length + ' 期</span></span>' +
+      '<span><span class="k">应收</span><span class="v">' + fmtMoney(sumBy(MATCH, 'ar')) + '</span></span>' +
+      '<span><span class="k">已开票</span><span class="v">' + fmtMoney(inv) + '</span></span>' +
+      '<span><span class="k">已回款</span><span class="v">' + fmtMoney(paidM) + '</span></span>' +
+      '<span><span class="k">票款差额</span><span class="v">' + fmtMoney(inv - paidM) + '</span></span>' +
+      '<span class="sp">差额阈值 1.0%</span>';
+  }
+  function renderDiff(){
+    el('diffBody').innerHTML = DIFF.map(function(d){
+      var cls = d.st === '待处理' ? 'draft' : 'mute';
+      return '<tr class="' + cls + '"><td>' + d.no + '</td><td>' + d.ht + '</td><td>' + d.term + '</td>' +
+        '<td>' + d.type + '</td><td class="money' + (d.amt < 0 ? ' dg' : '') + '">' + fmtMoney(d.amt) + '</td>' +
+        '<td>' + d.why + '</td><td>' + d.way + '</td><td>' + badge2(d.st) + '</td>' +
+        '<td class="ops"><button class="link" type="button">处理</button></td></tr>';
+    }).join('');
+    el('diffSum').innerHTML =
+      '<span><span class="k">差异</span><span class="v">' + DIFF.length + ' 笔</span></span>' +
+      '<span><span class="k">待处理</span><span class="v">' + DIFF.filter(function(d){ return d.st === '待处理'; }).length + ' 笔</span></span>' +
+      '<span><span class="k">差异金额</span><span class="v">' + fmtMoney(sumBy(DIFF, 'amt')) + '</span></span>' +
+      '<span class="sp">红冲与重开由财务管理处理</span>';
+  }
+
+  /* ==========================================================================
+     路由 / 页签 / 事件
+     ========================================================================== */
+  var VIEWS = { 'v-07':'银行流水导入', 'v-08':'到账登记', 'v-09':'到账认领', 'v-10':'回款核销', 'v-11':'核销冲销', 'v-12':'开票回款匹配' };
+  function showView(id){
+    if(!VIEWS[id]) return;
+    qsa('.view').forEach(function(v){ v.classList.toggle('active', v.id === id); });
+    qsa('#sideNav .navitem[data-view]').forEach(function(a){ a.classList.toggle('on', a.getAttribute('data-view') === id); });
+    var c = el('crumbCur'); if(c) c.textContent = VIEWS[id];
+    var sc = el('scrollArea'); if(sc) sc.scrollTop = 0;
+    try { if(history.replaceState) history.replaceState(null, '', '#' + id); } catch(err) {}
+  }
+  document.addEventListener('click', function(e){
+    var nav = e.target.closest('.navitem[data-view]');
+    if(nav){ showView(nav.getAttribute('data-view')); return; }
+    var go = e.target.closest('[data-go]');
+    if(go){ showView(go.getAttribute('data-go')); return; }
+    var pk = e.target.closest('[data-pick]');
+    if(pk){
+      var no = pk.getAttribute('data-pick');
+      if(pk.classList.contains('dis')) return;
+      picked[no] = !picked[no];
+      renderFlow();
+      return;
+    }
+    var cd = e.target.closest('[data-cand]');
+    if(cd){
+      var id2 = cd.getAttribute('data-cand');
+      var c = CAND.filter(function(x){ return x.id === id2; })[0];
+      if(!c) return;
+      if(c.on){
+        c.on = false;
+        SPLIT = SPLIT.filter(function(s){ return s.ar !== c.id; });
+      } else {
+        c.on = true;
+        SPLIT.push({ ar: c.id, term: c.term, open: c.amt - c.paid, amt: 0 });
+      }
+      renderCand(); renderSplit();
+      return;
+    }
+    var fl = e.target.closest('[data-flow]');
+    if(fl){ CUR_FLOW = fl.getAttribute('data-flow'); renderPool(); return; }
+    var wd = e.target.closest('[data-wdel]');
+    if(wd){
+      WD.splice(+wd.getAttribute('data-wdel'), 1);
+      renderWD();
+      return;
+    }
+  });
+
+  document.addEventListener('input', function(e){
+    var c = e.target.classList;
+    if(c.contains('spamt')){
+      SPLIT[+e.target.closest('tr').getAttribute('data-sp')].amt = parseAmt(e.target.value);
+      renderSplit(false);
+    } else if(c.contains('wdamt')){
+      WD[+e.target.closest('tr').getAttribute('data-wd')].now = parseAmt(e.target.value);
+      renderWD(false);
+    } else if(c.contains('revamt')){
+      RD[+e.target.closest('tr').getAttribute('data-rd')].rev = parseAmt(e.target.value);
+      renderRD(false);
+    } else if(c.contains('rsamt')){
+      REG_SPLIT[+e.target.closest('tr').getAttribute('data-rs')].amt = parseAmt(e.target.value);
+      renderRegSplit(false);
+    }
+  });
+
+  document.addEventListener('change', function(e){
+    var c = e.target.classList;
+    if(c.contains('spamt')) renderSplit(true);
+    else if(c.contains('wdamt')) renderWD(true);
+    else if(c.contains('revamt')) renderRD(true);
+    else if(c.contains('rsamt')) renderRegSplit(true);
+  });
+
+  qsa('.tabgroup').forEach(function(g){
+    qsa('.tab', g).forEach(function(t){
+      t.addEventListener('click', function(){
+        qsa('.tab', g).forEach(function(x){ x.classList.toggle('on', x === t); });
+        var key = t.getAttribute('data-tab');
+        var host = g.parentElement.closest('[data-tabscope]') || g.parentElement;
+        qsa('[data-scope]', host).forEach(function(r){
+          r.style.display = (r.getAttribute('data-scope') === key) ? '' : 'none';
+        });
+      });
+    });
+  });
+
+  var way2 = el('f08way2');
+  if(way2){
+    way2.addEventListener('change', function(){
+      var bill = el('billBox');
+      if(bill) bill.style.display = /承兑/.test(way2.value) ? '' : 'none';
+    });
+  }
+
+  /* 初始化 */
+  renderFlow(); renderImp(); renderReg(); renderRegSplit();
+  renderPool(); renderCand(); renderSplit(); renderClaimed();
+  renderWri(); renderWD(); renderRev(); renderRD();
+  renderMatch(); renderDiff();
+
+  var hash = (location.hash || '').replace('#', '');
+  showView(VIEWS[hash] ? hash : 'v-07');
+})();
+</script>
+</body>
+</html>

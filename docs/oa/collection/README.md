@@ -1,20 +1,24 @@
-# 回款管理 · 计划与台账（第 1 批）
+# 回款管理 · 计划与台账 · 到账与核销（第 1~2 批，共 12 屏）
 
 四川维海科技有限公司 · 维海 · 智能化信息平台
 
-本模块唯一业务：**我方作为收款方，向甲方客户收取销售合同款项**，覆盖计划 → 应收 → 到账 → 核销 → 逾期 → 对账。合同一律以 `HT-2026-0088（引用 合同管理）` 呈现，不存在无合同回款。
+本模块唯一业务：**我方作为收款方，向甲方客户收取销售合同款项**，覆盖计划 → 应收 → 到账 → 认领 → 核销 → 冲销 → 逾期 → 对账。合同一律以 `HT-2026-0088（引用 合同管理）` 呈现，不存在无合同回款。
+
+第 2 批核心不变式：**流水先入池，认领才成单**（未认领流水不得计入已回款）；**认领 ≠ 核销**（认领解决「这笔钱是谁的」，核销解决「对应哪一期」，两步分开留痕）；**冲销不删原单**（生成负数冲销单并关联原单号）。
 
 ## 1. 目录与入口
 
 ```
 docs/oa/collection/
-├── index.html        本批 6 屏合并入口（目录 / 批次进度 / 年度口径）
-├── part1-plan.html   第 1 批 6 屏单文件原型（唯一外壳 + 共享三层）
+├── index.html        累计 12 屏合并入口（目录 / 批次进度 / 年度口径）
+├── part1-plan.html   第 1 批 6 屏（v-01~v-06，data-group="plan"）
+├── part2-recv.html   第 2 批 6 屏（v-07~v-12，data-group="recv"）
 └── README.md         本文件（屏清单 · 批次进度 · 共享清单表 · Cursor 落地卡）
 ```
 
 - 在线入口：`https://yangqianwei8-sudo.github.io/doubao/oa/collection/index.html`
-- 单屏直达：`https://yangqianwei8-sudo.github.io/doubao/oa/collection/part1-plan.html#v-01` ~ `#v-06`（hash 路由，切换视图同步 `data-view` 与面包屑）
+- 单屏直达：`part1-plan.html#v-01` ~ `#v-06`、`part2-recv.html#v-07` ~ `#v-12`（hash 路由，切换视图同步 `data-view` 与面包屑）
+- 跨文件导航：`part2-recv.html` 侧栏 plan 组 6 项为 `<a href="part1-plan.html#v-0X">` 回跳，recv 组 6 项为同文件 `data-view`；两文件各自内联**同一套**共享三层（逐字同源）
 
 ## 2. 屏清单
 
@@ -26,13 +30,19 @@ docs/oa/collection/
 | 04 | 应收台账 | `#v-04` | YS-2026-0241 等 12 笔（账龄 / 回款状态） | JS-2026-0186（结算管理）· FP-20261118-0038（财务管理） | `#v-04` |
 | 05 | 回款台账 | `#v-05` | HK-2026-0241 等 12 笔（认领 / 核销） | PZ-2026-1142（财务管理）· ****8821 基本户 | `#v-05` |
 | 06 | 合同回款全景 | `#v-06` | HT-2026-0088 五期回款 + 3 笔流水 + 关键节点 | KH-2024-0007（客户管理）· JS-2026-0186（结算管理） | `#v-06` |
+| 07 | 银行流水导入 | `#v-07` | LS-2026-0486 等 10 笔流水 · 3 个导入批次 · 待认领池 4 笔 ￥886,000.00 | HT-2026-0088 / 0098 / 0077（合同管理 · 匹配建议） | `#v-07` |
+| 08 | 到账登记（列表 + 新建） | `#v-08` | HK-2026-0241 等 10 张回款单 · 新建 HK-2026-0268（￥500,000.00 分 2 期） | KH-2024-0007（客户管理）· ****8821 基本户（财务管理） | `#v-08` |
+| 09 | 到账认领（三栏核心） | `#v-09` | LS-2026-0486 ￥500,000.00 拆至 YS-2026-0256 ￥224,000.00 + YS-2026-0261 ￥276,000.00 | 应收台账（本模块）· 流水池（本模块） | `#v-09` |
+| 10 | 回款核销（列表 + 新建） | `#v-10` | HK-2026-0258 可核销 ￥220,000.00（本次 168,000 + 52,000） | PZ-2026-1213（财务管理 · 凭证号回写） | `#v-10` |
+| 11 | 核销冲销（申请 + 执行） | `#v-11` | CX-2026-0008 关联 HK-2026-0258 冲销 ￥220,000.00 | SP-2026-0092（审批管理）· 红冲凭证（财务管理） | `#v-11` |
+| 12 | 开票回款匹配 | `#v-12` | HT-2026-0088 等 10 期三单匹配 · 差异 4 笔（合计 ￥248,200.00） | FP-（财务管理 · 只读发票号）· JS-2026-0186（结算管理） | `#v-12` |
 
 ## 3. 批次进度
 
 | 批次 | 范围 | 屏 | 文件 | 状态 |
 |---|---|---|---|---|
 | 第 1 批 | 计划与台账 | v-01 ~ v-06 | `part1-plan.html` | 已交付 |
-| 第 2 批 | 到账与核销 | v-07 ~ v-12 | `part2-settle.html` | 待开发 |
+| 第 2 批 | 到账与核销 | v-07 ~ v-12 | `part2-recv.html` | 已交付（屏数累计 12） |
 | 第 3 批 | 逾期催收 | v-13 ~ v-18 | `part3-dun.html` | 待开发 |
 | 第 4 批 | 对账与分析 | v-19 ~ v-24 | `part4-report.html` | 待开发 |
 | 第 5 批 | 配置与审计 | v-25 ~ v-30 | `part5-config.html` | 待开发 |
@@ -46,6 +56,16 @@ docs/oa/collection/
 | ③ 工具层 | 唯一 `<script>` 第 1364–1434 行（`③-1` ~ `③-8` + DOM 小工具） | 7 个共享函数 + `checkClosure`；后批直接调用不得重写 |
 
 唯一外壳：`aside.side`（240px，`#sideNav`）＋ `header.topbar`（56px）＋ `#scrollArea`（内容区自滚动），`min-width:1280px / min-height:800px`，无整页横向滚动。
+
+第 2 批文件内的同源物理位置（`part2-recv.html`，共 1,859 行）：
+
+| 层 | 行号 | 说明 |
+|---|---|---|
+| ① 令牌层 | 35 起（唯一 `:root`） | 与 part1 逐字一致，未增删任何变量 |
+| ② 组件层 2.1~2.23 | 44 – 423 | 逐字复用，类名与样式均未改动 |
+| ② 组件层 2.24（批二新增） | 424 – 510 | 仅新增类名：`.threecol` `.srcgrid` `.srcopt` `.poollist` `.pc` `.conf` `.ck` `.mini` `.att` `.g3` `.head-dtl` `.tbl.fix/.dense/.xs` `.tbl tr.bad` |
+| ③ 工具层 | 1,251 起（唯一 `<script>`），函数 1,257 – 1,310 | `fmtMoney` `fmtPct` `dateDiff` `maskPhone` `maskIp` `statusClass` `sumBy` `checkClosure` 逐字复用，未重写 |
+| 批二辅助（非共享） | 1,306 – 1,318 | `badge2` `parseAmt` `fmtNum` `pctOf` `confCls/confTxt` `CUST_SHORT`，仅本批调用 |
 
 ## 5. 共享清单表
 
@@ -155,6 +175,22 @@ docs/oa/collection/
 
 辅助：`el(id)` / `qsa(s, root)` / `badge(text)` 为 DOM 小工具，同属工具区。
 
+### 5.4 批二新增类名（第 2 批 2.24 段，只增不改）
+
+| 类名 | 用途 | 状态 / 子类 |
+|---|---|---|
+| `.threecol` | 认领三栏（260 / 1fr / 324），屏内三栏同屏 | — |
+| `.srcgrid` `.srcopt` | 流水导入三方式按钮位（横排 3 格，含说明字段） | `.on` 当前方式 |
+| `.poollist` `.pc` | 待认领流水卡片列表、单张流水卡 | `.pc.on` 选中 |
+| `.conf` | 匹配置信度标签 | `.hi` 高置信（绿）`.mid` 低置信（铜）`.no` 无法匹配（红） |
+| `.ck` `.lock` | 候选行勾选框、已满额锁定 | `.ck.on` |
+| `.mini` `.two` | 单元格内次行小字、双行单元格（主 + 次） | — |
+| `.att` | 附件条（.chip 组容器） | — |
+| `.g3` | 表单三列栅格（字段分组内部） | — |
+| `.head-dtl` | 单头信息块（核销头 / 原单信息，label-值 4~6 项） | — |
+| `.tbl.fix` `.tbl.dense` `.tbl.xs` | 固定列宽（配 `colgroup`）、紧凑行、超紧凑（右栏窄表） | — |
+| `.tbl tr.bad` | 业务拦截行（超核销 / 超冲销）整体标红 | — |
+
 ## 6. 口径与强校验
 
 | 项 | 值 |
@@ -180,6 +216,12 @@ docs/oa/collection/
 | C4 | 应收台账 | v-04 | `#c4` |
 | C5 | 回款台账 | v-05 | `#c5` |
 | C6 | 合同回款全景 | v-06 | `#c6` |
+| C7 | 银行流水导入 | v-07 | `#c7` |
+| C8 | 到账登记（列表 + 新建） | v-08 | `#c8` |
+| C9 | 到账认领（三栏核心） | v-09 | `#c9` |
+| C10 | 回款核销（列表 + 新建） | v-10 | `#c10` |
+| C11 | 核销冲销（申请 + 执行） | v-11 | `#c11` |
+| C12 | 开票回款匹配 | v-12 | `#c12` |
 
 ## 8. Cursor 落地卡
 
@@ -239,10 +281,93 @@ docs/oa/collection/
 5. **按钮与交互**：点分期块定位到期次明细行；「发起催收」创建催收任务（批三）；「导出对账单」按合同 + 期次导出（含发票号、凭证号只读列）。
 6. **禁止项**：不得编辑合同或发起变更；不得在此生成结算单、发票、凭证；不得出现付款 / 应付 / 报销；不得展示诉讼程序界面（诉讼在诉讼管理）。
 
+> 第 2 批共同约定（C7~C12 全部适用）：共享三层见 §4，金额一律 `*_cent`（int，分，必填，落库 = 原型元值 ×100，运算只用整数分）；账户只存掩码后 4 位（`acct_masked`），IP 走 `maskIp`；状态色一律 `statusClass()` 派生，禁止硬编码色值。
+>
+> **三条硬约束（不可绕过）**
+> 1. `未认领不得计入已回款` —— `ar.paid_cent` 只由已 `POSTED` 的 `writeoff_line` 汇总，流水/回款单未认领时对 `ar` 零影响。
+> 2. `核销金额不得超可核销余额` —— 单行 `write_cent ≤ ar.amount_cent − ar.verified_cent`；合计 `≤ receipt.amount_cent − receipt.verified_cent`；两处任一越界即 `tr.bad` + 提交按钮 `disabled`。
+> 3. `原回款单禁止删除` —— 冲销只追加负数 `reversal` 与 `reversal_line`，`UPDATE` 原单仅允许写 `reversed_cent / status`，禁止 `DELETE`、禁止改 `amount_cent`。
+>
+> **关系与函数（Code 落地基线）**
+> - 流水 → 回款单：**1:N**（`bank_flow.flow_no` 1 —— `receipt.flow_no` N）。认领动作负责「生成或挂接回款单」，`receipt.source = CLAIM|MANUAL`，手工登记的回款单 `flow_no` 可空并标 `PENDING_FLOW 待补流水`。
+> - 回款单 → 应收：**M:N**，关系表 `writeoff_line(wo_no, ar_id, term_no, write_cent, ar_balance_after_cent, settled)`；唯一键 `(wo_no, ar_id)`；同一 `ar_id` 的 `sum(write_cent where wo.status='POSTED') ≤ ar.amount_cent`。
+> - 拆分合计校验（认领与登记共用）：
+>   ```
+>   function checkAlloc(totalCent, lines){
+>     const sum = lines.reduce((t, l) => t + (l.allocCent | 0), 0);
+>     const left = totalCent - sum;
+>     return { sum, left, ok: left === 0, over: left < 0,
+>              pre  : lines.reduce((t, l) => t + Math.max(0, (l.allocCent|0) - l.openCent), 0) };
+>   }
+>   ```
+> - 超核销拦截：`canPost = lines.every(l => l.writeCent >= 0 && l.writeCent <= l.arOpenCent) && sumWrite <= receiptAvailCent && sumWrite > 0`；`sumWrite` 与 `receiptAvailCent` 均以分比较，禁止浮点。
+> - 冲销生成负数单 + 回退：`reversal.rev_cent = -|revCent|`；执行时 `ar.verified_cent -= revCent`、`ar.paid_cent -= revCent`、`ar.status = 按 (amount−paid, due_date, today) 重算`（`paid=0 && due<today → OVERDUE`，`0<paid<amount → PARTIAL`，`paid=amount → PAID`），并重算 `aging_days`。
+> - 凭证号回写：核销 `POSTED` 后 `receipt.voucher_no = PZ-YYYY-NNNN`（由财务管理返回，本模块只写字段不生成凭证）；冲销执行后 `reversal.voucher_red_no = PZ-…-R`（红冲号）。
+
+### C7 银行流水导入（v-07）
+
+1. **组件与路由**：`<section class="view" id="v-07">`，`showView('v-07')`，导航 `data-group="recv"` 第 1 项；组件 `.srcgrid/.srcopt`（三种导入方式横排）、`.tbl.fix.dense`（待入池流水，11 列 + `colgroup` 固定列宽）、`.conf`（置信度）、`.tbl`（导入记录 9 列）、`.cols` 右侧 340px 匹配规则块 + `.note`、`.footbar`。
+2. **数据模型**：`bank_flow`：`flow_no`(str,PK,必填) `recv_date`(date,必填) `payer_name`(str,必填) `payer_acct_masked`(char4,必填) `payee_acct_masked`(char4,必填) `amount_cent`(int,必填,>0) `memo`(str,必填) `match_contract_no`(str,可空) `match_term_no`(str,可空) `match_conf`(tinyint,0~100) `pool_status`(enum,必填) `batch_no`(str,必填) `dedup_hash`(char40,唯一) `imported_at`(datetime)；`import_batch`：`batch_no` `way`(BANK_LINK/FILE/MANUAL) `imported_at` `total` `ok_cnt` `dup_cnt` `fail_cnt` `status` `operator_id`。
+3. **状态机**：`PENDING 待认领 → CLAIMED 已认领`、`PENDING → IGNORED 已忽略`、`PENDING → ABNORMAL 异常（30 天未认领，定时任务置位）`；`CLAIMED / IGNORED` 为终态，回退只能由冲销反向生成新流水记录。批次：`RUNNING → SUCCESS | PART_FAIL | FAIL`。
+4. **字段级校验**：必填 6 列（流水号 / 到账日期 / 付款方 / 金额 / 收款账户 / 用途摘要）缺一即入 `fail_cnt` 并标红行；`dedup_hash = sha1(flow_no + amount_cent + recv_date)` 命中唯一键入 `dup_cnt`，不重复入池；`match_conf ≥ 80` 高置信（`.conf.hi`，「建议认领」）、`50 ≤ conf < 80` 低置信（`.conf.mid`）、`< 50` 或空为无法匹配（`.conf.no`，「无法匹配」）。
+5. **按钮与交互**：银企直连「立即同步」→ 新建批次（每日 08:00 / 12:00 / 18:00 三档，展示最近同步时间与笔数）；「上传文件」→ 解析预览 + 失败行标红（模板 v3，xlsx/csv）；「手工录入」→ `data-go="v-08"`；行内「认领」→ 跳 `v-09` 并带 `flow_no`；「忽略」→ 二次确认 + 原因必填写 `IGNORED` 留痕；「批量认领」需勾选 ≥ 1 行（未勾选禁用）；「导入模板下载」描边按钮。
+6. **禁止项**：不建银行账户、不读余额、不做对账（账户与余额在财务管理，本屏只读掩码）；不生成凭证；不得展示完整账号；不得出现付款 / 应付 / 报销 / 供应商；不得让未认领流水进入任何「已回款」口径。
+
+### C8 到账登记（v-08，列表 + 新建同屏双态）
+
+1. **组件与路由**：同一 `#v-08` 内 `.tabs` 两态 `data-scope="list" | "new"`（非弹窗、非新窗口）；列表 `.tbl` 11 列 + `.sumrow`；新建 `.fld` 四段（基本信息 / 票据信息 / 关联信息 / 附件）+ `.tbl.edit`（拆分 2 行）+ `.sumrow` + `.checklist` 6 项 + `.cols` 右侧 340px 登记口径。
+2. **数据模型**：`receipt`：`no`(HK-YYYY-NNNN,PK) `recv_date`(date,必填) `customer_id`(必填) `amount_cent`(int,必填) `pay_way`(enum TRANSFER/ACPT_BANK/ACPT_COMM/CASH/OFFSET,必填) `account_masked`(char4,必填) `flow_no`(str,可空) `source`(CLAIM/MANUAL,必填) `status`(DRAFT/POSTED,必填) `claim_status`(UNCLAIMED/CLAIMED/PART_CLAIMED) `verify_status`(UNVERIFIED/PART_VERIFIED/VERIFIED) `claim_cent` `verified_cent`(int,默认 0) `bill_no` `bill_issue_date` `bill_due_date` `drawer` `acceptor` `discountable`(bool) `contract_id` `memo`；`receipt_alloc`：`receipt_no` `ar_id` `term_no` `alloc_cent`(int)；票据字段仅 `ACPT_*` 时持久化。
+3. **状态机**：`DRAFT → POSTED（确认到账）`；`POSTED` 后金额不可改（改走冲销）；`claim_status`：`UNCLAIMED → PART_CLAIMED → CLAIMED`；`verify_status`：`UNVERIFIED → PART_VERIFIED → VERIFIED`；`source=MANUAL && flow_no is null` → 展示「待补流水」标记，补到流水后置 `CLAIMED`。
+4. **字段级校验**：`recv_date ≤ today`；`amount_cent > 0`；`pay_way` 必填；`account_masked` 必须取自财务管理账户（只读，禁自建）；`ACPT_*` 时 `bill_no / bill_due_date / drawer / acceptor` 必填且 `bill_due_date > recv_date`；`checkAlloc(amount_cent, receipt_alloc).ok` 为真才允许「确认到账」，否则显示差额并禁用；`contract_id` 必须存在（只读引用合同管理）；附件 ≥ 1（本屏示例 1 项未通过：附件已上传）。
+5. **按钮与交互**：选承兑汇票 → 票据段展开，`bill_due_date` 同步进「现金流预测标注」；拆分表输入 → 合计 / 差额 / `.checklist` 实时重算；「保存草稿」不校验合计；「确认到账」校验通过才可点，成功后生成 `receipt(POSTED)` 并进入 `v-10` 待核销池。
+6. **禁止项**：到账**只生成回款单，不核销**（核销在 v-10）；不生成凭证、不开票、不算税；不改合同 / 结算金额；不出现付款 / 应付 / 报销；不展示完整账号。
+
+### C9 到账认领（v-09，三栏核心）
+
+1. **组件与路由**：`#v-09`，`.threecol` 三栏同屏（左 260px 流水池 / 中 `1fr` 应收候选 / 右 324px 拆分认领）；左 `.poollist .pc`，中 `.tbl.compact.dense`（8 列，`.ck` 勾选、已满额 `.lock`），右 `.tbl.xs`（4 列）+ `.sumrow` + 「确认认领」/「标记无法匹配」；底部已认领记录 `.tbl`；`.note` 说明「认领只建立关联，不改应收状态」。
+2. **数据模型**：`claim`：`claim_no`(PK) `flow_no`(FK bank_flow,必填) `ar_id`(FK,必填) `term_no` `claim_cent`(int,必填,≥0) `claim_by` `claim_at` `type`(CLAIM/SPLIT)；`bank_flow.pool_status` 由 `sum(claim_cent) = amount_cent` 派生；`ar` 只读引用（`amount_cent / paid_cent / due_date / status`）。**流水 1:N 认领记录、认领记录 N:1 应收**；一笔流水可拆多笔应收（本屏 0486 → 0256 ￥224,000.00 + 0261 ￥276,000.00）。
+3. **状态机**：`PENDING → PART_CLAIMED（已分配 < 到账额）→ CLAIMED（已分配 = 到账额）`；`PENDING → IGNORED`（无法匹配，原因必填）；`ar.status` **不因认领变化**（认领 ≠ 核销）；`CLAIMED` 流水如需改归属须先冲销认领记录（留痕，不物理删除）。
+4. **字段级校验**：`sum(claim_cent) == flow.amount_cent`（右栏 `待分配 = 0.00`，否则「确认认领」`disabled`）；单行 `claim_cent ≥ 0`；`claim_cent > 未回款` 允许（预收）但必须提示「含预收 ￥X」而非报错；`amount_cent − paid_cent = 0` 的行不可勾选（`.lock`）；至少勾选 1 行、拆分行 ≤ 20。
+5. **按钮与交互**：点左侧流水卡切换上下文（`CUR_FLOW`），中栏按该流水甲方过滤候选并预勾选高置信匹配行；勾选 → 右栏加行（未回款预填）；改右栏金额 → `已分配 / 待分配 / 占比` 实时重算，`待分配 ≠ 0` 时按钮禁用；「确认认领」→ 写 `claim` + 生成/挂接 `receipt(source=CLAIM, claim_status=CLAIMED)` + 流水置 `CLAIMED`，底部已认领记录追加；「标记无法匹配」需填原因。
+6. **禁止项**：不得改 `ar.paid_cent / ar.status`（核销才改）；不得超分配（`待分配 < 0` 必须拦截）；不得跨甲方混拆（跨甲方须先登记回款单再认领）；不得删除 `claim` 记录；不出现核销 / 凭证 / 开票入口；不展示完整账号。
+
+### C10 回款核销（v-10，列表 + 新建核销）
+
+1. **组件与路由**：`#v-10`，`.tabs` 两态 `data-scope="list" | "new"`；列表 `.filters`（3 字段 + 查询/重置）+ `.tbl`（10 列）+ `.sumrow`；新建含 `.head-dtl` 核销头（6 项）、`.tbl.edit` 明细（8 列，可增行 / 移除）、`.sumrow`、说明 / 日期 / 核销人 / 附件 `.chip`、双按钮、右侧 340px 核销规则、底部「核销后联动」4 项。
+2. **数据模型**：`writeoff`：`wo_no`(PK) `receipt_no`(FK,必填) `write_date` `write_by` `memo` `voucher_no`(回写,可空) `status`(DRAFT/POSTED)；`writeoff_line`：`wo_no` `ar_id` `term_no` `write_cent`(int,必填) `ar_amount_cent` `ar_verified_before_cent` `ar_balance_after_cent` `settled`(bool)；`receipt.verified_cent = sum(writeoff_line.write_cent where status=POSTED)`；`ar.verified_cent` 同源。
+3. **状态机**：`writeoff` `DRAFT → POSTED`（`POSTED` 后只读，变更须走 C11 冲销）；`ar`：`PENDING/OVERDUE → PARTIAL → PAID`；`receipt.verify_status`：`UNVERIFIED → PART_VERIFIED → VERIFIED`（`verified_cent = amount_cent` 时）。**禁止 `POSTED → DRAFT`**。
+4. **字段级校验**：逐行 `0 ≤ write_cent ≤ ar.amount_cent − ar.verified_cent`（越界 → `tr.bad` + 顶部提示「单行核销超应收余额」）；`sum(write_cent) > 0`；`sum(write_cent) ≤ receipt.amount_cent − receipt.verified_cent`（可核销）；差额 = 可核销 − 本次合计，`≠ 0` 时「提交核销」`disabled` 并显示差额；全部按分整数比较；`ar_balance_after_cent = max(0, ar_amount − ar_verified_before − write_cent)`，`settled = (raw ≤ 0)`。
+5. **按钮与交互**：增行从候选池选（已满额行带 `.lock` 不可选）；移除行即时重算合计；输入 `本次核销金额` → 核销后余额、是否结清、`.sumrow`、按钮状态实时联动；「提交核销」→ 写 `writeoff(POSTED)` + `writeoff_line` + 更新 `ar.verified_cent/paid_cent/status` + `receipt.verify_status` + **回写 `voucher_no`（PZ-2026-1213，财务管理返回）** + 底部联动（应收状态 / 回款单状态 / 合同回款率 69.6%）同步刷新。
+6. **禁止项**：不生成凭证、不开票、不做税（只写 `voucher_no`）；不得超可核销余额；不得修改 `POSTED` 核销单（须走冲销）；不改合同 / 结算单；不出现付款 / 应付 / 报销；不得让核销金额出现小数分误差。
+
+### C11 核销冲销（v-11，申请 + 执行）
+
+1. **组件与路由**：`#v-11`，`.tabs` 两态 `data-scope="list" | "new"`；列表 `.tbl`（10 列）+ `.sumrow`；执行页含 `.head-dtl` 原单信息（6 项）、`.tbl` 冲销明细（6 列）、`.sumrow`、原因下拉 + 说明、冲销日期、附件 `.chip`、「提交冲销」、`.note`、右侧 340px 冲销规则 5 条 + 「冲销留痕」3 项。
+2. **数据模型**：`reversal`：`rev_no`(CX-YYYY-NNNN,PK) `origin_receipt_no`(FK,必填) `origin_wo_no` `origin_write_date` `rev_cent`(int,**负数存**,必填) `reason`(BANK_RETURN/AMOUNT_ERR/OWNER_ERR/DUP_WRITE/OTHER) `apply_by` `apply_at` `sp_no`(引用审批管理) `status` `executed_at` `voucher_red_no`；`reversal_line`：`rev_no` `ar_id` `origin_write_cent` `rev_cent`(负) `ar_balance_after_cent` `ar_status_after`。
+3. **状态机**：`PENDING_APPROVAL → APPROVED → EXECUTED`、`PENDING_APPROVAL → REJECTED`；仅 `APPROVED`（`sp_no` 审批已批准）可执行；`EXECUTED` 不可撤销、不可编辑；应收回退：`PAID → PARTIAL | OVERDUE | PENDING`、`PARTIAL → OVERDUE | PENDING`（按 `paid` 与 `due_date` 重算）。
+4. **字段级校验**：`|rev_cent| ≤ receipt.amount_cent − receipt.reversed_cent`（可冲销）；`|rev_cent| ≤ 对应 writeoff_line.write_cent`；跨月冲销须次月 5 日前完成（`dateDiff(期末, today) ≤ 5`，否则拦截并提示）；`reason = OTHER` 时说明必填；`sp_no` 必填且审批状态为已批准；冲销后余额 `≥ 0`。
+5. **按钮与交互**：选原单 → 明细带出可冲销余额，输入本次冲销额 → 「冲销后应收余额」「应收状态回退为」实时联动（如 ￥220,000.00 → ￥224,000.00 回退为逾期）；「提交冲销」→ 生成 `reversal(rev_cent 为负)` 并关联原单号 + 回写 `ar` 状态与金额 + `receipt.reversed_cent` 累加 + 原单标「部分冲销 / 已冲销」（原单记录保留）+ 红冲凭证号回写。
+6. **禁止项**：**原回款单禁止删除**（只追加负数单，`amount_cent` 不得 `UPDATE`）；不得改历史 `writeoff_line`；不生成凭证（只引用红冲号）；不得跨已结账月份倒改；不出现付款 / 应付 / 报销；不得出现印章图形。
+
+### C12 开票回款匹配（v-12）
+
+1. **组件与路由**：`#v-12`，`.tabs` 两态 `data-scope="list" | "diff"`；三单匹配 `.tbl`（11 列）+ `.sumrow`；差异处理 `.tbl`（9 列）+ `.sumrow`；右侧 340px 匹配规则 4 条 + `.note`（开票与红冲在财务管理）。
+2. **数据模型**：`match_view`（派生视图，不落库）：`contract_no` `term_no` `ar_amount_cent` `invoiced_cent`(只读，财务) `paid_cent` `gap_cent = invoiced_cent − paid_cent` `invoice_status` `recv_status` `match_result`；`diff`：`diff_no`(CY-YYYY-NNNN,PK) `contract_no` `term_no` `diff_type`(TICKET_GT/PAY_GT) `diff_cent` `reason` `handle`(REISSUE/RED_REISSUE/ADJUST_WRITEOFF/NONE) `status`(PENDING/DONE/VOID) `operator` `created_at`。
+3. **状态机**：`diff PENDING → DONE`（已处理）、`PENDING → VOID`（差异消失自动作废）；`match_result` 为计算值（一致 / 票大于款 / 款大于票 / 均未发生），**不持久化**；`invoice_status` 由 `invoiced_cent` 派生（0 未开票 / < 应收 部分开票 / = 应收 已开票）。
+4. **字段级校验**：`gap_cent = invoiced_cent − paid_cent`（按分）；`|gap_cent| / ar_amount_cent > 1%` 且 `ar_amount_cent > 0` 时自动生成差异（幂等键 `contract_no + term_no + diff_type`）；`paid_cent > 0 && invoiced_cent = 0` → 「款大于票（先款后票）」必须登记备案标红；`handle = NONE` 仅在 `diff_cent = 0` 时可选。
+5. **按钮与交互**：差额自动着色（`gap > 0` 铜 · 票大于款；`gap < 0` 红 · 款大于票；`= 0` 绿 · 一致）；行内「查看」→ 跳 `v-06` 合同全景（只读）；差异「处理」→ 选处理方式留痕并置 `DONE`，实际开票 / 红冲跳转财务管理不在本模块。
+6. **禁止项**：**不开票、不红冲、不做税**（只引用发票号与差异登记）；不得修改 `ar` 或 `invoiced_cent`；不得出现付款 / 应付 / 报销 / 供应商；不得出现开票界面或发票打印界面；不展示完整银行账号与完整 IP。
+
 ## 9. 提交
 
 ```
+# 第 1 批
 git add docs/oa/collection/part1-plan.html docs/oa/collection/index.html docs/oa/collection/README.md
 git commit -m "feat(collection): 第1批 计划与台账 6屏"
+git push origin main
+
+# 第 2 批
+git add docs/oa/collection/part2-recv.html docs/oa/collection/index.html docs/oa/collection/README.md
+git commit -m "feat(collection): 第2批 到账与核销 6屏"
 git push origin main
 ```
