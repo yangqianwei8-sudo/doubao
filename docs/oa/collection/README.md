@@ -1,24 +1,26 @@
-# 回款管理 · 计划与台账 · 到账与核销（第 1~2 批，共 12 屏）
+# 回款管理 · 计划与台账 · 到账与核销 · 逾期催收（第 1~3 批，共 18 屏）
 
 四川维海科技有限公司 · 维海 · 智能化信息平台
 
 本模块唯一业务：**我方作为收款方，向甲方客户收取销售合同款项**，覆盖计划 → 应收 → 到账 → 认领 → 核销 → 冲销 → 逾期 → 对账。合同一律以 `HT-2026-0088（引用 合同管理）` 呈现，不存在无合同回款。
 
 第 2 批核心不变式：**流水先入池，认领才成单**（未认领流水不得计入已回款）；**认领 ≠ 核销**（认领解决「这笔钱是谁的」，核销解决「对应哪一期」，两步分开留痕）；**冲销不删原单**（生成负数冲销单并关联原单号）。
+第 3 批核心不变式：**逾期分级驱动动作**（账龄四级 → 四套催收动作与升级路径，不允许一个动作打天下）；**每次催收必有记录**（时间 / 方式 / 对象 / 内容 / 客户反馈 / 下次计划缺一不可，提交后只可补充不可改）；**承诺必须被跟踪**（承诺金额 / 日期 / 是否兑现，到期未兑现次日自动置违约并升级）；**函件必须留底**（只登记编号 / 名称 / 状态，正文与用章在外部流程）；**坏账必须审批**（依据清单 5 项齐备方可提交，认定后保留追索、不生成凭证）。
 
 ## 1. 目录与入口
 
 ```
 docs/oa/collection/
-├── index.html        累计 12 屏合并入口（目录 / 批次进度 / 年度口径）
+├── index.html        累计 18 屏合并入口（目录 / 批次进度 / 年度口径）
 ├── part1-plan.html   第 1 批 6 屏（v-01~v-06，data-group="plan"）
 ├── part2-recv.html   第 2 批 6 屏（v-07~v-12，data-group="recv"）
+├── part3-dun.html    第 3 批 6 屏（v-13~v-18，data-group="dun"）
 └── README.md         本文件（屏清单 · 批次进度 · 共享清单表 · Cursor 落地卡）
 ```
 
 - 在线入口：`https://yangqianwei8-sudo.github.io/doubao/oa/collection/index.html`
-- 单屏直达：`part1-plan.html#v-01` ~ `#v-06`、`part2-recv.html#v-07` ~ `#v-12`（hash 路由，切换视图同步 `data-view` 与面包屑）
-- 跨文件导航：`part2-recv.html` 侧栏 plan 组 6 项为 `<a href="part1-plan.html#v-0X">` 回跳，recv 组 6 项为同文件 `data-view`；两文件各自内联**同一套**共享三层（逐字同源）
+- 单屏直达：`part1-plan.html#v-01` ~ `#v-06`、`part2-recv.html#v-07` ~ `#v-12`、`part3-dun.html#v-13` ~ `#v-18`（hash 路由，切换视图同步 `data-view` 与面包屑）
+- 跨文件导航：导航三组按 plan → recv → dun 渲染共 18 项；plan 组为 `<a href="part1-plan.html#v-0X">` 回跳，recv 组为 `<a href="part2-recv.html#v-0X">`，dun 组 6 项为同文件 `data-view`（`data-group="dun"`）；三个文件各自内联**同一套**共享三层（逐字同源）
 
 ## 2. 屏清单
 
@@ -36,6 +38,12 @@ docs/oa/collection/
 | 10 | 回款核销（列表 + 新建） | `#v-10` | HK-2026-0258 可核销 ￥220,000.00（本次 168,000 + 52,000） | PZ-2026-1213（财务管理 · 凭证号回写） | `#v-10` |
 | 11 | 核销冲销（申请 + 执行） | `#v-11` | CX-2026-0008 关联 HK-2026-0258 冲销 ￥220,000.00 | SP-2026-0092（审批管理）· 红冲凭证（财务管理） | `#v-11` |
 | 12 | 开票回款匹配 | `#v-12` | HT-2026-0088 等 10 期三单匹配 · 差异 4 笔（合计 ￥248,200.00） | FP-（财务管理 · 只读发票号）· JS-2026-0186（结算管理） | `#v-12` |
+| 13 | 逾期监控 | `#v-13` | 逾期 12 期 ￥6,100,000.00 · 四级分级 5/3/2/2 期（￥2,860,000 / 1,680,000 / 980,000 / 580,000）· 12 行明细 | SS-2026-0008（诉讼管理）· FX-2026-0021（风险管理）· 信用等级（客户管理 · 只读） | `#v-13` |
+| 14 | 催收任务 | `#v-14` | CS-2026-0186 等 10 条 · 本月生成 42 / 完成 28 / 进行中 10 / 升级 4 | 应收台账（本模块）· 逾期级别由账龄自动判定 | `#v-14` |
+| 15 | 催收记录（时间轴 + 新建） | `#v-15` | YS-2026-0188 4 条记录（含 1 条系统提醒）· 新建记录子屏 | CJ-2026-0028（函件 · 本模块）· CS-2026-0175（任务 · 本模块） | `#v-15` |
+| 16 | 还款承诺（列表 + 兑现登记） | `#v-16` | CN-2026-0026 等 8 条 · 待兑现 3 / 已兑现 3 / 已违约 2 · 兑现率 60.0% | 到账与核销（本模块 · 实际到账后处理） | `#v-16` |
+| 17 | 催收函件 | `#v-17` | CJ-2026-0031 等 8 份 · 本月 12 / 签收 6 / 未签收 5 / 退回 1 · 签收率 54.5% | 仅登记编号 / 名称 / 状态 · 正文与用章在外部流程 | `#v-17` |
+| 18 | 坏账认定（申请 + 认定表单） | `#v-18` | HZ-2026-0006 等 6 笔 · 本年认定 2 笔 ￥138,000.00 · 坏账率 0.3% | SP-2026-0092 / 0098 / 0102（审批管理）· 账务核销（财务管理） | `#v-18` |
 
 ## 3. 批次进度
 
@@ -43,7 +51,7 @@ docs/oa/collection/
 |---|---|---|---|---|
 | 第 1 批 | 计划与台账 | v-01 ~ v-06 | `part1-plan.html` | 已交付 |
 | 第 2 批 | 到账与核销 | v-07 ~ v-12 | `part2-recv.html` | 已交付（屏数累计 12） |
-| 第 3 批 | 逾期催收 | v-13 ~ v-18 | `part3-dun.html` | 待开发 |
+| 第 3 批 | 逾期催收 | v-13 ~ v-18 | `part3-dun.html` | 已交付（屏数累计 18） |
 | 第 4 批 | 对账与分析 | v-19 ~ v-24 | `part4-report.html` | 待开发 |
 | 第 5 批 | 配置与审计 | v-25 ~ v-30 | `part5-config.html` | 待开发 |
 
@@ -66,6 +74,16 @@ docs/oa/collection/
 | ② 组件层 2.24（批二新增） | 424 – 510 | 仅新增类名：`.threecol` `.srcgrid` `.srcopt` `.poollist` `.pc` `.conf` `.ck` `.mini` `.att` `.g3` `.head-dtl` `.tbl.fix/.dense/.xs` `.tbl tr.bad` |
 | ③ 工具层 | 1,251 起（唯一 `<script>`），函数 1,257 – 1,310 | `fmtMoney` `fmtPct` `dateDiff` `maskPhone` `maskIp` `statusClass` `sumBy` `checkClosure` 逐字复用，未重写 |
 | 批二辅助（非共享） | 1,306 – 1,318 | `badge2` `parseAmt` `fmtNum` `pctOf` `confCls/confTxt` `CUST_SHORT`，仅本批调用 |
+第 3 批文件内的同源物理位置（`part3-dun.html`，共 2,009 行）：
+
+| 层 | 行号 | 说明 |
+|---|---|---|
+| ① 令牌层 | 36 起（唯一 `:root`） | 与 part1 / part2 逐字一致，未增删任何变量 |
+| ② 组件层 2.1~2.23 | 45 – 423 | 逐字复用，类名与样式均未改动 |
+| ② 组件层 2.24（批二） | 424 – 511 | 逐字复用批二新增段，未改动 |
+| ② 组件层 2.25（批三新增） | 512 – 571 | 仅新增类名：`.lv4` `.lvcard` `.loggrid` `.g4` `.g5` `.statbox` `.tbl.t11` `.tbl.t12` `.ops2` 及行状态色 `.lv-hi/.lv-mid/.lv-lo/.off/.okrow` |
+| ③ 工具层 | 1,330 起（唯一 `<script>`），函数 1,336 – 1,376 | `fmtMoney` `fmtPct` `dateDiff` `maskPhone` `maskIp` `statusClass` `sumBy` `checkClosure` `el` `qsa` 逐字复用，未重写 |
+| 批三辅助（非共享） | 1,378 – 1,393 | `SC3/badge3` `levelOf` `shortHt` `pctOf` `fmtNum` `parseAmt`，仅本批调用 |
 
 ## 5. 共享清单表
 
@@ -190,6 +208,20 @@ docs/oa/collection/
 | `.head-dtl` | 单头信息块（核销头 / 原单信息，label-值 4~6 项） | — |
 | `.tbl.fix` `.tbl.dense` `.tbl.xs` | 固定列宽（配 `colgroup`）、紧凑行、超紧凑（右栏窄表） | — |
 | `.tbl tr.bad` | 业务拦截行（超核销 / 超冲销）整体标红 | — |
+### 5.5 批三新增类名（第 3 批 2.25 段，只增不改）
+
+| 类名 | 用途 | 状态 / 子类 |
+|---|---|---|
+| `.lv4` `.lvcard` | 逾期分级四段卡栅格（4 列等宽）、单段卡 | `.lvcard.on` 当前筛选 / `.mid` 预警 / `.hi` 高危；内部 `.l1` 级别名 `.l2` 金额 `.l3` 占比与均值 `.l4` 处置要求 `.sw` 色标 `.n` 期数 |
+| `.loggrid` | 催收记录页左栏（236px 应收池 + 1fr 时间轴） | — |
+| `.g4` `.g5` | 表单四 / 五列栅格（字段分组内部） | — |
+| `.statbox` | 字段型统计块（5 列 k-v，无图表） | `.v.dg` 红色数值 `.v.ok` 绿色数值 |
+| `.tbl.t11` `.tbl.t12` | 11 列 / 12–13 列宽表的字号与内距档（11.5px / 11px，配 `colgroup` 定宽） | `@media (max-width:1399px)` 下再降 1px |
+| `.tbl tr.lv-hi` `.lv-mid` `.lv-lo` | 行级账龄着色：高危（深红底 + 深红金额）/ 预警（红底）/ 关注（铜底） | 与 `.badge` 级别标签同色系 |
+| `.tbl tr.off` `.tbl tr.okrow` | 已认定（灰字）/ 已兑现（灰绿底） | — |
+| `.ops2` | 操作列上下两行链接（窄列宽下避免换行压线） | — |
+
+**逾期分级着色规则（唯一口径）**：级别由 `levelOf(days)` 实时判定，行底色与级别标签同源，禁止按金额或人工标记决定颜色。
 
 ## 6. 口径与强校验
 
@@ -204,7 +236,13 @@ docs/oa/collection/
 | 本月到账 | ￥4,286,000.00（42 笔） |
 | 账龄五段 | 12,640,000.00 + 2,860,000.00 + 1,680,000.00 + 980,000.00 + 580,000.00 = ￥18,740,000.00（＝应收 − 已回） |
 
-**强校验（处处成立）**：`应收总额 = 已回款 + 未到期 + 逾期 + 坏账`，差额 ￥0.00 时渲染「闭合」。账龄口径覆盖未收金额，故五段合计等于未收 ￥18,740,000.00。
+**强校验（处处成立）**：`应收总额 = 已回款 + 未到期 + 逾期 + 坏账`，差额 ￥0.00 时渲染「闭合」。账龄口径覆盖未收金额，故五段合计等于未收 ￥18,740,000.00。| 逾期分级四段 | 关注 1–30 天 5 期 ￥2,860,000.00 / 预警 31–60 天 3 期 ￥1,680,000.00 / 严重 61–90 天 2 期 ￥980,000.00 / 高危 90+ 2 期 ￥580,000.00（四段合计 ￥6,100,000.00 · 12 期） |
+| 逾期均值 | 平均逾期 46 天（12 期天数合计 552）· 平均催收 4.2 次（12 期次数合计 50） |
+| 本月逾期变动 | 新增 3 期 ￥924,000.00 · 收回 ￥180,000.00 |
+| 催收任务 | 本月 42 / 已完成 28 / 进行中 10 / 已升级 4 · 平均处理 2.6 天 |
+| 还款承诺 | 5 个（已兑现 3 / 已违约 2 / 兑现率 60.0%）· 承诺总额 ￥1,613,800.00 |
+| 催收函件 | 本月 12 份（已签收 6 / 未签收 5 / 退回 1）· 签收率 54.5% |
+| 坏账 | 本年认定 2 笔 ￥138,000.00（HZ-2026-0004 ￥46,000 + HZ-2026-0006 待审批 ￥92,000）· 坏账率 0.3% |
 
 ## 7. Cursor 落地卡索引
 
@@ -222,6 +260,12 @@ docs/oa/collection/
 | C10 | 回款核销（列表 + 新建） | v-10 | `#c10` |
 | C11 | 核销冲销（申请 + 执行） | v-11 | `#c11` |
 | C12 | 开票回款匹配 | v-12 | `#c12` |
+| C13 | 逾期监控 | v-13 | `#c13` |
+| C14 | 催收任务 | v-14 | `#c14` |
+| C15 | 催收记录（时间轴 + 新建） | v-15 | `#c15` |
+| C16 | 还款承诺（列表 + 兑现登记） | v-16 | `#c16` |
+| C17 | 催收函件 | v-17 | `#c17` |
+| C18 | 坏账认定（申请 + 认定表单） | v-18 | `#c18` |
 
 ## 8. Cursor 落地卡
 
@@ -357,6 +401,60 @@ docs/oa/collection/
 4. **字段级校验**：`gap_cent = invoiced_cent − paid_cent`（按分）；`|gap_cent| / ar_amount_cent > 1%` 且 `ar_amount_cent > 0` 时自动生成差异（幂等键 `contract_no + term_no + diff_type`）；`paid_cent > 0 && invoiced_cent = 0` → 「款大于票（先款后票）」必须登记备案标红；`handle = NONE` 仅在 `diff_cent = 0` 时可选。
 5. **按钮与交互**：差额自动着色（`gap > 0` 铜 · 票大于款；`gap < 0` 红 · 款大于票；`= 0` 绿 · 一致）；行内「查看」→ 跳 `v-06` 合同全景（只读）；差异「处理」→ 选处理方式留痕并置 `DONE`，实际开票 / 红冲跳转财务管理不在本模块。
 6. **禁止项**：**不开票、不红冲、不做税**（只引用发票号与差异登记）；不得修改 `ar` 或 `invoiced_cent`；不得出现付款 / 应付 / 报销 / 供应商；不得出现开票界面或发票打印界面；不展示完整银行账号与完整 IP。
+
+### C13 逾期监控（v-13）
+
+1. **组件与路由**：`<section class="view" id="v-13">`，导航 `data-group="dun"` + `data-view="v-13"`，`showView('v-13')`；`.kpis`（6 张指标卡）＋`.aging` 扩四段 `.lv4/.lvcard`（`.on/.mid/.hi`、内部 `.l1/.l2/.l3/.l4/.sw/.n`）＋`.tbl.t11.fix.compact`（12 列，`colgroup` 定宽）＋`.sumrow`＋右侧 320px `.dtl`（分级处置规则）＋`.note`；底部 Top5 `.tbl` + `.bar`。
+2. **数据模型**：`ar_dun{ id:string(YS-YYYY-NNNN,PK), contract_no:string, customer_id:string, term_no:int, amount_cent:int 必填, due_date:date 必填, days:int 派生, level:enum 派生, owner_id:string 必填, last_dun_date:date, dun_cnt:int 必填默认0, status:enum }`；指标与四段汇总为派生视图，不落库。
+3. **状态机**：`level` 由 `levelOf(days)` 每日 00:05 重算：`1–30 WATCH(关注) / 31–60 WARN(预警) / 61–90 SEVERE(严重) / >90 HIGH(高危)`，`days<=0` 为未逾期。`status: COLLECTING 催收中 → PROMISED 已承诺 → ESCALATING 拟升级 → LITIGATION 已转诉讼`；允许 `COLLECTING→PROMISED/ESCALATING`、`PROMISED→ESCALATING`（承诺违约）、`ESCALATING→LITIGATION`；`LITIGATION` 只读，不得回退。
+4. **字段级校验**：`levelOf(d)` 为**唯一判定函数**（按自然日分段，不做人工改写）；`days = dateDiff(due_date, today)`（次日起算）；`sum(amount_cent) = 610000000`（分，即 ￥6,100,000.00）；四段期数合计 `= 12`；四段金额合计须等于逾期总额，否则表尾标红。
+5. **按钮与交互**：`data-lv` 点击级别页签 → 表格按 `level` 过滤并同步 `.lvcard.on`，再点「全部」复位；行内「催收」→ `v-14` 打开/生成对应任务，「查看」→ `v-15` 时间轴；`data-go` 跳转同步面包屑。
+6. **禁止项**：不出现起诉状 / 开庭 / 判决等诉讼界面（只显示「已转诉讼（引用 诉讼管理 SS-2026-0008）」）；不建风险台账（只引用 `FX-2026-0021（引用 风险管理）`）；不回写、不计算客户信用等级；不修改合同状态、不发暂停履约通知；不出现付款 / 应付 / 报销 / 工资 / 供应商；无印章与红章图样。
+
+### C14 催收任务（v-14）
+
+1. **组件与路由**：`#v-14`；`.filters`（逾期级别 / 责任人 / 任务状态 / 截止日期区间 / 甲方）＋`.tbl.t12.fix.compact`（12 列，生成与截止合为双行单元格）＋`.sumrow`；右侧 340px 任务处理卡（任务信息 `.head-dtl` + 处理结果单选 + 处理说明 textarea + 下次行动与日期 + 1 个 `.chip` + 「提交处理」铜色按钮 + 「转派」描边按钮 + `.note`）；底部 `.statbox` 5 格。
+2. **数据模型**：`dun_task{ no:string(CS-YYYY-NNNN,PK), ar_id:string 必填, contract_no:string, customer_id:string, amount_cent:int 必填, days:int, type:enum(电话跟进/书面催收/上门拜访/高层沟通/法务函/对账确认), owner_id:string 必填, gen_date:date 必填, due_date:date 必填, status:enum, priority:enum(高/中/低), result:enum, memo:text, next_action:string, next_date:date, atts:array }`。
+3. **状态机**：`PENDING 待处理 → DOING 进行中 → DONE 已完成`；`PENDING/DOING → ESCALATED 已升级`；`DONE` 终态不可回退；`ESCALATED → DOING` 仅主管可操作并留痕。**任务自动生成规则**：应收 `due_date` **次日 00:05** 由定时任务生成 CS 单，类型按级别映射——`WATCH→电话跟进`、`WARN→书面催收`、`SEVERE→催收函`、`HIGH→法务函`；幂等键 `ar_id + gen_date + type`，同日同类型不重复生成。
+4. **字段级校验**：`due_date >= gen_date`；`剩余时长 = dateDiff(today, due_date)`，`<0` 显示「已逾期 N 天」标红、`=0` 显示「今日到期」标铜；`priority` 与 `level` 联动（HIGH 级别不得为「低」）；提交处理必须选 `result` 且填 `memo`（≥10 字）。
+5. **按钮与交互**：列表默认按「剩余时长升序 + 优先级降序」排序；`data-task` 选中行 → 右栏卡片加载；「提交处理」写回任务状态并自动生成一条 `v-15` 催收记录（双向关联）；「转派」选人后改 `owner_id` 并留转移记录；筛选变更同步 `.sumrow` 与底部统计。
+6. **禁止项**：**不发起暂停履约、不改合同状态**（严重级别只显示「催收函 + 暂停履约建议（引用 合同管理 HT-2026-0088）」）；不生成函件正文与印章；不出现付款 / 应付 / 报销 / 工资 / 供应商；不出现提成 / 奖金 / 绩效系数。
+
+### C15 催收记录（v-15，含新建记录子屏）
+
+1. **组件与路由**：`#v-15`，`.tabs` 两态 `data-scope="list" | "new"`；列表态 `.loggrid`（236px 应收池 `.pc` + 1fr 时间轴 `.tl`）；新建态 `.g3` 表单（关联应收只读 / 催收日期 / 催收方式 / 催收对象姓名+职务 / 对方反馈 / 客户态度 / 催收结论 / 承诺金额 / 承诺日期 / 下次跟进日期 / 2 个 `.chip`）+「保存记录」铜色按钮；底部 `.statbox` 6 格；右栏 340px 记录规则 5 条 + `.note`。
+2. **数据模型**：`dun_log{ id:string(DL-YYYY-NNNN,PK), ar_id:string 必填, ts:datetime 必填, way:enum(电话/邮件/微信/上门/书面函件/会议/系统提醒), obj_name:string, obj_title:string, content:text 必填, feedback:text, attitude:enum(积极/中立/推诿/拒付), conclusion:enum(继续跟进/已承诺/需升级/建议转法务), promise_cent:int, promise_date:date, next_date:date, atts:array, operator_id:string 必填, created_at:datetime, append_of:string }`。
+3. **状态机**：记录为 **append-only**：`ACTIVE`（已提交）→ 只允许新增 `SUPPLEMENT`（补充记录，`append_of` 指向原记录），不存在编辑与删除；`attitude=拒付` 触发任务 `priority` 升级；同一 `ar_id` 连续 3 条 `无人接听/未联系上` 自动置任务 `ESCALATED` 并转书面催收。
+4. **字段级校验**：六项必填（时间 / 方式 / 对象 / 内容 / 客户反馈 / 下次计划），缺一不可提交；`promise_cent <= ar.amount_cent - ar.paid_cent`；`promise_date >= 催收日期`；`next_date >= 催收日期`；`conclusion=已承诺` 时 `promise_cent` 与 `promise_date` 必填；系统提醒类记录 `operator` 固定为「系统」且不可编辑。
+5. **按钮与交互**：`data-logsel` 切换应收池选中项 → 时间轴与底部统计按 `ar_id` 重算（催收次数 / 最近一次 / 平均间隔 / 累计承诺 / 承诺兑现 / 逾期金额）；「新建催收记录」→ 子屏；「保存记录」写库并回写任务状态、刷新时间轴；「返回时间轴」不清空已填内容（草稿保留）。
+6. **禁止项**：不修改、不删除历史记录（只可补充）；本页不新建承诺（承诺统一在 `v-16` 登记跟踪）；不写财务核销、不生成凭证；不出现付款 / 应付 / 报销 / 工资 / 供应商；不出现印章与红章。
+
+### C16 还款承诺（v-16，含兑现登记子屏）
+
+1. **组件与路由**：`#v-16`，`.tabs` 两态 `data-scope="list" | "fulfil"`；列表 `.tbl.t11.fix.compact`（11 列，承诺编号双行）＋`.sumrow`；兑现登记 `.head-dtl`（承诺信息只读）＋实际到账金额 / 实际到账日期 / 到账流水号 / 差额 / 兑现说明 / 1 个 `.chip` ＋「确认兑现」铜色按钮 +「标记违约」描边按钮（需填违约原因与后续动作）；右侧 340px 承诺规则 5 条 + 兑现率字段块 + `.note`。
+2. **数据模型**：`promise{ no:string(CN-YYYY-NNNN,PK), ar_id:string 必填, customer_id:string, promise_cent:int 必填, promise_date:date 必填, promisor:string, way:enum(口头/书面/邮件), reg_date:date 必填, status:enum, actual_cent:int, actual_date:date, flow_no:string, gap_cent:int 派生, memo:text, break_reason:text, next_action:string, atts:array }`。
+3. **状态机**：`PENDING 待兑现 → FULFILLED 已兑现 / PARTIAL 部分兑现 / BROKEN 已违约`；`PARTIAL → FULFILLED`（补足差额后）；`BROKEN` 终态，只能新建承诺重新跟踪。**承诺违约自动判定**：到期日次日 00:10 批处理把 `status=PENDING` 且 `promise_date < today` 的记录置 `BROKEN`，同时把关联任务置 `ESCALATED`、优先级升为「高」，并生成一条系统催收记录。
+4. **字段级校验**：`promise_cent <= ar.amount_cent - ar.paid_cent`（不得超应收余额）；`promise_date >= reg_date`；有效期默认 **30 天**（`promise_date - reg_date <= 30`，超出需说明）；同一 `ar_id` 最多存在 1 个有效承诺（部分唯一索引 `where status in ('PENDING','PARTIAL')`）；`actual_cent <= promise_cent`；`gap_cent = promise_cent - actual_cent`。
+5. **按钮与交互**：列表「兑现登记」→ 子屏并带出承诺信息；输入实际到账金额自动算差额（`#pfAmt` → `#pfDiff`）；「确认兑现」置 `FULFILLED/PARTIAL` 并刷新兑现率；「标记违约」必须填原因与后续动作，置 `BROKEN` 并升级；`data-prom` 切换行、`data-default2` 快捷筛「今日到期 / 已违约」。
+6. **禁止项**：**承诺登记不改变应收状态**（真实到账仍走 `v-08` 到账登记 / `v-10` 核销）；本页不做账务处理、不生成凭证；不得出现付款 / 应付 / 报销 / 工资 / 供应商；不出现提成 / 奖金 / 绩效系数；无印章图形。
+
+### C17 催收函件（v-17）
+
+1. **组件与路由**：`#v-17`；`.tbl.t11.fix.compact`（11 列，函件编号双行）＋`.sumrow`＋底部 `.footbar`（导出函件台账 / 查看催收记录）；右侧 340px 函件详情（编号 / 类型 / 关联应收 / 甲方 / 金额 / 应收日期 / 逾期天数 / 生成日期 / 发出方式 / 签收状态 / 函件文件 `.chip` / 模板版本 / 经办人）＋「重新发送」「登记签收」描边按钮＋`.note`；`.statbox` 5 格月度统计。
+2. **数据模型**：`letter{ no:string(CJ-YYYY-NNNN,PK), type:enum(催款函/对账函/律师函建议/付款提醒), ar_id:string 必填, contract_no:string, customer_id:string, amount_cent:int 必填, gen_date:date 必填, way:enum(邮寄/邮件/当面送达), send_date:date, sign_status:enum, signer:string, file_name:string, tpl_ver:string, operator_id:string, memo:text }`。
+3. **状态机**：`DRAFT 未发出 → SENT 已发出 → SIGNED 已签收`；`SENT → RETURNED 已退回`；`RETURNED → SENT`（重新发送，累加 `resend_cnt` 并保留退回原因）。`SIGNED` 终态。
+4. **字段级校验**：`send_date >= gen_date`；`SENT/SIGNED/RETURNED` 三者 `send_date` 必填；`RETURNED` 必须填 `memo`（退回原因，如「地址错误」）；`SIGNED` 必填 `signer`；签收率 `= SIGNED / (SIGNED + 未签收)`，分母不含退回与未发出。
+5. **按钮与交互**：`data-ltr` 选中行 → 右栏详情；`data-sign` 置「已签收」后**月度统计同步**（已签收 +1、未签收 −1、签收率重算）；`data-resend` 走 `RETURNED/DRAFT → SENT` 并刷新行状态；附件仅展示文件名 `.chip`（如 `CJ-2026-0031.pdf`），点击为下载占位。
+6. **禁止项**：**函件只呈现编号、名称与状态**；**不渲染印章、红章、盖章效果，不生成函件正文与 PDF**（正文与用章由对应外部流程处理）；不出现律师函正文与诉讼界面；不出现付款 / 应付 / 报销 / 工资 / 供应商；不展示完整银行账号与完整 IP。
+
+### C18 坏账认定（v-18，含认定表单子屏）
+
+1. **组件与路由**：`#v-18`，`.tabs` 两态 `data-scope="list" | "form"`；列表 `.tbl.t12.fix.compact`（13 列，认定编号与审批单双行）＋`.sumrow`；认定表单（关联应收只读 / 逾期天数 / 逾期金额 / 已催收次数与最近催收 / 认定类型 / 认定金额 / 认定原因多选+说明 / 依据清单 `.checklist` 5 项 / 后续追索安排 / 3 个 `.chip` /「提交认定」铜色按钮）；右侧 340px 坏账规则 5 条 + 坏账统计 + `.note`；底部 `.footbar` 导出坏账明细 + `.note`。
+2. **数据模型**：`bad_debt{ no:string(HZ-YYYY-NNNN,PK), ar_id:string 必填, contract_no:string, customer_id:string, amount_cent:int 必填, days:int 必填, type:enum(部分坏账/全额坏账/暂缓认定), bad_cent:int, reason_codes:array(客户失联/经营异常/已破产/司法执行未果/金额过小成本不经济/其他), reason_text:text, dun_cnt:int 必填, applicant_id:string, apply_date:date, sp_no:string(审批管理), status:enum, checks:array[5], track_plan:enum(继续追索/委托第三方/转诉讼/放弃追索), atts:array }`。
+3. **状态机**：`PENDING 待审批 → APPROVED 已批准 → RECOGNIZED 已认定`；`PENDING → REJECTED 已驳回`（可修改后重新提交）；审批动作全部在审批引擎完成，本模块只读 `sp_no` 与结果；`RECOGNIZED` 终态，不提供撤销（追回走冲销回退）。
+4. **字段级校验**：**坏账认定依据校验函数** `badCheck(checks)`：`checks.length === 5 && checks.every(c => c.ok)` 为 `true` 才允许提交，否则「提交认定」`disabled` 并在 `#bfFlag` 列出未通过项（本原型缺「法务意见」）。5 项为：① 催收记录 ≥ 3 次 ② 客户失联或经营异常证明 ③ 法务意见 ④ 诉讼结果或执行裁定（如已诉讼）⑤ 管理层确认。另：`days >= 180` 方可申请；`type=部分坏账` 时 `0 < bad_cent < amount_cent`；`type=全额坏账` 时 `bad_cent = amount_cent`。
+5. **按钮与交互**：`data-badsel` 行「查看」→ 表单态带出数据；`data-ck` 勾选依据项实时联动按钮可用性与 `#bfFlag` 文案；「提交认定」写 `PENDING` 并生成审批单引用（`SP-2026-0102`）；认定通过后**应收状态联动**：`ar.status = BAD`、从逾期口径剔除、`bad_cent` 计入坏账，保留 3 年追索权。
+6. **禁止项**：**坏账只做业务认定，不生成凭证、不做账务核销**（核销在财务管理）；**不得出现付款与报销**；不出现诉讼界面（只引用 `SS-2026-0008`）与风险台账（只引用 `FX-2026-0021`）；不修改合同状态；不出现供应商 / 工资；无印章与红章图样。
 
 ## 9. 提交
 
