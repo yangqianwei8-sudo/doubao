@@ -1,4 +1,4 @@
-# 回款管理 · 计划与台账 · 到账与核销 · 逾期催收 · 对账与分析（第 1~4 批，共 24 屏）
+# 回款管理 · 计划与台账 · 到账与核销 · 逾期催收 · 对账与分析 · 配置与审计（第 1~5 批，共 30 屏）
 
 四川维海科技有限公司 · 维海 · 智能化信息平台
 
@@ -7,22 +7,25 @@
 第 2 批核心不变式：**流水先入池，认领才成单**（未认领流水不得计入已回款）；**认领 ≠ 核销**（认领解决「这笔钱是谁的」，核销解决「对应哪一期」，两步分开留痕）；**冲销不删原单**（生成负数冲销单并关联原单号）。
 第 3 批核心不变式：**逾期分级驱动动作**（账龄四级 → 四套催收动作与升级路径，不允许一个动作打天下）；**每次催收必有记录**（时间 / 方式 / 对象 / 内容 / 客户反馈 / 下次计划缺一不可，提交后只可补充不可改）；**承诺必须被跟踪**（承诺金额 / 日期 / 是否兑现，到期未兑现次日自动置违约并升级）；**函件必须留底**（只登记编号 / 名称 / 状态，正文与用章在外部流程）；**坏账必须审批**（依据清单 5 项齐备方可提交，认定后保留追索、不生成凭证）。
 第 4 批核心不变式：**对账双边可核**（我方账面 vs 客户账面、业务账 vs 财务账，两两比对，差额必须落到可解释的差异类型）；**分析必须能下钻**（任一汇总数字点击后可看到构成明细，四件套＝指标卡 + 明细表 + 纯 CSS 图形 + 下钻）；**预测必须有算式**（加权金额 = 应收金额 × 兑现概率，算式与参数同屏可见）；**考核只出完成率与排名**（不折算任何金额，奖惩在薪酬模块）；**代付必须可追溯**（实际付款人与合同甲方分列，确认依据 4 项齐备方可确认）。
+第 5 批核心不变式：**配置可配但不可删历史**（阈值 / 分级 / 概率可调，调整仅对新数据生效，历史口径与已生成单据不变，强制项带锁不可改）；**权限落到四态**（可见 / 可编辑 / 脱敏 / 隐藏，银行账号、金额、甲方联系方式必须可脱敏，未授权格显示 `• • • •` 并带锁）；**提醒必须可关可调**（规则 / 触发条件 / 对象 / 提前量 / 渠道可见可改，提醒只发消息不改业务状态）；**日志不可编辑不可删除**（只追加，仅查询与审批后导出，导出内容脱敏留痕）；**归档前凭证必须对得上**（5 项校验未全通过时提交按钮禁用并列出未通过项，归档后只读、不进逾期统计）。
+第 5 批边界：角色定义与权限体系在**系统管理**（本模块只做回款数据可见范围与字段脱敏）；菜单结构在**全局菜单管理**（本模块只登记菜单项）；凭证生成与记账在**财务管理**（本模块只推送回款单并接收凭证号回执）；正式档案在**档案管理**（本模块归档只做数据冻结与索引，引用 `DA-2026-0201（引用 档案管理）`）；审批走**审批引擎**（`SP-2026-0092（引用 审批管理）`）。
 
 ## 1. 目录与入口
 
 ```
 docs/oa/collection/
-├── index.html        累计 24 屏合并入口（目录 / 批次进度 / 年度口径）
+├── index.html        累计 30 屏合并入口（五批同壳，唯一共享三层 / 唯一导航 30 项）
 ├── part1-plan.html   第 1 批 6 屏（v-01~v-06，data-group="plan"）
 ├── part2-recv.html   第 2 批 6 屏（v-07~v-12，data-group="recv"）
 ├── part3-dun.html    第 3 批 6 屏（v-13~v-18，data-group="dun"）
 ├── part4-rpt.html    第 4 批 6 屏（v-19~v-24，data-group="rpt"）
-└── README.md         本文件（屏清单 · 批次进度 · 共享清单表 · Cursor 落地卡）
+├── part5-cfg.html    第 5 批 6 屏（v-25~v-30，data-group="cfg"）
+└── README.md         本文件（屏清单 · 批次进度 · 共享清单表 · 30 条 Cursor 落地卡）
 ```
 
-- 在线入口：`https://yangqianwei8-sudo.github.io/doubao/oa/collection/index.html`
-- 单屏直达：`part1-plan.html#v-01` ~ `#v-06`、`part2-recv.html#v-07` ~ `#v-12`、`part3-dun.html#v-13` ~ `#v-18`、`part4-rpt.html#v-19` ~ `#v-24`（hash 路由，切换视图同步 `data-view` 与面包屑）
-- 跨文件导航：导航四组按 plan → recv → dun → rpt 渲染共 24 项；plan / recv / dun 三组为跨文件 `<a href="partN-xxx.html#v-0X">` 回跳，rpt 组 6 项为同文件 `data-view`（`data-group="rpt"`，默认 `#v-19`）；四个文件各自内联**同一套**共享三层（逐字同源）
+- 在线入口：`https://yangqianwei8-sudo.github.io/doubao/oa/collection/`（`index.html` 为最终合并版，30 屏同一外壳内切换，无跨文件跳转）
+- 单批入口：`index.html#v-01` ~ `#v-30`；单批独立文件 `part1-plan.html#v-01` ~ `part5-cfg.html#v-30`（hash 路由，切换视图同步 `data-view`、`.on`、面包屑与滚动复位）
+- 导航：`index.html` 五组共 30 项按 plan → recv → dun → rpt → cfg 顺序排列（计划与台账 / 到账与核销 / 逾期催收 / 对账与分析 / 配置与审计，每组 6 项），共享层（`:root`、组件区、工具区）各只出现一次；单批文件内导航为跨文件 `<a href="partN-xxx.html#v-0X">` 回跳，本批 `cfg` 组 6 项为同文件 `data-view`（默认 `#v-25`）
 
 ## 2. 屏清单
 
@@ -52,6 +55,12 @@ docs/oa/collection/
 | 22 | 回款预测（概率加权） | `#v-22` | 12 期 ￥12,640,000.00 · 加权 ￥10,124,000.00（80.1%）· 30/60/90 天 ￥3,860,000 / 6,240,000 / 8,860,000 · 已承诺 ￥531,800.00 | 配置中心 `forecast_prob`（参数可配、调整须审批）· 还款承诺（本模块） | `#v-22` |
 | 23 | 回款考核（只出完成率与排名） | `#v-23` | 8 人 · 应回 ￥7,358,000.00 / 实回 ￥6,638,000.00 / 完成率 90.2% / 逾期率 18.6% · 评级阈值 95 / 85 / 75 | 奖惩规则在薪酬模块（本模块不涉及）· 考核口径以核销完成为准 | `#v-23` |
 | 24 | 代付与关联方（登记 + 确认） | `#v-24` | DF-2026-0008 / 0007 / 0006 / 0005 / 0004 / 0003 六笔 · 合计 ￥960,800.00 · 待确认 2 / 已确认 3 / 已拒绝 1 | HT-2026-0088 / 0071 / 0077 / 0092 / 2025-0042（合同管理 · 只读）· 关联方交易备案（财务管理） | `#v-24` |
+| 25 | 配置中心（四页签） | `#v-25` | 规则 16 项（强制 7 / 可配 9）· 预测参数 6 项 · 字段 18 项 · 字典 6 类 28 项 · 变更记录 6 条上限 | 系统管理（角色 / 参数归属）· 财务管理（凭证号只读）· 附录「配置仅对新数据生效」 | `#v-25` |
+| 26 | 回款权限（三段四态） | `#v-26` | 角色 10 个（当前 回款专员 陈静）· 数据范围 5 选 1（本人负责回款）· 操作 14 项（删除回款禁用 / 冲销·申请坏账未勾选）· 敏感字段 8 × 角色 3 四态 | 系统管理（角色定义 · 只引用不新建）· 账号脱敏规则（保留后 4 位） | `#v-26` |
+| 27 | 提醒与待办（两页签） | `#v-27` | 提醒规则 R-01~R-10（站内 / 待办 / 邮件 / 企业微信）· 我的待办 10 项（今日到期 2 / 已逾期 1）· 免打扰 22:00–08:00 · 每日汇总 08:30 | 责任人 / 部门负责人（组织架构 · 只读）· 无业务状态写入 | `#v-27` |
+| 28 | 操作日志 | `#v-28` | 今日操作 386 / 回款新增 12 / 核销 18 / 导出 2 · 日志 10 行（1 失败 / 2 敏感 / 1 导出）· 导出记录 3 行 · 关键变更审计 4 条 | 审计留痕（只追加）· 导出审批（审批引擎）· IP 与账号脱敏 | `#v-28` |
+| 29 | 回款归档 | `#v-29` | 8 份（已归档 6 · 待归档 2 · 凭证缺失 1）· 归档校验 5 项（示例 HT-2026-0077 未通过 2 项）· 保管期限 10 年 | `DA-2025-0186` / `DA-2026-0198` / `DA-2026-0201（引用 档案管理）` · 归档动作在档案管理执行 | `#v-29` |
+| 30 | 凭证推送与核对（两页签） | `#v-30` | 待推送 3 / 推送成功 122 / 推送失败 2 / 未回写 1 / 平均回写 2.6 分钟 · 推送队列 10 行 · 核对差异 4 笔（待处理 2） | 凭证号 `PZ-20261118-0086` 等（财务管理 · 只读回执）· 结账期间（财务管理） | `#v-30` |
 
 ## 3. 批次进度
 
@@ -61,7 +70,7 @@ docs/oa/collection/
 | 第 2 批 | 到账与核销 | v-07 ~ v-12 | `part2-recv.html` | 已交付（屏数累计 12） |
 | 第 3 批 | 逾期催收 | v-13 ~ v-18 | `part3-dun.html` | 已交付（屏数累计 18） |
 | 第 4 批 | 对账与分析 | v-19 ~ v-24 | `part4-rpt.html` | 已交付（屏数累计 24） |
-| 第 5 批 | 配置与审计 | v-25 ~ v-30 | `part5-config.html` | 待开发 |
+| 第 5 批 | 配置与审计 | v-25 ~ v-30 | `part5-cfg.html` | 已交付（屏数累计 30，模块闭环） |
 
 ## 4. 共享三层（物理位置，后四批只引用）
 
@@ -108,6 +117,22 @@ docs/oa/collection/
 | 数据区 | 1,326 – 1,446 | `CN`(1,329) `IR`(1,343) `DIFF`(1,358) `AN_CUST`(1,365) `AN_TYPE`(1,376) `AN_WAY`(1,384) `AN_TREND`(1,391) `FC`(1,406) `KS`(1,421) `DFP`(1,432) `DC_CK`(1,441) |
 | 渲染区 | 1,448 – 1,758 | `renderCN` `renderIR` `renderDiff` `renderAN` `renderDrill` `renderFC` `renderKS` `renderDFP` `renderDC` |
 | 路由与事件 | 1,760 – 1,895 | `showView`(1,772) `goTab`(1,782) + `data-*` 事件委托 + 哈希路由 |
+
+第 5 批文件内的同源物理位置（`part5-cfg.html`，共 1,882 行）：
+
+| 层 | 行号 | 说明 |
+|---|---|---|
+| ① 令牌层 | 24 起（唯一 `:root`） | 与 part1~part4 逐字一致，未增删任何变量 |
+| ② 组件层 2.1~2.23 | 48 – 500 | 逐字复用，类名与样式均未改动 |
+| ② 组件层 2.24 / 2.25 / 2.26 | 426 – 574 | 逐字复用批二 / 三 / 四新增段，未改动 |
+| ② 组件层 2.27（批五新增） | 577 – 604 | 仅新增类名：`.cfgv`（`.cin` / `.u`）`.forcev`（`.tx`）`.bul` `.permcell` `.rolelist` `.rolecard`（`.l1` / `.l2`）`.chk` `.opts` `.cfgta` `.tbl td.wrap2` `.tbl .mini .lock` |
+| ③ 工具层 | 1,170 – 1,213（唯一 `<script>` 顶层） | `fmtMoney` `fmtPct` `dateDiff` `maskPhone` `maskIp` `statusClass` `sumBy` `checkClosure` `el` `qsa` 逐字复用，未重写 |
+| 批五辅助（非共享） | 1,220 – 1,252 | `SC2/badge2` `pctOf` `fmtNum` `parseAmt`（逐字复用批二）+ `BASE` `SC5/badge5` `lockIco`，仅本批调用 |
+| 数据区 | 1,257 – 1,471 | `RULES`(1,257) `PROBS`(1,276) `FIELDS`(1,285) `DICTS`(1,306) `CFGLOG`(1,315) `C/ops`(1,326~1,344) `ROLES`(1,352) `FPERM`(1,365) `GATE`(1,375) `REM`(1,383) `TODO`(1,395) `LOGS`(1,411) `EXPORTS`(1,423) `AUDIT`(1,428) `ARC`(1,438) `PUSH`(1,454) `PDIFF`(1,466) |
+| 渲染区 | 1,477 – 1,723 | `renderRules` `renderProbs` `renderFields` `renderDicts` `renderCfgLog` / `renderRoles` `renderMatrix` `renderFperm` / `renderRem` `renderTodo` / `renderLogs` `renderExports` `renderAudit` / `renderArc` `renderArcCard` / `renderPush` `renderPushKpi` `renderPdiff` |
+| 路由与事件 | 1,728 – 1,879 | `showView`(1,737) `goTab`(1,752) + `.tabgroup` 绑定 + `click` / `change` 委托 + `#remSave` `#arcSubmit` + 哈希路由 |
+
+最终合并入口 `index.html`（30 屏，共 7,066 行）：`<style>` 20 – 605（令牌 + 组件 2.1~2.27，`:root` 全文唯一）、外壳 606 – 686（`aside.side` + `#sideNav` 五组 30 项 + `header.topbar` + `#scrollArea`）、30 个 `<section class="view">` 687 – 3,3xx（v-01~v-30 顺序排列，仅 v-01 带 `active`）、唯一 `<script>` 内**一份**共享工具区 + 唯一 `window.ALLVIEWS`（30 条 `{g,t}`）+ 五个批次 IIFE（各自 `var VIEWS = window.ALLVIEWS;`）+ 外壳同步层（统一回写 `.view.active`、nav `.on`、面包屑、滚动复位与 `replaceState`）。
 
 ## 5. 共享清单表
 
@@ -261,6 +286,22 @@ docs/oa/collection/
 
 **长编号两行渲染**：`twoId('DF-2026-0008')` → `DF-2026` / `0008`；`invHtml('FP-20260325-0012')` → 按最后一个 `-` 拆两行；`arHtml('HT-2026-0088 · 第 3 期')` → 合同号 / 期次两行。
 
+### 5.7 批五新增类名（第 5 批 2.27 段，只增不改）
+
+| 类名 | 用途 | 状态 / 子类 |
+|---|---|---|
+| `.cfgv` `.cfgv .cin` `.cfgv .u` | 配置值单元：可编辑输入（112px，右对齐）+ 单位后缀；只用于「可配」项 | `.cin` 为原生 `<input>`，`change` 时写变更记录 |
+| `.forcev` `.forcev .tx` | 强制项只读值单元：前置锁图标 + 单行省略文本（`title` 悬浮显示全值） | 与 `.mini`「仅查看」配套，无编辑入口 |
+| `.bul` | 未授权格占位符 `• • • •`（字符间距 2px，辅助色） | 与 `.lock` 同格出现 |
+| `.permcell` `.permcell select` | 字段权限四态单元格：原生 `<select>`（可见 / 可编辑 / 脱敏 / 隐藏） | `select:disabled` 走 `--c-card2` 灰底 |
+| `.rolelist` `.rolecard`（`.l1` / `.l2`） | 角色树卡片列表（240px 左栏）：名称 + 说明两行，`inset` 底部分隔线 | `.on` 为当前角色（铜底 + 铜边），`.l1 .tag.brass` 标注「当前」 |
+| `.chk` `.chk input` | 权限矩阵勾选框（`accent-color` 铜色，13px） | 禁用行整体 `opacity:.45` + 锁图标 |
+| `.opts` | 提醒设置多选项横排（8px / 14px 间距） | — |
+| `.cfgta` | 配置说明多行文本域（52px 起，可纵向拉伸） | — |
+| `.tbl td.wrap2` `.tbl .mini .lock` | 宽表单元格两行折行（`word-break:break-all`，顶对齐）+ 小字内嵌锁图标对齐 | 用于日志时间 / 对象 / 摘要与提醒方式列 |
+
+**批五表格宽度铁律**：归档清单（12 列）与推送队列（10 列）一律**表占满整行**（不使用 `.cols` 并排右栏），`.cols` 只承载「校验卡 / 规则块 / note」等内容块，否则 1280 宽度下金额列会被右栏挤压截断。
+
 ## 6. 口径与强校验
 
 | 项 | 值 |
@@ -287,8 +328,23 @@ docs/oa/collection/
 | 回款预测 | 12 期应收 ￥12,640,000.00 / 加权 ￥10,124,000.00（综合兑现率 80.1%）· 30/60/90 天 ￥3,860,000 / ￥6,240,000 / ￥8,860,000 · 已承诺 ￥531,800.00 · 可信度加权 ￥3,246,000.00 |
 | 回款考核 | 本期应回 ￥7,358,000.00 / 实回 ￥6,638,000.00 / 完成率 90.2% / 逾期率 18.6% · 8 人（陈静 96.9% 第 1 优 … 周敏 65.8% 第 5 待改进）· 部门 4 行合计与表尾一致 |
 | 代付 | 6 笔合计 ￥960,800.00（DF-2026-0008 ￥224,000 / 0007 ￥105,000 / 0006 ￥145,800 / 0005 ￥386,000 / 0004 ￥20,000 / 0003 ￥80,000）· 待确认 2 / 已确认 3 / 已拒绝 1 |
+| 配置 | 规则 16 项（强制 7：账龄分段 / 逾期分级阈值 / 计划比例合计 / 计划金额合计 / 核销后推送凭证 / 坏账申请门槛 / 坏账最少催收次数；可配 9）· 预测参数 6 项（90 / 70 / 50 / 30 / 15 / 60%）· 字段 18 项（必填 8 / 只读 3：合同编号·发票号·凭证号）· 字典 6 类 28 项（回款方式 5 / 逾期级别 4 / 催收方式 6 / 承诺状态 4 / 函件类型 4 / 差异类型 5）· 变更记录 6 条按时间倒序 |
+| 权限 | 角色 10 个（系统管理员 / 总经理 / 商务负责人 / 回款专员 / 财务主管 / 财务人员 / 合同管理员 / 项目负责人 / 审计员 / 普通员工，定义在系统管理）· 数据范围 5 档 · 操作 14 项（回款专员 11 项：仅「冲销」「申请坏账」未勾选，「删除回款」一律禁用）· 字段四态 8 字段 × 3 角色（收款账户全号 脱敏/可见/隐藏、到账金额 可见/可见/脱敏、代付方 脱敏/可见/隐藏） |
+| 提醒 | 规则 10 条（R-01 应收到期 / R-02 逾期首日 / R-03 逾期 30 天升级 / R-04 流水未认领 / R-05 核销未完成 / R-06 承诺到期 / R-07 承诺违约 / R-08 函件未签收 / R-09 对账未完成 / R-10 坏账审批超时）· 渠道 4 种 · 我的待办 10 项（今日到期 2 / 已逾期 1 / 剩余 1–7 天 7） |
+| 日志 | 今日操作 386 / 回款新增 12 / 核销 18 / 导出 2 · 明细 10 行（成功 9 / 失败 1：核销 HK-2026-0248 应收已结清）· 导出记录 3 行（已审批 2 / 审批中 1）· 关键变更审计 4 条 · 保留 3 年 |
+| 归档 | 8 份（已归档 6：DA-2025-0186 / 0194 / 0209 / 0233 / 0251 + DA-2026-0198；待归档 2：HT-2026-0088 全通过 → 可提交、HT-2026-0077 未通过 2 项）· 凭证缺失 1 份（HK-2026-0252 未回写）· 保管期限 10 年 · 归档时限 年度结束后 90 天 |
+| 凭证推送 | 待推送 3 / 推送成功 122 / 推送失败 2（会计期间已关闭 / 收款账户未匹配会计科目）/ 未回写 1（HK-2026-0258 已推送未回写）/ 平均回写 2.6 分钟 · 核对差异 4 笔（待处理 2：PD-2026-0009 金额不符 ￥180,000 vs ￥179,000、PD-2026-0008 凭证未生成 ￥105,000；已处理 2） |
 
 **批四补充校验（页面内实时重算，不在渲染时硬编码）**：① 对账单汇总四格 = 明细表合计（`sumBy(detail,'due')` 与 `sumBy(detail,'paid')`，差额 ≠ 0 时「差异原因」必填）；② 内部对账差额 = 业务额 − 财务凭证额，表尾差额 = Σ逐期差额，差异笔数 = 差异明细行数；③ 预测加权合计 = Σ(金额 × 概率)，按概率档筛选后重算并同步显示综合兑现率；④ 考核完成率 = 实回 ÷ 应回，按完成率降序排名、评级随阈值自动着色；⑤ 代付确认依据 4 项未齐时「提交确认」保持 `disabled`。
+
+**批五补充校验（配置 / 权限 / 归档 / 推送四类硬约束）**：
+
+1. **配置生效范围**：`rule.must === true` 的 7 项无编辑入口（`.forcev` + 锁 + 「仅查看」），后端与前端均拒绝写入；可配项写入后**仅对新数据生效**，历史行按落库时的 `rule_version` 复算，不得回溯重算；每次变更生成 `config_change` 记录（变更项 / 前后值 / 变更人 / 时间）并同时写入操作日志。
+2. **四态权限判定优先级**：`隐藏 > 脱敏 > 可见`，`可编辑` 单独判定（须先满足「可见」）。判定顺序为 `if(隐藏) 不返回字段 → else if(脱敏) 按规则渲染 → else 可见`；`可编辑` 仅在「可见」且具备对应操作权限（`GATE[field] = 操作码`）时成立，否则降级为可见只读。未授权格统一渲染 `• • • •` + 锁图标。
+3. **日志只追加**：`audit_log` 表无 `update` / `delete` 接口，仅 `insert` 与 `select`；导出必须先建审批单（`export_request`）并写入导出记录，导出内容对银行账号（保留后 4 位）与甲方联系方式（中间 4 位）脱敏。
+4. **归档校验函数**：`arcCheck(rec) = ['回款已全部核销','凭证已全部回写','无未认领流水','无在途冲销或坏账','对账已确认'].map((k,i) => rec.ck[i] === '1')`，`arcCheck.every(Boolean) === false` 时「提交归档」`disabled` 并列出未通过项（含原因，如 `HK-2026-0252 凭证未回写`）；归档后 `locked = true`，回款数据只读、不进逾期统计。
+5. **凭证推送幂等与重试**：幂等键 `idempotency_key = recv_no + ':' + writeoff_batch_no`（回款单号 + 核销批次），同键重复推送直接返回首次结果；失败自动重试 3 次、间隔 10 分钟，3 次失败转人工并置 `推送失败`；**凭证号回写后锁定字段** `voucher_no / voucher_date / writeoff_cent / status`，再次推送被拒绝（`E_VOUCHER_LOCKED`）。
+6. **两条硬约束（全模块）**：**禁止删除回款单**（`DELETE` 操作码在任何角色下均 `disabled`，只可冲销或归档）；**禁止在本模块生成凭证**（本模块只推送回款单并接收凭证号回执，凭证生成与记账在财务管理）。
 
 ## 7. Cursor 落地卡索引
 
@@ -318,6 +374,12 @@ docs/oa/collection/
 | C22 | 回款预测（概率加权） | v-22 | `#c22` |
 | C23 | 回款考核（完成率与排名） | v-23 | `#c23` |
 | C24 | 代付与关联方（登记 + 确认子屏） | v-24 | `#c24` |
+| C25 | 配置中心（四页签） | v-25 | `#c25` |
+| C26 | 回款权限（三段四态） | v-26 | `#c26` |
+| C27 | 提醒与待办（两页签） | v-27 | `#c27` |
+| C28 | 操作日志 | v-28 | `#c28` |
+| C29 | 回款归档 | v-29 | `#c29` |
+| C30 | 凭证推送与核对（两页签） | v-30 | `#c30` |
 
 ## 8. Cursor 落地卡
 
@@ -562,6 +624,60 @@ docs/oa/collection/
 5. **按钮与交互**：行「查看」→ 确认页带出只读字段与 4 项依据（未通过项标红）；`.checklist` 勾选联动按钮可用性；「提交确认」置 `已确认` 并回写回款单付款人字段；「已拒绝」需填原因（原型 DF-2026-0004 因「无委托付款证明」拒绝）；代付确认只改变付款人记录，应收归属仍为合同甲方。
 6. **禁止项**：**不得改变应收归属**（甲方仍是合同甲方）；**不得生成凭证、不做账**（关联方交易信息在财务管理备案，本模块只写备注）；不出现付款申请 / 应付 / 报销 / 工资 / 供应商；不出现印章图形；不展示完整银行账号（用 `****8821`）与完整 IP（`maskIp`）。
 
+### C25 配置中心（v-25，四页签）
+
+1. **组件与路由**：`#v-25`；`[data-tabscope]` 四页签 `data-tab="rule" | "prob" | "field" | "dict"`（正文 `data-scope` 同名）；规则页 `.tbl.compact`（`#cfgRuleBody`，6 列：规则项 / 规则值 / 适用范围 / 是否强制 / 状态 / 操作）+ `.cfgv .cin`（可配）/ `.forcev` + `lockIco()`（强制）；预测页 `.tbl`（`#cfgProbBody`）；字段页 `.tbl.compact.dense`（`#cfgFieldBody`，8 列）；字典页 `.tbl`（`#cfgDictBody`，`rowspan` 合并字典类型）；右侧 340px `.tl`（`#cfgLog` 变更记录）+ `.note`；页头 chip `#cfgChgN`（本次变更数）。
+2. **数据模型**：`cfg_rule{ id:uuid PK, key:string 必填, name:string 必填, value:string 必填, unit:string, scope:string 必填, must:boolean 必填, status:enum(生效/停用) 必填, rule_version:int 必填 }`；`cfg_prob{ key:string 必填, label:string 必填, prob:int 必填（0–100）, memo:string, status:enum 必填 }`；`cfg_field{ field_key:string 必填, label:string 必填, data_type:enum(文本/整数/金额（分）/日期/字典/引用/账号（脱敏）/引用（只读）) 必填, required:boolean 必填, editable:boolean 必填, position:string 必填, status:enum 必填 }`；`cfg_dict{ dict_type:string 必填, item_name:string 必填, code:string 必填（UNIQUE(dict_type,code)）, sort:int 必填, status:enum 必填 }`；`cfg_change{ id:uuid PK, changed_at:datetime 必填, operator_id:string 必填, target:enum(规则/预测参数/字段/字典) 必填, key:string 必填, before:string, after:string, effect_scope:string 必填（默认「仅新数据生效」）}`；金额类字段统一 `*_cent int`。
+3. **状态机**：规则 / 字典项 `生效 ⇄ 停用`（停用不影响历史，仅不再用于新单）；配置项本身无删除态，`must = true` 的 7 项**不可迁移**（只能查看）；`cfg_change` 只追加，无更新 / 删除。
+4. **字段级校验**：`prob BETWEEN 0 AND 100` 且为整数；`计划比例合计 = 100`、`计划金额合计 = 合同额`、`核销后推送凭证 = 是`、`坏账申请门槛 ≥ 180 天`、`坏账最少催收次数 ≥ 3` 为强制项，`editable = false`；`sum(plan_term.pct) = 100` 与 `sum(plan_term.amount_cent) = contract.amount_cent` 在编制时复用同参数；字段页 `bank_acct / invoice_no / voucher_no` 恒 `editable = false`（只读）；`required = true` 的 8 个字段在后端做 NOT NULL；字典编码 `^[A-Z][A-Z_]{1,15}$` 且 `UNIQUE(dict_type, code)`。
+5. **按钮与交互**：`.cin` 失焦 `change` → 值变化时追加一条 `cfg_change`（时间 / 变更人王敏 / 变更项 / `旧值 → 新值`）、`#cfgChgN` 自增、`.tl` 顶部插入并保留 6 条；「编辑」链接聚焦对应输入框；强制项无编辑入口（锁 + 「仅查看」+ `title` 悬浮全值）；页签切换用 `goTab`，不重渲染数据。
+6. **禁止项**：**不得删除或改写历史口径**（配置变更仅对新数据生效，历史单据按 `rule_version` 复算）；不得修改强制项；不出现「新增 / 删除」按钮；不得在本页建角色、改菜单、改凭证规则；不出现付款 / 应付 / 报销 / 工资 / 供应商；不得展示完整银行账号。
+
+### C26 回款权限（v-26，三段四态）
+
+1. **组件与路由**：`#v-26`；左 260px `.rolelist`（`#roleList`，10 个 `.rolecard`，当前 `回款专员` 高亮 + `.tag.brass`「当前」）；右侧四段：① `.srcgrid .srcopt`（`#scopeGrid` 5 选 1 单选）② `.tbl.compact`（`#permBody`，14 行交叉表：操作 / 勾选 / 对象 / 规则说明）③ `.tbl.compact.dense`（`#fpermBody`，8 敏感字段 × 3 角色，格内 `.permcell select` 四态）④ 共享与脱敏规则字段块（`.dtl` 五格）；底部 `.note`。
+2. **数据模型**：`role_ref{ role_code:string PK, role_name:string 必填, source:string 必填（固定 `系统管理`）, data_scope:enum(全部回款/本部门回款/本人负责回款/本人参与回款/指定合同) 必填 }`（**只读引用，本模块不新增角色**）；`recv_permission{ role_code:string 必填, op_code:string 必填, granted:boolean 必填, disabled:boolean 必填（DELETE 恒 true）, UNIQUE(role_code, op_code) }`；`field_permission{ role_code:string 必填, field_key:string 必填, state:enum(可见/可编辑/脱敏/隐藏) 必填, UNIQUE(role_code, field_key) }`；`mask_policy{ bank_keep_tail:int 必填（4）, amount_threshold_cent:int 必填（100000000）, export_approve_rows:int 必填（500）}`。
+3. **状态机**：字段权限四态 `可见 ⇄ 可编辑 ⇄ 脱敏 ⇄ 隐藏` 可互转，但受闸门约束：`GATE[field] = 操作码`（`bank_acct_full / voucher_no / payer_name → VIEW_RECV`、`paid_cent → CLAIM`、`cust_contact / overdue_cent → VIEW_AR`、`promise_cent → PROMISE`、`bad_cent → BAD`），对应操作未勾选时该格**强制 `隐藏` 并灰化**；操作权限 `勾选 ⇄ 取消`，`DELETE` 不可勾选；数据范围 5 档单选互斥。
+4. **字段级校验**：四态判定优先级 **`隐藏 > 脱敏 > 可见`**，`可编辑` 单独判定且须先满足可见；`收款账户全号` 对回款专员 `脱敏`、对普通员工 `隐藏`；`到账金额` 对普通员工 `脱敏`；`代付方` 对普通员工 `隐藏`；未授权格渲染 `• • • •` + 锁；银行账号脱敏规则固定「保留后 4 位」（`****8821`）；金额脱敏阈值 `≥ ￥1,000,000.00` 显示为区间；导出 `≥ 500` 行须审批。
+5. **按钮与交互**：点击角色卡 → 重渲染数据范围选中态、14 项矩阵、8×3 四态表；勾选 / 取消操作 → 立即重算 `GATE` 并启用或灰化对应字段格（未勾选 `申请坏账` → `坏账金额` 对回款专员变 `• • • •`）；四态下拉可逐格修改；数据范围单选即时生效；所有改动写日志。
+6. **禁止项**：**不得在本模块建角色 / 改角色定义 / 改角色继承**（角色在系统管理，本页只引用）；不得开放「删除回款」；不得展示完整银行账号；不出现付款 / 应付 / 报销 / 工资 / 供应商；不出现提成 / 奖金 / 绩效系数；不出现印章图形。
+
+### C27 提醒与待办（v-27，两页签）
+
+1. **组件与路由**：`#v-27`；`[data-tabscope]` 两页签 `data-tab="rule" | "todo"`（提醒规则 / 我的待办）；规则页 `.tbl.compact.dense`（`#remBody`，8 列：规则编号 / 规则名称 / 触发条件 / 提醒对象 / 提前量 / 提醒方式（`.wrap2`）/ 状态 / 操作）；待办页 `.tbl.compact.dense`（`#todoBody`，7 列）行状态 `.draft`（今日到期，铜）/ `.over`（已逾期，红）；右侧 340px 提醒设置卡（`.opts` 渠道多选 + 免打扰时段 + 合并推送开关 + 每日汇总时间）+ `#remSave` `.btn.pri` + `#remFlag` + `.note`。
+2. **数据模型**：`reminder_rule{ code:string PK（R-01…R-10）必填, name:string 必填, trigger_expr:string 必填（如 `due_date - 7d`）, targets:array[string] 必填, lead_time:string 必填, channels:array[enum(站内/待办/邮件/企业微信)] 必填, enabled:boolean 必填, updated_at:datetime }`；`todo_item{ id:uuid PK, todo_type:enum(认领流水/核销/催收/承诺兑现/对账/坏账审批/差异处理) 必填, ref_no:string 必填, due_at:datetime 必填, left_text:string（派生，不落库）, priority:enum(高/中/低) 必填, status:enum(待处理/进行中/已逾期/已完成) 必填, target_view:string 必填 }`；`reminder_pref{ user_id:string PK, channels:array 必填, quiet_from:time 必填（22:00）, quiet_to:time 必填（08:00）, merge_push:boolean 必填, daily_digest_at:time 必填（08:30）}`。
+3. **状态机**：`todo_item`：`待处理 → 进行中 → 已完成`；`待处理 / 进行中 → 已逾期`（`now > due_at` 且未完成时由定时任务置位，为**派生展示态**，可随完成回落到 `已完成`）；`已逾期` 不可回到 `待处理`（须先处理再完成）；`reminder_rule`：`启用 ⇄ 停用`，停用后不再产生新提醒，历史提醒与待办保持。
+4. **字段级校验**：`channels` 至少 1 项且 `quiet_from < quiet_to`（跨零点按 22:00–08:00 合法处理）；`lead_time` 必须可解析为「前 N 天 / 次日 / 满 N 天 / 每月 N 日」之一；`priority = 高` 时 `due_at` 必填且不得为空；`left_text` 由 `dateDiff(today, due_at)` 实时派生（今日到期 / 剩余 N 天 / 已逾期 N 天），禁止人工录入；`ref_no` 必须能在对应业务表（`LS-` / `HK-` / `YS-` / `CY-` / `HZ-`）中查到。
+5. **按钮与交互**：规则行「编辑」展开该条（时间 / 对象 / 渠道可调）；待办行「去处理」按 `target_view` 跳转（认领 → `v-09`、核销 → `v-10`、催收 → `v-14`、对账 → `v-19`、差异 → `v-20`、承诺 → `v-16`、坏账 → `v-18`）；渠道多选与免打扰可改，「保存」后 `#remFlag` 显示「已保存 · N 个渠道 · 免打扰 22:00–08:00」。
+6. **禁止项**：**提醒不得改变业务状态**（只发消息，不自动认领 / 不自动核销 / 不自动催收）；提醒规则不得写死（时间、对象、渠道必须可配且可见）；不出现「删除提醒 / 删除待办」按钮；不出现付款 / 应付 / 报销 / 工资 / 供应商；不展示完整手机号（`maskPhone`）与完整银行账号。
+
+### C28 操作日志（v-28）
+
+1. **组件与路由**：`#v-28`；`.kpi`×4（今日操作 / 回款新增 / 核销 / 导出）+ `.filters`（时间范围 / 操作人 / 操作类型 / 合同编号 / 结果，`#lgRange #lgUser #lgType #lgRes`）+ `.tbl.compact.dense.t12`（`#logBody`，8 列）+ 导出记录小表（`#expBody`，5 列）+ 右侧 340px `.tl`（`#auditTl` 关键变更审计 4 条）+ `.note`；表头计数 `#lgCnt`。
+2. **数据模型**：`audit_log{ id:bigint PK, occurred_at:datetime 必填（索引）, operator_id:string 必填, operator_name:string 必填, role_name:string 必填, action:enum(查看应收/新建回款/认领/核销/冲销/登记催收/登记承诺/发出函件/申请坏账/对账确认/导出/配置变更/提醒) 必填, object_no:string 必填, change_summary:text 必填（含变更前后值）, ip_masked:string 必填, result:enum(成功/失败) 必填, fail_reason:string }`；`export_record{ id:uuid PK, exported_at:datetime 必填, operator_id:string 必填, content:string 必填, row_count:int 必填, approve_status:enum(审批中/已审批/已驳回) 必填, approve_no:string（SP-…） }`。
+3. **状态机**：`audit_log` **只追加**，无 `update` / `delete` 接口，无删除态；`export_record`：`审批中 → 已审批`（可下载）/ `审批中 → 已驳回`；`已审批` 终态，重导出须新建记录。
+4. **字段级校验**：`ip_masked` 必须经 `maskIp()`（`10.12.•.62`）且不得存原始 IP；`change_summary` 对金额变更必须写成 `旧值 → 新值`；`result = 失败` 时 `fail_reason` 必填；`row_count ≥ 500` 时 `approve_status ≠ 已审批` 不得下载；导出内容对银行账号（保留后 4 位）与甲方联系方式（中间 4 位）脱敏；日志保留 `3 年`（`T+1095d` 归档）。
+5. **按钮与交互**：KPI 不可下钻明细（仅计数）；筛选任意项 → 表格重算并更新 `#lgCnt`（N 条）；行内仅「查看」（无编辑 / 无删除）；「导出」走审批并写 `export_record`，同时在 `audit_log` 追加一条 `导出`；关键变更审计时间轴只读。
+6. **禁止项**：**日志不可编辑、不可删除**（页面无编辑 / 删除入口，接口层无 update / delete）；不得展示完整 IP、完整银行账号、完整手机号；不出现付款 / 应付 / 报销 / 工资 / 供应商；不得在此页改配置或改权限。
+
+### C29 回款归档（v-29）
+
+1. **组件与路由**：`#v-29`；`.filters`（归档年度 `#arcYear`（含「全部」）/ 甲方 `#arcCust` / 合同编号 / 归档状态 `#arcSt` / 凭证核对 `#arcVou`）+ `.tbl.compact.dense.t12`（`#arcBody`，12 列，表占满整行）+ 归档校验卡（合同只读信息 `#arcHead` + `.checklist` 5 项 `#arcCk` + 归档说明 + 1 个 `.chip` + `#arcSubmit` `.btn.pri` + `#arcFlag`）+ 右侧 340px 归档规则字段块 + `.note`；底部「导出归档清单」`.btn`。
+2. **数据模型**：`archive_rec{ id:uuid PK, contract_no:string 必填, customer_name:string 必填, contract_cent:int 必填, paid_cent:int 必填, recv_count:int 必填, last_recv_date:date, voucher_ready:boolean 必填, missing_cnt:int 必填（默认 0）, status:enum(待归档/已归档) 必填, archive_no:string（`DA-YYYY-NNNN`，`档案管理` 回写）, archived_at:date, retain_years:int 必填（10）, checks:array[5] 必填, locked:boolean 必填 }`；`archive_check_log{ contract_no, checked_at, failed_items:array, operator_id }`。
+3. **状态机**：`待归档 → 已归档`（仅当 5 项校验全通过且有 `archive_no` 回写）；`已归档` 为终态且 `locked = true`，**不可撤回**（如需调整走档案管理流程）；`待归档` 期间可反复校验，不改变状态。
+4. **字段级校验**：**归档校验函数** `arcCheck(rec) = ['回款已全部核销','凭证已全部回写','无未认领流水','无在途冲销或坏账','对账已确认'].every((k,i) => rec.checks[i] === '1')`，为 false 时 `#arcSubmit.disabled = true` 且 `#arcFlag` 列出未通过项与原因（`HT-2026-0077`：凭证已全部回写 → `HK-2026-0252 凭证未回写`；对账已确认 → 对账单已发送待确认）；`paid_cent ≤ contract_cent`；`voucher_ready === true` 必须有 `missing_cnt === 0`；`archived_at − contract_end ≥ 90 天`（归档时限）；`已归档` 记录 `locked = true` 且不参与逾期统计。
+5. **按钮与交互**：筛选后重算 `#arcCnt`（N 份）与表体；行「归档」→ 校验卡带出该合同并重算 5 项，「查看」→ 只读详情；5 项全通过时按钮可用，提交后置 `已归档` 并回填 `archive_no`（`DA-2026-0201`）与 `archived_at`；「导出归档清单」为描边按钮（导出须审批）。
+6. **禁止项**：**归档后数据只读**，不得在本页编辑回款数据；**不得撤回归档**（无撤销按钮）；**凭证未全部回写不得归档**；不得在此生成凭证、不做账、不生成正式档案（档案在档案管理）；不出现删除按钮；不出现付款 / 应付 / 报销 / 工资 / 供应商；不展示完整银行账号。
+
+### C30 凭证推送与核对（v-30，两页签）
+
+1. **组件与路由**：`#v-30`；`.kpi`×5（待推送 `#kPushWait` / 推送成功 122 / 推送失败 `#kPushFail` / 未回写凭证号 `#kPushNoV` / 平均回写 2.6 分钟）；`[data-tabscope]` 两页签 `data-tab="queue" | "diff"`（推送队列 / 核对差异）；队列 `.tbl.compact.dense.t12`（`#pushBody`，10 列，表占满整行）；差异 `.tbl.compact`（`#pdiffBody`，8 列）；`.cols` 左列「核对与结账」`.dtl` 8 项 + 右列推送规则字段块 6 条 + `.note`；底部「批量重推」`#pushRetryAll` + 「导出核对表」`#pushExport`（均 `.btn` 描边）。
+2. **数据模型**：`voucher_push{ id:uuid PK, recv_no:string 必填, writeoff_batch_no:string 必填, writeoff_date:date 必填, amount_cent:int 必填, customer_name:string 必填, push_status:enum(待推送/已推送/推送失败/已回写/重推中) 必填, pushed_at:datetime, voucher_no:string（`财务管理` 回执，只读）, retry_cnt:int 必填（0–3）, fail_reason:string, idempotency_key:string 必填 UNIQUE（`recv_no + ':' + writeoff_batch_no`）}`；`voucher_diff{ no:string PK（PD-YYYY-NNNN）必填, recv_no:string 必填, biz_cent:int 必填, voucher_cent:int 必填, gap_cent:int（派生 = biz − voucher）, diff_type:enum(金额不符/科目不符/重复推送/凭证未生成) 必填, found_at:date 必填, status:enum(待处理/已处理) 必填, handle_memo:text }`。
+3. **状态机**：`待推送 → 重推中 → 已推送 → 已回写`；`待推送 / 重推中 → 推送失败`（`retry_cnt` 达 3）；`推送失败 → 重推中`（人工重推，`retry_cnt` 不清零，累计 ≤ 3，超过转人工）；`已回写` 为终态并**锁定**字段 `voucher_no / voucher_date / writeoff_cent / push_status`；`voucher_diff`：`待处理 → 已处理`，`已处理` 终态。
+4. **字段级校验**：`amount_cent = writeoff_cent > 0`；`push_status = 已回写` 时 `voucher_no` 必填且匹配 `^PZ-\d{8}-\d{4}$`；`push_status = 已推送` 且 `voucher_no IS NULL` 即「未回写」，计入 KPI `#kPushNoV`；`biz_cent = voucher_cent` 否则 `gap_cent ≠ 0` 必须生成 `voucher_diff`；`idempotency_key` 唯一（同键重推返回首次结果，不重复生成凭证）；`retry_cnt ≤ 3`，间隔 10 分钟；差异须在当月结账前处理完毕（`found_at` 所在月）。
+5. **按钮与交互**：失败 / 待推送行「重推」→ 行状态短暂显示 `重推中`（badge + 「重推中…」）→ 1.1s 后置 `已推送`、`retry_cnt + 1`、`pushed_at` 更新并重算 KPI；`已回写 / 已推送` 行仅「查看」；差异行「处理」→ 置 `已处理` 并重算 KPI 与「差异 N 笔」副标题；「批量重推」对全部 `推送失败` 行批量执行（同样受幂等键与 3 次上限约束）；「导出核对表」走审批。
+6. **禁止项**：**不得在本模块生成凭证**（凭证生成与记账在财务管理，本模块只推送与回写）；**不得编辑已回写凭证号**（回写后锁定）；不得删除推送记录或差异记录；不得手工改 `gap_cent`（由 `biz_cent − voucher_cent` 派生）；不出现付款 / 应付 / 报销 / 工资 / 供应商；不展示完整银行账号（`****8821`）与完整 IP。
+
 ## 9. 提交
 
 ```
@@ -583,5 +699,10 @@ git push origin main
 # 第 4 批
 git add docs/oa/collection/part4-rpt.html docs/oa/collection/index.html docs/oa/collection/README.md
 git commit -m "feat(collection): 第4批 对账与分析 6屏"
+git push origin main
+
+# 第 5 批（收尾：配置与审计 6 屏 + 最终合并入口）
+git add docs/oa/collection/part5-cfg.html docs/oa/collection/index.html docs/oa/collection/README.md
+git commit -m "feat(collection): 第5批 配置与审计 6屏 + 最终合并入口"
 git push origin main
 ```
