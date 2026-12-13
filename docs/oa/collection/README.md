@@ -201,7 +201,7 @@ docs/oa/collection/
 3. **状态机**：`DRAFT 草稿 → SUBMITTED 已提交 → ACTIVE 已生效 → ADJUSTED 已调整 → VOID 已作废`；允许 `DRAFT→SUBMITTED`、`SUBMITTED→ACTIVE`、`ACTIVE→ADJUSTED`、`DRAFT/SUBMITTED→VOID`；`ADJUSTED` 由调整单产生，不得回退到 `DRAFT`。
 4. **字段级校验**：`amount_cent > 0`；`due_date` 为 `YYYY-MM-DD`；同一 `contract_id` 下 `term_no` 唯一且连续；`sum(amount_cent) = contract.amount_cent`（一期一计划）；逾期行 `days = dateDiff(due_date, today) > 0`。
 5. **按钮与交互**：查询 / 重置后表尾 `.sumrow` 同步重算（期数、计划金额、已回、未回、逾期）；行内「查看 / 编辑 / 调整」跳 `v-03`（调整须留痕）；导出为对账口径 CSV。
-6. **禁止项**：不得就地修改合同金额或付款节点；不得出现付款 / 应付 / 报销；不得删除已生效计划（只能作废）。
+6. **禁止项**：不得就地修改合同金额或收款节点；不得出现付款 / 应付 / 报销；不得删除已生效计划（只能作废）。
 
 ### C3 回款计划编制（v-03，独立子屏）
 

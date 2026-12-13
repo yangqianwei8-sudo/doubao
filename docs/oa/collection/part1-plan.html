@@ -8,7 +8,7 @@
   1. 模块唯一业务：我方作为收款方，向甲方客户收取销售合同款项；合同一律以 HT-2026-0088（引用 合同管理）呈现，不允许无合同回款。
   2. 编号规则：回款计划 HKJH-{合同年份}-{合同四位}-{两位期次}；回款单 HK-{年}-{四位}；到账流水 LS-{年}-{四位}；应收 YS-{年}-{四位}；结算单 JS-{年}-{四位}；发票 FP-{年月日}-{四位}；凭证 PZ-{年}-{四位}；客户 KH-{年}-{四位}；审批 SP-{年}-{四位}。
   3. 金额以「分」为整数存储，展示层 ÷100 后按「￥ + 千分位 + 两位小数」渲染；百分比一位小数；日期 YYYY-MM-DD。
-  4. 计划分期比例：按合同付款节点手工编制，比例合计强制 100%，计划金额 = 合同额 × 比例，四舍五入到分，尾差计入尾款期。
+  4. 计划分期比例：按合同收款节点手工编制，比例合计强制 100%，计划金额 = 合同额 × 比例，四舍五入到分，尾差计入尾款期。
   5. 账龄分段：未到期 / 1–30 天 / 31–60 天 / 61–90 天 / 90 天以上；账龄天数 = 基准日 − 应收日期，按自然日计算，节假日不顺延。
   6. 账龄口径覆盖未收金额（应收总额 − 已回款），五段合计 = 未收合计 ￥18,740,000.00。
   7. 逾期天数以台账存储的账龄天数为准；未到期行的剩余天数 = 应收日期 − 基准日（2026-12-13）。
@@ -717,7 +717,7 @@ svg{display:block;flex:0 0 auto}
 
             <div class="note">
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v4M8 5h.01"/></svg>
-              <span>回款计划来源为合同付款节点；核销完成才算已回款；逾期按自然日计算，节假日不顺延。</span>
+              <span>回款计划来源为合同收款节点；核销完成才算已回款；逾期按自然日计算，节假日不顺延。</span>
             </div>
           </div>
         </div>
@@ -840,7 +840,7 @@ svg{display:block;flex:0 0 auto}
             </div>
             <div class="note">
               <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v4M8 5h.01"/></svg>
-              <span>回款计划来自合同付款节点，合同变更后计划自动重算，须人工确认。</span>
+              <span>回款计划来自合同收款节点，合同变更后计划自动重算，须人工确认。</span>
             </div>
           </div>
         </div>
@@ -880,7 +880,7 @@ svg{display:block;flex:0 0 auto}
                     <div class="d"><div class="k">合同金额</div><div class="v num">￥1,286,000.00</div></div>
                     <div class="d"><div class="k">签约日期</div><div class="v num">2026-12-05</div></div>
                     <div class="d"><div class="k">服务期</div><div class="v num">2026-12-20 至 2027-06-30</div></div>
-                    <div class="d"><div class="k">付款方式</div><div class="v">分节点</div></div>
+                    <div class="d"><div class="k">收款方式</div><div class="v">分节点</div></div>
                     <div class="d"><div class="k">来源结算规则</div><div class="v">JS-GZ-2026-014 <span class="lk">（引用 结算管理）</span></div></div>
                   </div>
                 </div>
@@ -1442,7 +1442,7 @@ svg{display:block;flex:0 0 auto}
     { id:'HKJH-2026-0088-05', ht:'HT-2026-0088', cust:'某建设集团', term:'第 5 期', tname:'尾款',         amt:112000, due:'2027-06-15', paid:0,      state:'已生效', pay:'未到期',   owner:'陈静', upd:'2026-12-10' },
     { id:'HKJH-2026-0098-01', ht:'HT-2026-0098', cust:'某区教育局', term:'第 1 期', tname:'预付',         amt:179000, due:'2026-12-20', paid:179000, state:'已生效', pay:'已回款',   owner:'陈静', upd:'2026-12-16' },
     { id:'HKJH-2026-0077-02', ht:'HT-2026-0077', cust:'成都某医院', term:'第 2 期', tname:'中期',         amt:145800, due:'2026-12-01', paid:0,      state:'已生效', pay:'逾期',     days:12, owner:'陈静', upd:'2026-11-28' },
-    { id:'HKJH-2026-0102-01', ht:'HT-2026-0102', cust:'世豪置业',   term:'第 1 期', tname:'预付款',       amt:385800, due:'2027-01-15', paid:0,      state:'草稿',   pay:'草稿',     owner:'陈静', upd:'2026-12-11' },
+    { id:'HKJH-2026-0102-01', ht:'HT-2026-0102', cust:'世豪置业',   term:'第 1 期', tname:'预收款',       amt:385800, due:'2027-01-15', paid:0,      state:'草稿',   pay:'草稿',     owner:'陈静', upd:'2026-12-11' },
     { id:'HKJH-2026-0102-02', ht:'HT-2026-0102', cust:'世豪置业',   term:'第 2 期', tname:'初审款',       amt:257200, due:'2027-03-31', paid:0,      state:'草稿',   pay:'草稿',     owner:'陈静', upd:'2026-12-11' },
     { id:'HKJH-2025-0042-03', ht:'HT-2025-0042', cust:'某商业地产', term:'第 3 期', tname:'复核',         amt:160000, due:'2026-09-10', paid:80000,  state:'已调整', pay:'逾期',     days:94, owner:'陈静', upd:'2026-10-12' }
   ];
@@ -1523,7 +1523,7 @@ svg{display:block;flex:0 0 auto}
 
   /* ---------- 数据：计划编制（视图 03） ---------- */
   var TERMS = [
-    { name:'预付款',         pct:30, due:'2027-01-15', trig:'签约后 30 日',     js:'JS-2027-0001', memo:'' },
+    { name:'预收款',         pct:30, due:'2027-01-15', trig:'签约后 30 日',     js:'JS-2027-0001', memo:'' },
     { name:'初审款',         pct:20, due:'2027-03-31', trig:'节点核销·初审', js:'JS-2027-0012', memo:'' },
     { name:'地下室复核款',   pct:20, due:'2027-04-30', trig:'节点核销·复核', js:'JS-2027-0018', memo:'' },
     { name:'优化建议款',     pct:20, due:'2027-05-31', trig:'节点核销·优化', js:'JS-2027-0024', memo:'' },
