@@ -1,26 +1,28 @@
-# 回款管理 · 计划与台账 · 到账与核销 · 逾期催收（第 1~3 批，共 18 屏）
+# 回款管理 · 计划与台账 · 到账与核销 · 逾期催收 · 对账与分析（第 1~4 批，共 24 屏）
 
 四川维海科技有限公司 · 维海 · 智能化信息平台
 
-本模块唯一业务：**我方作为收款方，向甲方客户收取销售合同款项**，覆盖计划 → 应收 → 到账 → 认领 → 核销 → 冲销 → 逾期 → 对账。合同一律以 `HT-2026-0088（引用 合同管理）` 呈现，不存在无合同回款。
+本模块唯一业务：**我方作为收款方，向甲方客户收取销售合同款项**，覆盖计划 → 应收 → 到账 → 认领 → 核销 → 冲销 → 逾期 → 对账 → 分析。合同一律以 `HT-2026-0088（引用 合同管理）` 呈现，不存在无合同回款。
 
 第 2 批核心不变式：**流水先入池，认领才成单**（未认领流水不得计入已回款）；**认领 ≠ 核销**（认领解决「这笔钱是谁的」，核销解决「对应哪一期」，两步分开留痕）；**冲销不删原单**（生成负数冲销单并关联原单号）。
 第 3 批核心不变式：**逾期分级驱动动作**（账龄四级 → 四套催收动作与升级路径，不允许一个动作打天下）；**每次催收必有记录**（时间 / 方式 / 对象 / 内容 / 客户反馈 / 下次计划缺一不可，提交后只可补充不可改）；**承诺必须被跟踪**（承诺金额 / 日期 / 是否兑现，到期未兑现次日自动置违约并升级）；**函件必须留底**（只登记编号 / 名称 / 状态，正文与用章在外部流程）；**坏账必须审批**（依据清单 5 项齐备方可提交，认定后保留追索、不生成凭证）。
+第 4 批核心不变式：**对账双边可核**（我方账面 vs 客户账面、业务账 vs 财务账，两两比对，差额必须落到可解释的差异类型）；**分析必须能下钻**（任一汇总数字点击后可看到构成明细，四件套＝指标卡 + 明细表 + 纯 CSS 图形 + 下钻）；**预测必须有算式**（加权金额 = 应收金额 × 兑现概率，算式与参数同屏可见）；**考核只出完成率与排名**（不折算任何金额，奖惩在薪酬模块）；**代付必须可追溯**（实际付款人与合同甲方分列，确认依据 4 项齐备方可确认）。
 
 ## 1. 目录与入口
 
 ```
 docs/oa/collection/
-├── index.html        累计 18 屏合并入口（目录 / 批次进度 / 年度口径）
+├── index.html        累计 24 屏合并入口（目录 / 批次进度 / 年度口径）
 ├── part1-plan.html   第 1 批 6 屏（v-01~v-06，data-group="plan"）
 ├── part2-recv.html   第 2 批 6 屏（v-07~v-12，data-group="recv"）
 ├── part3-dun.html    第 3 批 6 屏（v-13~v-18，data-group="dun"）
+├── part4-rpt.html    第 4 批 6 屏（v-19~v-24，data-group="rpt"）
 └── README.md         本文件（屏清单 · 批次进度 · 共享清单表 · Cursor 落地卡）
 ```
 
 - 在线入口：`https://yangqianwei8-sudo.github.io/doubao/oa/collection/index.html`
-- 单屏直达：`part1-plan.html#v-01` ~ `#v-06`、`part2-recv.html#v-07` ~ `#v-12`、`part3-dun.html#v-13` ~ `#v-18`（hash 路由，切换视图同步 `data-view` 与面包屑）
-- 跨文件导航：导航三组按 plan → recv → dun 渲染共 18 项；plan 组为 `<a href="part1-plan.html#v-0X">` 回跳，recv 组为 `<a href="part2-recv.html#v-0X">`，dun 组 6 项为同文件 `data-view`（`data-group="dun"`）；三个文件各自内联**同一套**共享三层（逐字同源）
+- 单屏直达：`part1-plan.html#v-01` ~ `#v-06`、`part2-recv.html#v-07` ~ `#v-12`、`part3-dun.html#v-13` ~ `#v-18`、`part4-rpt.html#v-19` ~ `#v-24`（hash 路由，切换视图同步 `data-view` 与面包屑）
+- 跨文件导航：导航四组按 plan → recv → dun → rpt 渲染共 24 项；plan / recv / dun 三组为跨文件 `<a href="partN-xxx.html#v-0X">` 回跳，rpt 组 6 项为同文件 `data-view`（`data-group="rpt"`，默认 `#v-19`）；四个文件各自内联**同一套**共享三层（逐字同源）
 
 ## 2. 屏清单
 
@@ -44,6 +46,12 @@ docs/oa/collection/
 | 16 | 还款承诺（列表 + 兑现登记） | `#v-16` | CN-2026-0026 等 8 条 · 待兑现 3 / 已兑现 3 / 已违约 2 · 兑现率 60.0% | 到账与核销（本模块 · 实际到账后处理） | `#v-16` |
 | 17 | 催收函件 | `#v-17` | CJ-2026-0031 等 8 份 · 本月 12 / 签收 6 / 未签收 5 / 退回 1 · 签收率 54.5% | 仅登记编号 / 名称 / 状态 · 正文与用章在外部流程 | `#v-17` |
 | 18 | 坏账认定（申请 + 认定表单） | `#v-18` | HZ-2026-0006 等 6 笔 · 本年认定 2 笔 ￥138,000.00 · 坏账率 0.3% | SP-2026-0092 / 0098 / 0102（审批管理）· 账务核销（财务管理） | `#v-18` |
+| 19 | 客户对账单 | `#v-19` | 某建设集团 KH-2024-0007 · 8 期 · 期初 ￥0.00 / 本期应收 ￥1,120,000.00 / 本期已回 ￥560,000.00 / 期末未回 ￥560,000.00 · 差额 ￥0.00 | KH-2024-0007（客户管理 · 只读）· FP-（财务管理 · 发票号只读）· 应收台账 / 回款台账（本模块为源） | `#v-19` |
+| 20 | 内部对账（业务账 + 差异明细） | `#v-20` | 12 期 · 业务 ￥24,120,000.00 vs 财务 ￥24,116,000.00 · 差额 ￥4,000.00 · 差异 1 笔待处理 | 财务凭证额（财务管理 · 只读比对）· CY-2026-0026 / 0024（本模块差异登记） | `#v-20` |
+| 21 | 回款分析（四段可下钻） | `#v-21` | 回款率 56.3% / 逾期率 14.2% / 平均回款周期 42 天 / 对计划完成率 96.8% / 承兑占比 7.7% / 坏账率 0.3% · Top8 甲方 + 类型 5 行 + 方式 4 行 + 12 月双色柱 | 口径与台账一致（T+1）· 客户 / 合同类型只读引用 | `#v-21` |
+| 22 | 回款预测（概率加权） | `#v-22` | 12 期 ￥12,640,000.00 · 加权 ￥10,124,000.00（80.1%）· 30/60/90 天 ￥3,860,000 / 6,240,000 / 8,860,000 · 已承诺 ￥531,800.00 | 配置中心 `forecast_prob`（参数可配、调整须审批）· 还款承诺（本模块） | `#v-22` |
+| 23 | 回款考核（只出完成率与排名） | `#v-23` | 8 人 · 应回 ￥7,358,000.00 / 实回 ￥6,638,000.00 / 完成率 90.2% / 逾期率 18.6% · 评级阈值 95 / 85 / 75 | 奖惩规则在薪酬模块（本模块不涉及）· 考核口径以核销完成为准 | `#v-23` |
+| 24 | 代付与关联方（登记 + 确认） | `#v-24` | DF-2026-0008 / 0007 / 0006 / 0005 / 0004 / 0003 六笔 · 合计 ￥960,800.00 · 待确认 2 / 已确认 3 / 已拒绝 1 | HT-2026-0088 / 0071 / 0077 / 0092 / 2025-0042（合同管理 · 只读）· 关联方交易备案（财务管理） | `#v-24` |
 
 ## 3. 批次进度
 
@@ -52,7 +60,7 @@ docs/oa/collection/
 | 第 1 批 | 计划与台账 | v-01 ~ v-06 | `part1-plan.html` | 已交付 |
 | 第 2 批 | 到账与核销 | v-07 ~ v-12 | `part2-recv.html` | 已交付（屏数累计 12） |
 | 第 3 批 | 逾期催收 | v-13 ~ v-18 | `part3-dun.html` | 已交付（屏数累计 18） |
-| 第 4 批 | 对账与分析 | v-19 ~ v-24 | `part4-report.html` | 待开发 |
+| 第 4 批 | 对账与分析 | v-19 ~ v-24 | `part4-rpt.html` | 已交付（屏数累计 24） |
 | 第 5 批 | 配置与审计 | v-25 ~ v-30 | `part5-config.html` | 待开发 |
 
 ## 4. 共享三层（物理位置，后四批只引用）
@@ -84,6 +92,22 @@ docs/oa/collection/
 | ② 组件层 2.25（批三新增） | 512 – 571 | 仅新增类名：`.lv4` `.lvcard` `.loggrid` `.g4` `.g5` `.statbox` `.tbl.t11` `.tbl.t12` `.ops2` 及行状态色 `.lv-hi/.lv-mid/.lv-lo/.off/.okrow` |
 | ③ 工具层 | 1,330 起（唯一 `<script>`），函数 1,336 – 1,376 | `fmtMoney` `fmtPct` `dateDiff` `maskPhone` `maskIp` `statusClass` `sumBy` `checkClosure` `el` `qsa` 逐字复用，未重写 |
 | 批三辅助（非共享） | 1,378 – 1,393 | `SC3/badge3` `levelOf` `shortHt` `pctOf` `fmtNum` `parseAmt`，仅本批调用 |
+
+第 4 批文件内的同源物理位置（`part4-rpt.html`，共 1,895 行）：
+
+| 层 | 行号 | 说明 |
+|---|---|---|
+| ① 令牌层 | 35 起（唯一 `:root`） | 与 part1 / part2 / part3 逐字一致，未增删任何变量 |
+| ② 组件层 2.1~2.23 | 44 – 425 | 逐字复用，类名与样式均未改动 |
+| ② 组件层 2.24（批二） | 426 – 439 | 逐字复用批二新增段，未改动 |
+| ② 组件层 2.25（批三） | 440 – 573 | 逐字复用批三新增段，未改动 |
+| ② 组件层 2.26（批四新增） | 575 – 587 | 仅新增类名：`.split2` `.trendnote` `.drill`（`.dr` / `.m`）`.kpi[data-drill]` `.fc-calc` |
+| ③ 工具层 | 1,231 起（唯一 `<script>`），函数 1,237 – 1,277 | `fmtMoney` `fmtPct` `dateDiff` `maskPhone` `maskIp` `statusClass` `sumBy` `checkClosure` `el` `qsa` 逐字复用，未重写 |
+| 批二辅助（非共享） | 1,279 – 1,295 | `SC2/badge2` `pctOf` `fmtNum` `parseAmt` 逐字复用 |
+| 批四辅助（非共享） | 1,297 – 1,324 | `BASE`（2026-12-13）`SC4/badge4` `twoId` `invHtml` `arHtml` `barHtml`，仅本批调用 |
+| 数据区 | 1,326 – 1,446 | `CN`(1,329) `IR`(1,343) `DIFF`(1,358) `AN_CUST`(1,365) `AN_TYPE`(1,376) `AN_WAY`(1,384) `AN_TREND`(1,391) `FC`(1,406) `KS`(1,421) `DFP`(1,432) `DC_CK`(1,441) |
+| 渲染区 | 1,448 – 1,758 | `renderCN` `renderIR` `renderDiff` `renderAN` `renderDrill` `renderFC` `renderKS` `renderDFP` `renderDC` |
+| 路由与事件 | 1,760 – 1,895 | `showView`(1,772) `goTab`(1,782) + `data-*` 事件委托 + 哈希路由 |
 
 ## 5. 共享清单表
 
@@ -223,6 +247,20 @@ docs/oa/collection/
 
 **逾期分级着色规则（唯一口径）**：级别由 `levelOf(days)` 实时判定，行底色与级别标签同源，禁止按金额或人工标记决定颜色。
 
+### 5.6 批四新增类名（第 4 批 2.26 段，只增不改）
+
+| 类名 | 用途 | 状态 / 子类 |
+|---|---|---|
+| `.split2` | 主区两列栅格（1fr + 148px），右栏放「占比 / 环形 / 峰值标注」等窄块 | — |
+| `.trendnote` | 趋势图下方标注条（峰值 / 谷值 / 均值，`b` 为数值加粗） | — |
+| `.drill` `.drill .dr` `.drill .dr .m` | 下钻面板：条目竖排、每条名称与金额左右对齐（虚线分隔） | `.dr` 末行无边框 |
+| `.kpi[data-drill]` | 可下钻指标卡（指针手型，点击展开构成明细） | — |
+| `.fc-calc` | 预测/考核卡内算式行（等宽数字、辅助色，显示「金额 × 概率 = 加权」） | — |
+
+**表格列宽铁律（批四定稿）**：11 列及以上宽表一律使用**百分比 `colgroup`（每表合计 100%）**，宽表宽度恒等于容器宽度；禁止用 px 定宽列，否则 1280 宽度下末列会被卡片裁掉或产生横向滚动。
+
+**长编号两行渲染**：`twoId('DF-2026-0008')` → `DF-2026` / `0008`；`invHtml('FP-20260325-0012')` → 按最后一个 `-` 拆两行；`arHtml('HT-2026-0088 · 第 3 期')` → 合同号 / 期次两行。
+
 ## 6. 口径与强校验
 
 | 项 | 值 |
@@ -243,6 +281,14 @@ docs/oa/collection/
 | 还款承诺 | 5 个（已兑现 3 / 已违约 2 / 兑现率 60.0%）· 承诺总额 ￥1,613,800.00 |
 | 催收函件 | 本月 12 份（已签收 6 / 未签收 5 / 退回 1）· 签收率 54.5% |
 | 坏账 | 本年认定 2 笔 ￥138,000.00（HZ-2026-0004 ￥46,000 + HZ-2026-0006 待审批 ￥92,000）· 坏账率 0.3% |
+| 客户对账 | 某建设集团 KH-2024-0007 · 2026-01-01 至 2026-12-13 · 期初 ￥0.00 / 本期应收 ￥1,120,000.00 / 本期已回 ￥560,000.00 / 期末未回 ￥560,000.00 · 差额 ￥0.00（8 期：HT-2026-0088 五期 × ￥112,000.00 + HT-2026-0071 第 3/4 期 × ￥224,000.00 + HT-2025-0088 第 5 期 ￥112,000.00） |
+| 内部对账 | 本年 12 期 · 业务 ￥24,120,000.00 / 财务 ￥24,116,000.00 / 差额 ￥4,000.00 / 差异 1 笔（2026-09 手续费未入业务账）· 11 期平 1 期有差异 |
+| 回款分析 | 回款率 56.3% · 逾期率 14.2% · 平均回款周期 42 天 · 对计划完成率 96.8% · 承兑占比 7.7% · 坏账率 0.3%；Top8 甲方应收 ￥40,860,600.00（占全年 95.3%）；类型 5 行合计 ￥42,860,000.00 / ￥24,120,000.00；方式 4 行 ￥21,860,000 + ￥1,860,000 + ￥360,000 + ￥40,000 = ￥24,120,000.00；逾期最集中类型＝过程咨询 46.9%（2,860,000 / 6,100,000） |
+| 回款预测 | 12 期应收 ￥12,640,000.00 / 加权 ￥10,124,000.00（综合兑现率 80.1%）· 30/60/90 天 ￥3,860,000 / ￥6,240,000 / ￥8,860,000 · 已承诺 ￥531,800.00 · 可信度加权 ￥3,246,000.00 |
+| 回款考核 | 本期应回 ￥7,358,000.00 / 实回 ￥6,638,000.00 / 完成率 90.2% / 逾期率 18.6% · 8 人（陈静 96.9% 第 1 优 … 周敏 65.8% 第 5 待改进）· 部门 4 行合计与表尾一致 |
+| 代付 | 6 笔合计 ￥960,800.00（DF-2026-0008 ￥224,000 / 0007 ￥105,000 / 0006 ￥145,800 / 0005 ￥386,000 / 0004 ￥20,000 / 0003 ￥80,000）· 待确认 2 / 已确认 3 / 已拒绝 1 |
+
+**批四补充校验（页面内实时重算，不在渲染时硬编码）**：① 对账单汇总四格 = 明细表合计（`sumBy(detail,'due')` 与 `sumBy(detail,'paid')`，差额 ≠ 0 时「差异原因」必填）；② 内部对账差额 = 业务额 − 财务凭证额，表尾差额 = Σ逐期差额，差异笔数 = 差异明细行数；③ 预测加权合计 = Σ(金额 × 概率)，按概率档筛选后重算并同步显示综合兑现率；④ 考核完成率 = 实回 ÷ 应回，按完成率降序排名、评级随阈值自动着色；⑤ 代付确认依据 4 项未齐时「提交确认」保持 `disabled`。
 
 ## 7. Cursor 落地卡索引
 
@@ -266,6 +312,12 @@ docs/oa/collection/
 | C16 | 还款承诺（列表 + 兑现登记） | v-16 | `#c16` |
 | C17 | 催收函件 | v-17 | `#c17` |
 | C18 | 坏账认定（申请 + 认定表单） | v-18 | `#c18` |
+| C19 | 客户对账单 | v-19 | `#c19` |
+| C20 | 内部对账（业务账 + 差异明细） | v-20 | `#c20` |
+| C21 | 回款分析（四段可下钻） | v-21 | `#c21` |
+| C22 | 回款预测（概率加权） | v-22 | `#c22` |
+| C23 | 回款考核（完成率与排名） | v-23 | `#c23` |
+| C24 | 代付与关联方（登记 + 确认子屏） | v-24 | `#c24` |
 
 ## 8. Cursor 落地卡
 
@@ -456,6 +508,60 @@ docs/oa/collection/
 5. **按钮与交互**：`data-badsel` 行「查看」→ 表单态带出数据；`data-ck` 勾选依据项实时联动按钮可用性与 `#bfFlag` 文案；「提交认定」写 `PENDING` 并生成审批单引用（`SP-2026-0102`）；认定通过后**应收状态联动**：`ar.status = BAD`、从逾期口径剔除、`bad_cent` 计入坏账，保留 3 年追索权。
 6. **禁止项**：**坏账只做业务认定，不生成凭证、不做账务核销**（核销在财务管理）；**不得出现付款与报销**；不出现诉讼界面（只引用 `SS-2026-0008`）与风险台账（只引用 `FX-2026-0021`）；不修改合同状态；不出现供应商 / 工资；无印章与红章图样。
 
+### C19 客户对账单（v-19）
+
+1. **组件与路由**：`<section class="view" id="v-19">`（rpt 组默认视图，`data-group="rpt"` 首项 `.on`）；`.pagehead`＋`.cols`（主区 `.stack` + 右侧 340px 规则栏）；生成区 `.card>.cb` 四字段栅格（甲方 `#cnCust` / 期间双输入 / 维度 `#cnDim` / 「生成对账单」`#cnGen` `.btn.pri`）；对账单 `.head-dtl` 汇总四格（`#cnAr` `#cnPaid` `#cnLeft`）＋`.tbl.compact.dense.t11.fix`（11 列，百分比 `colgroup`，`#cnBody` / `#cnSum`）＋差异说明区（`.g3` 四字段）＋对账结论（状态 / 确认人 / 确认日期 / 异议说明 / `.att` 两个 `.chip`）；底部 `.footbar`：「发送对账」`#cnSend` 描边 +「登记客户确认」`#cnConfirm` 铜色 + `.note`。
+2. **数据模型**：`cn_stmt{ id:string(PK), customer_id:string 必填(KH-2024-0007), period_from:date 必填, period_to:date 必填, dim:enum(CONTRACT/PERIOD) 必填, open_cent:int 必填, ar_cent:int 必填, paid_cent:int 必填, left_cent:int 必填, my_total_cent:int 必填, cust_total_cent:int 必填, diff_cent:int 必填, diff_reason:text(非零必填), status:enum, confirm_by:string, confirm_date:date, objection:text, atts:array[{name,url}], gen_at:datetime }`；明细 `cn_line{ seq:int, contract_no:string 必填, term:int 必填, due_date:date 必填, due_cent:int 必填, paid_cent:int, left_cent:int, invoice_no:string(FP-，财务管理只读), recv_date:date, days:int, status:enum }`。
+3. **状态机**：`DRAFT 未生成/未发送 → SENT 已发送待确认 → CONFIRMED 已确认 → ARCHIVED 已归档`；`SENT → OBJECTED 有异议`，`OBJECTED → SENT`（修订后重发，`version +1`）；`CONFIRMED` 才可归档，归档后同客户同期间旧版本置 `VOID`。允许转移：`DRAFT→SENT`、`SENT→CONFIRMED|OBJECTED`、`OBJECTED→SENT`、`CONFIRMED→ARCHIVED`；`ARCHIVED` 终态。
+4. **字段级校验**：**对账单汇总与明细一致性校验函数** `cnCheck(lines)`：`sumBy(lines,'due') === ar_cent && sumBy(lines,'paid') === paid_cent && (ar_cent - paid_cent) === left_cent && open_cent + ar_cent - paid_cent === left_cent`，任一不成立则该行标红并禁止「发送对账」；`my_total_cent = ar_cent`、`cust_total_cent` 可填、`diff_cent = my_total_cent − cust_total_cent`，`diff_cent !== 0` 时 `diff_reason` 必填且不得为空串；`period_from <= period_to` 且期间不与同客户已 `CONFIRMED` 的对账单重叠；`status ∈ {SENT,CONFIRMED,OBJECTED}` 时 `atts.length >= 1`；`CONFIRMED` 必填 `confirm_by` 与 `confirm_date`；异议回复时限 7 日（`confirm_date` 超期则 `days` 标红）。
+5. **按钮与交互**：`#cnGen` 按客户 + 期间 + 维度重算四格与 8 行明细（汇总与表尾同步刷新，`#genStamp` 显示生成时间）；`#cnSend` 置 `SENT` 并生成附件 `对账单 v1.pdf`；`#cnConfirm` 置 `CONFIRMED` 并写入确认人与日期；行点击「查看」展开该期到账流水（下钻至本模块回款台账）；确认后该客户本期应收不再进入催收列表，除非再次逾期（逾期由 `dateDiff` 重新判定）。
+6. **禁止项**：**不得开具发票、不得修改发票号**（发票号只读引用 `FP-` 财务管理）；**不得生成凭证、不做账**；不出现付款 / 应付 / 报销 / 工资 / 供应商；不出现印章与红章图样；不对客户做信用评分（信用等级在客户管理）。
+
+### C20 内部对账（v-20，业务账 + 差异明细双页签）
+
+1. **组件与路由**：`#v-20`；`[data-tabscope]` + `.tabs` 两页签 `data-tab="list" | "new"`（正文 `data-scope="list" | "new"`）；业务账页 `.filters`（期间范围 `#irRange` / 对账状态 `#irStatus` / 查询 `#irQuery` 重置 `#irReset`）＋`.tbl.compact.dense.t11.fix`（`#irBody` / `#irSum`）；差异明细页 `.tbl.compact.dense.t11.fix`（`#diffBody`）；右侧 340px 对账规则 5 条 + `.note`。
+2. **数据模型**：`ir_month{ period:string(YYYY-MM,PK) 必填, biz_paid_cent:int 必填（本模块回款台账）, fin_voucher_cent:int 必填（财务管理凭证额，只读）, diff_cent:int 计算, diff_cnt:int 计算, reason_cat:enum(—/手续费/跨期/凭证未生成/重复记账/账户错记), status:enum(平/有差异/待核查) }`；`ir_diff{ no:string(CY-YYYY-NNNN,PK) 必填, period:string 必填, recv_no:string(HK-/LS-, 必填), biz_cent:int 必填, fin_cent:int 必填, diff_cent:int 计算, type:enum(手续费/跨期/凭证未生成/重复记账/账户错记) 必填, owner_id:string 必填, handle_status:enum(待处理/处理中/已平账), over_days:int 计算 }`。
+3. **状态机**：月度 `平 / 有差异 / 待核查` —— `待核查 → 平`（差异全部 `已平账`）或 `待核查 → 有差异`（存在未平差异）；差异单 `待处理 → 处理中 → 已平账`，`已平账` 终态，不允许删除（重开需新建差异单并关联原单）。超 5 个工作日未处理 → 行标红并升级至财务主管。
+4. **字段级校验**：**业务账与财务账比对的数据来源字段**：业务侧取 `ir_month.biz_paid_cent`（= 本模块回款台账 `recv.paid_cent` 按月汇总，仅统计已核销），财务侧取 `ir_month.fin_voucher_cent`（= 财务管理按 `recv_no` 回写的凭证金额汇总，只读，本模块不写入）；`diff_cent = biz_paid_cent − fin_voucher_cent`，`diff_cnt = count(ir_diff where period=period && handle_status<>'已平账')`；表尾 `Σbiz / Σfin / Σdiff / Σcnt` 必须逐项等于逐期求和（筛选期间后重算）；`diff_cent !== 0` 时 `reason_cat !== '—'`；差异单 `diff_cent = biz_cent − fin_cent` 且 `diff_cent !== 0`；`type=凭证未生成` 时 `fin_cent` 必须为 0；差异单 `period` 必须存在于 `ir_month`。
+5. **按钮与交互**：`#irQuery` 按期间范围 + 状态过滤后**重算表尾差额与差异笔数**；页签「差异明细」`goTab` 切换；行「查看差异」跳差异页并按 `period` 预筛；差异单「处理」置 `处理中`，录入处理说明与关联凭证号后置 `已平账`，月度状态自动回写；`.note` 常驻说明「本模块只做比对与差异登记」。
+6. **禁止项**：**不得生成凭证、不得做总账调整、不得红冲**（全部在财务管理）；不展示科目、借贷方向、余额表；不出现付款 / 应付 / 报销 / 工资 / 供应商；不得把差异金额直接改写业务台账金额（只登记差异，不改原单）。
+
+### C21 回款分析（v-21，四段可下钻）
+
+1. **组件与路由**：`#v-21`；`.pagehead`（`chip 可下钻 甲方 / 类型 / 方式`）；`.kpis` 6 张（回款率 / 逾期率 / 平均回款周期 / 对计划完成率 / 承兑占比 / 坏账率，前两张带 `data-drill="rate" | "od"`）；`.cols` 主区 `.stack`＝① 按甲方 Top8 表（`.tbl.compact.dense.t11.fix`，含 `.pbar` 回款率条）② 按合同类型 5 行表 ③ 按回款方式 4 行表 + `.split2` 右侧纯 CSS 环形（`--p:90.6`，2.21 环形组件）④ 12 月双色柱（2.24 `.bars`/`.bcol`）+ `.trendnote` 峰值 / 谷值标注；下钻面板 `.drill`；右侧 340px 关键结论 4 条 + `.note`；底部 `.footbar`「导出分析报表」描边按钮。
+2. **数据模型**：`an_kpi{ key:enum(PAY_RATE/OD_RATE/CYCLE/PLAN_RATE/ACCEPT_RATE/BAD_RATE), value:number, num_cent:int, den_cent:int }`；`an_cust{ customer_id, contract_cent:int, ar_cent:int, paid_cent:int, rate:number, od_cent:int, cycle_days:int }`；`an_type{ type:enum(施工图审图/结构优化/过程咨询/结果优化/组合服务), contract_cent, paid_cent, rate }`；`an_way{ way:enum(银行转账/承兑汇票/抵扣/现金), amount_cent, cnt:int, ratio:number }`；`an_trend{ month:string, paid_cent:int, od_cent:int }`。
+3. **状态机**：只读分析，不落业务状态；视图内仅两个交互态：`展开下钻 / 收起下钻`（`.kpi[data-drill]` 与「点击行下钻」共享同一 `renderDrill(key,name)` 渲染器，同一时刻只展开一个）。
+4. **字段级校验**：`Σan_type.contract_cent = 42,860,000.00`、`Σan_type.paid_cent = 24,120,000.00`；`Σan_way.amount_cent = 24,120,000.00` 且 `Σan_way.ratio = 100%`；`rate = paid_cent / ar_cent`（一位小数，与台账 `pctOf` 同源）；`cycle_days` 无到账记录时为 `—` 而非 0；`an_trend` 12 组 `paid + od` 与月度台账一致；Top8 表尾标注「占全年应收 95.3%」，不强行等于全年口径。
+5. **按钮与交互**：点击指标卡「回款率 / 逾期率」展开 `.drill` 构成明细（分子分母 + 分项）；点击甲方行、类型行、方式行分别下钻到该类合同 / 该方式回款清单（只展示构成金额与笔数，不改台账）；「导出分析报表」为占位按钮（导出走审批，不在原型内落文件）。
+6. **禁止项**：不出现凭证 / 总账 / 报表模板设计；不出现付款 / 应付 / 报销 / 工资 / 供应商；不做信用评分与客户画像；不出现提成、奖金、绩效系数；不得只给一张图——四件套（指标卡 + 明细表 + 纯 CSS 图形 + 下钻）缺一不可。
+
+### C22 回款预测（v-22，概率加权）
+
+1. **组件与路由**：`#v-22`；`.pagehead`（基准日 2026-12-13）；`.kpis` 5 张（30/60/90 天、已承诺、可信度加权）；`.cols3` 主区 `.stack`＝预测明细 `.tbl.compact.dense.t11.fix`（`#fcBody` / `#fcSum`，概率筛选 `#fcProb`）+ `.fc-calc` 算式行；右侧 340px 预测模型 5 条 + `.note`；底部 `.footbar`「导出预测表」描边 + `.note`。
+2. **数据模型**：`fc_row{ contract_no:string 必填, customer:string 必填, term:int 必填, amount_cent:int 必填, due_date:date 必填, status:enum(未到期/逾期) 计算, days:int 计算, prob:number 必填, weighted_cent:int 计算, basis:enum(计划/已承诺/催收中) 必填, owner_id:string 必填 }`；参数 `forecast_prob{ not_due:0.90, od_1_30:0.70, od_31_60:0.50, od_61_90:0.30, od_90p:0.15, promise_factor:0.60 }`。
+3. **状态机**：只读预测，不落业务状态；行状态由基准日与 `due_date` 计算（`dateDiff(BASE,due_date) < 0 → 未到期`，否则 `逾期`）；概率档由账龄自动映射，人工不得在行上改概率（改参数须走配置中心审批）。
+4. **字段级校验**：**预测加权计算函数** `fcWeighted(row) = Math.round(row.amount_cent * row.prob)`，`Σweighted_cent = Σ(amount_cent × prob)`；`prob` 取值只能来自 `forecast_prob` 六个档位；`Σamount_cent = 12,640,000.00`（= 未到期口径）、`Σweighted_cent = 10,124,000.00`（综合兑现率 80.1%）；`basis=已承诺` 时 `prob = promise_factor`（60%）；承兑汇票按 `due_date`（票据到期日）计入，不按到账日。**参数存储位置**：配置中心 `forecast.prob` 表（`key` / `value` / `effective_from` / `approved_by`），原型以顶部注释常量 `PROB` 模拟，页面不提供直接编辑入口。
+5. **按钮与交互**：`#fcProb` 按概率档筛选后**加权合计与综合兑现率实时重算**，每行「加权金额」列显示两行算式（上行 `1,050,000 × 70%`，下行 `= ￥735,000.00`）；表尾 `.sumrow` 显示应收合计 / 加权合计 / 综合兑现率；「导出预测表」占位按钮。
+6. **禁止项**：**预测不得作为考核依据**（须在页面 `.note` 明示）；不生成凭证、不调整台账；不出现付款 / 应付 / 报销 / 工资 / 供应商；不出现提成与奖金；不得给出无算式的汇总数字（每个加权金额必须可展开为「金额 × 概率」）。
+
+### C23 回款考核（v-23，只出完成率与排名）
+
+1. **组件与路由**：`#v-23`；`.pagehead`（`chip 本期`）；`.filters` 四列（期间 `#ksRange` / 部门 `#ksDept` / 责任人 `#ksOwner` / 查询 `#ksQuery` 重置 `#ksReset`）；`.cols3` 主区 `.stack`＝责任人表 `.tbl.compact.dense.t11.fix`（11 列，`#ksBody` / `#ksSum`）+ 部门汇总 4 行小表（`.pbar` 完成率条）；右侧 340px 考核规则 5 条 + `.note`；底部 `.note`（考核结果可导出，导出须审批）。
+2. **数据模型**：`ks_row{ owner_id:string 必填, dept:string 必填, contract_cnt:int 必填, plan_cent:int 必填（本期应收计划）, paid_cent:int 必填（已核销）, rate:number 计算, od_cent:int, od_rate:number 计算, cycle_days:int, rank:int 计算, grade:enum(优/良/合格/待改进) 计算 }`；`ks_dept{ dept, plan_cent, paid_cent, rate }`；阈值常量 `GRADE = {优:95, 良:85, 合格:75}`。
+3. **状态机**：只读统计，不落考核状态；排序态固定为「完成率降序」，并列时按 `od_rate` 升序再按 `cycle_days` 升序；筛选变更即重排、重算排名与部门汇总。
+4. **字段级校验**：`rate = paid_cent / plan_cent`；**考核评级函数** `gradeOf(rate) = rate >= 95 ? '优' : rate >= 85 ? '良' : rate >= 75 ? '合格' : '待改进'`（评级只决定标签颜色，不产生任何金额）；`rank` 由排序后序号生成、连续不跳号；`plan_cent = 0` 时 `rate` 显示 `—`、评级显示 `—`、不参与排名；表尾 `Σplan_cent / Σpaid_cent / Σpaid/Σplan / Σod_cent` 必须等于页内行求和；部门 4 行合计必须等于表尾。
+5. **按钮与交互**：`#ksQuery` 过滤后重算排名、评级与部门汇总；行内不提供任何「计算奖金 / 折算金额 / 生成提成」入口；「导出」仅占位（导出须审批，页面只提示）。
+6. **禁止项**：**考核不得计算奖惩金额**（不出现提成、奖金、绩效系数、金额折算、奖惩建议）；不出现工资 / 报销 / 付款 / 应付 / 供应商；不引用人事绩效结果、不写回薪酬；不生成凭证。
+
+### C24 代付与关联方（v-24，登记 + 确认子屏）
+
+1. **组件与路由**：`#v-24`；`[data-tabscope]` 两页签 `data-tab="list" | "new"`（代付登记 / 代付确认，正文 `data-scope="list" | "new"`）；登记页 `.tbl.compact.dense.t12.fix`（12 列，`#dfpBody`，编号 `twoId` 双行、关联应收 `arHtml` 双行）；确认页表单（关联应收只读 / 合同甲方 / 实际付款方 / 付款方类型 / 代付金额 / 到账流水·回款单 / 代付原因 / `.checklist` 4 项 / 确认结论 / 说明 / 1 个 `.chip`）+「提交确认」`#dcSubmit` `.btn.pri`；右侧 340px 代付规则 5 条 + `.note`。
+2. **数据模型**：`df_pay{ no:string(DF-YYYY-NNNN,PK) 必填, ar_id:string 必填, contract_no:string 必填, contract_party:string 必填（合同甲方，只读）, payer_name:string 必填（实际付款方）, payer_type:enum(甲方本部/甲方关联方/甲方指定第三方/个人/其他) 必填, reason:text 必填, amount_cent:int 必填, recv_date:date 必填, recv_no:string(HK-/LS-) 必填, letter_att:string（代付确认函）, status:enum(待确认/已确认/已拒绝), reject_reason:text, confirm_by:string, confirm_date:date, checks:array[4] }`。
+3. **状态机**：`待确认 → 已确认`；`待确认 → 已拒绝`（必填 `reject_reason`）；`已确认` 才可核销；`已拒绝` 终态，重新登记须新建编号并关联原单；`已确认` 不允许改付款方（变更须新建代付并冲销原记录）。允许转移：`待确认→已确认|已拒绝`，其余禁止。
+4. **字段级校验**：**代付唯一性约束** `UNIQUE(ar_id, recv_no)` + `UNIQUE(recv_no)`（同一笔到账流水只能登记一次代付，防止重复核销同一笔款）；`payer_type=个人` 时 `letter_att` 必填（须甲方书面委托）；`payer_name !== '某某'`/非空且 `payer_type !== '甲方本部'` 时必须有 `reason`；`amount_cent` 必须等于该期未回金额或到账金额（不得超付）；**确认依据 4 项** `dcCheck(checks)`：`checks.length === 4 && checks.every(c => c.ok)`，未齐时「提交确认」`disabled` 并列出未通过项（原型缺「代付确认函已上传」）；`contract_party` 只读、不得被 `payer_name` 覆盖。
+5. **按钮与交互**：行「查看」→ 确认页带出只读字段与 4 项依据（未通过项标红）；`.checklist` 勾选联动按钮可用性；「提交确认」置 `已确认` 并回写回款单付款人字段；「已拒绝」需填原因（原型 DF-2026-0004 因「无委托付款证明」拒绝）；代付确认只改变付款人记录，应收归属仍为合同甲方。
+6. **禁止项**：**不得改变应收归属**（甲方仍是合同甲方）；**不得生成凭证、不做账**（关联方交易信息在财务管理备案，本模块只写备注）；不出现付款申请 / 应付 / 报销 / 工资 / 供应商；不出现印章图形；不展示完整银行账号（用 `****8821`）与完整 IP（`maskIp`）。
+
 ## 9. 提交
 
 ```
@@ -467,5 +573,15 @@ git push origin main
 # 第 2 批
 git add docs/oa/collection/part2-recv.html docs/oa/collection/index.html docs/oa/collection/README.md
 git commit -m "feat(collection): 第2批 到账与核销 6屏"
+git push origin main
+
+# 第 3 批
+git add docs/oa/collection/part3-dun.html docs/oa/collection/index.html docs/oa/collection/README.md
+git commit -m "feat(collection): 第3批 逾期催收 6屏"
+git push origin main
+
+# 第 4 批
+git add docs/oa/collection/part4-rpt.html docs/oa/collection/index.html docs/oa/collection/README.md
+git commit -m "feat(collection): 第4批 对账与分析 6屏"
 git push origin main
 ```

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<title>回款管理 · 累计 18 屏 · 第 3 批</title>
+<title>回款管理 · 累计 24 屏 · 第 4 批</title>
 <style>
 :root{
   --c-shell:#EDE9E0; --c-page:#F5F2EC; --c-card:#FFFFFF; --c-card2:#FAF8F4;
@@ -66,11 +66,11 @@ td.dim{color:var(--c-text3)}
   </div>
 
   <div class="lead">
-    <h1>计划与台账 · 到账与核销 · 逾期催收</h1>
-    <span class="tag ok">18 屏 · 已交付</span>
+    <h1>计划与台账 · 到账与核销 · 逾期催收 · 对账与分析</h1>
+    <span class="tag ok">24 屏 · 已交付</span>
     <span class="tag">2026 年度</span>
-    <span class="tag brass">第 3 批完成</span>
-    <div class="right"><span class="tag">part1-plan.html / part2-recv.html / part3-dun.html</span></div>
+    <span class="tag brass">第 4 批完成</span>
+    <div class="right"><span class="tag">part1-plan.html / part2-recv.html / part3-dun.html / part4-rpt.html</span></div>
   </div>
 
   <div class="card">
@@ -162,6 +162,13 @@ td.dim{color:var(--c-text3)}
 <tr><td>16</td><td>还款承诺（列表 + 兑现登记）</td><td class="dim">#v-16</td><td>CN-2026-0026 等 8 条 · 兑现率 60.0%</td><td class="dim">到账与核销（本模块 · 实际到账后处理）</td><td><a class="go" href="part3-dun.html#v-16">打开</a></td></tr>
 <tr><td>17</td><td>催收函件</td><td class="dim">#v-17</td><td>CJ-2026-0031 等 8 份 · 签收率 54.5%</td><td class="dim">仅登记编号 / 名称 / 状态 · 正文与用章在外部流程</td><td><a class="go" href="part3-dun.html#v-17">打开</a></td></tr>
 <tr><td>18</td><td>坏账认定（申请 + 认定表单）</td><td class="dim">#v-18</td><td>HZ-2026-0006 等 6 笔 · 本年认定 2 笔 ￥138,000.00</td><td class="dim">SP-2026-0092 / 0098 / 0102（审批管理）· 账务核销（财务管理）</td><td><a class="go" href="part3-dun.html#v-18">打开</a></td></tr>
+<tr class="grp"><td colspan="6">第 4 批 · 对账与分析 · data-group="rpt" · part4-rpt.html</td></tr>
+<tr><td>19</td><td>客户对账单</td><td class="dim">#v-19</td><td>某建设集团 KH-2024-0007 · 8 期 ￥1,120,000.00 · 差额 ￥0.00</td><td class="dim">KH-2024-0007（客户管理 · 只读）· FP-（财务管理 · 发票只读）· 应收台账 / 回款台账（本模块）</td><td><a class="go" href="part4-rpt.html#v-19">打开</a></td></tr>
+<tr><td>20</td><td>内部对账（业务账 + 差异明细）</td><td class="dim">#v-20</td><td>12 期 · 业务 ￥24,120,000.00 / 财务 ￥24,116,000.00 / 差额 ￥4,000.00</td><td class="dim">财务凭证额（财务管理 · 只读比对）· CY-2026-0026 / 0024（本模块差异登记）</td><td><a class="go" href="part4-rpt.html#v-20">打开</a></td></tr>
+<tr><td>21</td><td>回款分析（四段可下钻）</td><td class="dim">#v-21</td><td>回款率 56.3% · 逾期率 14.2% · Top8 甲方 / 合同类型 / 回款方式 / 12 月趋势</td><td class="dim">口径与台账一致 · 分析数据 T+1</td><td><a class="go" href="part4-rpt.html#v-21">打开</a></td></tr>
+<tr><td>22</td><td>回款预测（概率加权）</td><td class="dim">#v-22</td><td>12 期 ￥12,640,000.00 · 加权 ￥10,124,000.00 · 30/60/90 天</td><td class="dim">配置中心 forecast_prob（参数可配、调整须审批）· 还款承诺（本模块）</td><td><a class="go" href="part4-rpt.html#v-22">打开</a></td></tr>
+<tr><td>23</td><td>回款考核（只出完成率与排名）</td><td class="dim">#v-23</td><td>8 人 · 应回 ￥7,358,000.00 / 实回 ￥6,638,000.00 · 评级阈值 95/85/75</td><td class="dim">奖惩规则在薪酬模块（本模块不涉及）· 核销完成（本模块）</td><td><a class="go" href="part4-rpt.html#v-23">打开</a></td></tr>
+<tr><td>24</td><td>代付与关联方（登记 + 确认）</td><td class="dim">#v-24</td><td>DF-2026-0008 / 0006 / 0004 等 6 笔 · 金额 ￥960,800.00 · 待确认 2 笔</td><td class="dim">HT-2026-0088 / 0077 / 0092（合同管理 · 只读）· 关联方交易备案（财务管理）</td><td><a class="go" href="part4-rpt.html#v-24">打开</a></td></tr>
         </tbody>
       </table>
     </div>
@@ -176,7 +183,7 @@ td.dim{color:var(--c-text3)}
   </div>
 
   <div class="card" style="margin-top:16px">
-    <div class="ch"><h2>批次进度</h2><div class="right"><span class="tag brass">3 / 5</span></div></div>
+    <div class="ch"><h2>批次进度</h2><div class="right"><span class="tag brass">4 / 5</span></div></div>
     <div class="tblwrap">
       <table>
         <thead>
@@ -186,7 +193,7 @@ td.dim{color:var(--c-text3)}
           <tr><td>第 1 批</td><td>计划与台账</td><td class="dim">v-01 ~ v-06</td><td class="dim">part1-plan.html</td><td><span class="tag ok">已交付</span></td></tr>
           <tr><td>第 2 批</td><td>到账与核销</td><td class="dim">v-07 ~ v-12</td><td class="dim">part2-recv.html</td><td><span class="tag ok">已交付</span></td></tr>
           <tr><td>第 3 批</td><td>逾期催收</td><td class="dim">v-13 ~ v-18</td><td class="dim">part3-dun.html</td><td><span class="tag ok">已交付</span></td></tr>
-          <tr><td>第 4 批</td><td>对账与分析</td><td class="dim">v-19 ~ v-24</td><td class="dim">part4-report.html</td><td><span class="tag">待开发</span></td></tr>
+          <tr><td>第 4 批</td><td>对账与分析</td><td class="dim">v-19 ~ v-24</td><td class="dim">part4-rpt.html</td><td><span class="tag ok">已交付</span></td></tr>
           <tr><td>第 5 批</td><td>配置与审计</td><td class="dim">v-25 ~ v-30</td><td class="dim">part5-config.html</td><td><span class="tag">待开发</span></td></tr>
         </tbody>
       </table>
@@ -194,7 +201,7 @@ td.dim{color:var(--c-text3)}
   </div>
 
   <div class="note">
-    <span>公司：四川维海科技有限公司 · 当前登录：陈静（商务发展部 · 回款专员）· 管理层：王敏（财务主管）、杨乾维（总经理）· 共享层（令牌 / 组件 / 工具函数）仅一套，三个批次文件内联同源</span>
+    <span>公司：四川维海科技有限公司 · 当前登录：陈静（商务发展部 · 回款专员）· 管理层：王敏（财务主管）、杨乾维（总经理）· 共享层（令牌 / 组件 / 工具函数）仅一套，四个批次文件内联同源</span>
   </div>
 
   <div class="foot">
@@ -202,6 +209,7 @@ td.dim{color:var(--c-text3)}
     <span>docs/oa/collection/part1-plan.html</span>
     <span>docs/oa/collection/part2-recv.html</span>
     <span>docs/oa/collection/part3-dun.html</span>
+    <span>docs/oa/collection/part4-rpt.html</span>
     <span>docs/oa/collection/README.md</span>
   </div>
 </div>
