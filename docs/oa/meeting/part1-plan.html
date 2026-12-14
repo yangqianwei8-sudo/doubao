@@ -1,0 +1,2319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>会议管理 · 第1批 发起与排期｜四川维海科技有限公司</title>
+<!--
+  ==========================================================================
+  会议管理模块 · 第1批「发起与排期」6 屏（视图 01-06）
+  文件：docs/oa/meeting/part1-plan.html     单文件 / 内嵌 CSS / 原生 JS / 离线可用
+  --------------------------------------------------------------------------
+  本文件需要假设的口径（落地时以此为准，勿在各视图内另立规则）：
+  1) 时段刻度：会议室日历以 30 分钟为一个刻度；默认可用时段 08:00-18:00（600 分钟）。
+  2) 缓冲时间：同一会议室相邻两场之间保留 10 分钟缓冲（上一场结束 + 10 分钟 ≤ 下一场开始）。
+  3) 审批映射：例会 / 临时会 → 无需审批；专题会 → 分管负责人审批；经营会 → 总经理审批，
+     且须提前 3 个工作日申请；外部会 → 登记外部单位与人数、指定接待负责人，并按专题会口径走分管审批。
+  4) 确认时限：通知发出 24 小时未确认自动升级提醒；主持人必须确认；请假须填原因；代参须指定人员。
+  5) 纪要时限：会议结束后 3 个工作日内必须形成纪要；无纪要或决议无责任人，不允许归档。
+  6) 时间口径：原型内部统一用「分钟数」整数（距当日 00:00），日期用 'YYYY-MM-DD'；
+     落地映射为带时区 datetime（Asia/Shanghai）。
+  --------------------------------------------------------------------------
+  三层共享结构（后两批只引用，不重定义、不改名）：
+    ① 令牌层  :root 变量      ② 组件层  唯一 <style> 组件区
+    ③ 工具层  script 共享区：fmtDate / fmtTime / timeDiff / fmtPct / dateDiff / statusClass / sumBy
+  令牌基准色（与回款管理、结算管理、生产管理一致，不得修改）：
+    --c-paper:#F5F2EC   --c-ink:#22272B   --c-copper:#B08A5A   --c-line:#E3DDD1
+  ==========================================================================
+-->
+<style>
+/* ============================================================
+   ① 令牌层 —— 全模块唯一，后两批直接引用
+   ============================================================ */
+:root{
+  /* 颜色 */
+  --c-paper:#F5F2EC;
+  --c-surface:#FFFFFF;
+  --c-surface-2:#FAF7F1;
+  --c-ink:#22272B;
+  --c-ink-2:#3D444A;
+  --c-ink-3:#6F757B;
+  --c-ink-4:#9AA0A5;
+  --c-line:#E3DDD1;
+  --c-line-2:#D2C9B8;
+  --c-copper:#B08A5A;
+  --c-copper-d:#96703F;
+  --c-copper-l:#F1E7D8;
+  --c-red:#A6402F;
+  --c-red-l:#F7E6E1;
+  --c-green:#4C6B52;
+  --c-green-l:#E8EEE7;
+  --c-blue:#3F6272;
+  --c-blue-l:#E7EEF1;
+  --c-gray:#8B9095;
+  --c-gray-l:#EDEAE4;
+  /* 间距 */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-7:32px;
+  /* 圆角 */
+  --r-1:3px; --r-2:5px; --r-3:8px;
+  /* 阴影 */
+  --sh-1:0 1px 2px rgba(34,39,43,.06);
+  --sh-2:0 6px 18px rgba(34,39,43,.08);
+  /* 字号 */
+  --fs-1:11px; --fs-2:12px; --fs-3:13px; --fs-4:14px; --fs-5:16px; --fs-6:20px; --fs-7:26px;
+  /* 行高 */
+  --lh-1:1.3; --lh-2:1.55; --lh-3:1.75;
+  /* 尺寸 */
+  --w-side:212px; --w-aside:320px; --w-aside-l:340px; --h-top:52px;
+}
+
+/* ============================================================
+   ② 组件层 —— 全模块唯一
+   ============================================================ */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",system-ui,sans-serif;
+  font-size:var(--fs-4);line-height:var(--lh-2);color:var(--c-ink);
+  background:var(--c-paper);
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,p{margin:0}
+button,input,select{font-family:inherit}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:#DCD5C7;border-radius:5px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* 外壳 */
+.app{display:flex;min-width:1280px;min-height:800px;height:100vh;overflow:hidden}
+.side{
+  width:var(--w-side);flex:0 0 var(--w-side);display:flex;flex-direction:column;
+  background:#EFEAE0;border-right:1px solid var(--c-line);
+}
+.brand{display:flex;gap:9px;align-items:center;padding:14px 14px 12px;border-bottom:1px solid var(--c-line)}
+.brand-mark{
+  width:28px;height:28px;flex:0 0 28px;border-radius:var(--r-2);background:var(--c-copper);
+  color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;letter-spacing:.5px;
+}
+.brand-t{font-size:14px;font-weight:600;letter-spacing:.5px;line-height:1.3}
+.brand-s{font-size:10.5px;color:var(--c-ink-4);letter-spacing:.2px}
+.nav{flex:1;overflow:auto;padding:10px 8px}
+.nav-g{font-size:10.5px;color:var(--c-ink-4);letter-spacing:.6px;padding:10px 8px 5px}
+.nav-i{
+  display:flex;align-items:center;gap:8px;padding:8px 9px;border-radius:var(--r-2);
+  font-size:13px;color:var(--c-ink-2);cursor:pointer;text-decoration:none;
+  border-left:2px solid transparent;line-height:1.4;
+}
+.nav-i:hover{background:#F7F3EA;color:var(--c-ink)}
+.nav-i.on{background:var(--c-surface);border-left-color:var(--c-copper);color:var(--c-ink);font-weight:600;box-shadow:var(--sh-1)}
+.nav-i.dis{color:var(--c-ink-4);cursor:default;font-size:12.5px}
+.nav-i.dis:hover{background:transparent}
+.nav-i .nw{margin-left:auto;font-size:10px;color:var(--c-copper-d);border:1px solid #E2D0B4;background:var(--c-copper-l);border-radius:8px;padding:0 5px}
+.side-foot{padding:10px 14px 12px;border-top:1px solid var(--c-line);font-size:11px;color:var(--c-ink-4);line-height:1.6}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column;overflow:hidden}
+.topbar{
+  height:var(--h-top);flex:0 0 var(--h-top);display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;background:var(--c-surface-2);border-bottom:1px solid var(--c-line);
+}
+.crumb{font-size:12px;color:var(--c-ink-4);display:flex;align-items:center;gap:6px}
+.crumb b{color:var(--c-ink-2);font-weight:600}
+.topbar-r{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--c-ink-3)}
+.topbar-r .sep{width:1px;height:14px;background:var(--c-line-2)}
+.wrap{flex:1;overflow:auto;padding:16px 18px 26px;min-height:0}
+
+/* 视图头 */
+.view{display:none}
+.view.on{display:block}
+.vhead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:12px}
+.vhead h1{font-size:var(--fs-6);font-weight:600;letter-spacing:.6px;line-height:1.3}
+.vsub{font-size:12px;color:var(--c-ink-3);margin-top:3px}
+.vact{display:flex;gap:8px;flex:0 0 auto}
+
+/* 栅格 */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) var(--w-aside);gap:14px;align-items:start}
+.cols-l{grid-template-columns:minmax(0,1fr) var(--w-aside-l)}
+.colmain{display:flex;flex-direction:column;gap:14px;min-width:0}
+.colside{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+/* 卡片 */
+.card{background:var(--c-surface);border:1px solid var(--c-line);border-radius:var(--r-3);box-shadow:var(--sh-1);overflow:hidden}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 14px;border-bottom:1px solid var(--c-line);background:#FDFBF7}
+.card-t{font-size:13.5px;font-weight:600;letter-spacing:.3px;display:flex;align-items:center;gap:7px}
+.card-t .cnt{font-size:11px;color:var(--c-ink-4);font-weight:400}
+.card-a{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--c-ink-3)}
+.card-b{padding:12px 14px}
+.card-b.flush{padding:0}
+.hr{height:1px;background:var(--c-line);margin:10px 0}
+
+/* 指标卡 */
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.kpi{
+  background:var(--c-surface);border:1px solid var(--c-line);border-radius:var(--r-3);
+  padding:11px 12px 10px;box-shadow:var(--sh-1);position:relative;overflow:hidden;
+}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--c-line-2)}
+.kpi .lab{font-size:11.5px;color:var(--c-ink-3);letter-spacing:.3px}
+.kpi .val{font-size:23px;font-weight:600;letter-spacing:-.4px;line-height:1.25;margin-top:2px;font-variant-numeric:tabular-nums}
+.kpi .val small{font-size:12px;font-weight:400;color:var(--c-ink-3);margin-left:2px;letter-spacing:0}
+.kpi .sub{font-size:10.5px;color:var(--c-ink-4);line-height:1.4;margin-top:1px}
+.kpi.cu::before{background:var(--c-copper)}
+.kpi.cu .val{color:var(--c-copper-d)}
+.kpi.bad::before{background:var(--c-red)}
+.kpi.bad .val{color:var(--c-red)}
+.kpi.ok::before{background:var(--c-green)}
+
+/* 按钮 */
+.btn{
+  height:30px;padding:0 12px;border-radius:var(--r-2);border:1px solid var(--c-line-2);background:var(--c-surface);
+  color:var(--c-ink-2);font-size:13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  line-height:1;white-space:nowrap;transition:border-color .12s,color .12s,background .12s;
+}
+.btn:hover{border-color:var(--c-copper);color:var(--c-copper-d)}
+.btn-p{background:var(--c-copper);border-color:var(--c-copper);color:#fff}
+.btn-p:hover{background:var(--c-copper-d);border-color:var(--c-copper-d);color:#fff}
+.btn[disabled],.btn[aria-disabled="true"]{opacity:.42;cursor:not-allowed;filter:grayscale(.2)}
+.btn[disabled]:hover{border-color:var(--c-line-2);color:var(--c-ink-2)}
+.btn-p[disabled]:hover{background:var(--c-copper);border-color:var(--c-copper);color:#fff}
+.btn-s{height:24px;padding:0 8px;font-size:12px;border-radius:var(--r-1)}
+.lnk{background:none;border:0;padding:0 5px;color:var(--c-copper-d);font-size:12px;cursor:pointer;line-height:1.4}
+.lnk:hover{text-decoration:underline}
+.lnk.mut{color:var(--c-ink-3)}
+.btns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* 标签 / 徽标 */
+.badge{display:inline-block;padding:1px 7px;border-radius:9px;font-size:11px;line-height:1.65;border:1px solid transparent;white-space:nowrap}
+.b-ok{color:var(--c-green);background:var(--c-green-l);border-color:#CFDCCF}
+.b-cu{color:#8A6A3C;background:var(--c-copper-l);border-color:#E2D0B4}
+.b-bad{color:var(--c-red);background:var(--c-red-l);border-color:#EBC9C0}
+.b-gray{color:#6F757B;background:var(--c-gray-l);border-color:#DCD7CD}
+.b-run{color:var(--c-blue);background:var(--c-blue-l);border-color:#CBDCE3}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid var(--c-line-2);border-radius:11px;font-size:11.5px;color:var(--c-ink-2);background:var(--c-surface);white-space:nowrap}
+.chip b{font-weight:600;color:var(--c-copper-d)}
+.tag{font-size:10.5px;color:var(--c-ink-4);border:1px solid var(--c-line);border-radius:var(--r-1);padding:0 4px}
+
+/* 表格 */
+.tblwrap{overflow:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+.tbl th{
+  background:#F1ECE2;color:var(--c-ink-2);font-weight:600;text-align:left;font-size:11.5px;letter-spacing:.2px;
+  padding:7px 10px;border-bottom:1px solid var(--c-line);white-space:nowrap;position:sticky;top:0;z-index:1;
+}
+.tbl td{padding:7px 10px;border-bottom:1px solid #EFEAE0;vertical-align:middle;line-height:1.45}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover td{background:#FBF8F2}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl .ctr{text-align:center}
+.tbl .code{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:11.5px;letter-spacing:.2px;color:var(--c-ink-2)}
+.tbl tr.hot td{background:#FCF1EE}
+.tbl tr.hot td:first-child{box-shadow:inset 3px 0 0 var(--c-red)}
+.tbl tr.cu td{background:#FBF4E8}
+.tbl tr.cu td:first-child{box-shadow:inset 3px 0 0 var(--c-copper)}
+.tbl tr.mute td{color:var(--c-ink-4);background:#F8F6F1}
+.tbl tr.mute .code{color:var(--c-ink-4)}
+.tbl .mtit{color:var(--c-ink);font-weight:500;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tbl .sub{display:block;font-size:10.5px;color:var(--c-ink-4);line-height:1.35;margin-top:1px}
+.tbl .sub.bad{color:var(--c-red)}
+.tbl .sub.cu{color:var(--c-copper-d)}
+.sumrow td{background:#F3EFE6!important;font-weight:600;font-size:11.5px;color:var(--c-ink-2);border-top:1px solid var(--c-line-2);border-bottom:0}
+.sumrow .sep{color:var(--c-ink-4);font-weight:400;padding:0 5px}
+/* 密集表格（会议列表 / 资源清单 / 通知记录） */
+.tbl.dense{table-layout:fixed;min-width:820px}
+.tbl.dense th{padding:6px 8px;font-size:11px;letter-spacing:0}
+.tbl.dense td{padding:6px 8px;font-size:12px;overflow:hidden}
+.tbl.dense .code{font-size:10.5px;letter-spacing:0;white-space:nowrap}
+.tbl.dense .mtit{max-width:100%}
+.tbl.dense .ops{white-space:nowrap}
+.tbl.dense .lnk{padding:0 3px}
+.tbl.dense .num{font-size:12px}
+.tbl.dense .bar-row{gap:5px}
+.tbl.dense .bar-row .pv{width:30px;font-size:10px}
+.tbl .wrong{color:var(--c-red)}
+.tbl .ok{color:var(--c-green)}
+
+/* 页签 */
+.tabgroup{display:flex;gap:2px;border-bottom:1px solid var(--c-line);margin-bottom:10px}
+.tab{padding:7px 12px;font-size:12.5px;color:var(--c-ink-3);cursor:pointer;border-bottom:2px solid transparent;background:none;border-top:0;border-left:0;border-right:0}
+.tab:hover{color:var(--c-ink)}
+.tab.on{color:var(--c-copper-d);border-bottom-color:var(--c-copper);font-weight:600}
+.tab .cnt{font-size:10.5px;color:var(--c-ink-4);margin-left:3px}
+.pane{display:none}
+.pane.on{display:block}
+
+/* 字段 */
+.formgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px 14px}
+.formgrid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.f1{grid-column:span 1}.f2{grid-column:span 2}.f3{grid-column:span 3}.f4{grid-column:span 4}
+.flabel{display:block;font-size:11.5px;color:var(--c-ink-3);margin-bottom:4px;letter-spacing:.2px}
+.flabel .req{color:var(--c-red);margin-left:2px}
+.inp{
+  width:100%;height:30px;border:1px solid var(--c-line-2);border-radius:var(--r-2);background:var(--c-surface);
+  padding:0 8px;font-size:12.5px;color:var(--c-ink);line-height:1.4;
+}
+.inp::placeholder{color:var(--c-ink-4)}
+.inp:focus{outline:none;border-color:var(--c-copper);box-shadow:0 0 0 2px rgba(176,138,90,.14)}
+.inp:disabled,.inp[readonly]{background:#F6F3EB;color:var(--c-ink-2)}
+select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--c-ink-3) 50%),linear-gradient(135deg,var(--c-ink-3) 50%,transparent 50%);background-position:calc(100% - 13px) 13px,calc(100% - 9px) 13px;background-size:4px 4px,4px 4px;background-repeat:no-repeat;padding-right:22px}
+.fhint{font-size:10.5px;color:var(--c-ink-4);margin-top:3px;line-height:1.4}
+.fhint.bad{color:var(--c-red)}
+.radios{display:flex;flex-wrap:wrap;gap:6px}
+.radio{
+  display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px;border:1px solid var(--c-line-2);
+  border-radius:var(--r-2);font-size:12.5px;color:var(--c-ink-2);cursor:pointer;background:var(--c-surface);white-space:nowrap;
+}
+.radio input{display:none}
+.radio:hover{border-color:var(--c-copper)}
+.radio.on{border-color:var(--c-copper);background:var(--c-copper-l);color:var(--c-copper-d);font-weight:600}
+.chk{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--c-ink-2);cursor:pointer}
+.chk input{width:13px;height:13px;accent-color:var(--c-copper)}
+
+/* 开关 */
+.sw{width:34px;height:18px;border-radius:9px;background:#DAD4C7;position:relative;cursor:pointer;flex:0 0 34px;border:0;padding:0;transition:background .15s}
+.sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s}
+.sw.on{background:var(--c-copper)}
+.sw.on::after{left:18px}
+
+/* 时间轴 */
+.tl{padding:2px 2px 0}
+.tl-item{display:grid;grid-template-columns:104px 16px minmax(0,1fr);gap:8px;padding:9px 0 9px 0;border-bottom:1px dashed var(--c-line)}
+.tl-item:last-child{border-bottom:0}
+.tl-time{font-size:12px;color:var(--c-ink-2);font-variant-numeric:tabular-nums;line-height:1.5}
+.tl-time b{display:block;font-size:12.5px;color:var(--c-ink);font-weight:600}
+.tl-time span{font-size:10.5px;color:var(--c-ink-4)}
+.tl-rail{position:relative;display:flex;justify-content:center}
+.tl-dot{width:8px;height:8px;border-radius:50%;background:var(--c-copper);margin-top:5px;box-shadow:0 0 0 3px #F6EDE0}
+.tl-item.run .tl-dot{background:var(--c-blue);box-shadow:0 0 0 3px var(--c-blue-l)}
+.tl-item.done .tl-dot{background:var(--c-green);box-shadow:0 0 0 3px var(--c-green-l)}
+.tl-item:not(:last-child) .tl-rail::after{content:"";position:absolute;left:50%;top:15px;bottom:-9px;width:1px;background:var(--c-line-2)}
+.tl-body{min-width:0}
+.tl-t{font-size:12.5px;font-weight:600;color:var(--c-ink);line-height:1.4;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tl-m{font-size:11px;color:var(--c-ink-3);margin-top:2px;display:flex;flex-wrap:wrap;gap:4px 12px}
+.tl-m span b{font-weight:600;color:var(--c-ink-2)}
+
+/* 进度条 */
+.bar{height:6px;border-radius:3px;background:#EFE9DD;overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--c-copper);border-radius:3px}
+.bar.ok>i{background:var(--c-green)}
+.bar.bad>i{background:var(--c-red)}
+.bar.gray>i{background:#C9C2B4}
+.bar-row{display:flex;align-items:center;gap:8px}
+.bar-row .bar{flex:1}
+.bar-row .pv{font-size:11px;color:var(--c-ink-3);width:38px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* 提示条 */
+.note{
+  font-size:11.5px;color:var(--c-ink-3);background:#FAF6EE;border:1px dashed var(--c-line-2);
+  border-radius:var(--r-2);padding:6px 9px;line-height:1.65;
+}
+.note b{color:var(--c-ink-2);font-weight:600}
+.note.bad{background:#FBF1EE;border-color:#EBC9C0;color:#8B4033}
+.note.cu{background:#FAF3E7;border-color:#E2D0B4;color:#87673A}
+
+/* 校验清单 */
+.checklist{display:flex;flex-direction:column}
+.ck{display:flex;gap:7px;align-items:flex-start;padding:6px 0;border-bottom:1px dashed var(--c-line);font-size:11.5px;color:var(--c-ink-2);line-height:1.5}
+.ck:last-child{border-bottom:0}
+.ck .mk{width:14px;height:14px;flex:0 0 14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;margin-top:1px;border:1px solid}
+.ck.ok .mk{background:var(--c-green-l);color:var(--c-green);border-color:#CFDCCF}
+.ck.no{color:var(--c-red)}
+.ck.no .mk{background:var(--c-red-l);color:var(--c-red);border-color:#EBC9C0}
+.ck .st{margin-left:auto;font-size:10.5px;color:var(--c-ink-4);white-space:nowrap}
+.ck.no .st{color:var(--c-red);font-weight:600}
+
+/* 字段块（右侧规则） */
+.kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--c-line);font-size:11.5px;color:var(--c-ink-3)}
+.kv:last-child{border-bottom:0}
+.kv b{color:var(--c-ink-2);font-weight:600;text-align:right}
+.kv .num{font-variant-numeric:tabular-nums}
+.rule{padding:5px 0;font-size:11.5px;color:var(--c-ink-2);line-height:1.55;display:flex;gap:6px}
+.rule::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--c-copper);margin-top:8px;flex:0 0 4px}
+
+/* 待我处理 */
+.todo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.todo-col{padding:10px 12px 8px;border-right:1px dashed var(--c-line);min-width:0;display:flex;flex-direction:column}
+.todo-pad{flex:1;min-height:30px;border:1px dashed #EAE3D6;border-radius:var(--r-2);margin:6px 0 2px;display:flex;align-items:center;justify-content:center;font-size:10.5px;color:var(--c-ink-4);letter-spacing:.3px}
+.todo-col:last-child{border-right:0}
+.todo-h{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+.todo-h .t{font-size:12px;font-weight:600;color:var(--c-ink-2);letter-spacing:.2px}
+.todo-h .n{font-size:10.5px;color:var(--c-copper-d);background:var(--c-copper-l);border:1px solid #E2D0B4;border-radius:8px;padding:0 6px}
+.todo-h .n.bad{color:var(--c-red);background:var(--c-red-l);border-color:#EBC9C0}
+.ti{padding:6px 0;border-bottom:1px dashed #EFEAE0}
+.ti:last-child{border-bottom:0}
+.ti-t{font-size:12px;color:var(--c-ink);line-height:1.4;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ti-m{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:10.5px;color:var(--c-ink-4);flex-wrap:wrap}
+.todo-f{border-top:1px solid var(--c-line);padding:6px 12px;text-align:right}
+
+/* 纯 CSS 柱图 */
+.chart{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;height:118px;align-items:end;padding:6px 0 0}
+.chart .col{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:3px;min-width:0}
+.chart .bars{display:flex;gap:2px;align-items:flex-end;height:100%;width:100%;justify-content:center}
+.chart .b1{width:11px;background:var(--c-copper);border-radius:2px 2px 0 0;position:relative}
+.chart .b2{width:6px;background:#DCCBB0;border-radius:2px 2px 0 0}
+.chart .xlab{font-size:10px;color:var(--c-ink-4);white-space:nowrap}
+.chart .vlab{font-size:9.5px;color:var(--c-ink-3);font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:12px;font-size:10.5px;color:var(--c-ink-3);align-items:center;flex-wrap:wrap}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:1px}
+
+/* 周视图网格 */
+.gwbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 14px;border-bottom:1px solid var(--c-line);background:#FDFBF7}
+.gridweek{
+  display:grid;grid-template-columns:104px repeat(5,minmax(0,1fr));
+  border-top:1px solid var(--c-line);background:var(--c-surface);
+}
+.gridweek.day{grid-template-columns:104px minmax(0,1fr)}
+.gw-h{
+  background:#F1ECE2;font-size:11.5px;font-weight:600;color:var(--c-ink-2);padding:5px 7px;
+  border-bottom:1px solid var(--c-line);border-right:1px solid var(--c-line);text-align:center;line-height:1.35;
+}
+.gw-h small{display:block;font-weight:400;font-size:10px;color:var(--c-ink-4)}
+.gw-h.axis{position:relative;height:20px;padding:0}
+.gw-h.axis span{position:absolute;top:3px;transform:translateX(-50%);font-size:9.5px;color:var(--c-ink-4);font-weight:400}
+.gw-room{
+  display:flex;flex-direction:column;justify-content:center;gap:1px;padding:6px 8px;
+  background:#FBF8F2;border-right:1px solid var(--c-line);border-bottom:1px solid var(--c-line);
+  font-size:11.5px;color:var(--c-ink-2);line-height:1.35;
+}
+.gw-room b{font-weight:600;font-size:12px;color:var(--c-ink)}
+.gw-room small{font-size:10px;color:var(--c-ink-4)}
+.gw-cell{
+  position:relative;height:208px;border-right:1px solid var(--c-line);border-bottom:1px solid var(--c-line);
+  background-color:#FFFDF9;
+  background-image:linear-gradient(to bottom,rgba(227,221,209,.85) 0 1px,transparent 1px);
+  background-size:100% 5%;background-repeat:repeat-y;
+  cursor:copy;overflow:hidden;
+}
+.gridweek.day .gw-cell{height:322px}
+.gw-cell:nth-child(6n){border-right:0}
+.gw-cell.weekend{background-color:#FAF8F3}
+.gw-cell.conflict{box-shadow:inset 0 0 0 2px var(--c-red);background-color:#FDF4F1}
+.gw-cell:hover{background-color:#FCF8EF}
+.gw-blk{
+  position:absolute;left:2px;right:3px;border-radius:var(--r-1);padding:1px 4px;overflow:hidden;
+  background:var(--c-copper);color:#fff;font-size:9.5px;line-height:1.35;cursor:pointer;z-index:1;
+  box-shadow:0 1px 2px rgba(34,39,43,.12);
+}
+.gw-blk b{display:block;font-weight:600;font-size:9.5px;letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gw-blk span{display:block;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gw-blk.xs b,.gw-blk.xs span{display:none}
+.gw-blk.s1 .t{display:none}
+.gw-blk.draft{background:#F7EFE1;border:1px dashed var(--c-copper);color:#8A6A3C;box-shadow:none}
+.gw-blk.bad{background:var(--c-red)}
+.gw-blk.mt{
+  left:0;right:0;top:0;bottom:0;border-radius:0;padding:0;display:flex;align-items:center;justify-content:center;
+  background:repeating-linear-gradient(45deg,#ECE6DA 0 6px,#F6F2EA 6px 12px);color:#8A8F94;font-size:10.5px;box-shadow:none;
+}
+.gw-blk.soon{outline:2px solid rgba(176,138,90,.35);outline-offset:-2px}
+.gw-cf{
+  position:absolute;left:2px;right:3px;bottom:2px;z-index:2;background:rgba(166,64,47,.94);color:#fff;
+  font-size:9px;padding:1px 3px;border-radius:2px;line-height:1.3;
+}
+
+/* 数据行内操作区 */
+.ops{display:flex;gap:2px;align-items:center;white-space:nowrap}
+.mono{font-family:ui-monospace,Consolas,"Courier New",monospace;font-variant-numeric:tabular-nums}
+.right{text-align:right}
+.muted{color:var(--c-ink-4)}
+span.cu{color:var(--c-copper-d)}
+span.bad{color:var(--c-red)}
+span.gd{color:var(--c-green)}
+.nowrap{white-space:nowrap}
+.ell{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 轻提示 */
+#toast{
+  position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);
+  background:rgba(34,39,43,.94);color:#fff;font-size:12px;padding:7px 14px;border-radius:var(--r-2);
+  opacity:0;pointer-events:none;transition:.18s;z-index:99;max-width:70vw;line-height:1.5;
+}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* 资源选中行 */
+.tbl tr.sel td{background:#F8F1E4!important;box-shadow:inset 2px 0 0 var(--c-copper)}
+.tbl tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--c-copper)}
+.gw-empty{display:flex;align-items:center;justify-content:center;height:100%;font-size:11px;color:var(--c-ink-4)}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ================= 唯一应用外壳 ================= -->
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-mark">维</div>
+      <div>
+        <div class="brand-t">会议管理</div>
+        <div class="brand-s">四川维海科技有限公司</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav">
+      <div class="nav-g">发起与排期 · 第 1 批</div>
+      <a class="nav-i on" data-view="v-01">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        会议工作台
+      </a>
+      <a class="nav-i" data-view="v-02">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>
+        会议列表
+      </a>
+      <a class="nav-i" data-view="v-03">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M12 9v7M8.5 12.5h7"/></svg>
+        会议申请<span class="nw">新建</span>
+      </a>
+      <a class="nav-i" data-view="v-04">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V4a1 1 0 0 1 1-1h9l6 6v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1z"/><path d="M14 3v6h6"/><circle cx="12" cy="15" r="1.2"/></svg>
+        会议室资源
+      </a>
+      <a class="nav-i" data-view="v-05">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 15h3M14 15h2"/></svg>
+        会议室预定
+      </a>
+      <a class="nav-i" data-view="v-06">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg>
+        通知与参会确认
+      </a>
+      <div class="nav-g">后续批次</div>
+      <span class="nav-i dis">进行与纪要（第 2 批）</span>
+      <span class="nav-i dis">决议与配置（第 3 批）</span>
+    </nav>
+    <div class="side-foot">孙倩 · 信息管理部<br>系统管理员 / 会议记录</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">会议管理<span>/</span><b id="crumb">会议工作台</b></div>
+      <div class="topbar-r">
+        <span>本年 186 场</span><span class="sep"></span>
+        <span>本月 22 场</span><span class="sep"></span>
+        <span>纪要均签 1.8 天</span><span class="sep"></span>
+        <button class="btn btn-s" data-goto="v-05">会议室预定</button>
+      </div>
+    </header>
+
+    <div class="wrap">
+
+      <!-- ================= 视图 01 会议工作台 ================= -->
+      <section class="view on" id="v-01">
+        <div class="vhead">
+          <div>
+            <h1>会议工作台</h1>
+            <p class="vsub">2026-12-14 周一 · 今日 3 场 · 待出纪要 2 场（1 场超期） · 决议未闭环 26 条</p>
+          </div>
+          <div class="vact">
+            <button class="btn" data-goto="v-02">会议列表</button>
+            <button class="btn btn-p" data-goto="v-03">新建会议</button>
+          </div>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi"><div class="lab">本月会议</div><div class="val">22<small>场</small></div><div class="sub">计划 20 场 / 临时 2 场</div></div>
+          <div class="kpi"><div class="lab">今日会议</div><div class="val">3<small>场</small></div><div class="sub">已结束 1 / 进行中 1 / 待召开 1</div></div>
+          <div class="kpi"><div class="lab">待召开</div><div class="val">8<small>场</small></div><div class="sub">已通知 5 / 已批准 2 / 待审批 1</div></div>
+          <div class="kpi cu"><div class="lab">待出纪要</div><div class="val">2<small>场</small></div><div class="sub">0186 已超 1 天</div></div>
+          <div class="kpi bad"><div class="lab">决议未闭环</div><div class="val">26<small>条</small></div><div class="sub">进行中 42 / 本年完成率 76.2%</div></div>
+          <div class="kpi ok"><div class="lab">本月平均参会率</div><div class="val">88.6<small>%</small></div><div class="sub">应到 210 人次 / 实到 186 人次</div></div>
+        </div>
+
+        <div class="cols">
+          <div class="colmain">
+
+            <div class="card">
+              <div class="card-h">
+                <div class="card-t">今日会议<span class="cnt">按开始时间排列 · 3 场</span></div>
+                <div class="card-a"><span class="tag">会议室 A / B / C</span></div>
+              </div>
+              <div class="card-b">
+                <div class="tl">
+                  <div class="tl-item done">
+                    <div class="tl-time"><b>09:00-11:30</b><span>2.5 小时</span></div>
+                    <div class="tl-rail"><span class="tl-dot"></span></div>
+                    <div class="tl-body">
+                      <div class="tl-t">2026 年 12 月经营分析会<span class="badge b-cu">已结束待纪要</span></div>
+                      <div class="tl-m"><span>会议室 <b>A</b></span><span>主持 <b>杨乾维</b></span><span>参会 <b>12</b> 人</span><span>议题 <b>5</b> · 决议 <b>6</b></span><span class="bad">纪要超期 1 天</span></div>
+                    </div>
+                  </div>
+                  <div class="tl-item run">
+                    <div class="tl-time"><b>14:00-15:00</b><span>1.0 小时</span></div>
+                    <div class="tl-rail"><span class="tl-dot"></span></div>
+                    <div class="tl-body">
+                      <div class="tl-t">商务周例会<span class="badge b-run">进行中</span></div>
+                      <div class="tl-m"><span>会议室 <b>C</b></span><span>主持 <b>赵敏</b></span><span>参会 <b>6</b> 人</span><span>议题 <b>2</b></span></div>
+                    </div>
+                  </div>
+                  <div class="tl-item">
+                    <div class="tl-time"><b>16:00-17:30</b><span>1.5 小时</span></div>
+                    <div class="tl-rail"><span class="tl-dot"></span></div>
+                    <div class="tl-body">
+                      <div class="tl-t">某物流园项目立项评审会<span class="badge b-cu">待召开</span></div>
+                      <div class="tl-m"><span>会议室 <b>B</b></span><span>主持 <b>周敏</b></span><span>参会 <b>7</b> 人</span><span>议题 <b>3</b></span><span class="cu">外部 1 家 · 接待 赵敏</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">
+                <div class="card-t">待我处理<span class="cnt">7 项</span></div>
+                <div class="card-a"><span class="muted">截止今日 18:00</span></div>
+              </div>
+              <div class="todo">
+                <div class="todo-col">
+                  <div class="todo-h"><span class="t">待确认参会</span><span class="n">2</span></div>
+                  <div class="ti"><div class="ti-t">某建设集团住宅项目 V2 复审技术专题会</div><div class="ti-m"><span class="mono">12-15 14:00</span><span class="badge b-cu">待确认</span></div></div>
+                  <div class="ti"><div class="ti-t">世豪广场三期项目启动会</div><div class="ti-m"><span class="mono">12-16 10:00</span><span class="badge b-cu">待确认</span></div></div>
+                  <div class="todo-pad">暂无其他待办</div>
+                  <div class="todo-f"><button class="lnk" data-goto="v-06">查看全部</button></div>
+                </div>
+                <div class="todo-col">
+                  <div class="todo-h"><span class="t">待审批</span><span class="n">1</span></div>
+                  <div class="ti"><div class="ti-t">某物流园项目立项评审会</div><div class="ti-m"><span class="mono">HY-2026-0192</span><span class="badge b-run">申请中</span></div><div class="ti-m"><span>分管 周敏 · 提交 12-14 10:20</span></div></div>
+                  <div class="todo-pad">暂无其他待办</div>
+                  <div class="todo-f"><button class="lnk" data-goto="v-02">查看全部</button></div>
+                </div>
+                <div class="todo-col">
+                  <div class="todo-h"><span class="t">待出纪要</span><span class="n bad">1</span></div>
+                  <div class="ti"><div class="ti-t">2026 年 12 月经营分析会</div><div class="ti-m"><span class="mono">HY-2026-0186</span><span class="badge b-bad">已超 1 天</span></div><div class="ti-m"><span>结束 12-14 11:30 · 限 12-17</span></div></div>
+                  <div class="todo-pad">暂无其他待办</div>
+                  <div class="todo-f"><button class="lnk" data-goto="v-02">查看全部</button></div>
+                </div>
+                <div class="todo-col">
+                  <div class="todo-h"><span class="t">决议待跟进</span><span class="n">3</span></div>
+                  <div class="ti"><div class="ti-t">JY-2026-0086 · 工程量清单复核口径统一</div><div class="ti-m"><span>陈静</span><span class="mono">限 12-18</span><span class="badge b-cu">进行中</span></div></div>
+                  <div class="ti"><div class="ti-t">JY-2026-0088 · V2 图纸复审意见闭环</div><div class="ti-m"><span>李强</span><span class="mono">限 12-19</span><span class="badge b-cu">进行中</span></div></div>
+                  <div class="ti"><div class="ti-t">JY-2026-0090 · 三期启动会人员到岗确认</div><div class="ti-m"><span>王强</span><span class="mono">限 12-16</span><span class="badge b-bad">临期</span></div></div>
+                  <div class="todo-pad">暂无其他待办</div>
+                  <div class="todo-f"><button class="lnk" data-goto="v-02">查看全部</button></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">
+                <div class="card-t">近期会议<span class="cnt">6 场</span></div>
+                <div class="card-a"><button class="lnk" data-goto="v-02">会议列表</button></div>
+              </div>
+              <div class="tblwrap">
+                <table class="tbl dense">
+                  <colgroup>
+                    <col style="width:96px"><col><col style="width:52px"><col style="width:96px"><col style="width:46px">
+                    <col style="width:54px"><col style="width:42px"><col style="width:94px"><col style="width:104px">
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>会议编号</th>
+                      <th>会议主题</th>
+                      <th>类型</th>
+                      <th>时间</th>
+                      <th>会议室</th>
+                      <th>主持人</th>
+                      <th class="num">参会</th>
+                      <th>状态</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tblRecent"></tbody>
+                </table>
+              </div>
+            </div>
+
+          </div>
+
+          <aside class="colside">
+            <div class="card">
+              <div class="card-h"><div class="card-t">会议室今日占用</div><div class="card-a"><span class="muted">08:00-18:00</span></div></div>
+              <div class="card-b">
+                <div style="display:flex;flex-direction:column;gap:10px">
+                  <div>
+                    <div class="bar-row" style="margin-bottom:4px"><span style="font-size:12px;color:var(--c-ink-2)">会议室 A</span><span class="pv">62%</span></div>
+                    <div class="bar"><i style="width:62%"></i></div>
+                    <div class="fint" style="font-size:10.5px;color:var(--c-ink-4);margin-top:3px">占用 3 段 · 20 人</div>
+                  </div>
+                  <div>
+                    <div class="bar-row" style="margin-bottom:4px"><span style="font-size:12px;color:var(--c-ink-2)">会议室 B</span><span class="pv">45%</span></div>
+                    <div class="bar"><i style="width:45%"></i></div>
+                    <div style="font-size:10.5px;color:var(--c-ink-4);margin-top:3px">占用 2 段 · 12 人</div>
+                  </div>
+                  <div>
+                    <div class="bar-row" style="margin-bottom:4px"><span style="font-size:12px;color:var(--c-ink-2)">会议室 C</span><span class="pv">38%</span></div>
+                    <div class="bar"><i style="width:38%"></i></div>
+                    <div style="font-size:10.5px;color:var(--c-ink-4);margin-top:3px">占用 2 段 · 6 人</div>
+                  </div>
+                  <div>
+                    <div class="bar-row" style="margin-bottom:4px"><span style="font-size:12px;color:var(--c-ink-2)">会议室 D</span><span class="pv">0%</span></div>
+                    <div class="bar gray"><i style="width:2%"></i></div>
+                    <div style="font-size:10.5px;color:var(--c-ink-4);margin-top:3px">空闲 4 段 · 4 人</div>
+                  </div>
+                </div>
+                <div class="note" style="margin-top:10px">会议室 E 维护中（投影故障），今日不可预定。</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><div class="card-t">近 6 月会议场次</div><div class="card-a"><span class="muted">场次 / 时长</span></div></div>
+              <div class="card-b">
+                <div class="chart">
+                  <div class="col"><div class="vlab">14</div><div class="bars"><div class="b1" style="height:56%"></div><div class="b2" style="height:44%"></div></div><div class="xlab">7 月</div></div>
+                  <div class="col"><div class="vlab">16</div><div class="bars"><div class="b1" style="height:64%"></div><div class="b2" style="height:47%"></div></div><div class="xlab">8 月</div></div>
+                  <div class="col"><div class="vlab">15</div><div class="bars"><div class="b1" style="height:60%"></div><div class="b2" style="height:44%"></div></div><div class="xlab">9 月</div></div>
+                  <div class="col"><div class="vlab">19</div><div class="bars"><div class="b1" style="height:76%"></div><div class="b2" style="height:50%"></div></div><div class="xlab">10 月</div></div>
+                  <div class="col"><div class="vlab">20</div><div class="bars"><div class="b1" style="height:80%"></div><div class="b2" style="height:47%"></div></div><div class="xlab">11 月</div></div>
+                  <div class="col"><div class="vlab">22</div><div class="bars"><div class="b1" style="height:88%"></div><div class="b2" style="height:47%"></div></div><div class="xlab">12 月</div></div>
+                </div>
+                <div class="legend" style="margin-top:6px;border-top:1px dashed var(--c-line);padding-top:6px">
+                  <span><i style="background:var(--c-copper)"></i>场次</span>
+                  <span><i style="background:#DCCBB0"></i>平均时长（h）</span>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="card" style="margin-top:14px">
+          <div class="card-h">
+            <div class="card-t">按会议类型<span class="cnt">本月 / 本年</span></div>
+            <div class="card-a"><span class="muted">决议完成率按本年累计</span></div>
+          </div>
+          <div class="tblwrap">
+            <table class="tbl">
+              <thead>
+                <tr>
+                  <th style="width:110px">类型</th>
+                  <th style="width:88px" class="num">本月场次</th>
+                  <th style="width:88px" class="num">本年场次</th>
+                  <th style="width:96px" class="num">平均时长</th>
+                  <th style="width:80px" class="num">决议数</th>
+                  <th style="width:120px" class="num">决议完成率</th>
+                  <th>完成率</th>
+                </tr>
+              </thead>
+              <tbody id="tblType"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 02 会议列表 ================= -->
+      <section class="view" id="v-02">
+        <div class="vhead">
+          <div>
+            <h1>会议列表</h1>
+            <p class="vsub">全部会议记录 · 本月 22 场 · 已归档 14 场</p>
+          </div>
+          <div class="vact">
+            <button class="btn" data-goto="v-06">通知记录</button>
+            <button class="btn btn-p" data-goto="v-03">新建会议</button>
+          </div>
+        </div>
+
+        <div class="cols">
+          <div class="colmain">
+            <div class="card">
+              <div class="card-b" style="padding:11px 14px">
+                <div class="formgrid g4" style="gap:9px 12px">
+                  <div><label class="flabel">会议编号</label><input class="inp" placeholder="HY-2026-"></div>
+                  <div><label class="flabel">会议主题</label><input class="inp" placeholder="输入关键词"></div>
+                  <div><label class="flabel">会议类型</label>
+                    <select class="inp"><option>全部</option><option>例会</option><option>专题会</option><option>经营会</option><option>外部会</option><option>临时会</option></select>
+                  </div>
+                  <div><label class="flabel">状态</label>
+                    <select class="inp"><option>全部</option><option>草稿</option><option>待审批</option><option>已批准</option><option>已通知</option><option>进行中</option><option>已结束待纪要</option><option>已归档</option><option>已取消</option></select>
+                  </div>
+                  <div><label class="flabel">主持人</label>
+                    <select class="inp"><option>全部</option><option>杨乾维</option><option>周敏</option><option>王强</option><option>赵敏</option></select>
+                  </div>
+                  <div><label class="flabel">时间区间</label>
+                    <select class="inp"><option>本月</option><option>本周</option><option>本年</option><option>自定义</option></select>
+                  </div>
+                  <div><label class="flabel">会议室</label>
+                    <select class="inp"><option>全部</option><option>会议室 A</option><option>会议室 B</option><option>会议室 C</option><option>会议室 D</option><option>会议室 E</option></select>
+                  </div>
+                  <div><label class="flabel">参会部门</label>
+                    <select class="inp"><option>全部</option><option>技术管理部</option><option>结构设计一所</option><option>结构设计二所</option><option>机电设计所</option><option>建筑设计所</option><option>商务发展部</option><option>财务部</option><option>信息管理部</option></select>
+                  </div>
+                </div>
+                <div class="btns" style="margin-top:10px">
+                  <button class="btn btn-p btn-s" style="height:28px;padding:0 12px">查询</button>
+                  <button class="btn btn-s" style="height:28px;padding:0 12px">重置</button>
+                  <span class="muted" style="font-size:11px;margin-left:4px">共 11 条 · 按开始时间倒序</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">
+                <div class="card-t">会议记录<span class="cnt">11 条</span></div>
+                <div class="card-a"><button class="lnk">导出</button></div>
+              </div>
+              <div class="tblwrap">
+                <table class="tbl dense">
+                  <colgroup>
+                    <col style="width:92px"><col><col style="width:52px"><col style="width:98px"><col style="width:42px">
+                    <col style="width:42px"><col style="width:54px"><col style="width:38px"><col style="width:34px"><col style="width:34px">
+                    <col style="width:88px"><col style="width:120px">
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>会议编号</th>
+                      <th>会议主题</th>
+                      <th>类型</th>
+                      <th>开始时间</th>
+                      <th class="num">时长</th>
+                      <th>会议室</th>
+                      <th>主持人</th>
+                      <th class="num">参会</th>
+                      <th class="num">议题</th>
+                      <th class="num">决议</th>
+                      <th>状态</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tblMeet"></tbody>
+                  <tfoot>
+                    <tr class="sumrow">
+                      <td colspan="4">本月 22 场<span class="sep">/</span>例 10<span class="sep">/</span>专题 8<span class="sep">/</span>经营 2<span class="sep">/</span>外部 2</td>
+                      <td class="num">均 1.6h</td>
+                      <td colspan="2">参会 186 人次</td>
+                      <td class="num">186</td>
+                      <td class="num">38</td>
+                      <td class="num">38</td>
+                      <td colspan="2">归档 14 · 待纪要 2 · 待开 8</td>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <aside class="colside">
+            <div class="card">
+              <div class="card-h"><div class="card-t">状态分布</div><div class="card-a"><span class="muted">本月 22 场</span></div></div>
+              <div class="card-b">
+                <div class="kv"><span>草稿</span><b class="num">2</b></div>
+                <div class="kv"><span>待审批</span><b class="num">1</b></div>
+                <div class="kv"><span>已批准</span><b class="num">2</b></div>
+                <div class="kv"><span>已通知</span><b class="num">5</b></div>
+                <div class="kv"><span>进行中</span><b class="num">1</b></div>
+                <div class="kv"><span>已结束待纪要</span><b class="num">2</b></div>
+                <div class="kv"><span>已归档</span><b class="num">14</b></div>
+                <div class="kv"><span>已取消</span><b class="num">1</b></div>
+                <div class="note" style="margin-top:10px">会议编号按年连续，取消后号段不复用；已归档不可修改。</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= 视图 03 会议申请 ================= -->
+      <section class="view" id="v-03">
+        <div class="vhead">
+          <div>
+            <h1>会议申请</h1>
+            <p class="vsub">新建子屏 · 草稿 HY-2026-0192 · 申请人不计入参会人数</p>
+          </div>
+          <div class="vact"><button class="btn" data-goto="v-02">返回列表</button></div>
+        </div>
+
+        <div class="cols cols-l">
+          <div class="colmain">
+
+            <div class="card">
+              <div class="card-h"><div class="card-t">① 会议基本信息</div><div class="card-a"><span class="muted">带 <span class="bad">*</span> 为必填</span></div></div>
+              <div class="card-b">
+                <div class="formgrid">
+                  <div>
+                    <label class="flabel">会议编号</label>
+                    <input class="inp mono" value="HY-2026-0192" readonly>
+                    <div class="fhint">按年连续生成，取消后不复用</div>
+                  </div>
+                  <div class="f2">
+                    <label class="flabel">会议主题<span class="req">*</span></label>
+                    <input class="inp" id="f-topic" value="某物流园项目立项评审会" placeholder="20 字以内，写明对象与事项">
+                  </div>
+                  <div class="f3">
+                    <label class="flabel">会议类型<span class="req">*</span></label>
+                    <div class="radios" id="f-type">
+                      <label class="radio" data-v="例会"><input type="radio" name="ftype" value="例会">常规例会</label>
+                      <label class="radio on" data-v="专题会"><input type="radio" name="ftype" value="专题会" checked>专题会</label>
+                      <label class="radio" data-v="经营会"><input type="radio" name="ftype" value="经营会">经营类会议</label>
+                      <label class="radio" data-v="外部会"><input type="radio" name="ftype" value="外部会">外部会议</label>
+                      <label class="radio" data-v="临时会"><input type="radio" name="ftype" value="临时会">临时会议</label>
+                    </div>
+                    <div class="fhint" id="f-approve">专题会：需分管负责人审批（引用 审批管理）；提交后进入待审批。</div>
+                  </div>
+                  <div>
+                    <label class="flabel">紧急程度</label>
+                    <select class="inp" id="f-urgent"><option>普通</option><option>较急</option><option>紧急</option></select>
+                  </div>
+                  <div>
+                    <label class="flabel">主持人<span class="req">*</span></label>
+                    <select class="inp" id="f-host"><option>周敏（技术管理部）</option><option>杨乾维（总经理）</option><option>王强（结构设计一所）</option><option>赵敏（商务发展部）</option></select>
+                    <div class="fhint">人员选择位，引用 人事管理</div>
+                  </div>
+                  <div>
+                    <label class="flabel">主办部门</label>
+                    <select class="inp" id="f-dept"><option>技术管理部</option><option>结构设计一所</option><option>结构设计二所</option><option>商务发展部</option><option>信息管理部</option></select>
+                  </div>
+                  <div>
+                    <label class="flabel">预计时长</label>
+                    <select class="inp" id="f-dur"><option>0.5 小时</option><option>1.0 小时</option><option>1.5 小时</option><option selected>1.5 小时</option><option>2.0 小时</option><option>2.5 小时</option></select>
+                  </div>
+                  <div>
+                    <label class="flabel">计划开始时间</label>
+                    <input class="inp" type="datetime-local" id="f-start" value="2026-12-17T16:00">
+                  </div>
+                  <div>
+                    <label class="flabel">会议形式</label>
+                    <select class="inp" id="f-form"><option>现场</option><option>线上</option><option>混合</option></select>
+                  </div>
+                  <div class="f2" id="f-online" style="display:none">
+                    <label class="flabel">线上平台与会议号</label>
+                    <input class="inp" id="f-platform" placeholder="平台名称 / 会议号（仅登记，本模块不接入）">
+                  </div>
+                  <div>
+                    <label class="flabel">是否需纪要</label>
+                    <select class="inp" id="f-min"><option>是</option><option>否</option></select>
+                  </div>
+                  <div>
+                    <label class="flabel">是否需签到</label>
+                    <select class="inp" id="f-sign"><option>是</option><option>否</option></select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">
+                <div class="card-t">② 议题<span class="cnt">至少 1 条</span></div>
+                <div class="card-a"><span class="muted">当前 <b id="agCount">3</b> 条 · 合计 <b id="agMin">75</b> 分钟</span></div>
+              </div>
+              <div class="tblwrap">
+                <table class="tbl">
+                  <thead>
+                    <tr>
+                      <th style="width:42px" class="num">序号</th>
+                      <th>议题名称</th>
+                      <th style="width:80px">议题类型</th>
+                      <th style="width:72px">汇报人</th>
+                      <th style="width:80px" class="num">预计时长</th>
+                      <th style="width:124px">关联项目/合同</th>
+                      <th style="width:98px">材料</th>
+                      <th style="width:56px">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tblAgenda"></tbody>
+                </table>
+              </div>
+              <div class="card-b" style="border-top:1px solid var(--c-line);display:flex;justify-content:space-between;align-items:center">
+                <button class="btn btn-s" id="btnAddAg">+ 增加议题</button>
+                <span class="note" style="flex:0 0 auto">议题合计时长与会议预计时长不一致时提示，不拦截</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><div class="card-t">③ 参会人员</div><div class="card-a"><span class="muted">应到人数以确认为准</span></div></div>
+              <div class="card-b">
+                <div class="tabgroup" id="tabsAtt">
+                  <button class="tab on" data-tab="in">内部<span class="cnt">8</span></button>
+                  <button class="tab" data-tab="out">外部<span class="cnt">2</span></button>
+                  <button class="tab" data-tab="col">列席<span class="cnt">1</span></button>
+                </div>
+                <div class="pane on" data-pane="in">
+                  <div class="tblwrap"><table class="tbl">
+                    <thead><tr><th style="width:70px">姓名</th><th style="width:120px">部门</th><th style="width:80px">角色</th><th style="width:76px">必选/可选</th><th style="width:90px">确认状态</th><th>备注</th></tr></thead>
+                    <tbody id="tblAttIn"></tbody>
+                  </table></div>
+                </div>
+                <div class="pane" data-pane="out">
+                  <div class="tblwrap"><table class="tbl">
+                    <thead><tr><th style="width:150px">单位</th><th style="width:66px">姓名</th><th style="width:96px">职务</th><th style="width:112px">联系电话</th><th style="width:80px">需接待</th><th style="width:80px">接待负责人</th></tr></thead>
+                    <tbody id="tblAttOut"></tbody>
+                  </table></div>
+                  <div class="fhint" style="margin-top:6px">外部参会须登记单位、姓名、职务、联系电话（脱敏显示）与接待负责人。</div>
+                </div>
+                <div class="pane" data-pane="col">
+                  <div class="tblwrap"><table class="tbl">
+                    <thead><tr><th style="width:70px">姓名</th><th style="width:120px">部门</th><th style="width:80px">角色</th><th style="width:76px">必选/可选</th><th style="width:90px">确认状态</th><th>备注</th></tr></thead>
+                    <tbody id="tblAttCol"></tbody>
+                  </table></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><div class="card-t">④ 会议室与资源</div><div class="card-a"><span class="muted">联动 会议室资源 / 会议室预定</span></div></div>
+              <div class="card-b">
+                <div class="formgrid">
+                  <div>
+                    <label class="flabel">会议室</label>
+                    <select class="inp" id="f-room">
+                      <option value="A">会议室 A（20 人 · 3F）</option>
+                      <option value="B" selected>会议室 B（12 人 · 3F）</option>
+                      <option value="C">会议室 C（6 人 · 5F）</option>
+                      <option value="D">会议室 D（4 人 · 5F）</option>
+                      <option value="E">会议室 E（8 人 · 5F · 维护中）</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="flabel">开始时间</label>
+                    <input class="inp" type="datetime-local" id="f-bs" value="2026-12-17T16:00">
+                  </div>
+                  <div>
+                    <label class="flabel">结束时间</label>
+                    <input class="inp" type="datetime-local" id="f-be" value="2026-12-17T17:30">
+                  </div>
+                  <div class="f2">
+                    <label class="flabel">所需设备</label>
+                    <div class="btns" style="gap:6px">
+                      <label class="chk"><input type="checkbox" checked>投影</label>
+                      <label class="chk"><input type="checkbox" checked>白板</label>
+                      <label class="chk"><input type="checkbox">视频会议</label>
+                      <label class="chk"><input type="checkbox">录音</label>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="flabel">会前资料</label>
+                    <div class="btns" style="gap:5px">
+                      <span class="chip">工程量清单 V2.xlsx</span>
+                      <span class="chip">立项范围说明.pdf</span>
+                    </div>
+                  </div>
+                  <div class="f3" id="conflictMsg"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-b" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+                <button class="btn" id="btnDraft">保存草稿</button>
+                <button class="btn btn-p" id="btnSubmit" disabled>提交申请</button>
+                <button class="btn" data-goto="v-02">取消</button>
+                <span class="note" style="margin-left:auto;flex:1 1 320px">专题会与经营会需审批；外部会议需指定接待负责人；同一时段同一会议室不得重复预定。</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="colside">
+            <div class="card">
+              <div class="card-h"><div class="card-t">申请校验</div><div class="card-a"><span class="muted" id="ckSummary">6/7</span></div></div>
+              <div class="card-b">
+                <div class="checklist" id="ckList"></div>
+                <div class="note" id="ckNote" style="margin-top:10px">1 项未通过：需分管审批 → 将提交审批。</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h"><div class="card-t">审批要求映射</div></div>
+              <div class="card-b">
+                <div class="kv"><span>常规例会</span><b>无需审批</b></div>
+                <div class="kv"><span>专题会</span><b>分管负责人</b></div>
+                <div class="kv"><span>经营类会议</span><b>总经理 · 提前 3 个工作日</b></div>
+                <div class="kv"><span>外部会议</span><b>分管审批 + 接待负责人</b></div>
+                <div class="kv"><span>临时会议</span><b>无需审批 · 不得占用已批准时段</b></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= 视图 04 会议室资源 ================= -->
+      <section class="view" id="v-04">
+        <div class="vhead">
+          <div><h1>会议室资源</h1><p class="vsub">5 间会议室 · 可用 4 间 · 维护中 1 间</p></div>
+          <div class="vact"><button class="btn" data-goto="v-05">去预定</button></div>
+        </div>
+
+        <div class="cols">
+          <div class="colmain">
+            <div class="card">
+              <div class="card-h"><div class="card-t">资源清单</div><div class="card-a"><span class="muted">点击行查看设备配置</span></div></div>
+              <div class="tblwrap">
+                <table class="tbl dense">
+                  <colgroup>
+                    <col style="width:86px"><col style="width:78px"><col style="width:38px"><col style="width:48px"><col>
+                    <col style="width:90px"><col style="width:74px"><col style="width:56px"><col style="width:92px">
+                    <col style="width:46px"><col style="width:108px">
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>会议室</th>
+                      <th>编号</th>
+                      <th>位置</th>
+                      <th class="num">容纳</th>
+                      <th>设备配置</th>
+                      <th>可用时段</th>
+                      <th>当前状态</th>
+                      <th class="num">今日预定</th>
+                      <th class="num">本周使用率</th>
+                      <th>负责人</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tblRoom"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">
+                <div class="card-t">设备与配置<span class="cnt" id="equipTitle">会议室 A</span></div>
+                <div class="card-a"><span class="muted">共 6 项 · 故障须登记并通知</span></div>
+              </div>
+              <div class="tblwrap">
+                <table class="tbl">
+                  <thead><tr><th style="width:180px">设备</th><th style="width:96px">状态</th><th style="width:126px">最近检修日期</th><th>备注</th></tr></thead>
+                  <tbody id="tblEquip"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><div class="card-t">使用登记<span class="cnt">会议室 A · 12-16 至 12-18</span></div><div class="card-a"><button class="lnk" data-goto="v-05">查看日历</button></div></div>
+              <div class="tblwrap">
+                <table class="tbl">
+                  <thead><tr><th style="width:96px">日期</th><th style="width:112px">时段</th><th style="width:100px">会议编号</th><th>会议主题</th><th style="width:66px">主持人</th><th style="width:56px" class="num">参会</th><th style="width:92px">状态</th><th style="width:88px">操作</th></tr></thead>
+                  <tbody id="tblUse"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><div class="card-t">维护记录</div><div class="card-a"><span class="muted">影响时段内不可预定</span></div></div>
+              <div class="tblwrap">
+                <table class="tbl dense">
+                  <colgroup>
+                    <col style="width:92px"><col style="width:70px"><col style="width:84px"><col style="width:108px">
+                    <col style="width:108px"><col style="width:82px"><col style="width:76px"><col style="width:66px">
+                  </colgroup>
+                  <thead><tr><th>维护编号</th><th>会议室</th><th>维护类型</th><th>开始时间</th><th>结束时间</th><th>影响时段</th><th>状态</th><th>操作</th></tr></thead>
+                  <tbody id="tblMt"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <aside class="colside">
+            <div class="card">
+              <div class="card-h"><div class="card-t">资源规则</div></div>
+              <div class="card-b">
+                <div class="rule">会议室时段默认 08:00-18:00，可在配置中心调整</div>
+                <div class="rule">维护中不可预定</div>
+                <div class="rule">容纳人数不足时提示换厅</div>
+                <div class="rule">设备故障须登记并通知</div>
+                <div class="rule">同一时段同一会议室只能有一个有效预定</div>
+                <div class="note" style="margin-top:10px">会议室资产归属行政管理；本模块只做资源占用与维护登记，不做资产台账与采购。</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h"><div class="card-t">本周使用率</div></div>
+              <div class="card-b">
+                <div style="display:flex;flex-direction:column;gap:9px" id="roomBars"></div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= 视图 05 会议室预定 ================= -->
+      <section class="view" id="v-05">
+        <div class="vhead">
+          <div><h1>会议室预定</h1><p class="vsub">时间占用日历 · 30 分钟刻度 · 缓冲 10 分钟 · 冲突一律拦截</p></div>
+          <div class="vact"><button class="btn" data-goto="v-03">去申请会议</button></div>
+        </div>
+
+        <div class="cols">
+          <div class="colmain">
+            <div class="card">
+              <div class="gwbar">
+                <div class="btns" style="gap:4px">
+                  <button class="btn btn-s" id="wkPrev">上一周</button>
+                  <span class="mono" id="weekLabel" style="font-size:12px;color:var(--c-ink-2);min-width:132px;text-align:center">2026-12-15 至 12-19</span>
+                  <button class="btn btn-s" id="wkNext">下一周</button>
+                  <button class="btn btn-s" id="wkToday">回到本周</button>
+                </div>
+                <span style="width:1px;height:16px;background:var(--c-line-2)"></span>
+                <div class="btns" style="gap:4px" id="roomFilter">
+                  <button class="btn btn-s on" data-room="ALL" style="border-color:var(--c-copper);background:var(--c-copper-l);color:var(--c-copper-d)">全部</button>
+                  <button class="btn btn-s" data-room="A">A</button>
+                  <button class="btn btn-s" data-room="B">B</button>
+                  <button class="btn btn-s" data-room="C">C</button>
+                  <button class="btn btn-s" data-room="D">D</button>
+                  <button class="btn btn-s" data-room="E">E</button>
+                </div>
+                <span style="width:1px;height:16px;background:var(--c-line-2)"></span>
+                <div class="btns" style="gap:4px" id="viewMode">
+                  <button class="btn btn-s" data-mode="week" style="border-color:var(--c-copper);background:var(--c-copper-l);color:var(--c-copper-d)">周</button>
+                  <button class="btn btn-s" data-mode="day">日</button>
+                </div>
+                <div class="legend" style="margin-left:auto">
+                  <span><i style="background:var(--c-copper)"></i>已占用</span>
+                  <span><i style="background:#F7EFE1;border:1px dashed var(--c-copper)"></i>待审批占位</span>
+                  <span><i style="background:var(--c-red)"></i>冲突</span>
+                  <span><i style="background:#ECE6DA"></i>维护中</span>
+                </div>
+              </div>
+              <div class="gridweek" id="gridWeek"></div>
+              <div class="card-b" style="border-top:1px solid var(--c-line)">
+                <div class="note">日历只展示占用，不展示会议内容摘要；会议室预定以本页为准，其他地方不得直接写占用。</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">
+                <div class="card-t">时段明细<span class="cnt" id="dtTitle">2026-12-15 · 会议室 A</span></div>
+                <div class="card-a"><span class="muted">30 分钟刻度 / 每格可点</span></div>
+              </div>
+              <div class="tblwrap">
+                <table class="tbl">
+                  <thead><tr><th style="width:112px">时段</th><th style="width:100px">会议编号</th><th>会议主题</th><th style="width:66px">主持人</th><th style="width:56px" class="num">参会</th><th style="width:96px">状态</th><th style="width:72px">占用方</th><th style="width:88px">操作</th></tr></thead>
+                  <tbody id="detailBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <aside class="colside">
+            <div class="card">
+              <div class="card-h"><div class="card-t">快速预定</div><div class="card-a"><span class="muted">占位即生效</span></div></div>
+              <div class="card-b">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px">
+                  <div style="grid-column:span 2"><label class="flabel">会议室</label><input class="inp" id="qRoom" readonly value="会议室 A"></div>
+                  <div style="grid-column:span 2"><label class="flabel">日期</label><select class="inp" id="qDate">
+                    <option>2026-12-15</option><option>2026-12-16</option><option>2026-12-17</option><option>2026-12-18</option><option>2026-12-19</option>
+                  </select></div>
+                  <div><label class="flabel">开始时间</label><input class="inp" id="qStart" type="time" value="16:00" step="1800"></div>
+                  <div><label class="flabel">结束时间</label><input class="inp" id="qEnd" type="time" value="17:00" step="1800"></div>
+                  <div style="grid-column:span 2"><label class="flabel">会议主题</label><input class="inp" id="qTopic" placeholder="必填"></div>
+                  <div><label class="flabel">主持人</label>
+                    <select class="inp" id="qHost"><option>周敏</option><option>杨乾维</option><option>王强</option><option>赵敏</option><option>孙倩</option></select>
+                  </div>
+                  <div><label class="flabel">参会人数</label><input class="inp" id="qN" type="number" min="1" value="6"></div>
+                  <div style="grid-column:span 2;display:flex;align-items:center;gap:8px">
+                    <button class="sw" id="qTemp" type="button" aria-label="临时会议"></button>
+                    <span style="font-size:12px;color:var(--c-ink-2)">临时会议</span>
+                    <span class="muted" style="font-size:10.5px">不得占用已批准时段</span>
+                  </div>
+                </div>
+                <div id="qMsg" style="margin-top:8px"></div>
+                <button class="btn btn-p" id="qBtn" style="width:100%;margin-top:9px">占用该时段</button>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><div class="card-t">预定规则</div></div>
+              <div class="card-b">
+                <div class="rule">同一会议室同一时段不可重复</div>
+                <div class="rule">缓冲时间 10 分钟（会议结束到下一场开始）</div>
+                <div class="rule">跨午休时段自动拆分</div>
+                <div class="rule">临时会不得占用已批准会议时段</div>
+                <div class="rule">超过容纳人数时提示换厅</div>
+                <div class="rule">预定冲突一律拦截</div>
+                <div class="note" style="margin-top:10px">日历只展示占用，不展示会议内容摘要；会议室预定以本页为准，其他地方不得直接写占用。</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ================= 视图 06 通知与参会确认 ================= -->
+      <section class="view" id="v-06">
+        <div class="vhead">
+          <div><h1>通知与参会确认</h1><p class="vsub">HY-2026-0188 · 8 人应到 · 已确认 4 人 · 未响应 4 人</p></div>
+          <div class="vact"><button class="btn" data-goto="v-02">会议列表</button></div>
+        </div>
+
+        <div class="cols">
+          <div class="colmain">
+
+            <div class="card">
+              <div class="card-h"><div class="card-t">通知记录<span class="cnt">8 条</span></div><div class="card-a"><span class="muted">本模块只生成内容与发送记录</span></div></div>
+              <div class="tblwrap">
+                <table class="tbl dense">
+                  <colgroup>
+                    <col style="width:88px"><col style="width:88px"><col><col style="width:92px"><col style="width:92px">
+                    <col style="width:38px"><col style="width:40px"><col style="width:50px"><col style="width:50px">
+                    <col style="width:78px"><col style="width:84px">
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>通知编号</th>
+                      <th>会议编号</th>
+                      <th>会议主题</th>
+                      <th>通知方式</th>
+                      <th>发送时间</th>
+                      <th class="num">接收</th>
+                      <th class="num">已读</th>
+                      <th class="num">已确认</th>
+                      <th class="num">未响应</th>
+                      <th>状态</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tblNotice"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">
+                <div class="card-t">参会确认<span class="cnt">HY-2026-0188 · 8 人</span></div>
+                <div class="card-a"><span class="muted">未确认者不计入应到人数</span></div>
+              </div>
+              <div class="tblwrap">
+                <table class="tbl dense">
+                  <colgroup>
+                    <col style="width:62px"><col style="width:104px"><col style="width:58px"><col style="width:100px">
+                    <col style="width:44px"><col style="width:80px"><col style="width:60px"><col>
+                    <col style="width:92px">
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>姓名</th>
+                      <th>部门</th>
+                      <th>角色</th>
+                      <th>通知时间</th>
+                      <th>已读</th>
+                      <th>确认状态</th>
+                      <th>代参人</th>
+                      <th>请假原因</th>
+                      <th>操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tblConf"></tbody>
+                </table>
+              </div>
+              <div class="card-b" style="border-top:1px solid var(--c-line);display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+                <button class="btn" id="btnRemind">再次提醒</button>
+                <button class="btn" id="btnExport">导出参会名单</button>
+                <span class="note" style="margin-left:auto;flex:1 1 300px">参会名单以确认为准，未确认者不计入应到人数。</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><div class="card-t">外部参会登记</div><div class="card-a"><span class="muted">2 家单位</span></div></div>
+              <div class="tblwrap">
+                <table class="tbl dense">
+                  <colgroup>
+                    <col style="width:132px"><col style="width:62px"><col style="width:86px"><col style="width:100px">
+                    <col style="width:62px"><col style="width:78px"><col style="width:112px"><col style="width:70px">
+                  </colgroup>
+                  <thead><tr><th>单位</th><th>姓名</th><th>职务</th><th>联系电话</th><th>需接待</th><th>接待负责人</th><th>到达时间</th><th>状态</th></tr></thead>
+                  <tbody id="tblExt"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h"><div class="card-t">会前提醒</div><div class="card-a"><span class="muted">开关即时生效</span></div></div>
+              <div class="card-b">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 24px">
+                  <div style="display:flex;align-items:center;gap:9px;border-bottom:1px dashed var(--c-line);padding-bottom:8px">
+                    <button class="sw on" data-sw type="button" aria-label="会前 24 小时提醒"></button>
+                    <span style="font-size:12.5px">会前 24 小时提醒</span><span class="muted" style="font-size:10.5px;margin-left:auto">系统消息 + 飞书</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:9px;border-bottom:1px dashed var(--c-line);padding-bottom:8px">
+                    <button class="sw on" data-sw type="button" aria-label="会前 2 小时提醒"></button>
+                    <span style="font-size:12.5px">会前 2 小时提醒</span><span class="muted" style="font-size:10.5px;margin-left:auto">系统消息</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:9px">
+                    <button class="sw" data-sw type="button" aria-label="会前 15 分钟提醒"></button>
+                    <span style="font-size:12.5px">会前 15 分钟提醒</span><span class="muted" style="font-size:10.5px;margin-left:auto">系统消息</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:9px">
+                    <button class="sw on" data-sw type="button" aria-label="变更即时提醒"></button>
+                    <span style="font-size:12.5px">变更即时提醒</span><span class="muted" style="font-size:10.5px;margin-left:auto">系统消息 + 飞书</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="colside">
+            <div class="card">
+              <div class="card-h"><div class="card-t">确认规则</div></div>
+              <div class="card-b">
+                <div class="rule">主持人必须确认</div>
+                <div class="rule">参会人 24 小时内未确认自动升级提醒</div>
+                <div class="rule">请假须填原因</div>
+                <div class="rule">代参须指定人员</div>
+                <div class="rule">外部参会须登记接待</div>
+                <div class="note" style="margin-top:10px">通知与提醒走系统消息与飞书，本模块只生成内容与发送记录，不做即时通讯。</div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h"><div class="card-t">本次确认进度</div><div class="card-a"><span class="muted" id="confRate">50%</span></div></div>
+              <div class="card-b">
+                <div class="bar" style="height:8px"><i id="confBar" style="width:50%"></i></div>
+                <div class="kv" style="margin-top:10px"><span>已确认</span><b class="num" id="confYes">4</b></div>
+                <div class="kv"><span>待确认 / 确认中</span><b class="num" id="confWait">3</b></div>
+                <div class="kv"><span>请假</span><b class="num">1</b></div>
+                <div class="kv"><span>代参</span><b class="num">1</b></div>
+                <div class="note" style="margin-top:10px">超 24 小时未确认者自动升级提醒，主持人须完成确认方可开会。</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ============================================================
+   ③ 工具层 —— 全模块唯一共享区（7 个函数，后两批只引用，不改名）
+   ============================================================ */
+function fmtDate(v){
+  if(v instanceof Date){
+    var y=v.getFullYear(),m=('0'+(v.getMonth()+1)).slice(-2),d=('0'+v.getDate()).slice(-2);
+    return y+'-'+m+'-'+d;
+  }
+  var p=String(v).split('-');
+  if(p.length<3) return String(v);
+  return p[0]+'-'+('0'+p[1]).slice(-2)+'-'+('0'+p[2]).slice(-2);
+}
+function fmtTime(v){
+  if(typeof v==='string' && v.indexOf(':')>-1){
+    var q=v.split(':'); return ('0'+q[0]).slice(-2)+':'+('0'+q[1]).slice(-2);
+  }
+  var m=Math.round(Number(v)||0);
+  return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+(m%60)).slice(-2);
+}
+function timeDiff(a,b){
+  function t(v){ if(typeof v==='string'&&v.indexOf(':')>-1){var q=v.split(':');return Number(q[0])*60+Number(q[1]);} return Number(v)||0; }
+  return t(b)-t(a);
+}
+function fmtPct(v,d){
+  d=(d===undefined)?1:d;
+  var n=(Number(v)||0)*100;
+  return n.toFixed(d)+'%';
+}
+function dateDiff(a,b){
+  return Math.round((Date.parse(b)-Date.parse(a))/86400000);
+}
+function statusClass(s){
+  var m={
+    '草稿':'b-gray','待审批':'b-run','已批准':'b-ok','已通知':'b-cu','进行中':'b-run',
+    '已结束待纪要':'b-cu','已归档':'b-gray','已取消':'b-gray',
+    '空闲':'b-ok','使用中':'b-cu','维护中':'b-bad','停用':'b-gray',
+    '已确认':'b-ok','待确认':'b-cu','确认中':'b-cu','请假':'b-gray','代参':'b-cu',
+    '已完成':'b-ok','发送失败':'b-bad','待发送':'b-gray','已登记':'b-ok'
+  };
+  return m[s]||'b-gray';
+}
+function sumBy(list,key){
+  var arr=list||[],k=key;
+  return arr.reduce(function(s,o){ return s+(Number(o&&o[k])||0); },0);
+}
+
+/* ============================================================
+   数据层 —— 与 6 屏共用，不得各屏另立
+   ============================================================ */
+var TODAY='2026-12-14';
+var H0=480,H1=1080,TOTAL=600,BUF=10;
+
+var D={
+  rooms:[
+    {id:'A',name:'会议室 A',code:'MC-A-01',floor:'3F',cap:20,equip:'投影 / 白板 / 视频会议 / 音响',hours:'08:00-18:00',st:'使用中',today:3,week:82,owner:'孙倩'},
+    {id:'B',name:'会议室 B',code:'MC-B-01',floor:'3F',cap:12,equip:'投影 / 白板 / 视频会议',hours:'08:00-18:00',st:'空闲',today:2,week:64,owner:'孙倩'},
+    {id:'C',name:'会议室 C',code:'MC-C-01',floor:'5F',cap:6,equip:'投影 / 白板',hours:'08:00-18:00',st:'空闲',today:2,week:44,owner:'孙倩'},
+    {id:'D',name:'会议室 D',code:'MC-D-01',floor:'5F',cap:4,equip:'白板',hours:'08:00-18:00',st:'空闲',today:0,week:18,owner:'孙倩'},
+    {id:'E',name:'会议室 E',code:'MC-E-01',floor:'5F',cap:8,equip:'投影',hours:'08:00-18:00',st:'维护中',today:0,week:0,owner:'孙倩',note:'投影故障'}
+  ],
+  equip:{
+    A:[
+      {n:'投影仪',st:'正常',d:'2026-11-20',r:'吊装 · 使用 320h'},
+      {n:'电动幕布',st:'待更换',d:'2026-11-20',r:'升降有异响'},
+      {n:'白板',st:'正常',d:'2026-10-28',r:'—'},
+      {n:'视频会议终端',st:'正常',d:'2026-12-02',r:'固件已升级'},
+      {n:'全向麦克风',st:'待更换',d:'2026-09-15',r:'拾音距离下降'},
+      {n:'音响',st:'正常',d:'2026-12-02',r:'—'}
+    ],
+    B:[
+      {n:'投影仪',st:'正常',d:'2026-11-18',r:'—'},
+      {n:'电动幕布',st:'正常',d:'2026-11-18',r:'—'},
+      {n:'白板',st:'正常',d:'2026-10-30',r:'—'},
+      {n:'视频会议终端',st:'正常',d:'2026-12-05',r:'—'},
+      {n:'全向麦克风',st:'正常',d:'2026-12-05',r:'—'},
+      {n:'音响',st:'—',d:'—',r:'未配置'}
+    ],
+    C:[
+      {n:'投影仪',st:'正常',d:'2026-11-10',r:'—'},
+      {n:'电动幕布',st:'—',d:'—',r:'未配置'},
+      {n:'白板',st:'正常',d:'2026-10-22',r:'—'},
+      {n:'视频会议终端',st:'—',d:'—',r:'未配置'},
+      {n:'全向麦克风',st:'—',d:'—',r:'未配置'},
+      {n:'音响',st:'—',d:'—',r:'未配置'}
+    ],
+    D:[
+      {n:'投影仪',st:'—',d:'—',r:'未配置'},
+      {n:'电动幕布',st:'—',d:'—',r:'未配置'},
+      {n:'白板',st:'正常',d:'2026-10-12',r:'—'},
+      {n:'视频会议终端',st:'—',d:'—',r:'未配置'},
+      {n:'全向麦克风',st:'—',d:'—',r:'未配置'},
+      {n:'音响',st:'—',d:'—',r:'未配置'}
+    ],
+    E:[
+      {n:'投影仪',st:'故障',d:'2026-12-14',r:'灯泡损坏 · 已报修'},
+      {n:'电动幕布',st:'正常',d:'2026-11-02',r:'—'},
+      {n:'白板',st:'正常',d:'2026-11-02',r:'—'},
+      {n:'视频会议终端',st:'—',d:'—',r:'未配置'},
+      {n:'全向麦克风',st:'—',d:'—',r:'未配置'},
+      {n:'音响',st:'—',d:'—',r:'未配置'}
+    ]
+  },
+  /* 会议（列表 + 工作台共用） */
+  meetings:[
+    {no:'HY-2026-0186',title:'2026 年 12 月经营分析会',type:'经营会',date:'2026-12-14',s:540,e:690,room:'A',host:'杨乾维',n:12,ag:5,jy:6,st:'已结束待纪要',flag:'hot',sub:'纪要超期 1 天',subCls:'bad'},
+    {no:'HY-2026-0188',title:'某建设集团住宅项目 V2 复审技术专题会',type:'专题会',date:'2026-12-15',s:840,e:960,room:'B',host:'周敏',n:8,ag:3,jy:null,st:'已通知',flag:'cu',sub:'待召开',subCls:'cu'},
+    {no:'HY-2026-0190',title:'世豪广场三期项目启动会',type:'专题会',date:'2026-12-16',s:600,e:690,room:'A',host:'王强',n:10,ag:4,jy:null,st:'已通知',flag:'cu',sub:'待召开',subCls:'cu'},
+    {no:'HY-2026-0189',title:'结构专业月度技术例会',type:'例会',date:'2026-12-15',s:540,e:630,room:'C',host:'王强',n:8,ag:3,jy:null,st:'已通知',flag:'',sub:'待召开',subCls:'cu'},
+    {no:'HY-2026-0185',title:'机电专业图纸会审',type:'专题会',date:'2026-12-11',s:840,e:930,room:'B',host:'李强',n:7,ag:3,jy:2,st:'已归档',flag:'',sub:'',subCls:''},
+    {no:'HY-2026-0184',title:'12 月第一周部门例会',type:'例会',date:'2026-12-08',s:540,e:600,room:'B',host:'赵敏',n:6,ag:2,jy:3,st:'已归档',flag:'',sub:'',subCls:''},
+    {no:'HY-2026-0182',title:'12 月经营指标预沟通会',type:'经营会',date:'2026-12-10',s:600,e:720,room:'C',host:'杨乾维',n:6,ag:3,jy:2,st:'已归档',flag:'',sub:'',subCls:''},
+    {no:'HY-2026-0187',title:'商务条线周例会',type:'例会',date:'2026-12-12',s:540,e:600,room:'C',host:'赵敏',n:6,ag:2,jy:1,st:'已归档',flag:'',sub:'',subCls:''},
+    {no:'HY-2026-0191',title:'某物流集团需求澄清会',type:'外部会',date:'2026-12-18',s:900,e:960,room:'D',host:'赵敏',n:5,ag:2,jy:null,st:'待审批',flag:'',sub:'外部 1 家',subCls:''},
+    {no:'HY-2026-0192',title:'某物流园项目立项评审会',type:'专题会',date:'2026-12-17',s:960,e:1050,room:'B',host:'周敏',n:11,ag:3,jy:null,st:'待审批',flag:'cu',sub:'申请中 · 草稿占位',subCls:'cu'},
+    {no:'HY-2026-0180',title:'某装饰公司对接会',type:'外部会',date:'2026-12-04',s:900,e:960,room:'D',host:'赵敏',n:4,ag:1,jy:null,st:'已取消',flag:'mute',sub:'取消原因：对方延期',subCls:''}
+  ],
+  /* 占用（日历唯一数据源） */
+  slots:[
+    {room:'A',date:'2026-12-15',s:540,e:690,no:'HY-2026-0186',title:'2026 年 12 月经营分析会',host:'杨乾维',n:12,st:'已结束待纪要',side:'本部门'},
+    {room:'A',date:'2026-12-15',s:840,e:900,no:'HY-2026-0183',title:'结构方案内部评审',host:'王强',n:7,st:'已批准',side:'本部门'},
+    {room:'A',date:'2026-12-16',s:600,e:690,no:'HY-2026-0190',title:'世豪广场三期项目启动会',host:'王强',n:10,st:'已通知',side:'本部门'},
+    {room:'A',date:'2026-12-17',s:570,e:660,no:'HY-2026-0196',title:'客户方案汇报会',host:'赵敏',n:6,st:'已通知',side:'外部 1 家'},
+    {room:'A',date:'2026-12-18',s:510,e:600,no:'HY-2026-0201',title:'年度经营目标分解会',host:'杨乾维',n:11,st:'已批准',side:'本部门'},
+    {room:'A',date:'2026-12-19',s:540,e:660,no:'HY-2026-0202',title:'年度经营分析会（预演）',host:'杨乾维',n:12,st:'已批准',side:'本部门'},
+    {room:'B',date:'2026-12-15',s:840,e:960,no:'HY-2026-0188',title:'某建设集团住宅项目 V2 复审技术专题会',host:'周敏',n:8,st:'已通知',side:'外部 1 家'},
+    {room:'B',date:'2026-12-16',s:810,e:900,no:'HY-2026-0195',title:'机电专业图纸复核会',host:'李强',n:6,st:'已批准',side:'本部门'},
+    {room:'B',date:'2026-12-17',s:960,e:1050,no:'HY-2026-0192',title:'某物流园项目立项评审会',host:'周敏',n:11,st:'待审批',side:'外部 1 家',draft:true},
+    {room:'B',date:'2026-12-18',s:840,e:960,no:'HY-2026-0197',title:'结构方案评审会',host:'王强',n:8,st:'已通知',side:'本部门'},
+    {room:'C',date:'2026-12-15',s:540,e:630,no:'HY-2026-0189',title:'结构专业月度技术例会',host:'王强',n:8,st:'已通知',side:'本部门'},
+    {room:'C',date:'2026-12-16',s:900,e:960,no:'HY-2026-0191',title:'某物流集团需求澄清会',host:'赵敏',n:5,st:'待审批',side:'外部 1 家',draft:true},
+    {room:'C',date:'2026-12-17',s:600,e:690,no:'HY-2026-0193',title:'商务条线内部沟通会',host:'赵敏',n:6,st:'已批准',side:'本部门'},
+    {room:'C',date:'2026-12-18',s:600,e:660,no:'HY-2026-0198',title:'临时协调会',host:'孙倩',n:4,st:'已批准',side:'本部门'},
+    {room:'C',date:'2026-12-18',s:630,e:690,no:'HY-2026-0199',title:'项目交底会',host:'张伟',n:5,st:'已通知',side:'本部门'},
+    {room:'D',date:'2026-12-15',s:930,e:990,no:'HY-2026-0200',title:'小组专题讨论',host:'陈静',n:4,st:'已批准',side:'本部门'},
+    {room:'D',date:'2026-12-17',s:840,e:900,no:'HY-2026-0203',title:'设计成果归档沟通会',host:'孙倩',n:4,st:'已通知',side:'本部门'},
+    {room:'D',date:'2026-12-19',s:600,e:660,no:'HY-2026-0204',title:'外部单位接待会',host:'赵敏',n:4,st:'已通知',side:'外部 1 家'}
+  ],
+  maintenance:[
+    {no:'WH-2026-0031',room:'E',type:'设备维修',s:'2026-12-14 08:00',e:'2026-12-16 18:00',span:'全天',st:'进行中'},
+    {no:'WH-2026-0028',room:'A',type:'保洁',s:'2026-12-12 18:00',e:'2026-12-12 19:00',span:'非工作时段',st:'已完成'},
+    {no:'WH-2026-0030',room:'C',type:'改造',s:'2026-12-20 08:00',e:'2026-12-21 18:00',span:'全天',st:'已排期'}
+  ],
+  usage:[
+    {date:'2026-12-16',s:600,e:690,no:'HY-2026-0190',title:'世豪广场三期项目启动会',host:'王强',n:10,st:'已通知'},
+    {date:'2026-12-16',s:840,e:900,no:'HY-2026-0208',title:'三期方案内部沟通会',host:'陈静',n:6,st:'已批准'},
+    {date:'2026-12-17',s:570,e:660,no:'HY-2026-0196',title:'客户方案汇报会',host:'赵敏',n:6,st:'已通知'},
+    {date:'2026-12-17',s:900,e:960,no:'HY-2026-0209',title:'客户接待准备会',host:'赵敏',n:4,st:'已批准'},
+    {date:'2026-12-18',s:510,e:600,no:'HY-2026-0201',title:'年度经营目标分解会',host:'杨乾维',n:11,st:'已批准'},
+    {date:'2026-12-18',s:570,e:630,no:'HY-2026-0210',title:'临时加会（手工登记）',host:'孙倩',n:5,st:'已通知',conflict:true}
+  ],
+  notices:[
+    {no:'TZ-2026-0086',mt:'HY-2026-0186',title:'2026 年 12 月经营分析会',way:'系统消息 + 飞书',at:'2026-12-12 09:00',recv:12,read:12,conf:12,wait:0,st:'已完成'},
+    {no:'TZ-2026-0087',mt:'HY-2026-0189',title:'结构专业月度技术例会',way:'系统消息 + 飞书',at:'2026-12-13 09:00',recv:8,read:8,conf:7,wait:1,st:'已完成'},
+    {no:'TZ-2026-0088',mt:'HY-2026-0188',title:'某建设集团住宅项目 V2 复审技术专题会',way:'系统消息 + 飞书',at:'2026-12-13 10:20',recv:8,read:6,conf:4,wait:4,st:'待确认'},
+    {no:'TZ-2026-0089',mt:'HY-2026-0191',title:'某物流集团需求澄清会',way:'系统消息 + 邮件',at:'2026-12-13 16:00',recv:5,read:5,conf:5,wait:0,st:'已完成'},
+    {no:'TZ-2026-0090',mt:'HY-2026-0190',title:'世豪广场三期项目启动会',way:'系统消息',at:'2026-12-14 09:00',recv:10,read:3,conf:2,wait:8,st:'待确认'},
+    {no:'TZ-2026-0091',mt:'HY-2026-0192',title:'某物流园项目立项评审会',way:'系统消息',at:'—',recv:0,read:0,conf:0,wait:0,st:'发送失败'},
+    {no:'TZ-2026-0092',mt:'HY-2026-0183',title:'结构方案内部评审',way:'系统消息 + 飞书',at:'2026-12-11 08:30',recv:7,read:7,conf:6,wait:1,st:'已完成'},
+    {no:'TZ-2026-0093',mt:'HY-2026-0195',title:'机电专业图纸复核会',way:'系统消息 + 飞书',at:'2026-12-13 17:00',recv:6,read:4,conf:4,wait:2,st:'待确认'}
+  ],
+  conf:[
+    {name:'周敏',dept:'技术管理部',role:'主持人',at:'2026-12-13 10:20',read:true,st:'已确认',agent:'',reason:'',mt:'HY-2026-0188'},
+    {name:'王强',dept:'结构设计一所',role:'参会',at:'2026-12-13 10:20',read:true,st:'已确认',agent:'',reason:'',mt:'HY-2026-0188'},
+    {name:'李强',dept:'结构设计二所',role:'参会',at:'2026-12-13 10:20',read:true,st:'确认中',agent:'',reason:'',mt:'HY-2026-0188'},
+    {name:'刘洋',dept:'机电设计所',role:'参会',at:'2026-12-13 10:20',read:false,st:'待确认',agent:'',reason:'',mt:'HY-2026-0188'},
+    {name:'张涛',dept:'建筑设计所',role:'参会',at:'2026-12-13 10:20',read:true,st:'请假',agent:'',reason:'家中有事',mt:'HY-2026-0188'},
+    {name:'陈静',dept:'商务发展部',role:'参会',at:'2026-12-13 10:20',read:true,st:'代参',agent:'赵敏',reason:'',mt:'HY-2026-0188'},
+    {name:'王敏',dept:'财务部',role:'参会',at:'2026-12-13 10:20',read:true,st:'已确认',agent:'',reason:'',mt:'HY-2026-0188'},
+    {name:'赵磊',dept:'技术管理部',role:'列席',at:'2026-12-13 10:20',read:false,st:'待确认',agent:'',reason:'',mt:'HY-2026-0188'}
+  ],
+  exts:[
+    {org:'某物流集团',name:'李经理',title:'项目经理',tel:'138****6621',need:'是',owner:'赵敏',at:'2026-12-15 13:40',st:'已登记'},
+    {org:'某建筑设计院',name:'张工',title:'结构负责人',tel:'139****3378',need:'是',owner:'王强',at:'2026-12-15 13:45',st:'已登记'}
+  ],
+  agenda:[
+    {name:'某物流园项目工程量清单核对',type:'汇报',who:'陈静',min:20,rel:'HT-2026-0092',file:'清单 V2.xlsx'},
+    {name:'立项范围与批次划分',type:'讨论',who:'周敏',min:30,rel:'SC-2026-0204',file:'范围说明.pdf'},
+    {name:'生产工期与派工方案',type:'讨论',who:'王强',min:25,rel:'SC-2026-0204',file:'工期表.xlsx'}
+  ],
+  attIn:[
+    {name:'周敏',dept:'技术管理部',role:'主持人',must:'必选',st:'已确认'},
+    {name:'王强',dept:'结构设计一所',role:'参会',must:'必选',st:'已确认'},
+    {name:'李强',dept:'结构设计二所',role:'参会',must:'必选',st:'待确认'},
+    {name:'张涛',dept:'建筑设计所',role:'参会',must:'必选',st:'待确认'},
+    {name:'刘洋',dept:'机电设计所',role:'参会',must:'必选',st:'待确认'},
+    {name:'陈静',dept:'商务发展部',role:'参会',must:'必选',st:'待确认'},
+    {name:'王敏',dept:'财务部',role:'参会',must:'必选',st:'待确认'},
+    {name:'杨乾维',dept:'总经理',role:'参会',must:'选',st:'待确认'}
+  ],
+  attOut:[
+    {org:'某物流集团',name:'李经理',title:'项目经理',tel:'138****6621',need:'是',owner:'赵敏'},
+    {org:'某建筑设计院',name:'张工',title:'结构负责人',tel:'139****3378',need:'是',owner:'王强'}
+  ],
+  attCol:[{name:'孙倩',dept:'信息管理部',role:'记录',must:'必选',st:'已确认'}]
+};
+
+/* ============================================================
+   应用层
+   ============================================================ */
+var NAV_TITLE={'v-01':'会议工作台','v-02':'会议列表','v-03':'会议申请','v-04':'会议室资源','v-05':'会议室预定','v-06':'通知与参会确认'};
+var state={room:'A',selRoom:'A',selDate:'2026-12-15',mode:'week',filter:'ALL'};
+
+function $(s,c){return (c||document).querySelector(s);}
+function $$(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s));}
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function toast(msg){
+  var el=$('#toast'); el.textContent=msg; el.classList.add('on');
+  clearTimeout(el._t); el._t=setTimeout(function(){el.classList.remove('on');},2200);
+}
+function durText(m){ var h=m/60; return (h%1===0?h.toFixed(1):h.toFixed(1))+'h'; }
+function badge(st){ return '<span class="badge '+statusClass(st)+'">'+esc(st)+'</span>'; }
+
+/* ---------- 导航 ---------- */
+function go(view){
+  $$('.view').forEach(function(v){v.classList.toggle('on',v.id===view);});
+  $$('.nav-i').forEach(function(a){a.classList.toggle('on',a.getAttribute('data-view')===view);});
+  $('#crumb').textContent=NAV_TITLE[view]||'';
+  $('.wrap').scrollTop=0;
+}
+document.addEventListener('click',function(ev){
+  var t=ev.target.closest('[data-view],[data-goto]');
+  if(!t) return;
+  var view=t.getAttribute('data-view')||t.getAttribute('data-goto');
+  if(view){ ev.preventDefault(); go(view); }
+});
+
+/* ---------- 视图 01 近期会议 ---------- */
+function renderRecent(){
+  var rows=D.meetings.slice(0,6).map(function(m){
+    return '<tr class="'+(m.flag||'')+'">'+
+      '<td class="code">'+esc(m.no)+'</td>'+
+      '<td><div class="mtit" title="'+esc(m.title)+'">'+esc(m.title)+'</div></td>'+
+      '<td>'+esc(m.type)+'</td>'+
+      '<td class="mono">'+m.date.slice(5)+' '+fmtTime(m.s)+'</td>'+
+      '<td>'+esc(m.room)+'</td>'+
+      '<td>'+esc(m.host)+'</td>'+
+      '<td class="num">'+m.n+'</td>'+
+      '<td>'+badge(m.st)+(m.sub?'<span class="sub '+(m.subCls||'')+'">'+esc(m.sub)+'</span>':'')+'</td>'+
+      '<td class="ops"><button class="lnk" data-goto="v-02">查看</button><button class="lnk" data-goto="v-06">纪要</button></td>'+
+    '</tr>';
+  }).join('');
+  $('#tblRecent').innerHTML=rows;
+}
+
+/* ---------- 视图 01 类型表 ---------- */
+function renderTypeTable(){
+  var rows=[
+    {t:'常规例会',m:10,y:96,d:1.0,j:8,r:0.88},
+    {t:'专题会',m:8,y:52,d:1.8,j:14,r:0.72},
+    {t:'经营类会议',m:2,y:18,d:2.2,j:9,r:0.66},
+    {t:'外部会议',m:2,y:14,d:1.2,j:4,r:0.50},
+    {t:'临时会议',m:0,y:6,d:0.8,j:3,r:0.33},
+    {t:'合计',m:22,y:186,d:1.6,j:38,r:0.762}
+  ];
+  $('#tblType').innerHTML=rows.map(function(x,i){
+    var last=i===rows.length-1;
+    return '<tr'+(last?' class="sumrow"':'')+'>'+
+      '<td>'+esc(x.t)+'</td>'+
+      '<td class="num">'+x.m+'</td>'+
+      '<td class="num">'+x.y+'</td>'+
+      '<td class="num">'+x.d.toFixed(1)+'h</td>'+
+      '<td class="num">'+x.j+'</td>'+
+      '<td class="num">'+fmtPct(x.r)+'</td>'+
+      '<td><div class="bar '+(x.r>=0.8?'ok':(x.r<0.6?'bad':''))+'" style="max-width:300px"><i style="width:'+Math.round(x.r*100)+'%"></i></div></td>'+
+    '</tr>';
+  }).join('');
+}
+
+/* ---------- 视图 02 会议列表 ---------- */
+function renderMeetTable(){
+  $('#tblMeet').innerHTML=D.meetings.map(function(m){
+    return '<tr class="'+(m.flag||'')+'">'+
+      '<td class="code">'+esc(m.no)+'</td>'+
+      '<td><div class="mtit" title="'+esc(m.title)+'">'+esc(m.title)+'</div></td>'+
+      '<td>'+esc(m.type)+'</td>'+
+      '<td class="mono">'+m.date+' '+fmtTime(m.s)+'</td>'+
+      '<td class="num">'+durText(m.e-m.s)+'</td>'+
+      '<td>'+esc(m.room)+'</td>'+
+      '<td>'+esc(m.host)+'</td>'+
+      '<td class="num">'+m.n+'</td>'+
+      '<td class="num">'+m.ag+'</td>'+
+      '<td class="num">'+(m.jy==null?'—':m.jy)+'</td>'+
+      '<td>'+badge(m.st)+(m.sub?'<span class="sub '+(m.subCls||'')+'">'+esc(m.sub)+'</span>':'')+'</td>'+
+      '<td class="ops"><button class="lnk" data-goto="v-03">查看</button><button class="lnk" data-goto="v-06">纪要</button><button class="lnk mut">取消</button></td>'+
+    '</tr>';
+  }).join('');
+}
+
+/* ---------- 视图 03 议题 ---------- */
+function renderAgenda(){
+  var tb=$('#tblAgenda');
+  if(!D.agenda.length){
+    tb.innerHTML='<tr><td colspan="8" class="muted" style="text-align:center;padding:14px">暂无议题，至少增加 1 条方可提交</td></tr>';
+  }else{
+    tb.innerHTML=D.agenda.map(function(a,i){
+      return '<tr>'+
+        '<td class="num muted">'+(i+1)+'</td>'+
+        '<td><input class="inp" data-ag="'+i+'" data-k="name" value="'+esc(a.name)+'" placeholder="议题名称"></td>'+
+        '<td><select class="inp" data-ag="'+i+'" data-k="type">'+['汇报','讨论','决策','通报'].map(function(t){return '<option'+(t===a.type?' selected':'')+'>'+t+'</option>';}).join('')+'</select></td>'+
+        '<td><select class="inp" data-ag="'+i+'" data-k="who">'+['周敏','王强','陈静','李强','刘洋','杨乾维','孙倩'].map(function(t){return '<option'+(t===a.who?' selected':'')+'>'+t+'</option>';}).join('')+'</select></td>'+
+        '<td><input class="inp num" type="number" min="5" step="5" data-ag="'+i+'" data-k="min" value="'+a.min+'"></td>'+
+        '<td><input class="inp" data-ag="'+i+'" data-k="rel" value="'+esc(a.rel)+'"></td>'+
+        '<td><span class="chip" title="'+esc(a.file)+'">'+esc(a.file)+'</span></td>'+
+        '<td class="ops"><button class="lnk mut" data-del="'+i+'">删除</button></td>'+
+      '</tr>';
+    }).join('');
+  }
+  $('#agCount').textContent=D.agenda.length;
+  $('#agMin').textContent=sumBy(D.agenda,'min');
+  renderChecklist();
+}
+
+/* ---------- 视图 03 参会人员 ---------- */
+function renderAttendees(){
+  $('#tblAttIn').innerHTML=D.attIn.map(function(p){
+    return '<tr><td>'+esc(p.name)+'</td><td>'+esc(p.dept)+'</td><td>'+esc(p.role)+'</td>'+
+      '<td>'+(p.must==='必选'?'<span class="badge b-cu">必选</span>':'<span class="badge b-gray">可选</span>')+'</td>'+
+      '<td>'+badge(p.st)+'</td><td class="muted">—</td></tr>';
+  }).join('');
+  $('#tblAttOut').innerHTML=D.attOut.map(function(p){
+    return '<tr><td>'+esc(p.org)+'</td><td>'+esc(p.name)+'</td><td>'+esc(p.title)+'</td>'+
+      '<td class="mono">'+esc(p.tel)+'</td><td>'+esc(p.need)+'</td><td>'+esc(p.owner)+'</td></tr>';
+  }).join('');
+  $('#tblAttCol').innerHTML=D.attCol.map(function(p){
+    return '<tr><td>'+esc(p.name)+'</td><td>'+esc(p.dept)+'</td><td>'+esc(p.role)+'</td>'+
+      '<td><span class="badge b-cu">必选</span></td><td>'+badge(p.st)+'</td><td class="muted">本次记录</td></tr>';
+  }).join('');
+}
+
+/* ---------- 视图 03 校验 ---------- */
+function apType(){ var r=document.querySelector('input[name="ftype"]:checked'); return r?r.value:'专题会'; }
+function apRoom(){ return $('#f-room').value; }
+function apStart(){ var v=$('#f-bs').value; return v? v.slice(0,10)+' '+v.slice(11,16) : ''; }
+function apRange(){
+  var a=$('#f-bs').value,b=$('#f-be').value;
+  if(!a||!b) return null;
+  var d=a.slice(0,10);
+  var s=Number(a.slice(11,13))*60+Number(a.slice(14,16));
+  var e=Number(b.slice(11,13))*60+Number(b.slice(14,16));
+  return {date:d,s:s,e:e};
+}
+
+function findConflict(room,date,s,e,excludeNo){
+  var hits=D.slots.filter(function(x){
+    if(x.room!==room||x.date!==date) return false;
+    if(excludeNo&&x.no===excludeNo) return false;
+    return s < x.e+BUF && x.s < e+BUF;
+  });
+  return hits;
+}
+
+function renderChecklist(){
+  var topic=($('#f-topic').value||'').trim();
+  var type=apType();
+  var rg=apRange();
+  var conflict=rg?findConflict(apRoom(),rg.date,rg.s,rg.e,'HY-2026-0192'):[];
+  var approveNeed=(type==='专题会'||type==='经营会'||type==='外部会');
+  var items=[
+    {t:'主题已填',ok:topic.length>0,extra:topic? '' : '待填写'},
+    {t:'议题 ≥1 条',ok:D.agenda.length>=1,extra:D.agenda.length+' 条'},
+    {t:'主持人已选',ok:!!$('#f-host').value,extra:$('#f-host').value},
+    {t:'参会人 ≥2 人',ok:(D.attIn.length+D.attOut.length)>=2,extra:(D.attIn.length+D.attOut.length)+' 人'},
+    {t:'会议室时段可用',ok:!!rg&&conflict.length===0,extra:conflict.length?('冲突 '+conflict[0].no):'会议室 '+apRoom()},
+    {t:'会议类型对应的审批要求已满足',ok:!approveNeed,extra:approveNeed?'需分管审批':'无需审批'},
+    {t:'外部参会单位已登记',ok:type==='外部会'? D.attOut.length>0 : true,extra:D.attOut.length+' 家'}
+  ];
+  $('#ckList').innerHTML=items.map(function(x){
+    return '<div class="ck '+(x.ok?'ok':'no')+'"><span class="mk">'+(x.ok?'✓':'!')+'</span><span>'+esc(x.t)+'</span>'+
+      '<span class="st">'+(x.ok?'通过':'将提交审批')+'</span></div>';
+  }).join('');
+  var pass=items.filter(function(x){return x.ok;}).length;
+  $('#ckSummary').textContent=pass+'/7';
+  var fail=items.length-pass;
+  var note=$('#ckNote');
+  if(fail===0){
+    note.className='note';
+    note.innerHTML='7 项全部通过，可提交申请。';
+  }else{
+    note.className='note bad';
+    note.innerHTML=fail+' 项未通过：'+items.filter(function(x){return !x.ok;}).map(function(x){return esc(x.t);}).join('、')+' → 将提交审批。';
+  }
+  var btn=$('#btnSubmit');
+  var blocked=fail>0;
+  btn.disabled=blocked;
+  btn.setAttribute('aria-disabled',blocked?'true':'false');
+
+  var box=$('#conflictMsg');
+  if(rg && conflict.length){
+    box.innerHTML='<div class="note bad">时段冲突：'+esc(conflict[0].no)+' '+fmtTime(conflict[0].s)+'-'+fmtTime(conflict[0].e)+' 已占用会议室 '+esc(apRoom())+'（含 10 分钟缓冲）。冲突一律拦截，提交已锁定。</div>';
+  }else if(rg && apRoom()==='E'){
+    box.innerHTML='<div class="note bad">会议室 E 维护中，不可预定。</div>';
+  }else if(rg){
+    box.innerHTML='<div class="note">会议室 '+esc(apRoom())+' '+fmtTime(rg.s)+'-'+fmtTime(rg.e)+' 时段可用，缓冲 10 分钟已校验。</div>';
+  }else{
+    box.innerHTML='<div class="note bad">请填写开始与结束时间。</div>';
+  }
+  return {pass:pass,items:items};
+}
+
+/* ---------- 视图 04 会议室资源 ---------- */
+function renderRooms(){
+  $('#tblRoom').innerHTML=D.rooms.map(function(r){
+    var flag=r.st==='维护中'?' class="hot"':(r.st==='使用中'?' class="cu"':(r.id===state.selRoom?' class="sel"':''));
+    return '<tr data-room="'+r.id+'"'+flag+'>'+
+      '<td><b>'+esc(r.name)+'</b></td>'+
+      '<td class="code">'+esc(r.code)+'</td>'+
+      '<td>'+esc(r.floor)+'</td>'+
+      '<td class="num">'+r.cap+' 人</td>'+
+      '<td class="muted" title="'+esc(r.equip)+'">'+esc(r.equip)+'</td>'+
+      '<td class="mono">'+esc(r.hours)+'</td>'+
+      '<td>'+badge(r.st)+(r.note?'<span class="sub bad">'+esc(r.note)+'</span>':'')+'</td>'+
+      '<td class="num">'+(r.today? r.today+' 场':'—')+'</td>'+
+      '<td><div class="bar-row"><div class="bar '+(r.week>=80?'ok':(r.week<30?'gray':''))+'"><i style="width:'+r.week+'%"></i></div><span class="pv">'+r.week+'%</span></div></td>'+
+      '<td>'+esc(r.owner)+'</td>'+
+      '<td class="ops"><button class="lnk" data-pick="'+r.id+'">查看</button><button class="lnk" data-mt="'+r.id+'">维护登记</button></td>'+
+    '</tr>';
+  }).join('');
+  renderRoomBars();
+}
+function renderRoomBars(){
+  $('#roomBars').innerHTML=D.rooms.map(function(r){
+    return '<div><div class="bar-row" style="margin-bottom:3px"><span style="font-size:11.5px;color:var(--c-ink-2)">'+esc(r.name)+'</span><span class="pv">'+r.week+'%</span></div>'+
+      '<div class="bar '+(r.week>=80?'ok':(r.week<30?'gray':''))+'"><i style="width:'+r.week+'%"></i></div></div>';
+  }).join('');
+}
+function renderEquip(id){
+  var r=D.rooms.filter(function(x){return x.id===id;})[0];
+  $('#equipTitle').textContent=r.name+' · '+r.cap+' 人';
+  $('#tblEquip').innerHTML=(D.equip[id]||[]).map(function(e){
+    var cls=e.st==='故障'?'b-bad':(e.st==='待更换'?'b-cu':(e.st==='正常'?'b-ok':'b-gray'));
+    return '<tr><td>'+esc(e.n)+'</td><td><span class="badge '+cls+'">'+esc(e.st)+'</span></td>'+
+      '<td class="mono">'+esc(e.d)+'</td><td class="muted">'+esc(e.r)+'</td></tr>';
+  }).join('');
+}
+function renderUsage(){
+  $('#tblUse').innerHTML=D.usage.map(function(u){
+    var flag=u.conflict?' class="hot"':'';
+    return '<tr'+flag+'>'+
+      '<td class="mono">'+u.date+'</td>'+
+      '<td class="mono">'+fmtTime(u.s)+'-'+fmtTime(u.e)+'</td>'+
+      '<td class="code">'+esc(u.no)+'</td>'+
+      '<td><div class="mtit" title="'+esc(u.title)+'">'+esc(u.title)+'</div>'+(u.conflict?'<span class="sub bad">与预定冲突</span>':'')+'</td>'+
+      '<td>'+esc(u.host)+'</td>'+
+      '<td class="num">'+u.n+'</td>'+
+      '<td>'+badge(u.st)+'</td>'+
+      '<td class="ops"><button class="lnk" data-goto="v-05">查看</button></td>'+
+    '</tr>';
+  }).join('');
+}
+function renderMaint(){
+  $('#tblMt').innerHTML=D.maintenance.map(function(m){
+    return '<tr>'+
+      '<td class="code">'+esc(m.no)+'</td>'+
+      '<td>会议室 '+esc(m.room)+'</td>'+
+      '<td>'+esc(m.type)+'</td>'+
+      '<td class="mono">'+esc(m.s)+'</td>'+
+      '<td class="mono">'+esc(m.e)+'</td>'+
+      '<td>'+(m.span==='全天'?'<span class="badge b-bad">全天</span>':esc(m.span))+'</td>'+
+      '<td>'+badge(m.st)+'</td>'+
+      '<td><button class="lnk">查看</button></td>'+
+    '</tr>';
+  }).join('');
+}
+
+/* ---------- 视图 05 周/日网格 ---------- */
+var WEEK=['2026-12-15','2026-12-16','2026-12-17','2026-12-18','2026-12-19'];
+function weekDays(){return WEEK;}
+function pctTop(min){return (min-H0)/TOTAL*100;}
+
+function conflictsIn(room,date){
+  var list=D.slots.filter(function(x){return x.room===room&&x.date===date;});
+  var out=[];
+  for(var i=0;i<list.length;i++){
+    for(var j=i+1;j<list.length;j++){
+      var a=list[i],b=list[j];
+      if(a.s < b.e+BUF && b.s < a.e+BUF){ out.push([a.no,b.no]); }
+    }
+  }
+  return out;
+}
+
+function renderGrid(){
+  var el=$('#gridWeek');
+  var days=(state.mode==='day')?[state.selDate]:weekDays();
+  var rooms=D.rooms.filter(function(r){return state.filter==='ALL'||r.id===state.filter;});
+  el.className='gridweek'+(state.mode==='day'?' day':'');
+  el.style.gridTemplateColumns='104px repeat('+days.length+',minmax(0,1fr))';
+
+  var head='<div class="gw-h">会议室 / 日期</div>'+days.map(function(d){
+    if(state.mode==='day'){
+      var labels='';
+      for(var h=8;h<=18;h+=2){
+        var lp=((h*60-H0)/TOTAL*100).toFixed(2);
+        var st=(h>=18)?('left:'+lp+'%;transform:translateX(-100%)'):('left:'+lp+'%');
+        labels+='<span style="'+st+'">'+('0'+h).slice(-2)+':00</span>';
+      }
+      return '<div class="gw-h axis">'+labels+'</div>';
+    }
+    var wd=['周日','周一','周二','周三','周四','周五','周六'][new Date(d+'T00:00:00').getDay()];
+    return '<div class="gw-h">'+d.slice(5)+'<small>'+wd+'</small></div>';
+  }).join('');
+
+  var body=rooms.map(function(r){
+    var row='<div class="gw-room"><b>'+esc(r.name)+'</b><small>'+r.cap+' 人 · '+esc(r.code)+'</small></div>';
+    row+=days.map(function(d){ return cellHTML(r,d); }).join('');
+    return row;
+  }).join('');
+  el.innerHTML=head+body;
+}
+
+function cellHTML(r,d){
+  var cf=conflictsIn(r.id,d);
+  var weekend=(new Date(d+'T00:00:00').getDay()===0||new Date(d+'T00:00:00').getDay()===6);
+  var cls='gw-cell'+(weekend?' weekend':'')+(cf.length?' conflict':'');
+  var blocks='';
+  if(r.st==='维护中'){
+    return '<div class="'+cls+'" data-room="'+r.id+'" data-date="'+d+'">'+
+      '<div class="gw-blk mt">维护中 · 不可预定</div></div>';
+  }
+  D.slots.filter(function(x){return x.room===r.id&&x.date===d;}).forEach(function(x){
+    var bad=cf.some(function(p){return p[0]===x.no||p[1]===x.no;});
+    var dur=x.e-x.s, size=(dur<60?' xs':(dur<90?' s1':''));
+    blocks+='<div class="gw-blk '+(bad?'bad':(x.draft?'draft':''))+size+'" style="top:'+pctTop(x.s)+'%;height:'+((x.e-x.s)/TOTAL*100)+'%" title="'+esc(x.no+' '+fmtTime(x.s)+'-'+fmtTime(x.e)+' '+x.title)+'">'+
+      '<b>'+esc(x.no.slice(-4))+' · '+fmtTime(x.s)+'</b><span class="t">'+esc(x.title)+'</span></div>';
+  });
+  if(cf.length){
+    var pair=D.slots.filter(function(x){return x.room===r.id&&x.date===d&&(x.no===cf[0][0]||x.no===cf[0][1]);});
+    var ws=Math.max.apply(null,pair.map(function(x){return x.s;})), we=Math.min.apply(null,pair.map(function(x){return x.e;}));
+    blocks+='<div class="gw-cf">时段冲突 '+fmtTime(ws)+'-'+fmtTime(we)+'</div>';
+  }
+  return '<div class="'+cls+'" data-room="'+r.id+'" data-date="'+d+'">'+blocks+'</div>';
+}
+
+/* 时段明细 */
+function renderDetail(room,date){
+  state.selRoom=room; state.selDate=date;
+  var r=D.rooms.filter(function(x){return x.id===room;})[0]||D.rooms[0];
+  $('#dtTitle').textContent=date+' · '+r.name;
+  var list=D.slots.filter(function(x){return x.room===room&&x.date===date;}).sort(function(a,b){return a.s-b.s;});
+  var rows=[],cur=H0;
+  if(r.st==='维护中'){
+    $('#detailBody').innerHTML='<tr class="hot"><td class="mono">08:00-18:00</td><td class="muted">—</td>'+
+      '<td>维护中（'+esc(r.note||'设备维修')+'）</td><td>—</td><td class="num">—</td><td><span class="badge b-bad">维护中</span></td><td>行政</td>'+
+      '<td><button class="lnk" data-goto="v-04">维护记录</button></td></tr>';
+    return;
+  }
+  list.forEach(function(x){
+    if(x.s>cur){ rows.push({free:true,s:cur,e:x.s}); }
+    rows.push(x); cur=Math.max(cur,x.e);
+  });
+  if(cur<H1) rows.push({free:true,s:cur,e:H1});
+  if(!rows.length) rows.push({free:true,s:H0,e:H1});
+
+  $('#detailBody').innerHTML=rows.slice(0,6).map(function(x){
+    if(x.free){
+      return '<tr><td class="mono">'+fmtTime(x.s)+'-'+fmtTime(x.e)+'</td><td class="muted">—</td>'+
+        '<td class="muted">空闲可预定</td><td>—</td><td class="num">—</td><td><span class="badge b-ok">空闲</span></td><td class="muted">—</td>'+
+        '<td><button class="lnk" data-qs="'+x.s+'" data-qe="'+x.e+'" data-qr="'+room+'" data-qd="'+date+'">快速预定</button></td></tr>';
+    }
+    return '<tr'+(x.draft?' class="cu"':'')+'><td class="mono">'+fmtTime(x.s)+'-'+fmtTime(x.e)+'</td>'+
+      '<td class="code">'+esc(x.no)+'</td>'+
+      '<td><div class="mtit" title="'+esc(x.title)+'">'+esc(x.title)+'</div></td>'+
+      '<td>'+esc(x.host)+'</td><td class="num">'+x.n+'</td><td>'+badge(x.st)+'</td><td>'+esc(x.side||'本部门')+'</td>'+
+      '<td><button class="lnk" data-goto="v-06">查看</button></td></tr>';
+  }).join('');
+}
+
+/* ---------- 快速预定 ---------- */
+function qParse(t){ if(!t) return null; var q=t.split(':'); return Number(q[0])*60+Number(q[1]); }
+function qRender(){
+  var room=$('#qRoom').value.replace('会议室 ','').trim();
+  var date=$('#qDate').value;
+  var s=qParse($('#qStart').value), e=qParse($('#qEnd').value);
+  var msg=$('#qMsg');
+  if(s==null||e==null||e<=s){ msg.innerHTML='<div class="note bad">结束时间须晚于开始时间。</div>'; return null; }
+  var r=D.rooms.filter(function(x){return x.id===room;})[0];
+  if(r&&r.st==='维护中'){ msg.innerHTML='<div class="note bad">'+esc(r.name)+' 维护中，不可预定。</div>'; return null; }
+  var n=Number($('#qN').value)||0;
+  if(r&&n>r.cap){ msg.innerHTML='<div class="note bad">超过容纳人数（'+r.cap+' 人），请换厅。</div>'; return null; }
+  var hits=findConflict(room,date,s,e,null);
+  if(hits.length){
+    msg.innerHTML='<div class="note bad">该时段已被 '+esc(hits[0].no)+' '+fmtTime(hits[0].s)+'-'+fmtTime(hits[0].e)+' 占用，预定一律拦截。</div>';
+    return null;
+  }
+  if(s<H0||e>H1){ msg.innerHTML='<div class="note bad">超出可用时段 08:00-18:00。</div>'; return null; }
+  msg.innerHTML='<div class="note">时段可用 · 含 10 分钟缓冲校验。</div>';
+  return {room:room,date:date,s:s,e:e};
+}
+
+/* ---------- 视图 06 通知 ---------- */
+function renderNotices(){
+  $('#tblNotice').innerHTML=D.notices.map(function(n){
+    var rate=n.recv? n.read/n.recv : 0;
+    var flag=(n.st==='发送失败')?' class="hot"':((n.st==='待确认'&&rate<0.6)?' class="cu"':'');
+    return '<tr'+flag+'>'+
+      '<td class="code">'+esc(n.no)+'</td>'+
+      '<td class="code">'+esc(n.mt)+'</td>'+
+      '<td><div class="mtit" title="'+esc(n.title)+'">'+esc(n.title)+'</div></td>'+
+      '<td>'+esc(n.way)+'</td>'+
+      '<td class="mono">'+esc(n.at)+'</td>'+
+      '<td class="num">'+n.recv+'</td>'+
+      '<td class="num">'+n.read+(n.recv?'<span class="sub">'+Math.round(rate*100)+'%</span>':'')+'</td>'+
+      '<td class="num">'+n.conf+'</td>'+
+      '<td class="num">'+n.wait+'</td>'+
+      '<td>'+badge(n.st)+'</td>'+
+      '<td class="ops"><button class="lnk" data-resend="'+n.no+'">重发</button><button class="lnk" data-goto="v-06">查看</button></td>'+
+    '</tr>';
+  }).join('');
+}
+
+function renderConf(){
+  $('#tblConf').innerHTML=D.conf.map(function(p,i){
+    var flag=(p.st==='待确认'||p.st==='确认中')?' class="cu"':(p.st==='请假'?' class="mute"':(p.st==='代参'?' class="cu"':''));
+    var ops='<button class="lnk" data-cf="'+i+'">确认</button><button class="lnk mut" data-lv="'+i+'">请假</button>';
+    if(p.st==='已确认'||p.st==='代参'){ ops='<button class="lnk mut" data-cf="'+i+'">撤销</button>'; }
+    return '<tr'+flag+'>'+
+      '<td>'+esc(p.name)+'</td>'+
+      '<td>'+esc(p.dept)+'</td>'+
+      '<td>'+esc(p.role)+'</td>'+
+      '<td class="mono">'+esc(p.at)+'</td>'+
+      '<td>'+(p.read?'已读':'<span class="bad">未读</span>')+'</td>'+
+      '<td>'+badge(p.st)+'</td>'+
+      '<td>'+esc(p.agent||'—')+'</td>'+
+      '<td>'+esc(p.reason||'—')+'</td>'+
+      '<td class="ops">'+ops+'</td>'+
+    '</tr>';
+  }).join('');
+  syncNoticeFromConf();
+}
+
+function syncNoticeFromConf(){
+  var list=D.conf;
+  var yes=list.filter(function(p){return p.st==='已确认'||p.st==='代参';}).length;
+  var wait=list.filter(function(p){return p.st==='待确认'||p.st==='确认中';}).length;
+  var n=D.notices.filter(function(x){return x.mt==='HY-2026-0188';})[0];
+  if(n){ n.conf=yes; n.wait=wait; n.st=(wait===0?'已完成':'待确认'); }
+  $('#confYes').textContent=yes;
+  $('#confWait').textContent=wait;
+  var rate=list.length? yes/list.length : 0;
+  $('#confRate').textContent=fmtPct(rate,0);
+  $('#confBar').style.width=Math.round(rate*100)+'%';
+}
+
+function renderExt(){
+  $('#tblExt').innerHTML=D.exts.map(function(x){
+    return '<tr><td>'+esc(x.org)+'</td><td>'+esc(x.name)+'</td><td>'+esc(x.title)+'</td>'+
+      '<td class="mono">'+esc(x.tel)+'</td><td>'+esc(x.need)+'</td><td>'+esc(x.owner)+'</td>'+
+      '<td class="mono">'+esc(x.at)+'</td><td>'+badge(x.st)+'</td></tr>';
+  }).join('');
+}
+
+/* ============================================================
+   事件绑定
+   ============================================================ */
+function bind(){
+  /* 视图 03 类型单选 */
+  $$('#f-type .radio').forEach(function(lab){
+    lab.addEventListener('click',function(){
+      $$('#f-type .radio').forEach(function(x){x.classList.remove('on');});
+      lab.classList.add('on');
+      lab.querySelector('input').checked=true;
+      var t=lab.getAttribute('data-v');
+      var map={
+        '例会':'常规例会：无需审批，直接申请会议室并发通知。',
+        '专题会':'专题会：需分管负责人审批（引用 审批管理）；提交后进入待审批。',
+        '经营会':'经营类会议：需总经理审批，且须提前 3 个工作日申请。',
+        '外部会':'外部会议：需登记外部参会单位与人数、指定接待负责人，并按专题会口径走分管审批。',
+        '临时会':'临时会议：可当天申请，不得占用已批准会议时段。'
+      };
+      $('#f-approve').textContent=map[t]||'';
+      renderChecklist();
+    });
+  });
+
+  /* 视图 03 议题增删改 */
+  $('#btnAddAg').addEventListener('click',function(){
+    D.agenda.push({name:'',type:'讨论',who:'周敏',min:15,rel:'',file:'待上传'});
+    renderAgenda();
+    toast('已增加 1 条议题');
+  });
+  $('#tblAgenda').addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-del]');
+    if(!b) return;
+    D.agenda.splice(Number(b.getAttribute('data-del')),1);
+    renderAgenda();
+    toast('已删除议题，当前 '+D.agenda.length+' 条');
+  });
+  $('#tblAgenda').addEventListener('input',function(ev){
+    var t=ev.target,i=t.getAttribute('data-ag'),k=t.getAttribute('data-k');
+    if(i==null||!k) return;
+    D.agenda[Number(i)][k]=(k==='min')?Number(t.value):t.value;
+    $('#agMin').textContent=sumBy(D.agenda,'min');
+    var count=D.agenda.filter(function(a){return (a.name||'').trim().length>0;}).length;
+    if(!count) renderChecklist();
+  });
+  $('#tblAgenda').addEventListener('change',function(ev){
+    var t=ev.target,i=t.getAttribute('data-ag'),k=t.getAttribute('data-k');
+    if(i==null||!k) return;
+    D.agenda[Number(i)][k]=t.value;
+    $('#agMin').textContent=sumBy(D.agenda,'min');
+  });
+
+  /* 视图 03 表单联动 */
+  ['#f-topic','#f-host','#f-room','#f-bs','#f-be'].forEach(function(sel){
+    var el=$(sel); if(!el) return;
+    el.addEventListener('input',renderChecklist);
+    el.addEventListener('change',function(){
+      if(sel==='#f-bs'||sel==='#f-be'){ syncDur(); }
+      renderChecklist();
+    });
+  });
+  function syncDur(){
+    var rg=apRange();
+    if(!rg) return;
+    var map={30:'0.5 小时',60:'1.0 小时',90:'1.5 小时',120:'2.0 小时',150:'2.5 小时'};
+    var v=map[rg.e-rg.s];
+    if(v){ $('#f-dur').value=v; }
+  }
+  $('#f-form').addEventListener('change',function(){
+    var v=this.value;
+    $('#f-online').style.display=(v==='现场')?'none':'block';
+  });
+
+  /* 视图 03 按钮 */
+  $('#btnDraft').addEventListener('click',function(){ toast('草稿已保存（HY-2026-0192）'); });
+  $('#btnSubmit').addEventListener('click',function(){
+    var r=renderChecklist();
+    if(this.disabled){ toast('校验未通过，无法提交'); return; }
+    toast('已提交申请，进入待审批（分管 周敏）');
+  });
+
+  /* 视图 03 参会页签 */
+  var tg=$('#tabsAtt');
+  tg.addEventListener('click',function(ev){
+    var t=ev.target.closest('.tab'); if(!t) return;
+    $$('.tab',tg).forEach(function(x){x.classList.remove('on');});
+    t.classList.add('on');
+    var key=t.getAttribute('data-tab');
+    $$('.pane',tg.parentNode).forEach(function(p){p.classList.toggle('on',p.getAttribute('data-pane')===key);});
+  });
+
+  /* 视图 04 行选择 / 维护登记 */
+  $('#tblRoom').addEventListener('click',function(ev){
+    var pick=ev.target.closest('[data-pick]');
+    var mt=ev.target.closest('[data-mt]');
+    if(mt){
+      var id=mt.getAttribute('data-mt');
+      D.maintenance.push({no:'WH-2026-00'+(32+D.maintenance.length),room:id,type:'设备维修',s:'2026-12-19 08:00',e:'2026-12-19 12:00',span:'上午',st:'已排期'});
+      renderMaint(); toast('已登记维护，该时段不可预定');
+      return;
+    }
+    if(pick){
+      state.selRoom=pick.getAttribute('data-pick');
+      renderRooms(); renderEquip(state.selRoom); return;
+    }
+    var tr=ev.target.closest('tr[data-room]');
+    if(tr){ state.selRoom=tr.getAttribute('data-room'); renderRooms(); renderEquip(state.selRoom); }
+  });
+
+  /* 视图 05 周切换 / 筛选 / 模式 */
+  function shiftWeek(n){
+    WEEK=WEEK.map(function(d){
+      var t=new Date(d+'T00:00:00'); t.setDate(t.getDate()+n*7);
+      return fmtDate(t);
+    });
+    state.selDate=WEEK[0];
+    $('#weekLabel').textContent=WEEK[0].slice(5)+' 至 '+WEEK[4].slice(5);
+    renderGrid(); renderDetail(state.selRoom,WEEK[0]);
+  }
+  $('#wkPrev').addEventListener('click',function(){ shiftWeek(-1); });
+  $('#wkNext').addEventListener('click',function(){ shiftWeek(1); });
+  $('#wkToday').addEventListener('click',function(){
+    WEEK=['2026-12-15','2026-12-16','2026-12-17','2026-12-18','2026-12-19'];
+    $('#weekLabel').textContent='12-15 至 12-19';
+    renderGrid(); renderDetail('A','2026-12-15');
+  });
+  $('#roomFilter').addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-room]'); if(!b) return;
+    state.filter=b.getAttribute('data-room');
+    $$('[data-room]',this).forEach(function(x){
+      var on=x===b;
+      x.style.borderColor=on?'var(--c-copper)':'';
+      x.style.background=on?'var(--c-copper-l)':'';
+      x.style.color=on?'var(--c-copper-d)':'';
+    });
+    renderGrid();
+  });
+  $('#viewMode').addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-mode]'); if(!b) return;
+    state.mode=b.getAttribute('data-mode');
+    $$('[data-mode]',this).forEach(function(x){
+      var on=x===b;
+      x.style.borderColor=on?'var(--c-copper)':'';
+      x.style.background=on?'var(--c-copper-l)':'';
+      x.style.color=on?'var(--c-copper-d)':'';
+    });
+    renderGrid();
+  });
+
+  /* 视图 05 网格点击 */
+  $('#gridWeek').addEventListener('click',function(ev){
+    var blk=ev.target.closest('.gw-blk');
+    var cell=ev.target.closest('.gw-cell');
+    if(!cell) return;
+    var room=cell.getAttribute('data-room'), date=cell.getAttribute('data-date');
+    if(blk){
+      renderDetail(room,date);
+      toast('已定位 '+room+' 号会议室 '+date+' 时段明细');
+      return;
+    }
+    var rect=cell.getBoundingClientRect();
+    var ratio=(ev.clientY-rect.top)/rect.height;
+    var min=H0+Math.round(ratio*TOTAL/30)*30;
+    if(min<H0) min=H0;
+    if(min>H1-30) min=H1-30;
+    $('#qRoom').value='会议室 '+room;
+    $('#qDate').value=date;
+    $('#qStart').value=fmtTime(min);
+    $('#qEnd').value=fmtTime(min+60);
+    renderDetail(room,date);
+    qRender();
+  });
+
+  /* 时段明细快速预定 */
+  $('#detailBody').addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-qs]'); if(!b) return;
+    $('#qRoom').value='会议室 '+b.getAttribute('data-qr');
+    $('#qDate').value=b.getAttribute('data-qd');
+    $('#qStart').value=fmtTime(Number(b.getAttribute('data-qs')));
+    $('#qEnd').value=fmtTime(Number(b.getAttribute('data-qe')));
+    qRender();
+    toast('已带入时段，补主题后占位');
+  });
+
+  /* 快速预定 */
+  ['#qRoom','#qDate','#qStart','#qEnd','#qN'].forEach(function(sel){
+    $(sel).addEventListener('change',qRender);
+  });
+  $('#qTemp').addEventListener('click',function(){
+    this.classList.toggle('on');
+    qRender();
+  });
+  $('#qBtn').addEventListener('click',function(){
+    var rg=qRender();
+    if(!rg) return;
+    var topic=($('#qTopic').value||'').trim();
+    if(!topic){ toast('会议主题必填'); $('#qTopic').focus(); return; }
+    var temp=$('#qTemp').classList.contains('on');
+    var hit=D.slots.filter(function(x){return x.room===rg.room&&x.date===rg.date&&rg.s<x.e+BUF&&x.s<rg.e+BUF;})[0];
+    if(hit && temp && (hit.st==='已批准'||hit.st==='已通知')){
+      toast('临时会议不得占用已批准会议时段：'+hit.no);
+      return;
+    }
+    if(hit){
+      toast('冲突拦截：'+hit.no+' 已占用该时段（含 10 分钟缓冲）');
+      return;
+    }
+    D.slots.push({room:rg.room,date:rg.date,s:rg.s,e:rg.e,no:'HY-2026-0212',title:topic,host:$('#qHost').value,n:Number($('#qN').value)||1,st:temp?'已批准':'待审批',side:'本部门',draft:!temp});
+    renderGrid(); renderDetail(rg.room,rg.date);
+    toast('已占用 '+rg.date+' '+fmtTime(rg.s)+'-'+fmtTime(rg.e)+'（'+(temp?'临时会议':'预定占位')+'）');
+    $('#qTopic').value='';
+  });
+
+  /* 视图 06 提醒开关 */
+  $$('[data-sw]').forEach(function(sw){
+    sw.addEventListener('click',function(){ this.classList.toggle('on'); });
+  });
+
+  /* 视图 06 确认操作 */
+  $('#tblConf').addEventListener('click',function(ev){
+    var c=ev.target.closest('[data-cf]'), l=ev.target.closest('[data-lv]');
+    if(c){
+      var i=Number(c.getAttribute('data-cf'));
+      D.conf[i].st=(D.conf[i].st==='已确认')?'待确认':'已确认';
+      if(D.conf[i].st==='已确认'){ D.conf[i].read=true; D.conf[i].reason=''; }
+      renderConf(); renderNotices(); return;
+    }
+    if(l){
+      var j=Number(l.getAttribute('data-lv'));
+      var reason=window.prompt('请输入请假原因（必填）：', D.conf[j].reason||'');
+      if(reason===null) return;
+      if(!reason.trim()){ toast('请假须填原因'); return; }
+      D.conf[j].st='请假'; D.conf[j].reason=reason.trim();
+      renderConf(); renderNotices(); toast('已登记请假，不计入应到人数');
+    }
+  });
+
+  /* 通知重发 */
+  $('#tblNotice').addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-resend]'); if(!b) return;
+    var no=b.getAttribute('data-resend');
+    var n=D.notices.filter(function(x){return x.no===no;})[0];
+    if(!n) return;
+    n.st='待确认'; n.at='2026-12-14 15:20';
+    if(!n.recv){ n.recv=n.mt==='HY-2026-0192'?11:n.recv; n.read=0; n.conf=0; n.wait=n.recv; }
+    renderNotices(); toast('已重发 '+no);
+  });
+
+  $('#btnRemind').addEventListener('click',function(){ toast('已向未确认 4 人再次提醒（系统消息 + 飞书）'); });
+  $('#btnExport').addEventListener('click',function(){
+    var yes=D.conf.filter(function(p){return p.st==='已确认'||p.st==='代参';}).length;
+    toast('参会名单已导出：应到 '+yes+' 人（以确认为准）');
+  });
+
+  /* 页签通用 */
+  document.addEventListener('click',function(ev){
+    var t=ev.target.closest('.tab');
+    if(!t) return;
+    var group=t.closest('.tabgroup');
+    if(!group||group.id==='tabsAtt') return;
+    $$('.tab',group).forEach(function(x){x.classList.remove('on');});
+    t.classList.add('on');
+  });
+}
+
+/* ============================================================
+   启动
+   ============================================================ */
+(function init(){
+  renderRecent();
+  renderTypeTable();
+  renderMeetTable();
+  renderAgenda();
+  renderAttendees();
+  renderRooms();
+  renderEquip('A');
+  renderUsage();
+  renderMaint();
+  renderGrid();
+  renderDetail('A','2026-12-15');
+  renderNotices();
+  renderConf();
+  renderExt();
+  renderChecklist();
+  qRender();
+  bind();
+  var h=(location.hash||'').replace('#','');
+  go(NAV_TITLE[h]?h:'v-01');
+  window.addEventListener('hashchange',function(){
+    var x=(location.hash||'').replace('#','');
+    if(NAV_TITLE[x]){
+      var act=document.querySelector('.view.on');
+      if(!act||act.id!==x)go(x);
+    }
+  });
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
