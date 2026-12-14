@@ -1,17 +1,17 @@
 # 会议管理系统 · Cursor 开发提示词（逐条交付）
 
 四川维海科技有限公司 · 内部 OA · 会议管理模块
-工程位置：`docs/oa/meeting/app/`（Pages 站点根为 `docs/`，线上 `.../oa/meeting/app/`）
-视觉基准：同目录 `part1-plan.html` ~ `part4-prod.html`（**只读参照，任何提示词都不得修改原型文件**）
+工程：`docs/oa/meeting/app/`（线上 `.../oa/meeting/app/`）
+基准：`part1-plan.html` ~ `part4-prod.html`，**只读参照，不得修改**
 
-> 交付方式：本文件一次只保留**一条**提示词。你在 Cursor 里跑完、按验收自检、把结果回给我，我再写并追加下一条。不预先批量生成，避免后面的提示词建立在不存在的代码上。
+> 第 1 条已落地并推送：`00778b4`（外壳 / 令牌 / 路由，24 导航到位，零报错，无横滚）。
 
-## 施工顺序（路线图，不是提示词）
+## 施工顺序（路线图）
 
 | 序 | 交付 | 屏 |
 | --- | --- | --- |
-| 1 | 应用外壳 / 令牌 / 路由 | 外壳 |
-| 2 | 通用组件 + 工具函数 | 共享层 |
+| 1 ✅ | 应用外壳 / 令牌 / 路由 | 外壳 |
+| **2 ●** | **通用组件 + 工具函数（当前）** | 共享层 |
 | 3 | 数据层 / 实体 / 追溯链 / 门禁函数 | 数据模型 |
 | 4 | 角色可见性与脱敏 | 权限 |
 | 5-9 | 列表 → 申请 → 会议室 → 预定 → 通知确认 | v-02…v-06 |
@@ -23,76 +23,91 @@
 
 ---
 
-# 第 1 条 · 应用外壳、设计令牌与路由
+# 第 2 条 · 通用组件层与组件样张页
 
 ```text
-任务：在 docs/oa/meeting/app/ 下从零建立会议管理系统的应用外壳。这一条只做"能跑起来的架子"，不做任何业务屏，不要提前实现后面 23 屏。
+任务：建立会议管理系统的唯一 UI 组件层 VH.ui，并做一个不进导航的组件样张页用于验收。本条目的一条是"给后面 23 屏造零件"，不要实现任何业务屏。
 
-一、先读，再写
-开始前先完整读 docs/oa/meeting/part4-prod.html 的 <style> 段与 <body> 开头的外壳结构（左导航 .side / 顶栏 .topbar / 内容区 .wrap），把其中的令牌变量、外壳类名、尺寸、字体栈原样抽取过来。只抽取外壳与通用样式，不要复制任何业务屏的 HTML 与 JS。原型文件只读，不得修改。
+一、先读，再写（延续第 1 条的写法）
+1. 读 assets/js/core.js（VH.el / qs / on / toast / fmt 的用法）、assets/js/router.js（视图对象 {title, mount, unmount}）、assets/js/views/v01-dashboard.js（视图写法）、assets/css/components.css（已有哪些类）。
+2. 保持同一种代码风格：ES5 语法、IIFE + "use strict"、var、function 声明、行尾分号、中文注释；不得引入 let/const/箭头函数/模板字符串。
+3. 不得修改 core.js 与 router.js 的既有导出与签名；不得修改任何 part*.html。
 
-二、技术形态（硬约束）
-1. 原生 HTML + CSS + JavaScript，无框架、无构建、无 CDN、无第三方库、无字体文件、无图片文件（图标用内联 SVG）。
-2. 不使用 ES Module（不得写 type="module"）：每个 JS 文件用 IIFE 挂到 window.VH 命名空间，保证双击 index.html（file:// 协议）也能正常运行。
-3. 所有资源路径相对，禁止以 / 开头、禁止 http(s) 外链。
-4. 单页应用：只有 index.html 一个页面入口，屏是"视图"不是"页面"。
+二、新增文件（只这三个改动范围）
+assets/js/ui.js                 组件工厂，挂 VH.ui 与 VH.esc
+assets/js/views/dev-ui.js       组件样张页，路由 #dev-ui，不写入导航
+assets/css/components.css       只在文件末尾追加新类，不得重写已有类
 
-三、目录与文件职责（按此创建）
-app/index.html            外壳骨架 + 按顺序引入 css 与 js
-app/assets/css/tokens.css 仅 :root 变量（唯一令牌来源）
-app/assets/css/base.css   重置、字体栈、滚动条、焦点环、.sr-only
-app/assets/css/layout.css 外壳三区与滚动策略
-app/assets/css/components.css 卡片/表格/徽标/按钮/表单/提示条（本条约 200 行即可，后续再扩）
-app/assets/css/views.css  各屏局部样式，本文件先建空壳，后续每屏只在此追加 #v-xx 作用域
-app/assets/js/core.js     VH 命名空间、DOM 工具（qs/qsa/el/on/off）、VH.toast、VH.fmt（date/time/min/pct/no）
-app/assets/js/router.js   hash 路由与视图注册表
-app/assets/js/views/      每屏一个文件，本条约建 v01-dashboard.js 占位
-app/assets/js/app.js      启动入口：渲染导航、注册视图、首屏定位
-app/assets/js/store.js    本条约建空文件并注释「数据层在第 3 条实现」，不得提前写业务数据
+三、API（签名固定；后续 23 屏只准调用这些，不准各屏自己拼 HTML/表格）
+VH.esc(s)                                       文本转义，所有用户可见文本经它输出
+VH.ui.page({title, sub, actions})               页头，复用已有 .vhead/.vsub/.vact，返回节点
+VH.ui.card({title, sub, extra, body, flush})    .card/.card-h/.card-t/.card-b
+VH.ui.kpis([{label, value, unit, sub, tone}], opts)  6 列指标栅格，tone: ''|'cu'|'bad'|'ok'
+VH.ui.badge(text, tone)                         tone: 'bad'|'cu'|'ok'|'run'|'gray'
+VH.ui.btn(text, {tone:'p'|'s'|'link'|'', disabled, title, icon, onClick})
+VH.ui.table({cols, rows, dense, compact, empty, sumRow, rowClass, onRowClick})
+    cols: [{key, label, width, align:'left'|'right'|'center', render(row,i), cls}]
+    - 必须 table-layout:fixed + 生成 <colgroup>；width 支持数字(px) 或百分比字符串；未给 width 时按列数均分
+    - render 返回字符串（自动转义）或 DOM 节点（原样插入）
+    - 单元格默认单行省略（.ell）；align:'right' 加 .num
+    - 无数据时整行渲染 empty 文案（默认「暂无数据」），不得渲染空表头孤行
+    - sumRow: {text, cells:[]} 渲染 <tfoot class="sumrow">，首格可用 colspan 合并
+VH.ui.field({label, required, hint, control})   .fld/.fl + 控件
+VH.ui.input({value, placeholder, type, oninput}) / VH.ui.select({options, value, onchange}) / VH.ui.textarea({value, rows})
+VH.ui.note(text, {tone:'cu'|'bad'|'', icon})    .banner/.banner.cu
+VH.ui.checklist([{text, ok, hint}], {title})    未通过项标红并在右侧给 hint
+VH.ui.tabs([{key,label}], activeKey, onChange)  返回 {el, setActive(key)}；切页签不得重复挂载内容
+VH.ui.bar(pct, {tone:'ok'|'bad'|'gray'|''})     进度条 .bar
+VH.ui.kv([[k,v],...])                           只读键值区 .kv
+VH.ui.rule(title, items[])                      右栏规则块 .rule，items 为字符串数组
+VH.ui.tag(text) / VH.ui.empty(text) / VH.ui.hr()
 
-四、令牌（必须与原型一致，不得改值）
---c-paper #F5F2EC / --c-surface #FFFFFF / --c-surface-2 #FAF7F1 / --c-ink #22272B / --c-ink-2 #3D444A / --c-ink-3 #6F757B / --c-ink-4 #9AA0A5 / --c-line #E3DDD1 / --c-line-2 #D2C9B8 / --c-copper #B08A5A / --c-copper-d #96703F / --c-copper-l #F1E7D8 / --c-red #A6402F / --c-red-l #F7E6E1 / --c-green #4C6B52 / --c-green-l #E8EEE7 / --c-blue #3F6272 / --c-blue-l #E7EEF1 / --c-gray #8B9095 / --c-gray-l #EDEAE4
-尺寸：左导航 212px、顶栏 52px、右栏 320px、最小视口 1280×800、内容最大宽度自适应；字号 11/12/13/14/16/20/26；行高 1.3/1.55/1.75；圆角 3/5/8；间距 4/8/12/16/20/24/32。
-字体：-apple-system, "Segoe UI", "Microsoft YaHei", sans-serif；数字与编号可用 ui-monospace/Menlo 等宽。
+四、组件样式细则（这些细节决定后面要不要返工，必须照做）
+1. 表格：table-layout:fixed; width:100%; min-width:0；th 一律 nowrap；td 一律 overflow:hidden + text-overflow:ellipsis + white-space:nowrap；最后一列若含按钮，宽度至少 96px 且允许按钮换行显示。
+2. 列宽反算：中文表头每字 11.5px，单元格左右内边距共 20px；等宽时间码「09:41:05」内容宽不得小于 66px；编号列用 var(--font-mono) 11.5px。
+3. 表格外壳统一 .tblwrap{overflow:auto;max-width:100%}；除特殊整宽表外，表格本身不得设置 min-width。
+4. 指标卡：默认 6 列；@media (max-width:1360px) 降 3 列；(max-width:1100px) 降 2 列；数值为「—」的空态用 .kpi.idle 缩小字号并用 --c-ink-4。
+5. 徽标 5 色、按钮 3 档、提示条 2 色，全部复用已有 CSS 变量，禁止新增色值。
+6. 交互元素必须有可见 focus（2px 铜色描边内阴影）；disabled 与 aria-disabled 同时生效且 cursor:not-allowed。
+7. 禁止图片、字体图标、外部资源；图标以 svg 字符串传入，尺寸 14×14 或 16×16。
+8. 所有节点改用 VH.el 创建，除 svg 图标外不得用 innerHTML 拼业务字符串。
 
-五、外壳结构
-1. 左导航：品牌区（铜色方块 logo「维」+ 会议管理 / 四川维海科技有限公司）+ 四组导航 + 底部用户块（孙倩 · 信息管理部 / 系统管理员 · 会议记录）。
-2. 导航四组，顺序固定，组标题与项如下（共 24 项）：
-   · 发起与排期 · 第 1 批：会议工作台 v-01、会议列表 v-02、会议申请 v-03（带「新建」小标）、会议室资源 v-04、会议室预定 v-05、通知与参会确认 v-06
-   · 进行与纪要 · 第 2 批：会议签到 v-07、会前资料 v-08、会议记录 v-09、纪要编制 v-10、纪要审核 v-11、纪要签收 v-12
-   · 会议生产 · 第 4 批：会中执行台 v-19、转写与校准 v-20、结论与决议提炼 v-21、纪要生成 v-22、跟踪清单生成 v-23、生产流水线与产能 v-24
-   · 决议与配置 · 第 3 批：决议台账 v-13、决议跟踪 v-14、决议闭环 v-15、会议分析 v-16、配置中心 v-17、日志与归档 v-18
-   每项：16×16 内联线性 SVG 图标 + 文案，data-view="v-xx"；选中态左侧 2px 铜色条 + 浅铜底 + 文字加深；hover 仅底色微变。
-3. 顶栏：左面包屑「会议管理 / 当前屏名」，右侧「本年 186 场 · 本月 22 场 · 纪要均签 1.8 天」以及主按钮「会议室预定」（本条只做样式，不绑业务）。
-4. 滚动：html/body 不滚动，.wrap 独立纵向滚动；切屏后 .wrap 回到顶部。
+五、组件样张页 #dev-ui
+1. 在 app.js 里注册：VH.router.register('dev-ui', ...)，但**不得**加入 NAV 数组（导航仍 24 项）。
+2. 页面自上而下依次展示：页头 → 6 指标（其中 1 个 cu、1 个 bad）→ 10 列 × 8 行表格（含 tfoot 合计，其中 2 行分别用行态 hot / sel）→ 空态表格 → 五种徽标 + 三档按钮（含 1 个禁用）→ 表单区（输入/下拉/文本域/必填标记）→ 两色提示条 → 6 项校验清单（2 项未通过）→ 3 个页签（可切换，内容各不相同）→ 进度条 3 种 → 只读键值区 → 右栏规则块。
+3. 样张数据必须是中性示例（项目 A/B/C、示例 1…8、数字 12/34/56），不得出现会议业务数据、金额、奖惩。
 
-六、路由与视图机制
-1. VH.router.register('v-01', VH.views.v01)；VH.views.vXX = { title:'会议工作台', mount(root), unmount() }。
-2. hash ↔ 视图双向绑定：打开 #v-19 直接落到该屏；切屏写 hash；浏览器前进后退可用；hash 不存在或未注册时回落 v-01。
-3. 切屏只重绘 .wrap 内部，外壳不重建；离开视图必须调用上一屏的 unmount()（用于清定时器），本条先留出钩子并在文档注释里写明"会中计时器必须在此清理"。
-4. 本条约实现：v-01 显示占位内容（一张卡片「会议工作台 · 将在第 28 条实现」，下面 6 个指标卡骨架、数值统一显示「—」）；其余 23 屏统一渲染占位卡「该屏施工中 · v-xx」，不得报错、不得空白。
-5. app.js 启动时不发起任何网络请求。
+六、顺带修掉第 1 条遗留的三个问题（不得改其它外观）
+1. 左下用户块压住第 24 项导航：.side-foot 加背景 var(--c-surface-2)、1px 上边框、z-index；.nav 改为 flex:1 + min-height:0 + overflow-y:auto，保证「跟踪清单生成 / 生产流水线与产能 / 日志与归档」能完整滚动到可见区且不被用户块遮挡。
+2. 控制台有一条 404（favicon）：index.html 的 head 增加 <link rel="icon" href="data:,"> 消除该请求。
+3. 指标卡「—」占位时字号过大：按第四节第 4 条处理。
 
 七、禁止
-不得修改原型 part*.html；不得引入框架/构建/CDN/module；不得写死任何业务数据或金额；不得把 24 屏一次性做出来；不得用 min-width 或固定宽度撑破内容区；不得出现横向整页滚动。
+不得修改 part*.html；不得改 core/router 既有 API；不得引入第三方库或构建；不得新增导航项；不得提前实现任何业务屏（v-02…v-24 仍是「施工中」占位）；不得出现业务金额与奖惩字段。
 
 八、完成后请输出
-1) 新建/修改的文件清单；2) 控制台是否有报错（有则贴出来并修好）；3) 你在 1280×800 与 1440×900 下检查整页横向滚动的结果；4) 验证 #v-19 深链接与刷新保持的具体操作与结果；5) 说明你从原型里抽取了哪些类名，哪些是新写的。
+1) 文件清单与新增行数；
+2) #dev-ui 在 1280×800 与 1440×900 的实测：documentElement.scrollWidth / clientWidth，以及 10 列表格 .tblwrap 的 scrollWidth / clientWidth；
+3) 控制台报错情况（应为 0，含 404）；
+4) 导航滚动到第 24 项是否被底部用户块遮挡（截图或说明）；
+5) 你为后续屏预留但本条未使用的 API 与参数，列出来。
 ```
 
-## 本条的验收（跑完自己勾）
+## 本条的验收
 
-- [ ] 双击 `app/index.html` 能打开，控制台零报错（file:// 下也正常）
-- [ ] 左侧 24 项全部可点，四组顺序为 发起 → 进行 → 生产 → 决议
-- [ ] 除 v-01 外均显示「施工中」，无白屏、无 JS 异常
-- [ ] `#v-19` 直接打开落到会中执行台占位；刷新仍停在 v-19；后退回到上一屏
-- [ ] 1280×800 与 1440×900 均无整页横向滚动，只有内容区滚动
-- [ ] 页面无任何外链请求（断网可用）
+- [ ] `#dev-ui` 可直接访问，12 类组件齐全、不报错
+- [ ] 10 列 × 8 行 + 表尾合计：`.tblwrap` 的 `scrollWidth === clientWidth`，单元格只有末尾省略号、无压字
+- [ ] 空数据表显示空态文案，不留空表头
+- [ ] 页签连续切换 3 次内容不重复、不叠加
+- [ ] 1280 与 1440 均无整页横向滚动
+- [ ] 控制台零报错（含 favicon 404 已消除）
+- [ ] 导航能完整滚到第 24 项，底部用户块不再压字
+- [ ] 导航仍为 24 项（`#dev-ui` 未进导航）
 
-## 回给我的三样东西
+## 回给我的三样
 
-1. Cursor 的输出（文件清单 + 报错 + 自检结果，原样贴）
-2. `app/` 目录树（`tree /F app` 的结果）
-3. 一张 1280×800 的首屏截图
+1. Cursor 输出（文件清单 + 两档宽度实测值 + 控制台结果）
+2. `#dev-ui` 的两张截图（1280 / 1440）
+3. `assets/js/ui.js` 全文（我按下一条的数据层需要，核对 API 是否真的可用）
 
-拿到这三样我再写第 2 条（通用组件与工具函数），并按你实际的类名与文件结构来写，不套模板。
+拿到后我写第 3 条：数据层、实体模型、追溯链与门禁函数（`VH.db` / `VH.rule`），并把第 1、2 条里所有写死的地方收口到数据层。
