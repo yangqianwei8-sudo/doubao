@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>会议管理｜四川维海科技有限公司</title>
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/base.css">
+<link rel="stylesheet" href="assets/css/layout.css">
+<link rel="stylesheet" href="assets/css/components.css">
+<link rel="stylesheet" href="assets/css/views.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <div class="brand-mark">维</div>
+      <div>
+        <div class="brand-t">会议管理</div>
+        <div class="brand-s">四川维海科技有限公司</div>
+      </div>
+    </div>
+    <nav class="nav" id="nav" aria-label="会议管理导航"></nav>
+    <div class="side-foot">孙倩 · 信息管理部<br>系统管理员 · 会议记录</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">会议管理<span>/</span><b id="crumb">会议工作台</b></div>
+      <div class="topbar-r">
+        <span>本年 186 场</span><span class="sep"></span>
+        <span>本月 22 场</span><span class="sep"></span>
+        <span>纪要均签 1.8 天</span><span class="sep"></span>
+        <button type="button" class="btn btn-p btn-s" id="btn-room-book">会议室预定</button>
+      </div>
+    </header>
+    <div class="wrap" id="view-root"></div>
+  </div>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/core.js"></script>
+<script src="assets/js/store.js"></script>
+<script src="assets/js/router.js"></script>
+<script src="assets/js/views/v01-dashboard.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
