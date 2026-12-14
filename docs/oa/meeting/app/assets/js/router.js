@@ -15,7 +15,13 @@
   function normalize(hash) {
     var h = (hash || "").replace(/^#/, "").trim();
     if (!h) return "v-01";
-    if (h.charAt(0) !== "v") h = "v-" + h.replace(/^v-?/, "");
+    /* 样张/工具页：#dev-ui 等不以 v- 开头，不得强行加前缀 */
+    if (h.indexOf("dev-") === 0) return h;
+    if (h.charAt(0) === "v") return h;
+    /* 纯数字短链：19 → v-19 */
+    if (/^\d{1,2}$/.test(h)) {
+      return "v-" + (h.length === 1 ? "0" + h : h);
+    }
     return h;
   }
 

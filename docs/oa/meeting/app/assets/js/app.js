@@ -126,6 +126,10 @@
   function registerViews() {
     VH.views = VH.views || {};
     VH.router.register("v-01", VH.views.v01);
+    /* 组件样张：注册路由但不进 NAV */
+    if (VH.views.devUi) {
+      VH.router.register("dev-ui", VH.views.devUi);
+    }
     NAV.forEach(function (group) {
       group.items.forEach(function (item) {
         if (item.id === "v-01") return;
