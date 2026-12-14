@@ -151,6 +151,9 @@
   function registerViews() {
     VH.views = VH.views || {};
     VH.router.register("v-01", VH.views.v01);
+    if (VH.views.v02) {
+      VH.router.register("v-02", VH.views.v02);
+    }
     /* 样张/调试：注册路由但不进 NAV */
     if (VH.views.devUi) {
       VH.router.register("dev-ui", VH.views.devUi);
@@ -163,7 +166,7 @@
     }
     NAV.forEach(function (group) {
       group.items.forEach(function (item) {
-        if (item.id === "v-01") return;
+        if (item.id === "v-01" || item.id === "v-02") return;
         var stub = makeStub(item.id, item.label);
         VH.views[item.id.replace("-", "")] = stub;
         VH.router.register(item.id, stub);

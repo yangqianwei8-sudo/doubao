@@ -135,7 +135,8 @@
         return r === "boss" || r === "admin";
       }
       if (action === "decision.push") {
-        if (r === "admin") return true;
+        /* 总经理可推送，不要求是主持人 */
+        if (r === "boss" || r === "admin") return true;
         if (!m) return false;
         return !!(me && m.host === me.name);
       }

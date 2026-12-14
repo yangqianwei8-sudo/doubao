@@ -114,13 +114,23 @@
   }
 
   function patchSeedInPlace() {
-    /* 第 4 条：HY-2026-0196 须为机密；对已落盘数据幂等补丁 */
+    /* 幂等补丁：机密样例 + 会议室占用率 meta */
+    var changed = false;
     var i = findIndex("meetings", "HY-2026-0196");
     if (i >= 0 && state.data.meetings[i].secrecy !== "机密") {
       state.data.meetings[i].secrecy = "机密";
-      return true;
+      changed = true;
     }
-    return false;
+    var hasOcc = false;
+    (state.data.meta || []).forEach(function (m) {
+      if (m && m.key === "roomOccupancy") hasOcc = true;
+    });
+    if (!hasOcc) {
+      state.data.meta = state.data.meta || [];
+      state.data.meta.push({ key: "roomOccupancy", value: 0.92 });
+      changed = true;
+    }
+    return changed;
   }
 
   function loadOrSeed() {
@@ -477,7 +487,8 @@
       { key: "monthMeetings", value: 22 },
       { key: "minuteSignAvgDays", value: 1.8 },
       { key: "transcribeRatio", value: 0.6 },
-      { key: "trackGenRate", value: 0.923 }
+      { key: "trackGenRate", value: 0.923 },
+      { key: "roomOccupancy", value: 0.92 }
     ];
   }
 
