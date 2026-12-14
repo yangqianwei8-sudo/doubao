@@ -4,7 +4,7 @@
 工程：`docs/oa/meeting/app/`（线上 `.../oa/meeting/app/`）
 基准：`part1-plan.html` ~ `part4-prod.html`，**只读参照，不得修改**
 
-> 已核：`00778b4` 外壳 → `7f2593f` 组件层 → `56f98fb` 数据层 → `15396ae` 权限 → `c56bffd` v-02（**有 5 处硬伤，见第 6 条**）
+> 已核：`00778b4` 外壳 → `7f2593f` 组件层 → `56f98fb` 数据层 → `15396ae` 权限 → `3b3a94b` v-02 收口（六项实测通过）
 
 ## 施工顺序（路线图）
 
@@ -14,9 +14,10 @@
 | 2 ✅ | 通用组件 + 工具函数 | 共享层 |
 | 3 ✅ | 数据层 / 实体 / 追溯链 / 门禁函数 | 数据模型 |
 | 4 ✅ | 角色可见性与字段脱敏 | 权限 |
-| 5 ⚠ | 会议列表（已提交，返工中） | v-02 |
-| **6 ●** | **v-02 返工收口（当前）** | v-02 |
-| 7-10 | 申请 → 会议室资源 → 预定 → 通知确认 | v-03…v-06 |
+| 5 ✅ | 会议列表 | v-02 |
+| 6 ✅ | v-02 返工收口（主题列/页头KPI/合计/1280布局） | v-02 |
+| **7 ●** | **会议申请（当前）** | v-03 |
+| 8-10 | 会议室资源 → 预定 → 通知确认 | v-04 v-05 v-06 |
 | 11-14 | 签到 → 资料 → **会中执行台** → 兜底补录 | v-07 v-08 v-19 v-09 |
 | 15-20 | **转写校准 → 决议提炼 → 纪要生成** → 编制 → 审核 → 签收 | v-20 v-21 v-22 v-10 v-11 v-12 |
 | 21-24 | **清单生成** → 台账 → 跟踪 → 闭环 | v-23 v-13 v-14 v-15 |
@@ -25,83 +26,75 @@
 
 ---
 
-# 第 6 条 · v-02 返工收口
+# 第 7 条 · 会议申请 v-03
 
-> 本条只改 v-02 一块屏，不新增业务屏。核实证据都来自线上 1280×800 实测，逐条照改，不要另做设计。
+> 这是第一条会**写数据**的屏。所有入库必须走 `VH.db` 的既有方法，所有判断必须走 `VH.rule`，本屏不许自己拼对象结构以外的逻辑。
 
 ```text
-任务：修 v-02 会议列表的 5 处硬伤。只动 v02-list.js 与 views.css 的 #v-02 作用域，必要时才动 index.html / app.js 的注册行。不改 store.js / ui.js / auth.js / 其他 views。
+任务：实现 v-03 会议申请（新建会议表单）。数据来自 VH.db，校验来自 VH.rule，权限走 VH.auth，样式走 VH.ui 与既有令牌。
 
-一、致命：会议主题列宽为 0
+一、先读（务必按真实签名调用，不要凭印象）
+store.js：
+  db.insert(name, obj) —— 传 meetings 时 obj.no 可省略，会自动取 nextNo('HY')；必填字段校验为 title/type/host/date/startAt/endAt/status；ENUMS.meetings 约束 type、status、secrecy。
+  db.update(name, key, patch)、db.all(name, filter)、db.get(name, key)
+  rule.roomConflict(roomNo, date, startAt, endAt, exceptMeetingNo) —— 返回该房间该时段已占用的会议数组
+  rule.transition('meetings', from, to) —— 状态流转校验
+  agendas 实体字段：{ no, meetingNo, seq, title, reporter, planMin, actMin, status }，status 取值 未开 / 进行中 / 已完
+  rooms：{ no, name, floor, seats, devices, status }；people：{ id, name, dept, role, phone, attendState }
+ui.js：field/input/select/textarea/btn/badge/card/note/toast/empty 等已有方法，优先复用，不要新造一套控件。
+auth.js：canDo('meeting.create')、actor()。
+沿用 ES5 IIFE、var、中文注释。
 
-实测：thead 11 列宽度 = 100/0/76/68/80/84/96/72/96/44/96，第 2 列 .clientWidth = 0，单元格文本被压成一竖条。
-根因：table-layout:fixed 下固定列宽合计 812px，容器只有 687px，主题列分不到空间。
+二、文件
+assets/js/views/v03-apply.js    新视图，title「会议申请」
+assets/css/views.css            只追加 #v-03 作用域样式
+index.html                      增加一行 script 引用（v02 之后）
+app.js                          VH.router.register('v-03', …)，替换原「施工中」占位
+v02-list.js                     仅确认「新建会议」按钮是 location.hash = '#v-03'，若不是则改成它（不改其他逻辑）
 
-改法（两步都要做）：
-1. 布局断点：右栏 .colside 不再在窄屏常驻。
-   @media (max-width:1660px)：#v-02 .colmain 改为单列；#v-02 .colside 从右侧栏改为表格下方的整宽区块，三张口径卡横排（grid 3 列，每列最小 300px，间距 12px）。
-   @media (min-width:1661px)：恢复现在的左右结构（左自适应 + 右 320）。
-   依据：固定列宽合计 812 + 主题列最少 200 = 1012，再加右栏 320 与间距，需要约 1660px 视口才放得下。
-2. 表格：主题列必须拿到剩余空间。用 <colgroup> 明确列宽，第 2 列 width:auto，其余 10 列用现有像素值；不要给任何列设 min-width 顶宽（fixed 下无效）。
+三、页面结构
+1. 页头 .v03-hd：h1「会议申请」；副标题「草稿可直接保存，提交后进入审批流程」；右侧三按钮「取消」「保存草稿」「提交审批」。
+2. 主体两栏，沿用 v-02 的断点：≤1660px 侧栏折到表单下方整宽；≥1661px 右栏 320px 常驻。
+3. 表单分四组 card，每组一个 card-h 标题：
+   ① 基本信息：会议主题 input（必填，4–40 字，placeholder「例：2027 年产值预算专题会」）｜会议类型 select（经营分析会/部门例会/专题会/外部会）｜密级 radio（公开/内部/机密，默认内部）｜主办部门 input（默认当前人 dept）｜主持人 select（people 全量，默认当前人）
+   ② 时间与地点：日期 input[type=date]（默认明天，早于今天报错）｜开始 time、结束 time（30 分钟步进）｜会议室 select（只列 rooms 中 status='可用'，显示「大会议室 · 3F · 20 座」）｜只读「时长：90 分钟」
+   ③ 参会人员：people 多选 chips，点选加入/移除，已选区显示「应到 N 人」；主持人自动并入已选且不可移除
+   ④ 议题：动态行表格（序号 / 议题标题 / 汇报人 / 预计分钟 / 删除），「+ 添加议题」；行下显示「议题合计 X 分钟 · 含机动 10 分钟，预计总时长 Y 分钟」
+4. 右侧校验清单 .v03-check：逐项列出并通过 VH.rule / 本地表单值实时刷新，每项前带 ✓ 或 ✗：
+   主题 4–40 字｜类型已选｜日期不早于今天｜结束晚于开始且 ≥30 分钟｜会议室未冲突｜参会 ≥2 人（含主持人）｜议题 ≥1 条且每条标题非空
+5. 房间冲突的呈现：选中会议室 + 日期 + 时段后即调 rule.roomConflict(roomNo, date, startAt, endAt)，命中则红字「与该会议冲突：HY-2026-0178 09:00-10:30（大会议室）」，未命中绿字「会议室可用」。禁止本屏自己遍历 meetings 判断重叠。
 
-验收数值：1280×800 下 #v-02 .tblwrap 的 scrollWidth === clientWidth，且 thead 第 2 列宽度 ≥ 200；1440×900 下同样成立（现在 1440 只有 847，主题列被挤成 35px）。
+四、保存与提交
+1. 保存草稿：db.insert('meetings', { title, type, host, dept, roomNo, date, startAt, endAt, status:'草稿', secrecy, attendeeIds, agendaIds:[] })；再按议题逐条 db.insert('agendas', { meetingNo, seq, title, reporter, planMin, actMin:0, status:'未开' })，把返回的 agenda no 收集后 db.update('meetings', no, { agendaIds: [...] })；toast「草稿已保存 <no>」。
+2. 提交审批：先 rule.transition('meetings','草稿','待审批') 校验通过，再 db.update('meetings', no, { status:'待审批' })；toast「已提交审批」；sessionStorage.setItem('vh.mtg.focus', no)；location.hash = '#v-02'。
+3. 校验清单任一未通过时「提交审批」disabled，title 写明缺哪几项；「保存草稿」只需主题非空即可用。
+4. 保存成功后同一屏再次进入应是空白新表单（每次进入生成新表单状态，不复用上次值）。
 
-二、漏做：页头整块没有
-
-实测：#v-02 内无 h1 / h2 / .ph-title，也没有「新建会议」按钮，只有筛选卡和表格卡。
-补：#v-02 最上方 .v02-hd，一行 flex：
-- 左：h1「会议列表」（18px / 600 / 行高 26）；下方 .v02-sub 副标题「共 12 场 · 本月 22 场 · 待出纪要 10 场」——三个数字分别取当前筛选结果条数、VH.rule.kpi('monthMeetings')、当前筛选结果里已结束且无 minuteNo 的条数，禁止写死。
-- 右：btn btn-p「新建会议」（高 32，宽 96）。权限走 VH.auth.canDo('meeting.create')；无权时 disabled 且 title = '需要角色：会议管理员'。
-- 页头下方与筛选卡之间留 12px。
-
-三、漏做：六指标整块没有
-
-实测：#v-02 .kpi 数量为 0。
-补：页头之下、筛选卡之上，VH.ui.kpis 一行六个，1280 下必须同一行（六格等宽，容器约 1010 时每格约 160）：
-本年场次（VH.rule.kpi('yearMeetings')）｜本月场次（VH.rule.kpi('monthMeetings')）｜进行中（实算 status='进行中'）｜待我确认（实算 attendeeIds 含当前人且 status='已排期'）｜待出纪要（实算 已结束且无 minuteNo）｜会议室占用率（VH.rule.kpi('roomOccupancy')，显示 92%）
-为 0 就显示 0，不得出现「—」。指标块下方与筛选卡留 12px。
-
-四、错误：合计行第三格是「—」
-
-实测：sumrow 三格为 colspan=9「合计（当前筛选 12 场）」+「6」+「—」。
-改为（列数变了，colspan 也要跟着改）：
-- 第 1 格 colspan=8：「合计（当前筛选 12 场）」
-- 第 2 格（纪要列，右对齐）：「2 / 12」（已出纪要场次 / 总场次）
-- 第 3 格（决议列，右对齐）：「6」（当前筛选结果的决议条数合计）
-- 第 4 格（操作列）：空
-表格下方 .mini 说明行保留：「其中已出纪要 2 场 / 未出纪要 10 场」，数字必须与上面第 2 格、与筛选结果同源。
-
-五、顺带自查（不改需求，只确保没被上面的改动破坏）
-
-1. 筛选「会议主题/编号」输入「经营」→ 2 行，合计文案同步为「合计（当前筛选 2 场）」，说明行为「已出纪要 1 场 / 未出纪要 1 场」；重置回 12 行。这一组现在是对的，改完不能退。
-2. 抽屉宽度仍为 480，Esc / 遮罩 / × 三种关闭都生效，关闭后 body 上的 .lock-scroll 被移除。
-3. staff 角色下 HY-2026-0196 一行主题显示「●●● 机密会议」，admin 显示「制度宣贯会」。
-4. 控制台零报错（含 404），#v-02 深链接可直达。
+五、权限
+1. canDo('meeting.create') 为 false 时：整屏表单 disabled，页头下方一条 banner「当前角色无会议申请权限（需要角色：会议管理员）」，两个提交按钮都不渲染。
+2. 不得在本屏手写角色 if 判断，一律走 VH.auth。
 
 六、禁止
-
-不得硬编码会议数组、统计数字、指标值；不得改 store.js / ui.js / auth.js；不得给表格设 min-width 或 white-space:nowrap 顶穿容器；不得用 transform:scale 缩表格；不得删除右栏口径卡（1660 以上要有，1660 以下放表格下方）；不得改 part*.html。
+不得硬编码人员、房间、枚举、编号前缀；不得直接操作 localStorage 里的 vh.mtg.v1（只能经 VH.db）；不得改 store.js / ui.js / auth.js / 其他 views；不得改 part*.html；不得引入第三方库。
 
 七、完成后请输出
-
-1) v02-list.js 总行数，以及本次改动的文件清单；
-2) 1280×800：#v-02 .tblwrap 的 scrollWidth / clientWidth，thead 第 2 列宽度；
-3) 1440×900：同上三个数值；
-4) 六指标在 1280 下的排版行数（应为 1 行）与六个值；
-5) 输入「经营」后的行数、合计行文案、说明行文案；
-6) 合计行四格的 colspan 与文本。
+1) v03-apply.js 行数；
+2) 选「大会议室」+ 2026-12-14 + 09:00-10:00 时冲突提示的完整文案，以及改成 14:00-15:00 后的文案；
+3) 议题 0 条时「提交审批」是否 disabled、清单里未通过项是哪几条；
+4) 保存草稿后 VH.db.all('meetings').length（改前 12）与新编号，刷新页面后是否仍是 13；
+5) staff 角色下进入 #v-03 的 banner 文案与表单是否 disabled。
 ```
 
 ## 本条的验收
 
-- [ ] 1280 与 1440 下 `.tblwrap` 的 `scrollWidth === clientWidth`，主题列 ≥200 且主题文字完整可读
-- [ ] 页头含「会议列表」+ 副标题三个真实数字 + 「新建会议」按钮（staff 下 disabled 且 title 说明）
-- [ ] 六指标 1280 一行 6 个，值为 0 时显示 0
-- [ ] 合计行 colspan=8 + 「2 / 12」+「6」，与 `.mini` 说明数字对得上
-- [ ] 「经营」筛选 2 行且合计/说明同步，重置回 12 行
-- [ ] 抽屉 480、三种关闭、`lock-scroll` 正常；staff 脱敏不变
-- [ ] 控制台零报错，`#v-02` 深链接直达
+- [ ] `#v-03` 深链接直达，四组表单顺序正确，1280 下无横滚、控制台零报错
+- [ ] 议题 0 条 → 「提交审批」disabled，清单显示「议题 ≥1」未通过
+- [ ] 大会议室 2026-12-14 09:00-10:00 命中冲突并给出会议编号；改 14:00-15:00 变为「会议室可用」
+- [ ] 保存草稿 → meetings 12→13、编号唯一、刷新后仍 13、agendas 同步新增
+- [ ] 提交审批 → 状态「待审批」，跳回 v-02，列表出现新行
+- [ ] staff 进入整屏只读 + banner，无提交按钮
+- [ ] 全部校验清单项与提交按钮联动，不出现「清单全绿但按钮 disabled」这类不一致
 
 ## 回给我的
 
-推送后回 hash 即可。我会自己拉取、在 1280/1440 下量上面 6 个数值，通过后写第 7 条（v-03 会议申请，含议题 ≥1 与房间冲突门禁）。
+推送后回 hash 即可。我会拉取后在 1280 下把这 7 项量一遍（含冲突命中/未命中两次、编号递增、刷新保持），通过后写第 8 条（v-04 会议室资源与占用日历）。
