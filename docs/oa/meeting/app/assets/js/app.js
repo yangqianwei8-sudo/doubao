@@ -130,6 +130,9 @@
     if (VH.views.devUi) {
       VH.router.register("dev-ui", VH.views.devUi);
     }
+    if (VH.views.devData) {
+      VH.router.register("dev-data", VH.views.devData);
+    }
     NAV.forEach(function (group) {
       group.items.forEach(function (item) {
         if (item.id === "v-01") return;
@@ -144,16 +147,27 @@
     var btn = VH.qs("#btn-room-book");
     if (btn) {
       VH.on(btn, "click", function () {
-        /* 本条只做样式，不绑业务；样式上可切到预定屏占位 */
         VH.router.go("v-05");
       });
     }
   }
 
+  function paintTopKpis() {
+    if (!VH.rule || !VH.rule.kpi) return;
+    var y = VH.qs("#kpi-year");
+    var m = VH.qs("#kpi-month");
+    var s = VH.qs("#kpi-sign");
+    if (y) y.textContent = "本年 " + VH.rule.kpi("yearMeetings") + " 场";
+    if (m) m.textContent = "本月 " + VH.rule.kpi("monthMeetings") + " 场";
+    if (s) s.textContent = "纪要均签 " + VH.rule.kpi("minuteSignAvgDays") + " 天";
+  }
+
   function boot() {
+    if (VH.db && VH.db.seed) VH.db.seed();
     renderNav();
     registerViews();
     bindChrome();
+    paintTopKpis();
     VH.router.start();
   }
 
