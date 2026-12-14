@@ -4,7 +4,7 @@
 工程：`docs/oa/meeting/app/`（线上 `.../oa/meeting/app/`）
 基准：`part1-plan.html` ~ `part4-prod.html`，**只读参照，不得修改**
 
-> 已核：`00778b4` 外壳 → `7f2593f` 组件层 → `56f98fb` 数据层 → `15396ae` 权限 → `3b3a94b` v-02 收口（六项实测通过）
+> 已核：`00778b4` 外壳 → `7f2593f` 组件层 → `56f98fb` 数据层 → `15396ae` 权限 → `3b3a94b` v-02 收口 → `75bd413` v-03 申请（草稿 12→13、提交 13→14、`HY-2026-0199/0200`、staff 只读均实测通过）
 
 ## 施工顺序（路线图）
 
@@ -15,9 +15,10 @@
 | 3 ✅ | 数据层 / 实体 / 追溯链 / 门禁函数 | 数据模型 |
 | 4 ✅ | 角色可见性与字段脱敏 | 权限 |
 | 5 ✅ | 会议列表 | v-02 |
-| 6 ✅ | v-02 返工收口（主题列/页头KPI/合计/1280布局） | v-02 |
-| **7 ●** | **会议申请（当前）** | v-03 |
-| 8-10 | 会议室资源 → 预定 → 通知确认 | v-04 v-05 v-06 |
+| 6 ✅ | v-02 返工收口 | v-02 |
+| 7 ✅ | 会议申请 | v-03 |
+| **8 ●** | **会议室资源与占用日历（当前）** | v-04 |
+| 9-10 | 预定 → 通知确认 | v-05 v-06 |
 | 11-14 | 签到 → 资料 → **会中执行台** → 兜底补录 | v-07 v-08 v-19 v-09 |
 | 15-20 | **转写校准 → 决议提炼 → 纪要生成** → 编制 → 审核 → 签收 | v-20 v-21 v-22 v-10 v-11 v-12 |
 | 21-24 | **清单生成** → 台账 → 跟踪 → 闭环 | v-23 v-13 v-14 v-15 |
@@ -26,75 +27,77 @@
 
 ---
 
-# 第 7 条 · 会议申请 v-03
+# 第 8 条 · 会议室资源与占用日历 v-04
 
-> 这是第一条会**写数据**的屏。所有入库必须走 `VH.db` 的既有方法，所有判断必须走 `VH.rule`，本屏不许自己拼对象结构以外的逻辑。
+> 本条要做三件事：把「空闲时段」的算法收口成一个公用函数（v-03 已在用同一套口径）、做出会议室时间轴、补掉 v-02 没消费 `vh.mtg.focus` 的欠账。
 
 ```text
-任务：实现 v-03 会议申请（新建会议表单）。数据来自 VH.db，校验来自 VH.rule，权限走 VH.auth，样式走 VH.ui 与既有令牌。
+任务：实现 v-04 会议室资源与占用日历；同时新增一个公用空闲时段函数，并修一处 v-02 的高亮欠账。
 
-一、先读（务必按真实签名调用，不要凭印象）
+一、先读
 store.js：
-  db.insert(name, obj) —— 传 meetings 时 obj.no 可省略，会自动取 nextNo('HY')；必填字段校验为 title/type/host/date/startAt/endAt/status；ENUMS.meetings 约束 type、status、secrecy。
-  db.update(name, key, patch)、db.all(name, filter)、db.get(name, key)
-  rule.roomConflict(roomNo, date, startAt, endAt, exceptMeetingNo) —— 返回该房间该时段已占用的会议数组
-  rule.transition('meetings', from, to) —— 状态流转校验
-  agendas 实体字段：{ no, meetingNo, seq, title, reporter, planMin, actMin, status }，status 取值 未开 / 进行中 / 已完
-  rooms：{ no, name, floor, seats, devices, status }；people：{ id, name, dept, role, phone, attendState }
-ui.js：field/input/select/textarea/btn/badge/card/note/toast/empty 等已有方法，优先复用，不要新造一套控件。
-auth.js：canDo('meeting.create')、actor()。
-沿用 ES5 IIFE、var、中文注释。
+  rooms 共 8 条：R-01 大会议室 3F/20 座、R-02 中会议室 A 3F/12、R-03 中会议室 B 3F/12、R-04 小会议室 A 2F/8、R-05 小会议室 B 2F/8（status='维护'）、R-06 培训室 4F/30、R-07 董事会议室 5F/16、R-08 洽谈室 1F/6
+  rule.roomConflict(roomNo, date, startAt, endAt, exceptMeetingNo) —— 内部已用 overlaps(...,10)，即相邻会议之间强制留 10 分钟清场机动
+  db.all('meetings', {...})、db.meta('roomOccupancy')
+v02-list.js：注意它只在抽屉关闭时用 focusMeetingNo 做焦点回位，从未读取 sessionStorage 的 'vh.mtg.focus'
+v03-apply.js：提交后写入了 sessionStorage.setItem('vh.mtg.focus', no)
 
 二、文件
-assets/js/views/v03-apply.js    新视图，title「会议申请」
-assets/css/views.css            只追加 #v-03 作用域样式
-index.html                      增加一行 script 引用（v02 之后）
-app.js                          VH.router.register('v-03', …)，替换原「施工中」占位
-v02-list.js                     仅确认「新建会议」按钮是 location.hash = '#v-03'，若不是则改成它（不改其他逻辑）
+store.js              只在 VH.rule 内**新增** rule.freeSlots(roomNo, date, from, to) 一个函数，不改任何既有函数
+assets/js/views/v04-rooms.js   新视图，title「会议室资源」
+assets/css/views.css   只追加 #v-04 作用域样式
+index.html             增加一行 script 引用（v03 之后）
+app.js                 VH.router.register('v-04', …)，替换原「施工中」占位
+v02-list.js            仅在渲染表格后增加下面第四节的高亮逻辑，别的不动
 
-三、页面结构
-1. 页头 .v03-hd：h1「会议申请」；副标题「草稿可直接保存，提交后进入审批流程」；右侧三按钮「取消」「保存草稿」「提交审批」。
-2. 主体两栏，沿用 v-02 的断点：≤1660px 侧栏折到表单下方整宽；≥1661px 右栏 320px 常驻。
-3. 表单分四组 card，每组一个 card-h 标题：
-   ① 基本信息：会议主题 input（必填，4–40 字，placeholder「例：2027 年产值预算专题会」）｜会议类型 select（经营分析会/部门例会/专题会/外部会）｜密级 radio（公开/内部/机密，默认内部）｜主办部门 input（默认当前人 dept）｜主持人 select（people 全量，默认当前人）
-   ② 时间与地点：日期 input[type=date]（默认明天，早于今天报错）｜开始 time、结束 time（30 分钟步进）｜会议室 select（只列 rooms 中 status='可用'，显示「大会议室 · 3F · 20 座」）｜只读「时长：90 分钟」
-   ③ 参会人员：people 多选 chips，点选加入/移除，已选区显示「应到 N 人」；主持人自动并入已选且不可移除
-   ④ 议题：动态行表格（序号 / 议题标题 / 汇报人 / 预计分钟 / 删除），「+ 添加议题」；行下显示「议题合计 X 分钟 · 含机动 10 分钟，预计总时长 Y 分钟」
-4. 右侧校验清单 .v03-check：逐项列出并通过 VH.rule / 本地表单值实时刷新，每项前带 ✓ 或 ✗：
-   主题 4–40 字｜类型已选｜日期不早于今天｜结束晚于开始且 ≥30 分钟｜会议室未冲突｜参会 ≥2 人（含主持人）｜议题 ≥1 条且每条标题非空
-5. 房间冲突的呈现：选中会议室 + 日期 + 时段后即调 rule.roomConflict(roomNo, date, startAt, endAt)，命中则红字「与该会议冲突：HY-2026-0178 09:00-10:30（大会议室）」，未命中绿字「会议室可用」。禁止本屏自己遍历 meetings 判断重叠。
+三、rule.freeSlots 的口径（必须与 roomConflict 一致）
+签名：rule.freeSlots(roomNo, date, from, to) → [{ startAt:'08:00', endAt:'09:00', min:60 }, …]
+实现：以 30 分钟为刻度扫描 [from, to)，逐格判断该格是否与任何有效会议重叠；重叠判定必须复用现有 overlaps(...,10) 的 10 分钟机动，不要自己写一套区间比较。
+排除规则同 roomConflict：status 为「草稿」「已取消」的会议不占位；房间 status='维护' 时直接返回 []。
 
-四、保存与提交
-1. 保存草稿：db.insert('meetings', { title, type, host, dept, roomNo, date, startAt, endAt, status:'草稿', secrecy, attendeeIds, agendaIds:[] })；再按议题逐条 db.insert('agendas', { meetingNo, seq, title, reporter, planMin, actMin:0, status:'未开' })，把返回的 agenda no 收集后 db.update('meetings', no, { agendaIds: [...] })；toast「草稿已保存 <no>」。
-2. 提交审批：先 rule.transition('meetings','草稿','待审批') 校验通过，再 db.update('meetings', no, { status:'待审批' })；toast「已提交审批」；sessionStorage.setItem('vh.mtg.focus', no)；location.hash = '#v-02'。
-3. 校验清单任一未通过时「提交审批」disabled，title 写明缺哪几项；「保存草稿」只需主题非空即可用。
-4. 保存成功后同一屏再次进入应是空白新表单（每次进入生成新表单状态，不复用上次值）。
+四、v-02 欠账（小修）
+v-02 渲染完表格后：
+  从 sessionStorage 读 'vh.mtg.focus'，命中 tr[data-meeting=该编号] 时给该行加 class 'is-focus'（views.css 加一条 #v-02 tr.is-focus：浅铜色底 + 左侧 2px 铜色条），scrollIntoView({block:'center'})，1500ms 后移除；
+  消费后 sessionStorage.removeItem('vh.mtg.focus')，避免刷新重复高亮。
 
-五、权限
-1. canDo('meeting.create') 为 false 时：整屏表单 disabled，页头下方一条 banner「当前角色无会议申请权限（需要角色：会议管理员）」，两个提交按钮都不渲染。
-2. 不得在本屏手写角色 if 判断，一律走 VH.auth。
+五、v-04 页面结构
+左栏 300px（≤1660px 时折到上方横排，沿用 v-02/v-03 断点）：
+  房间卡 8 张，每张一行紧凑卡：名称 + 状态 badge（可用/维护）｜3F · 20 座｜设备 chips｜右侧「今日 N 场」。点击选中，选中态左侧 2px 铜色条；R-05 维护态整卡文字转弱且不可选。
+右主体三段：
+  ① 占用时间轴：标题「<房间名> · <日期> · 占用时间轴」，右上「前一天 / 今天 / 后一天」与日期 input。轴体 08:00–20:00，30 分钟一格共 24 格，格宽自适应铺满；已占用格用铜色块（块内写会议编号，块宽 ≥72px 时再补主题，主题走 VH.auth.maskTitle）；会议块用原生 title 显示「主题 · 时段 · 主持人」；点击块跳 #v-02。轴下方图例：铜=已占用、空=空闲、斜纹=维护。
+  ② 未来 7 天占用热力：7 列（日期）× 8 行（房间）矩阵，格内写占用场数；0 场浅底、1 场浅铜、2 场中铜、≥3 场深铜；点击任一格把时间轴切到该房间该日期。
+  ③ 空闲时段列表，标题「<房间名> · <日期> · 可用时段」，调 rule.freeSlots 输出，每条「08:00-09:00 · 60 分钟」+ 右侧「用此房间建会」按钮（跳 #v-03，并写 sessionStorage 'vh.mtg.prefill' = {roomNo,date,startAt,endAt}）；为空显示「当日已排满」。
+  页面底部一行细字说明口径：「相邻会议之间自动预留 10 分钟清场机动」。
 
-六、禁止
-不得硬编码人员、房间、枚举、编号前缀；不得直接操作 localStorage 里的 vh.mtg.v1（只能经 VH.db）；不得改 store.js / ui.js / auth.js / 其他 views；不得改 part*.html；不得引入第三方库。
+六、v-03 顺带接收预填（只加读取，不改校验）
+v03-apply.js 初始化时若 sessionStorage 有 'vh.mtg.prefill'，把 roomNo / date / startAt / endAt 填进表单并触发一次校验，随后 removeItem。
 
-七、完成后请输出
-1) v03-apply.js 行数；
-2) 选「大会议室」+ 2026-12-14 + 09:00-10:00 时冲突提示的完整文案，以及改成 14:00-15:00 后的文案；
-3) 议题 0 条时「提交审批」是否 disabled、清单里未通过项是哪几条；
-4) 保存草稿后 VH.db.all('meetings').length（改前 12）与新编号，刷新页面后是否仍是 13；
-5) staff 角色下进入 #v-03 的 banner 文案与表单是否 disabled。
+七、权限
+rooms 的「维护/启用」切换按钮只在 canDo('config.write') 为真时渲染（本屏只做入口与二次确认，实际写库留给第 27 条配置屏）。
+staff 整屏只读：不渲染任何编辑按钮，仍可点房间卡看时间轴。
+
+八、禁止
+不得硬编码房间、会议、占用格；不得在本屏自己写区间重叠判断（一律 rule.freeSlots / rule.roomConflict）；不得修改 store.js 既有函数签名；不得改 part*.html；不得引入第三方库；时间轴不得用 canvas 或图片。
+
+九、完成后请输出
+1) v04-rooms.js 行数、rule.freeSlots 签名与一次返回示例；
+2) 大会议室 2026-12-14 时间轴上占用块数量，每块的编号+时段；
+3) 同房间同日 rule.freeSlots 的返回值（逐条起止与分钟）；
+4) 热力矩阵大会议室一行 7 个格子的场数；
+5) v-03 提交后回 v-02，新行是否出现 is-focus、1.5 秒后是否移除；
+6) 1280×800 下 #v-04 的 documentElement.scrollWidth / clientWidth，控制台报错条数。
 ```
 
 ## 本条的验收
 
-- [ ] `#v-03` 深链接直达，四组表单顺序正确，1280 下无横滚、控制台零报错
-- [ ] 议题 0 条 → 「提交审批」disabled，清单显示「议题 ≥1」未通过
-- [ ] 大会议室 2026-12-14 09:00-10:00 命中冲突并给出会议编号；改 14:00-15:00 变为「会议室可用」
-- [ ] 保存草稿 → meetings 12→13、编号唯一、刷新后仍 13、agendas 同步新增
-- [ ] 提交审批 → 状态「待审批」，跳回 v-02，列表出现新行
-- [ ] staff 进入整屏只读 + banner，无提交按钮
-- [ ] 全部校验清单项与提交按钮联动，不出现「清单全绿但按钮 disabled」这类不一致
+- [ ] 房间 8 张卡，R-05 维护态不可选、文字转弱
+- [ ] 大会议室 2026-12-14 时间轴 2 块：`HY-2026-0186 09:00-11:30`、`HY-2026-0194 15:00-17:00`
+- [ ] 同日 `rule.freeSlots` 结果应为 `08:00-09:00 / 11:40-14:50 / 17:10-20:00`（含 10 分钟清场机动）
+- [ ] 热力矩阵 7 列 × 8 行，大会议室行首格（2026-12-14）为 2 场
+- [ ] 空闲时段「用此房间建会」→ #v-03 表单已预填房间/日期/时段
+- [ ] v-02 新行出现 `is-focus` 高亮并在 1.5s 后移除，刷新不重复
+- [ ] 1280 无横滚、控制台零报错、`#v-04` 深链接直达
 
 ## 回给我的
 
-推送后回 hash 即可。我会拉取后在 1280 下把这 7 项量一遍（含冲突命中/未命中两次、编号递增、刷新保持），通过后写第 8 条（v-04 会议室资源与占用日历）。
+推送后回 hash 即可。我会拉取后量上面 7 项（重点比对 `freeSlots` 返回与页面显示是否一致），通过后写第 9 条（v-05 会议室预定，把申请单与房间时段真正锁起来）。
