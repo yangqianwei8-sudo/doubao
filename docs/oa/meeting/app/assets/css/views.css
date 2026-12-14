@@ -1,12 +1,46 @@
 /* 各屏局部样式 · 每屏只追加 #v-xx / .v0x 作用域 */
 
 /* —— v-02 会议列表 —— */
-#v-02.cols,
-.cols#v-02{
-  display:flex;gap:14px;align-items:flex-start
+#v-02.v02-root{display:flex;flex-direction:column;gap:0;min-width:0}
+
+#v-02 .v02-hd{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  margin-bottom:12px
 }
+#v-02 .v02-hd h1{
+  margin:0;font-size:18px;font-weight:600;line-height:26px;color:var(--c-ink)
+}
+#v-02 .v02-sub{
+  margin:2px 0 0;font-size:12.5px;line-height:1.45;color:var(--c-ink-3)
+}
+#v-02 .v02-hd-r{flex:0 0 auto;padding-top:2px}
+#v-02 .v02-create{
+  height:32px;width:96px;padding:0;box-sizing:border-box;
+  display:inline-flex;align-items:center;justify-content:center
+}
+
+#v-02 .v02-kpis{margin-bottom:12px}
+#v-02 .v02-kpis.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
+
+#v-02 .cols{display:flex;gap:14px;align-items:flex-start;min-width:0}
 #v-02 .colmain{flex:1;min-width:0}
-#v-02 .colside{width:320px;flex:0 0 320px;display:flex;flex-direction:column;gap:12px}
+#v-02 .colside{display:flex;flex-direction:column;gap:12px;min-width:0}
+
+/* ≥1661：左右结构，右栏 320 */
+@media (min-width:1661px){
+  #v-02 .cols{flex-direction:row}
+  #v-02 .colside{width:320px;flex:0 0 320px}
+}
+
+/* ≤1660：单列；口径卡下沉到表格下方横排 */
+@media (max-width:1660px){
+  #v-02 .cols{flex-direction:column}
+  #v-02 .colmain{width:100%;flex:1 1 auto}
+  #v-02 .colside{
+    width:100%;flex:1 1 auto;
+    display:grid;grid-template-columns:repeat(3,minmax(300px,1fr));gap:12px
+  }
+}
 
 #v-02 .v02-filt{
   display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end
@@ -22,6 +56,7 @@
 }
 #v-02 .v02-mine input{margin:0}
 
+#v-02 .tbl{width:100%;table-layout:fixed}
 #v-02 .tbl tr.is-live td:first-child{box-shadow:inset 2px 0 0 var(--c-blue)}
 #v-02 .tbl tr.is-arch td{color:var(--c-ink-4)}
 #v-02 .tbl tr.is-arch td .badge{opacity:.75}
@@ -32,7 +67,7 @@
 }
 #v-02 .v02-empty{flex-direction:column;gap:4px;min-height:120px}
 #v-02 .v02-table-host{min-width:0;max-width:100%}
-#v-02 .v02-table-host .tblwrap{max-width:100%}
+#v-02 .v02-table-host .tblwrap{max-width:100%;overflow-x:auto}
 
 #v-02 .v02-att-list{display:flex;flex-direction:column;gap:4px;margin-bottom:4px}
 #v-02 .v02-att-row,

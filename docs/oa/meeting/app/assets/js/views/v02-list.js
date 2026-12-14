@@ -111,10 +111,13 @@
     return { withM: withM, without: without };
   }
 
-  function pendingMinuteCount() {
-    return VH.db.all("meetings", function (m) {
-      return m.status === "已结束" && !m.minuteNo;
-    }).length;
+  function pendingMinuteCount(list) {
+    var src = list || VH.db.all("meetings");
+    var n = 0;
+    src.forEach(function (m) {
+      if (m.status === "已结束" && !m.minuteNo) n += 1;
+    });
+    return n;
   }
 
   function runningCount() {
@@ -388,13 +391,36 @@
   function buildKpis() {
     var occ = VH.rule.kpi("roomOccupancy");
     var occPct = Math.round((Number(occ) || 0) * 100);
+    var run = runningCount();
+    var wait = awaitConfirmCount();
+    var pend = pendingMinuteCount();
     return VH.ui.kpis([
       { label: "本年场次", value: VH.rule.kpi("yearMeetings"), unit: "场" },
       { label: "本月场次", value: VH.rule.kpi("monthMeetings"), unit: "场" },
-      { label: "进行中", value: runningCount(), unit: "场", tone: runningCount() ? "cu" : "" },
-      { label: "待我确认", value: awaitConfirmCount(), unit: "场" },
-      { label: "待出纪要", value: pendingMinuteCount(), unit: "场", tone: pendingMinuteCount() ? "bad" : "" },
+      { label: "进行中", value: run, unit: "场", tone: run ? "cu" : "" },
+      { label: "待我确认", value: wait, unit: "场" },
+      { label: "待出纪要", value: pend, unit: "场", tone: pend ? "bad" : "" },
       { label: "会议室占用率", value: occPct, unit: "%" }
+    ], { cls: "v02-kpis" });
+  }
+
+  function buildHd() {
+    var canCreate = VH.auth.canDo("meeting.create");
+    var createBtn = VH.ui.btn("新建会议", {
+      tone: "p",
+      disabled: !canCreate,
+      title: canCreate ? "" : "需要角色：会议管理员",
+      onClick: function () { VH.router.go("v-03"); }
+    });
+    createBtn.className = (createBtn.className || "btn btn-p") + " v02-create";
+    var left = VH.el("div", { className: "v02-hd-l" }, [
+      VH.el("h1", { text: "会议列表" }),
+      VH.el("p", { className: "v02-sub", text: " " })
+    ]);
+    subEl = left.querySelector(".v02-sub");
+    return VH.el("div", { className: "v02-hd" }, [
+      left,
+      VH.el("div", { className: "v02-hd-r" }, [createBtn])
     ]);
   }
 
@@ -512,7 +538,7 @@
     var decTotal = 0;
     list.forEach(function (m) { decTotal += decisionCount(m.no); });
 
-    var W = VH.ui.colWidth;
+    /* 10 列固定像素 + 主题列 auto，合计 812 + 剩余；禁止给主题列百分比 */
     var tbl = VH.ui.table({
       dense: true,
       cols: [
@@ -520,6 +546,7 @@
         {
           key: "title",
           label: "会议主题",
+          width: "auto",
           render: function (r) {
             return VH.auth.maskTitle(r);
           }
@@ -561,7 +588,7 @@
         },
         {
           label: "操作",
-          width: Math.max(W("操作", { ops: true }), 96),
+          width: 96,
           ops: true,
           render: function (r) {
             var box = VH.el("div", { className: "ops" });
@@ -606,11 +633,12 @@
       },
       onRowClick: function (r) { openDrawer(r); },
       sumRow: {
-        colspan: 9,
+        colspan: 8,
         cells: [
           "合计（当前筛选 " + list.length + " 场）",
+          ms.withM + " / " + list.length,
           String(decTotal),
-          "—"
+          ""
         ]
       }
     });
@@ -632,9 +660,10 @@
 
   function paintSub() {
     if (!subEl) return;
-    var n = VH.db.all("meetings").length;
+    var list = filteredMeetings();
+    var n = list.length;
     var m = VH.rule.kpi("monthMeetings");
-    var k = pendingMinuteCount();
+    var k = pendingMinuteCount(list);
     subEl.textContent = "共 " + n + " 场 · 本月 " + m + " 场 · 待出纪要 " + k + " 场";
   }
 
@@ -643,6 +672,7 @@
     var list = filteredMeetings();
     tableHost.innerHTML = "";
     tableHost.appendChild(buildTableBlock(list));
+    paintSub();
     if (rootRef) {
       var cnt = rootRef.querySelector("#v-02 .card-t .cnt");
       if (cnt) cnt.textContent = list.length + " 条";
@@ -685,26 +715,12 @@
       rootRef = root;
       closeDrawer();
 
-      var canCreate = VH.auth.canDo("meeting.create");
-      var createBtn = VH.ui.btn("新建会议", {
-        tone: "p",
-        disabled: !canCreate,
-        title: canCreate ? "" : denyTitle("meeting.create"),
-        onClick: function () { VH.router.go("v-03"); }
-      });
-
-      var head = VH.ui.page({
-        title: "会议列表",
-        sub: " ",
-        actions: [createBtn]
-      });
-      subEl = head.querySelector(".vsub");
+      var page = VH.el("div", { id: "v-02", className: "v02-root" });
+      page.appendChild(buildHd());
       paintSub();
+      page.appendChild(buildKpis());
 
-      root.appendChild(head);
-      root.appendChild(buildKpis());
-
-      var cols = VH.el("div", { className: "cols", id: "v-02" });
+      var cols = VH.el("div", { className: "cols" });
       var main = VH.el("div", { className: "colmain" });
 
       main.appendChild(VH.ui.card({
@@ -725,7 +741,8 @@
 
       cols.appendChild(main);
       cols.appendChild(buildSide());
-      root.appendChild(cols);
+      page.appendChild(cols);
+      root.appendChild(page);
     },
     unmount: function () {
       if (debounceTimer) {
