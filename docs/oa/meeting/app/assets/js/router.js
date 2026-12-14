@@ -57,7 +57,6 @@
     currentId = id;
     currentView = view;
     setNavActive(id);
-    setCrumb(view.title || id);
 
     if (!opts.silentHash) {
       var want = "#" + id;
@@ -67,6 +66,17 @@
       }
     }
 
+    /* 权限守卫：失权只渲染无权卡，不 mount 业务视图 */
+    if (VH.auth && typeof VH.auth.guard === "function" && String(id).indexOf("dev-") !== 0) {
+      if (!VH.auth.canView(id)) {
+        setCrumb("无权访问");
+        currentView = null;
+        VH.auth.guard(id);
+        return;
+      }
+    }
+
+    setCrumb(view.title || id);
     if (typeof view.mount === "function") {
       view.mount(wrapEl);
     }

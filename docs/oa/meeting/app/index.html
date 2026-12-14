@@ -22,7 +22,7 @@
       </div>
     </div>
     <nav class="nav" id="nav" aria-label="会议管理导航"></nav>
-    <div class="side-foot">孙倩 · 信息管理部<br>系统管理员 · 会议记录</div>
+    <div class="side-foot" id="side-foot">孙倩 · 信息管理部<br>会议管理员 · 会议管理</div>
   </aside>
 
   <div class="main">
@@ -32,6 +32,16 @@
         <span id="kpi-year">本年 — 场</span><span class="sep"></span>
         <span id="kpi-month">本月 — 场</span><span class="sep"></span>
         <span id="kpi-sign">纪要均签 — 天</span><span class="sep"></span>
+        <label class="role-switch-wrap">
+          <span class="role-switch-lab">角色</span>
+          <select id="role-switch" class="role-switch" aria-label="切换操作角色">
+            <option value="boss">总经理</option>
+            <option value="head">部门负责人</option>
+            <option value="admin">会议管理员</option>
+            <option value="staff">普通员工</option>
+          </select>
+        </label>
+        <span class="sep"></span>
         <button type="button" class="btn btn-p btn-s" id="btn-room-book">会议室预定</button>
       </div>
     </header>
@@ -43,10 +53,12 @@
 <script src="assets/js/core.js"></script>
 <script src="assets/js/ui.js"></script>
 <script src="assets/js/store.js"></script>
+<script src="assets/js/auth.js"></script>
 <script src="assets/js/router.js"></script>
 <script src="assets/js/views/v01-dashboard.js"></script>
 <script src="assets/js/views/dev-ui.js"></script>
 <script src="assets/js/views/dev-data.js"></script>
+<script src="assets/js/views/dev-auth.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

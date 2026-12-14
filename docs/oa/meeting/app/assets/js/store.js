@@ -113,6 +113,16 @@
     }
   }
 
+  function patchSeedInPlace() {
+    /* 第 4 条：HY-2026-0196 须为机密；对已落盘数据幂等补丁 */
+    var i = findIndex("meetings", "HY-2026-0196");
+    if (i >= 0 && state.data.meetings[i].secrecy !== "机密") {
+      state.data.meetings[i].secrecy = "机密";
+      return true;
+    }
+    return false;
+  }
+
   function loadOrSeed() {
     var raw = null;
     try { raw = global.localStorage.getItem(LS_KEY); } catch (e) { raw = null; }
@@ -125,6 +135,7 @@
           COLLECTIONS.forEach(function (n) {
             if (!state.data[n]) state.data[n] = [];
           });
+          if (patchSeedInPlace()) persist();
           return;
         }
       } catch (e2) { /* fallthrough */ }
@@ -276,7 +287,7 @@
       { no: "HY-2026-0192", title: "某商业综合体结算资料复核会", type: "专题会", host: "张伟", dept: "审图中心", roomNo: "R-03", date: "2026-12-15", startAt: "14:00", endAt: "16:00", status: "已结束", secrecy: "内部", attendeeIds: ["P-05","P-03","P-08"], agendaIds: [], minuteNo: null },
       { no: "HY-2026-0194", title: "2027 年产值预算专题会", type: "专题会", host: "王强", dept: "经营管理部", roomNo: "R-01", date: "2026-12-14", startAt: "15:00", endAt: "17:00", status: "进行中", secrecy: "机密", attendeeIds: ["P-02","P-06","P-09"], agendaIds: [], minuteNo: null },
       { no: "HY-2026-0188", title: "下周工作协调会", type: "部门例会", host: "孙倩", dept: "信息管理部", roomNo: "R-04", date: "2026-12-15", startAt: "16:30", endAt: "17:30", status: "已排期", secrecy: "内部", attendeeIds: ["P-01","P-10"], agendaIds: [], minuteNo: null },
-      { no: "HY-2026-0196", title: "制度宣贯会", type: "专题会", host: "黄磊", dept: "综合办公室", roomNo: "R-06", date: "2026-12-18", startAt: "10:00", endAt: "11:30", status: "待审批", secrecy: "公开", attendeeIds: ["P-10","P-01"], agendaIds: [], minuteNo: null },
+      { no: "HY-2026-0196", title: "制度宣贯会", type: "专题会", host: "黄磊", dept: "综合办公室", roomNo: "R-06", date: "2026-12-18", startAt: "10:00", endAt: "11:30", status: "待审批", secrecy: "机密", attendeeIds: ["P-10","P-01"], agendaIds: [], minuteNo: null },
       { no: "HY-2026-0198", title: "年终复盘草稿会", type: "经营分析会", host: "王强", dept: "经营管理部", roomNo: "R-07", date: "2026-12-19", startAt: "09:00", endAt: "12:00", status: "草稿", secrecy: "内部", attendeeIds: ["P-02"], agendaIds: [], minuteNo: null },
       { no: "HY-2026-0182", title: "质量专项会", type: "专题会", host: "张伟", dept: "审图中心", roomNo: "R-03", date: "2026-12-07", startAt: "09:00", endAt: "10:30", status: "已归档", secrecy: "内部", attendeeIds: ["P-05","P-03"], agendaIds: [], minuteNo: null }
     ];
@@ -560,7 +571,8 @@
       /* ok */
     }
     state.data[name].push(obj);
-    addLog("系统", "新增" + name, obj[kf], "成功");
+    /* 写入 logs 本身不再套一层「新增 logs」，避免角色切换等业务日志翻倍 */
+    if (name !== "logs") addLog("系统", "新增" + name, obj[kf], "成功");
     persist();
     return clone(obj);
   };
@@ -696,7 +708,7 @@
     ensureState();
     var fails = [];
     var m = db.get("meetings", meetingNo);
-    if (!m) return { ok: false, fails: [{ item: "会议", reason: "不存在" }] };
+    if (!m) return { ok: false, fails: [{ item: "会议状态", reason: "会议不存在" }] };
     if (m.status !== "已结束" && m.status !== "已归档") {
       fails.push({ item: "会议状态", reason: "会议未结束" });
     }
@@ -711,7 +723,7 @@
     var decs = db.all("decisions", { meetingNo: meetingNo });
     decs.forEach(function (d) {
       var r = rule.decisionReady(d);
-      if (!r.ok) fails.push({ item: d.no, reason: "决议缺三要素：" + r.missing.join("、") });
+      if (!r.ok) fails.push({ item: "决议三要素", reason: d.no + "：" + r.missing.join("、") });
     });
     var objections = db.all("marks", function (x) {
       return x.meetingNo === meetingNo && x.type === "异议";
@@ -759,9 +771,12 @@
   rule.trackPushable = function (t) {
     if (typeof t === "string") t = db.get("tracks", t);
     if (!t) return { ok: false, reason: "跟踪项不存在" };
-    if (!t.owner) return { ok: false, reason: "缺责任人" };
-    if (!t.due) return { ok: false, reason: "缺完成期限" };
-    if (t.status === "缺要素") return { ok: false, reason: "缺要素" };
+    var missOwner = !t.owner;
+    var missDue = !t.due;
+    if (missOwner && missDue) return { ok: false, reason: "缺主责人与完成期限" };
+    if (missOwner) return { ok: false, reason: "缺主责人" };
+    if (missDue) return { ok: false, reason: "缺完成期限" };
+    if (t.status === "缺要素") return { ok: false, reason: "缺主责人与完成期限" };
     return { ok: true, reason: "" };
   };
 

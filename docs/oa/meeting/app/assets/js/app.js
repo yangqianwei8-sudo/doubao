@@ -106,8 +106,12 @@
     if (!nav) return;
     nav.innerHTML = "";
     NAV.forEach(function (group) {
+      var visible = group.items.filter(function (item) {
+        return !VH.auth || VH.auth.canView(item.id);
+      });
+      if (!visible.length) return;
       nav.appendChild(VH.el("div", { className: "nav-g", text: group.title }));
-      group.items.forEach(function (item) {
+      visible.forEach(function (item) {
         var a = VH.el("a", {
           className: "nav-i",
           href: "#" + item.id,
@@ -121,17 +125,41 @@
         nav.appendChild(a);
       });
     });
+    var cur = VH.router && VH.router.current ? VH.router.current() : null;
+    if (cur) {
+      VH.qsa(".nav-i[data-view]").forEach(function (a) {
+        if (a.getAttribute("data-view") === cur) a.classList.add("on");
+        else a.classList.remove("on");
+      });
+    }
+  }
+
+  function syncRoleSwitch() {
+    var sel = VH.qs("#role-switch");
+    if (sel && VH.auth) sel.value = VH.auth.role();
+    paintSideFoot();
+  }
+
+  function paintSideFoot() {
+    var foot = VH.qs("#side-foot");
+    if (!foot || !VH.auth) return;
+    var a = VH.auth.actor();
+    foot.innerHTML = VH.esc(a.name) + " · " + VH.esc(a.dept) + "<br>" +
+      VH.esc(VH.auth.roleName()) + " · 会议管理";
   }
 
   function registerViews() {
     VH.views = VH.views || {};
     VH.router.register("v-01", VH.views.v01);
-    /* 组件样张：注册路由但不进 NAV */
+    /* 样张/调试：注册路由但不进 NAV */
     if (VH.views.devUi) {
       VH.router.register("dev-ui", VH.views.devUi);
     }
     if (VH.views.devData) {
       VH.router.register("dev-data", VH.views.devData);
+    }
+    if (VH.views.devAuth) {
+      VH.router.register("dev-auth", VH.views.devAuth);
     }
     NAV.forEach(function (group) {
       group.items.forEach(function (item) {
@@ -148,6 +176,13 @@
     if (btn) {
       VH.on(btn, "click", function () {
         VH.router.go("v-05");
+      });
+    }
+    var sel = VH.qs("#role-switch");
+    if (sel && VH.auth) {
+      sel.value = VH.auth.role();
+      VH.on(sel, "change", function () {
+        VH.auth.setRole(sel.value);
       });
     }
   }
@@ -167,9 +202,16 @@
     renderNav();
     registerViews();
     bindChrome();
+    paintSideFoot();
     paintTopKpis();
     VH.router.start();
   }
+
+  VH.app = {
+    renderNav: renderNav,
+    syncRoleSwitch: syncRoleSwitch,
+    navCount: function () { return VH.qsa("#nav .nav-i").length; }
+  };
 
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", boot);
