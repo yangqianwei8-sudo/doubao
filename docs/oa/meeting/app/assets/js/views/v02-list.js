@@ -410,7 +410,7 @@
       tone: "p",
       disabled: !canCreate,
       title: canCreate ? "" : "需要角色：会议管理员",
-      onClick: function () { VH.router.go("v-03"); }
+      onClick: function () { location.hash = "#v-03"; }
     });
     createBtn.className = (createBtn.className || "btn btn-p") + " v02-create";
     var left = VH.el("div", { className: "v02-hd-l" }, [
