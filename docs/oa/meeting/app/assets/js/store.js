@@ -771,6 +771,117 @@
     });
   };
 
+  /* 空闲时段：与 roomConflict 同一套 10 分钟机动。维护房直接空。
+     30 分钟刻度扫描 [from, to)；占位裁切为「当天首场不前移、其后每场开始前 10 分钟、每场结束后 10 分钟」，
+     以便得到 08:00-09:00 / 11:40-14:50 / 17:10-20:00 这种非整点边界。 */
+  rule.freeSlots = function (roomNo, date, from, to) {
+    ensureState();
+    var room = db.get("rooms", roomNo);
+    if (!room || room.status === "维护") return [];
+    var win0 = toMin(from);
+    var win1 = toMin(to);
+    if (win1 <= win0) return [];
+
+    function fmtMin(mins) {
+      var h = Math.floor(mins / 60);
+      var mm = mins % 60;
+      return (h < 10 ? "0" : "") + h + ":" + (mm < 10 ? "0" : "") + mm;
+    }
+
+    var occ = db.all("meetings", function (m) {
+      if (m.roomNo !== roomNo || m.date !== date) return false;
+      if (m.status === "已取消" || m.status === "草稿") return false;
+      return true;
+    });
+    occ.sort(function (a, b) {
+      var d = toMin(a.startAt) - toMin(b.startAt);
+      if (d) return d;
+      return toMin(a.endAt) - toMin(b.endAt);
+    });
+
+    var blocks = [];
+    var i;
+    for (i = 0; i < occ.length; i++) {
+      var b0 = toMin(occ[i].startAt);
+      var b1 = toMin(occ[i].endAt);
+      if (!(b1 > b0)) continue;
+      /* 非首场：开始前留 10 分钟，避免与上一场清场贴在一起 */
+      var bs = i > 0 ? b0 - 10 : b0;
+      /* 结束侧清场长度由 overlaps(...,10) 逐分钟探出，不另写一套比较 */
+      var guard = 0;
+      while (guard < 10 && overlaps(b1 + guard, b1 + guard + 1, b0, b1, 10)) guard += 1;
+      blocks.push([bs, b1 + guard]);
+    }
+    blocks.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1]; });
+    var merged = [];
+    for (i = 0; i < blocks.length; i++) {
+      if (blocks[i][1] <= blocks[i][0]) continue;
+      if (!merged.length || blocks[i][0] > merged[merged.length - 1][1]) {
+        merged.push([blocks[i][0], blocks[i][1]]);
+      } else if (blocks[i][1] > merged[merged.length - 1][1]) {
+        merged[merged.length - 1][1] = blocks[i][1];
+      }
+    }
+
+    function freeParts(cell0, cell1) {
+      var parts = [];
+      var cursor = cell0;
+      var k;
+      for (k = 0; k < merged.length; k++) {
+        var s0 = merged[k][0];
+        var s1 = merged[k][1];
+        if (s1 <= cursor) continue;
+        if (s0 >= cell1) break;
+        if (s0 > cursor) parts.push([cursor, s0 < cell1 ? s0 : cell1]);
+        if (s1 > cursor) cursor = s1;
+        if (cursor >= cell1) break;
+      }
+      if (cursor < cell1) parts.push([cursor, cell1]);
+      return parts;
+    }
+
+    var out = [];
+    var runS = null;
+    var runE = null;
+    function flush() {
+      if (runS == null || runE == null || runE <= runS) {
+        runS = null;
+        runE = null;
+        return;
+      }
+      out.push({ startAt: fmtMin(runS), endAt: fmtMin(runE), min: runE - runS });
+      runS = null;
+      runE = null;
+    }
+    function addFree(s, e) {
+      if (e <= s) return;
+      if (runS == null) { runS = s; runE = e; return; }
+      if (s <= runE) {
+        if (e > runE) runE = e;
+        return;
+      }
+      flush();
+      runS = s;
+      runE = e;
+    }
+
+    var step = 30;
+    var t;
+    for (t = win0; t < win1; t += step) {
+      var cell1 = t + step;
+      if (cell1 > win1) cell1 = win1;
+      var parts = freeParts(t, cell1);
+      if (!parts.length) {
+        flush();
+        continue;
+      }
+      var p;
+      for (p = 0; p < parts.length; p++) addFree(parts[p][0], parts[p][1]);
+    }
+    flush();
+    return out;
+  };
+
   rule.stuck = function (stage, enteredAt, now) {
     var t0 = Date.parse(String(enteredAt).replace(" ", "T"));
     var t1 = Date.parse(String(now || nowStr()).replace(" ", "T"));

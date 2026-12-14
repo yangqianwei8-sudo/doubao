@@ -29,6 +29,7 @@
   var maskEl = null;
   var escHandler = null;
   var focusMeetingNo = null;
+  var focusTimer = null;
   var rootRef = null;
   var tableHost = null;
   var subEl = null;
@@ -658,6 +659,40 @@
     return wrap;
   }
 
+  /* 消费 v-03 写入的 vh.mtg.focus：高亮一行，1.5 秒后去掉，刷新不再重复 */
+  function clearFocusTimer() {
+    if (focusTimer) {
+      clearTimeout(focusTimer);
+      focusTimer = null;
+    }
+  }
+
+  function highlightFocusedRow() {
+    clearFocusTimer();
+    if (!rootRef) return;
+    var no = null;
+    try { no = sessionStorage.getItem("vh.mtg.focus"); } catch (e0) { no = null; }
+    if (!no) return;
+    try { sessionStorage.removeItem("vh.mtg.focus"); } catch (e1) { /* 读到了就尽量清掉 */ }
+    var rows = rootRef.querySelectorAll("tr[data-meeting]");
+    var row = null;
+    var i;
+    for (i = 0; i < rows.length; i++) {
+      if (rows[i].getAttribute("data-meeting") === no) { row = rows[i]; break; }
+    }
+    if (!row) return;
+    row.classList.add("is-focus");
+    try {
+      row.scrollIntoView({ block: "center" });
+    } catch (e2) {
+      try { row.scrollIntoView(true); } catch (e3) { /* 旧环境忽略 */ }
+    }
+    focusTimer = setTimeout(function () {
+      focusTimer = null;
+      if (row && row.classList) row.classList.remove("is-focus");
+    }, 1500);
+  }
+
   function paintSub() {
     if (!subEl) return;
     var list = filteredMeetings();
@@ -672,6 +707,7 @@
     var list = filteredMeetings();
     tableHost.innerHTML = "";
     tableHost.appendChild(buildTableBlock(list));
+    highlightFocusedRow();
     paintSub();
     if (rootRef) {
       var cnt = rootRef.querySelector("#v-02 .card-t .cnt");
@@ -743,12 +779,14 @@
       cols.appendChild(buildSide());
       page.appendChild(cols);
       root.appendChild(page);
+      highlightFocusedRow();
     },
     unmount: function () {
       if (debounceTimer) {
         clearTimeout(debounceTimer);
         debounceTimer = null;
       }
+      clearFocusTimer();
       closeDrawer();
       rootRef = null;
       tableHost = null;

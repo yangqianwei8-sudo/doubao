@@ -103,6 +103,21 @@
     else btn.removeAttribute("title");
   }
 
+  /* 从会议室日历带过来的房间/日期/时段，读一次就清掉 */
+  function applyPrefill(state) {
+    var raw = null;
+    try { raw = sessionStorage.getItem("vh.mtg.prefill"); } catch (e0) { raw = null; }
+    try { sessionStorage.removeItem("vh.mtg.prefill"); } catch (e1) { /* 清掉失败不阻断 */ }
+    if (!raw) return;
+    var data = null;
+    try { data = JSON.parse(raw); } catch (e2) { data = null; }
+    if (!data || typeof data !== "object") return;
+    if (data.roomNo) state.roomNo = String(data.roomNo);
+    if (data.date) state.date = String(data.date);
+    if (data.startAt) state.startAt = normTime(data.startAt) || state.startAt;
+    if (data.endAt) state.endAt = normTime(data.endAt) || state.endAt;
+  }
+
   function mount(root) {
     var canCreate = VH.auth.canDo("meeting.create");
     var actor = VH.auth.actor() || {};
@@ -122,6 +137,7 @@
       selected: {},
       agendas: []
     };
+    applyPrefill(state);
     var saving = false;
     var lastChecks = [];
     var rootRef = root;
