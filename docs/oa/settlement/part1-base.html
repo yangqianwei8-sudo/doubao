@@ -1,0 +1,2366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<!--
+  维海 · 智能化信息平台 / 结算管理 · 第 1 批「计量基础与编制」6 屏（v-01 ~ v-06）
+  假设与口径（工程实现依据，后四批沿用，不得单独改动）：
+  1. 模块唯一业务：我方与甲方签订的服务业务合同，按约定计量规则算出应向甲方收取的金额，并完成结算单编制至定案。
+     不涉及收入确认、不开票、不生成凭证、不登记到账、不做核销、不做产值分配。
+  2. 编号规则：合同 HT-{年}-{四位}；结算单 JS-{年}-{四位}（按年连续，作废不复用）；结算明细行 JS-{年}-{四位}-{两位}；
+     生产任务 SC-{年}-{四位}；交付单 JF-{年}-{四位}；审批 SP-{年}-{四位}；应收 YS-{年}-{四位}；凭证 PZ-{年月日}-{四位}；发票 FP-{年月日}-{四位}；
+     客户 KH-{年}-{四位}；产值 CZ-{年}-{四位}。
+  3. 金额以「分」为整数存储（long），展示层 ÷100 后按「￥ + 千分位 + 两位小数」渲染；
+     面积以「0.01 ㎡」为整数存储，展示两位小数带「㎡」；单价两位小数带「元/㎡」；折扣系数两位小数；百分比一位小数；日期 YYYY-MM-DD。
+  4. 计量精度：单行计量金额 = 数量 × 单价 × 折扣系数，四舍五入到分；合计 = 各行金额（已取整）之和，不二次取整。
+  5. 尾差处理：计量金额合计与合同计价表标准值（本期 ￥224,000.00）差额 > ￥0.05 时提示人工复核，不自动调账、不自动进位。
+  6. 额度校验口径：合同剩余可结算 = 合同额 − 已定案结算额 − 在途结算额（草稿／编制中／审核中／送审中／甲方核定）。
+     本期编制单在提交前不计入在途，提交后计入。
+  7. 条件清单固定 8 项：合同有效未终止、本期服务已完成、交付验收合格、本期计量已完成、剩余额度充足、
+     前序期次已结算、无在途结算单、甲方确认件已归档。任一项未通过即锁定「发起结算单」。
+  8. 一份合同同一期次仅允许一张有效结算单（唯一约束）；一张结算单只对应一个合同期次，不允许跨期合并。
+  9. 口径与合同绑定：结算单的计量口径必须属于该合同在合同管理登记的计价方式，且同一期次口径锁定，审核后不得改口径。
+  10. 上游单据（合同／生产／交付／客户／财务）只读引用，本模块不写回、不发起变更、不派工、不核算工时。
+-->
+<title>结算管理 · 计量基础与编制</title>
+<style>
+/* ==========================================================================
+   ① 令牌层（唯一 :root，与「回款管理」模块同值，后四批只引用，不改名、不写死色值）
+   ========================================================================== */
+:root{
+  /* 底色 / 承载 */
+  --c-shell:#EDE9E0; --c-page:#F5F2EC; --c-card:#FFFFFF; --c-card2:#FAF8F4;
+  /* 文字 */
+  --c-text:#22272B; --c-text2:#3D444A; --c-text3:#8A8A82; --c-disabled:#9CA3AF;
+  /* 主色（墨铜） */
+  --c-brass:#B08A5A; --c-brass-d:#8B6A3F;
+  /* 线 / 面 */
+  --c-border:#E3DDD1; --c-divide:#EDE9E0; --c-thead:#FAF8F4;
+  /* 状态语义 */
+  --c-ok:#5B7C63; --c-warn:#B08A5A; --c-todo:#3D444A; --c-danger:#A34A3A; --c-off:#9CA3AF;
+  /* 状态衍生面色 */
+  --c-brass-l:#FBF7F0; --c-brass-b:#DCC9AC; --c-brass-h:#F7F0E6;
+  --c-ok-l:#F3F7F4;   --c-ok-b:#BCCDBF;
+  --c-danger-l:#FBF2F0; --c-danger-l2:#F7E7E3; --c-danger-h:#F3DDD8; --c-danger-b:#D9B7B0; --c-danger-d:#8E3A2C;
+  --c-ag1:#E8DFCD; --c-ag2:#DCC9AC; --c-ag3:#CBAE86;
+  --c-sel:#EADFCC; --c-scroll:#D8D2C5; --c-hover:#EFEBE2; --c-todo-b:#C9CDD1;
+  /* 圆角 / 阴影 */
+  --r-sm:4px; --r-md:6px; --sd-1:0 1px 2px rgba(34,39,43,.06);
+  /* 字号 / 行高 */
+  --fs-title:16px; --fs-group:14px; --fs-body:13px; --fs-th:13px; --fs-aux:12px; --lh:1.6;
+  /* 间距 */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px;
+}
+
+/* ==========================================================================
+   ② 组件层（唯一组件区，后四批只加类名，不改样式）
+   2.1 基础
+   ========================================================================== */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--c-page);color:var(--c-text);font-size:var(--fs-body);line-height:var(--lh);
+  font-family:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p{margin:0}
+svg{display:block;flex:0 0 auto}
+::selection{background:var(--c-sel)}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--c-scroll);border-radius:5px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* 2.2 外壳 */
+.app{display:flex;height:100vh;min-width:1280px;min-height:800px;background:var(--c-shell);overflow:hidden}
+.side{width:240px;flex:0 0 240px;height:100%;display:flex;flex-direction:column;background:var(--c-page);border-right:1px solid var(--c-border)}
+.brand{flex:0 0 auto;padding:14px 16px 12px;border-bottom:1px solid var(--c-border)}
+.brand b{display:block;font-size:13px;font-weight:600;letter-spacing:.3px;color:var(--c-text)}
+.brand span{display:block;margin-top:4px;font-size:var(--fs-aux);color:var(--c-text3)}
+#sideNav{flex:1;overflow-y:auto;padding:8px 0 16px}
+.navgroup{margin-bottom:2px}
+.gtitle{padding:8px 16px 6px;font-size:var(--fs-aux);color:var(--c-text3);letter-spacing:.5px}
+.navitem{display:flex;align-items:center;gap:9px;height:34px;margin:0 8px;padding:0 8px;border-radius:var(--r-sm);
+  color:var(--c-text2);font-size:var(--fs-body);cursor:pointer;user-select:none;position:relative}
+.navitem:hover{background:var(--c-hover)}
+.navitem.on{background:var(--c-card);color:var(--c-text);font-weight:600;box-shadow:var(--sd-1)}
+.navitem.on::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:2px;border-radius:2px;background:var(--c-brass)}
+.navitem span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.main{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;background:var(--c-page)}
+.topbar{height:56px;flex:0 0 56px;display:flex;align-items:center;gap:var(--sp-3);padding:0 var(--sp-5);
+  background:var(--c-card);border-bottom:1px solid var(--c-border)}
+.crumb{font-size:var(--fs-aux);color:var(--c-text3);white-space:nowrap}
+.crumb i{font-style:normal;margin:0 6px;color:var(--c-disabled)}
+.crumb b{color:var(--c-text);font-weight:500}
+.topright{margin-left:auto;display:flex;align-items:center;gap:var(--sp-3)}
+.period{height:26px;display:inline-flex;align-items:center;padding:0 9px;border:1px solid var(--c-border);
+  border-radius:var(--r-sm);background:var(--c-card2);font-size:var(--fs-aux);color:var(--c-text2);white-space:nowrap}
+.todobadge{height:26px;display:inline-flex;align-items:center;gap:6px;padding:0 8px;border:1px solid var(--c-brass-b);
+  border-radius:var(--r-sm);background:var(--c-brass-l);font-size:var(--fs-aux);color:var(--c-brass-d);cursor:pointer;white-space:nowrap}
+.todobadge b{font-weight:600}
+.iconbtn{width:28px;height:28px;display:grid;place-items:center;border:1px solid transparent;border-radius:var(--r-sm);
+  background:none;color:var(--c-text2);cursor:pointer;position:relative}
+.iconbtn:hover{background:var(--c-card2);border-color:var(--c-border)}
+.iconbtn .dot{position:absolute;top:5px;right:5px;width:5px;height:5px;border-radius:50%;background:var(--c-danger)}
+.usr{display:flex;align-items:center;gap:var(--sp-2);padding-left:var(--sp-3);border-left:1px solid var(--c-divide)}
+.usr .nm{font-size:var(--fs-aux);font-weight:600;line-height:1.35;color:var(--c-text)}
+.usr .dp{font-size:11px;color:var(--c-text3);line-height:1.35}
+
+/* 2.3 版式 */
+#scrollArea{flex:1;overflow-y:auto;overflow-x:hidden;padding:var(--sp-4) var(--sp-5) 28px}
+.view{display:none}
+.view.active{display:block}
+.pagehead{display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-3);min-height:32px}
+.pagehead h1{margin:0;font-size:var(--fs-title);font-weight:600}
+.pagehead .meta{font-size:var(--fs-aux);color:var(--c-text3)}
+.pagehead .right{margin-left:auto;display:flex;align-items:center;gap:var(--sp-2)}
+.stack{display:flex;flex-direction:column;gap:var(--sp-3);min-width:0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:var(--sp-3);align-items:start}
+.cols3{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:var(--sp-3);align-items:start}
+.cols3>.card{align-self:start}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-3)}
+.footbar{display:flex;align-items:center;gap:var(--sp-2);padding:11px 14px;background:var(--c-card);
+  border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-1)}
+.footbar .sp{margin-left:auto;display:flex;align-items:center;gap:var(--sp-2)}
+.hr{height:1px;background:var(--c-divide);margin:var(--sp-3) 0}
+
+/* 2.4 按钮 / 链接 */
+.btn{height:32px;padding:0 13px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);
+  color:var(--c-text2);font-size:var(--fs-body);font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;
+  gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--c-brass-b);background:var(--c-card2)}
+.btn.pri{background:var(--c-brass);border-color:var(--c-brass);color:#fff}
+.btn.pri:hover{background:var(--c-brass-d);border-color:var(--c-brass-d)}
+.btn.pri:disabled{background:var(--c-brass-b);border-color:var(--c-brass-b);color:#fff;cursor:not-allowed}
+.btn:disabled{color:var(--c-disabled);cursor:not-allowed;background:var(--c-card2)}
+.btn.sm{height:26px;padding:0 9px;font-size:var(--fs-aux)}
+.link{border:0;background:none;padding:0;font-family:inherit;color:var(--c-brass-d);font-size:var(--fs-aux);
+  cursor:pointer;white-space:nowrap;line-height:1.4}
+.link:hover{text-decoration:underline}
+.link.mute{color:var(--c-text3)}
+.link.dg{color:var(--c-danger)}
+.link+.link{margin-left:10px}
+
+/* 2.5 卡片 / 面板 */
+.card{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-1);min-width:0}
+.card>.ch{display:flex;align-items:center;gap:var(--sp-2);padding:11px 14px;border-bottom:1px solid var(--c-divide);min-height:44px}
+.card>.ch h2{font-size:var(--fs-group);font-weight:600;white-space:nowrap}
+.card>.ch .right{margin-left:auto;display:flex;align-items:center;gap:var(--sp-2)}
+.card>.cb{padding:14px}
+.card>.cb.tight{padding:6px 14px 10px}
+.card>.cb.zero{padding:0}
+
+/* 2.6 KPI */
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--sp-3);margin-bottom:var(--sp-3)}
+.kpi{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-1);
+  padding:12px 13px;cursor:pointer;min-width:0}
+.kpi:hover{border-color:var(--c-brass-b)}
+.kpi .label{font-size:var(--fs-aux);color:var(--c-text3);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.kpi .value{font-size:19px;font-weight:600;line-height:1.15;margin-top:7px;letter-spacing:-.3px;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .value.dg{color:var(--c-danger)}
+.kpi .sub{font-size:11px;color:var(--c-text3);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi .sub em{font-style:normal;color:var(--c-brass-d)}
+
+/* 2.7 状态徽标 / 类型标签 */
+.badge{display:inline-flex;align-items:center;gap:5px;height:20px;padding:0 7px;border:1px solid var(--c-border);
+  border-radius:var(--r-sm);background:var(--c-card);font-size:11.5px;line-height:1;white-space:nowrap;color:var(--c-text2)}
+.badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.badge.ok{color:var(--c-ok);border-color:var(--c-ok-b);background:var(--c-ok-l)}
+.badge.warn{color:var(--c-warn);border-color:var(--c-brass-b);background:var(--c-brass-l)}
+.badge.todo{color:var(--c-todo);border-color:var(--c-todo-b)}
+.badge.danger{color:var(--c-danger);border-color:var(--c-danger-b);background:var(--c-danger-l)}
+.badge.off{color:var(--c-off);border-color:var(--c-border);background:var(--c-card2)}
+.tag{display:inline-flex;align-items:center;height:19px;padding:0 6px;border:1px solid var(--c-border);
+  border-radius:var(--r-sm);background:var(--c-card);font-size:11px;color:var(--c-text2);white-space:nowrap}
+.tag.brass{color:var(--c-brass-d);border-color:var(--c-brass-b);background:var(--c-brass-l)}
+.tag.danger{color:var(--c-danger);border-color:var(--c-danger-b);background:var(--c-danger-l)}
+.tag.ok{color:var(--c-ok);border-color:var(--c-ok-b);background:var(--c-ok-l)}
+
+/* 2.8 进度条 */
+.bar{height:6px;background:var(--c-divide);border-radius:3px;overflow:hidden;min-width:48px}
+.bar>i{display:block;height:100%;background:var(--c-brass);border-radius:3px;transition:width .2s}
+.bar>i.ok{background:var(--c-ok)}
+.bar>i.bad{background:var(--c-danger)}
+.bar>i.off{background:var(--c-off)}
+.pbar{display:flex;align-items:center;gap:var(--sp-2);min-width:104px}
+.pbar .bar{flex:1}
+.pbar em{font-style:normal;font-size:11.5px;color:var(--c-text2);font-variant-numeric:tabular-nums;width:38px;text-align:right}
+
+/* 2.9 表格（行高 42px，单元格左右 12px，金额右对齐 tabular-nums 不换行） */
+.tblwrap{overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#D6CFC0 transparent}
+.tblwrap::-webkit-scrollbar{height:8px}
+.tblwrap::-webkit-scrollbar-track{background:transparent}
+.tblwrap::-webkit-scrollbar-thumb{background:#D6CFC0;border-radius:4px}
+.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-body)}
+.tbl thead th{background:var(--c-thead);color:var(--c-text2);font-weight:500;text-align:left;height:38px;
+  padding:0 var(--sp-3);border-bottom:1px solid var(--c-border);white-space:nowrap;font-size:var(--fs-th)}
+.tbl tbody td{height:42px;padding:0 var(--sp-3);border-bottom:1px solid var(--c-divide);white-space:nowrap;vertical-align:middle}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover td{background:var(--c-card2)}
+.tbl.compact thead th{font-size:var(--fs-aux);padding:0 8px}
+.tbl.compact tbody td{padding:0 8px;font-size:12.5px}
+.tbl td.c,.tbl th.c{text-align:center}
+.tbl td.r,.tbl th.r{text-align:right}
+.tbl td.wrap{white-space:normal;line-height:1.5;padding-top:8px;padding-bottom:8px}
+.money{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-feature-settings:"tnum"}
+.money.dg{color:var(--c-danger);font-weight:600}
+.tbl td.ops,.tbl th.ops{white-space:nowrap}
+.tbl .two{display:block;line-height:1.3;white-space:nowrap}
+.tbl .two b{display:block;font-weight:400;color:var(--c-brass-d);font-variant-numeric:tabular-nums;font-size:11.5px}
+.tbl .two span{display:block;color:var(--c-text3);font-size:11px}
+.tbl .sub2{display:block;font-size:10.5px;line-height:1.3;margin-top:2px;color:var(--c-text3)}
+.tbl .sub2.dg{color:var(--c-danger)}
+.tbl tr.over td{background:var(--c-danger-l)}
+.tbl tr.over td:first-child{box-shadow:inset 2px 0 0 var(--c-danger)}
+.tbl tr.over:hover td{background:var(--c-danger-l2)}
+.tbl tr.deep td{background:var(--c-danger-l2)}
+.tbl tr.deep td:first-child{box-shadow:inset 2px 0 0 var(--c-danger)}
+.tbl tr.deep:hover td{background:var(--c-danger-h)}
+.tbl tr.deep td.money{color:var(--c-danger-d);font-weight:600}
+.tbl tr.mute td{color:var(--c-text3)}
+.tbl tr.mute td:first-child{box-shadow:inset 2px 0 0 var(--c-border)}
+.tbl tr.draft td{background:var(--c-brass-l)}
+.tbl tr.draft td:first-child{box-shadow:inset 2px 0 0 var(--c-brass)}
+.tbl tr.draft:hover td{background:var(--c-brass-h)}
+.tbl tr.part td{background:var(--c-brass-l)}
+.tbl tr.part td:first-child{box-shadow:inset 2px 0 0 var(--c-brass)}
+.tbl tr.part:hover td{background:var(--c-brass-h)}
+/* 2.9b 高密度表 / 长文本规则表 / 冻结首列与操作列 */
+.tbl.dense thead th{padding:0 6px;font-size:11.5px}
+.tbl.dense tbody td{padding:0 6px;font-size:12px}
+.tbl.flow tbody td{height:auto;padding-top:8px;padding-bottom:8px;white-space:normal;line-height:1.5;vertical-align:top}
+.tbl.flow tbody td.r,.tbl.flow tbody td.money{white-space:nowrap}
+.tbl.stick tbody td:first-child,.tbl.stick thead th:first-child{position:sticky;left:0;z-index:2;background:var(--c-card)}
+.tbl.stick tbody td.ops,.tbl.stick thead th.ops{position:sticky;right:0;z-index:2;background:var(--c-card);
+  box-shadow:inset 1px 0 0 var(--c-divide)}
+.tbl.stick thead th:first-child,.tbl.stick thead th.ops{background:var(--c-thead);z-index:3}
+.tbl.stick tbody tr:hover td:first-child,.tbl.stick tbody tr:hover td.ops{background:var(--c-card2)}
+.tbl.stick tr.over td:first-child,.tbl.stick tr.over td.ops{background:var(--c-danger-l)}
+.tbl.stick tr.over:hover td:first-child,.tbl.stick tr.over:hover td.ops{background:var(--c-danger-l2)}
+/* 2.9c 窄栏表单动作行 */
+.acts{display:flex;align-items:center;gap:var(--sp-2);padding-top:2px}
+.sumrow{display:flex;align-items:center;gap:22px;flex-wrap:wrap;padding:11px 14px;border-top:1px solid var(--c-border);
+  background:var(--c-card2);font-size:var(--fs-aux)}
+.sumrow .k{color:var(--c-text3);margin-right:5px}
+.sumrow .v{font-weight:600;font-variant-numeric:tabular-nums;color:var(--c-text)}
+.sumrow .v.dg{color:var(--c-danger)}
+.sumrow .sp{margin-left:auto;color:var(--c-text3);font-size:11.5px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+/* 2.10 页签（作用域限定最近的 .tabgroup） */
+.tabgroup{display:flex;gap:18px;border-bottom:1px solid var(--c-border);padding:0 14px}
+.tabs{display:flex;gap:18px}
+.tab{position:relative;padding:9px 0;border:0;background:none;font-family:inherit;font-size:var(--fs-body);
+  color:var(--c-text2);cursor:pointer;white-space:nowrap}
+.tab:hover{color:var(--c-text)}
+.tab.on{color:var(--c-brass-d);font-weight:600}
+.tab.on::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:2px;background:var(--c-brass)}
+.tab em{font-style:normal;color:var(--c-text3);font-size:11px;margin-left:4px;font-variant-numeric:tabular-nums}
+
+/* 2.11 字段 */
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fld>label{font-size:var(--fs-aux);color:var(--c-text3);display:flex;align-items:center;gap:4px}
+.fld>label .req{color:var(--c-danger)}
+.fld input,.fld select{width:100%;height:34px;border:1px solid var(--c-border);border-radius:var(--r-sm);
+  background:var(--c-card);padding:0 9px;font-size:var(--fs-body);font-family:inherit;color:var(--c-text);outline:none}
+.fld input:focus,.fld select:focus{border-color:var(--c-brass);box-shadow:0 0 0 2px rgba(176,138,90,.12)}
+.fld input[readonly]{background:var(--c-card2);color:var(--c-text2)}
+.fld input:disabled,.fld select:disabled{background:var(--c-card2);color:var(--c-text2);cursor:default}
+.fld .hint{font-size:11px;color:var(--c-text3)}
+.frm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 18px}
+
+/* 2.12 筛选条 */
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px 14px;padding:13px 14px;
+  border-bottom:1px solid var(--c-divide)}
+.filters .f{display:flex;flex-direction:column;gap:5px;min-width:0}
+.filters .f>label{font-size:var(--fs-aux);color:var(--c-text3)}
+.filters input,.filters select{height:32px;border:1px solid var(--c-border);border-radius:var(--r-sm);
+  background:var(--c-card);padding:0 8px;font-size:var(--fs-aux);font-family:inherit;color:var(--c-text);outline:none;width:100%}
+.filters select{padding-right:4px}
+.filters input:focus,.filters select:focus{border-color:var(--c-brass)}
+.filters .range{display:flex;align-items:center;gap:6px}
+.filters .range input{min-width:0}
+.filters .range span{color:var(--c-text3);font-size:11px}
+.filters .acts{display:flex;align-items:flex-end;gap:var(--sp-2)}
+
+/* 2.13 待办清单 */
+.taskgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.taskcol{min-width:0;padding:0 14px}
+.taskcol:first-child{padding-left:0}
+.taskcol:last-child{padding-right:0}
+.taskcol+.taskcol{border-left:1px solid var(--c-divide)}
+.taskcol .thd{display:flex;align-items:center;gap:6px;font-size:var(--fs-aux);color:var(--c-text2);
+  padding-bottom:7px;border-bottom:1px solid var(--c-divide);margin-bottom:2px;white-space:nowrap}
+.taskcol .n{margin-left:auto;font-size:11px;color:var(--c-brass-d);border:1px solid var(--c-brass-b);
+  background:var(--c-brass-l);border-radius:2px;padding:0 5px}
+.taskrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px var(--sp-2);padding:7px 0;
+  border-bottom:1px dashed var(--c-divide);cursor:pointer}
+.taskrow:last-child{border-bottom:0}
+.taskrow:hover{background:var(--c-card2)}
+.taskrow .id{font-size:11.5px;color:var(--c-brass-d);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.taskrow .am{font-size:11.5px;color:var(--c-text2);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.taskrow .nm{grid-column:1/-1;font-size:11.5px;color:var(--c-text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.taskrow .nm.dg{color:var(--c-danger)}
+
+/* 2.14 时间轴 */
+.tl{list-style:none;margin:0;padding:2px 0 0 14px;position:relative}
+.tl::before{content:"";position:absolute;left:3px;top:8px;bottom:8px;width:1px;background:var(--c-border)}
+.tl li{position:relative;padding:0 0 14px 10px}
+.tl li::before{content:"";position:absolute;left:-14px;top:4px;width:7px;height:7px;border-radius:50%;
+  background:var(--c-brass);box-shadow:0 0 0 2px var(--c-card)}
+.tl li.ok::before{background:var(--c-ok)}
+.tl li.bad::before{background:var(--c-danger)}
+.tl li:last-child{padding-bottom:0}
+.tl .t{font-size:11px;color:var(--c-text3);font-variant-numeric:tabular-nums}
+.tl .h{font-size:var(--fs-aux);color:var(--c-text);margin-top:2px;line-height:1.5}
+.tl .d{font-size:11px;color:var(--c-text3);margin-top:1px;font-variant-numeric:tabular-nums}
+
+/* 2.15 头像 / 标签片 */
+.avatar{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:var(--r-sm);
+  background:var(--c-hover);color:var(--c-brass-d);font-size:var(--fs-aux);font-weight:600;flex:0 0 auto}
+.avatar.round{border-radius:50%}
+.avatar.sm{width:22px;height:22px;font-size:11px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 9px;border:1px solid var(--c-border);
+  border-radius:var(--r-sm);background:var(--c-card2);font-size:var(--fs-aux);color:var(--c-text2);white-space:nowrap}
+.chip b{font-weight:400;color:var(--c-text3);font-variant-numeric:tabular-nums}
+
+/* 2.16 校验清单 */
+.checklist{list-style:none;margin:0;padding:0}
+.checklist li{display:flex;gap:var(--sp-2);padding:6px 0;border-bottom:1px dashed var(--c-divide);
+  font-size:var(--fs-aux);color:var(--c-text2);line-height:1.5}
+.checklist li:last-child{border-bottom:0}
+.checklist .ic{flex:0 0 auto;margin-top:2px;color:var(--c-ok)}
+.checklist .i-no{display:none;color:var(--c-danger)}
+.checklist li.no{color:var(--c-danger)}
+.checklist li.no .i-ok{display:none}
+.checklist li.no .i-no{display:block}
+.checklist .tx{min-width:0}
+.checklist .why{display:none;font-size:11px;color:var(--c-danger);margin-top:1px}
+.checklist li.no .why{display:block}
+
+/* 2.17 只读提示条 / 规则摘要 */
+.lock{display:flex;align-items:flex-start;gap:var(--sp-2);padding:9px 12px;border:1px dashed var(--c-border);
+  border-radius:var(--r-sm);background:var(--c-card2);font-size:var(--fs-aux);color:var(--c-text3);line-height:1.6}
+.lock svg{margin-top:2px}
+.note{display:flex;align-items:flex-start;gap:var(--sp-2);padding:10px 12px;border:1px solid var(--c-border);
+  border-left:2px solid var(--c-brass);border-radius:0 var(--r-sm) var(--r-sm) 0;background:var(--c-card2);
+  font-size:var(--fs-aux);color:var(--c-text2);line-height:1.65}
+.note svg{margin-top:2px}
+.note.dg{border-left-color:var(--c-danger);color:var(--c-danger)}
+
+/* 2.18 纯 CSS 双色柱 */
+.bars{display:flex;align-items:flex-end;gap:6px;height:158px}
+.bcol{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%}
+.bpair{display:flex;align-items:flex-end;gap:3px;height:112px}
+.bpair i{width:9px;border-radius:2px 2px 0 0;display:block}
+.bpair i.p{background:var(--c-ok-b)}
+.bpair i.r{background:var(--c-brass)}
+.blab{font-size:10.5px;color:var(--c-text3);font-variant-numeric:tabular-nums}
+.bval{display:flex;flex-direction:column;align-items:center;line-height:1.25;font-size:9.5px;color:var(--c-text3);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.legend{display:flex;align-items:center;gap:var(--sp-3);font-size:11px;color:var(--c-text3);flex-wrap:wrap;margin-top:6px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.legend i.p{background:var(--c-ok-b)}
+.legend i.r{background:var(--c-brass)}
+
+/* 2.19 合同抬头 */
+.contracthead{display:flex;gap:var(--sp-4);align-items:flex-start;padding:13px 16px;background:var(--c-card);
+  border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-1)}
+.contracthead .no{font-size:var(--fs-aux);color:var(--c-brass-d);font-variant-numeric:tabular-nums;letter-spacing:.2px}
+.contracthead h2{margin:5px 0 9px;font-size:var(--fs-title);font-weight:600;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.contracthead .meta{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:var(--fs-aux);color:var(--c-text3)}
+.contracthead .meta b{font-weight:600;color:var(--c-text);font-variant-numeric:tabular-nums}
+.contracthead .meta b.dg{color:var(--c-danger)}
+.contracthead .acts{margin-left:auto;flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-end;gap:9px;min-width:196px}
+.contracthead .prog{display:flex;align-items:center;gap:var(--sp-2);font-size:11.5px;color:var(--c-text3);width:196px}
+.contracthead .prog .bar{flex:1}
+.contracthead .prog em{font-style:normal;color:var(--c-text2);font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* 2.20 详情双列字段块 */
+.dtl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px 18px}
+.dtl.one{grid-template-columns:minmax(0,1fr)}
+.dtl .d{min-width:0}
+.dtl .d.w2{grid-column:span 2}
+.dtl .k{font-size:var(--fs-aux);color:var(--c-text3)}
+.dtl .v{margin-top:3px;font-size:var(--fs-body);color:var(--c-text);line-height:1.5;word-break:break-all}
+.dtl .v.num{font-variant-numeric:tabular-nums}
+.dtl .v.dg{color:var(--c-danger);font-weight:600}
+.dtl .v .lk{font-size:var(--fs-aux);color:var(--c-brass-d)}
+
+/* 2.21 可编辑单元格 */
+.tbl.edit tbody td{padding:0 6px}
+.tbl.edit tbody td.money{padding-right:10px}
+.cin{width:100%;height:30px;border:1px solid transparent;border-radius:var(--r-sm);background:transparent;
+  padding:0 6px;font-size:12.5px;font-family:inherit;color:var(--c-text);outline:none;font-variant-numeric:tabular-nums}
+.cin:hover{border-color:var(--c-border);background:var(--c-card)}
+.cin:focus{border-color:var(--c-brass);background:var(--c-card);box-shadow:0 0 0 2px rgba(176,138,90,.12)}
+.cin.r{text-align:right}
+.cin[type=number]{appearance:textfield;-moz-appearance:textfield}
+.cin[type=number]::-webkit-outer-spin-button,.cin[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.tbl.fixed{table-layout:fixed}
+
+/* ==========================================================================
+   2.22 结算管理新增组件（本批定义一次，后四批沿用，不改名）
+   ========================================================================== */
+/* 计量明细表：含数量、单价、系数、金额四列 */
+.metersheet{table-layout:fixed}
+.metersheet thead th{padding:0 8px;font-size:var(--fs-aux)}
+.metersheet tbody td{padding:0 8px;height:44px}
+.metersheet td.c,.metersheet th.c{text-align:center}
+.metersheet .qty{width:74px}
+.metersheet .price{width:68px}
+.metersheet .coef{width:54px}
+.metersheet .un{font-size:11px;color:var(--c-text3);margin-left:2px}
+.metersheet .src{color:var(--c-brass-d);font-size:12px;font-variant-numeric:tabular-nums}
+.metersheet .seq{font-variant-numeric:tabular-nums;color:var(--c-text3);font-size:12px}
+
+/* 算式行：左项 + 运算符 + 右项 = 结果 */
+.calcrow{display:grid;gap:5px;padding:10px 12px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card2)}
+.calcrow+.calcrow{margin-top:8px}
+.calcrow .ct{font-size:11px;color:var(--c-text3);letter-spacing:.2px}
+.calcrow .cx{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12.5px;color:var(--c-text2);
+  font-variant-numeric:tabular-nums}
+.calcrow .tm{padding:1px 7px;background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-sm);color:var(--c-text)}
+.calcrow .op{color:var(--c-text3)}
+.calcrow .eq{color:var(--c-brass);font-weight:700}
+.calcrow .rs{font-weight:600;color:var(--c-text)}
+.calcrow .rs.dg{color:var(--c-danger)}
+.calcrow .sub{font-size:11px;color:var(--c-text3);font-variant-numeric:tabular-nums}
+
+/* 口径标签：描边样式，不同口径不同描边深浅 */
+.calibertag{display:inline-flex;align-items:center;height:20px;padding:0 7px;border:1px solid var(--c-brass);
+  border-radius:var(--r-sm);background:transparent;color:var(--c-brass-d);font-size:11px;white-space:nowrap;cursor:pointer}
+.calibertag:hover{border-color:var(--c-brass-d)}
+.calibertag.c2{border-color:var(--c-ag3);color:var(--c-brass-d)}
+.calibertag.c3{border-color:var(--c-ag2);color:var(--c-text2)}
+.calibertag.c4{border-color:var(--c-ag1);color:var(--c-text2)}
+.calibertag.c5{border-color:var(--c-border);color:var(--c-text3)}
+.calibertag.on{background:var(--c-brass);border-color:var(--c-brass);color:#fff}
+.calibertag.on:hover{border-color:var(--c-brass-d)}
+
+/* 结算进度条：横向分段块 */
+.settlebar{display:flex;gap:var(--sp-1);align-items:stretch}
+.settlebar .sg{min-width:0;padding:8px 10px 9px;border:1px solid var(--c-border);border-radius:var(--r-sm);
+  background:var(--c-card2);overflow:hidden}
+.settlebar .sg .sn{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--c-text3);white-space:nowrap}
+.settlebar .sg .dot{width:6px;height:6px;border-radius:50%;background:var(--c-todo);flex:0 0 auto}
+.settlebar .sg .sv{font-size:12.5px;color:var(--c-text);font-variant-numeric:tabular-nums;margin-top:4px;
+  white-space:nowrap;letter-spacing:-.2px}
+.settlebar .sg .sc{font-size:10.5px;color:var(--c-text3);margin-top:1px;white-space:nowrap}
+.settlebar .sg.ok{border-color:var(--c-ok-b);background:var(--c-ok-l)}
+.settlebar .sg.ok .dot{background:var(--c-ok)}
+.settlebar .sg.warn{border-color:var(--c-brass-b);background:var(--c-brass-l)}
+.settlebar .sg.warn .dot{background:var(--c-brass)}
+.settlebar .sg.dg{border-color:var(--c-danger-b);background:var(--c-danger-l)}
+.settlebar .sg.dg .dot{background:var(--c-danger)}
+
+/* 条件核验清单 */
+.condlist{border-top:1px solid var(--c-divide)}
+.cond{display:grid;grid-template-columns:32px minmax(0,1.1fr) minmax(0,1.5fr) 84px;gap:10px;align-items:center;
+  padding:10px 4px;border-bottom:1px solid var(--c-divide);font-size:var(--fs-body)}
+.cond .no{font-size:11px;color:var(--c-text3);font-variant-numeric:tabular-nums}
+.cond .nm{color:var(--c-text);font-weight:500;line-height:1.4}
+.cond .ev{font-size:var(--fs-aux);color:var(--c-text3);font-variant-numeric:tabular-nums;line-height:1.5}
+.cond .st{display:flex;justify-content:flex-end}
+.cond.bad{background:var(--c-danger-l)}
+.cond.bad .nm{color:var(--c-danger)}
+.cond.bad .ev{color:var(--c-danger)}
+.cond.bad .no{color:var(--c-danger)}
+
+/* 取数来源行 */
+.src{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 8px;padding:8px 0;border-bottom:1px dashed var(--c-divide)}
+.src:last-child{border-bottom:0}
+.src .id{font-size:11.5px;color:var(--c-brass-d);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis}
+.src .am{font-size:11.5px;color:var(--c-text2);font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.src .nm{grid-column:1/-1;font-size:11px;color:var(--c-text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* 键值行 */
+.kv{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px dashed var(--c-divide);font-size:var(--fs-aux)}
+.kv:last-child{border-bottom:0}
+.kv .k{color:var(--c-text3);white-space:nowrap}
+.kv .v{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums;color:var(--c-text);white-space:nowrap}
+.kv .v.dg{color:var(--c-danger)}
+.kv.big{padding:9px 0 7px}
+.kv.big .v{font-size:14px;letter-spacing:-.2px}
+
+/* 操作回执 */
+#toastBox{position:fixed;right:24px;bottom:24px;z-index:50;padding:9px 14px;background:var(--c-card);
+  border:1px solid var(--c-brass-b);border-left:2px solid var(--c-brass);border-radius:var(--r-sm);
+  box-shadow:0 6px 18px rgba(34,39,43,.10);font-size:var(--fs-aux);color:var(--c-text2);
+  opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none;max-width:420px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">
+      <b>维海 · 智能化信息平台</b>
+      <span>结算管理</span>
+    </div>
+    <nav id="sideNav">
+      <div class="navgroup" data-group="base">
+        <div class="gtitle">计量基础与编制</div>
+        <div class="navitem on" data-view="v-01">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 2.5h4.2v4.2H2.5zM9.3 2.5h4.2v4.2H9.3zM2.5 9.3h4.2v4.2H2.5zM9.3 9.3h4.2v4.2H9.3z"/></svg>
+          <span>结算工作台</span>
+        </div>
+        <div class="navitem" data-view="v-03">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11M2.5 8h11M2.5 12.5h11"/><circle cx="4.5" cy="3.5" r="0"/></svg>
+          <span>结算单列表</span>
+        </div>
+        <div class="navitem" data-view="v-04">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2.5l2.5 2.5L6 12.5 3 13l.5-3z"/><path d="M2.5 13.5h11"/></svg>
+          <span>结算单编制</span>
+        </div>
+        <div class="navitem" data-view="v-02">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h10v11H3zM5.5 5.5h5M5.5 8h5M5.5 10.5h3"/></svg>
+          <span>结算规则</span>
+        </div>
+        <div class="navitem" data-view="v-05">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="8" cy="4" rx="5" ry="1.8"/><path d="M3 4v8c0 1 2.2 1.8 5 1.8s5-.8 5-1.8V4"/><path d="M3 8c0 1 2.2 1.8 5 1.8S13 9 13 8"/></svg>
+          <span>计量取数</span>
+        </div>
+        <div class="navitem" data-view="v-06">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2l5.8 2.9L8 8 2.2 5.1z"/><path d="M4.6 6.6v3.1c0 1.2 1.5 2.1 3.4 2.1s3.4-.9 3.4-2.1V6.6"/><path d="M8 11.9v2.1"/></svg>
+          <span>结算条件核验</span>
+        </div>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb">结算管理<i>/</i>计量基础与编制<i>/</i><b id="crumbCur">结算工作台</b></div>
+      <div class="topright">
+        <span class="period">2026 年度</span>
+        <span class="todobadge" data-go="v-03">待送审 <b>5</b></span>
+        <button class="iconbtn" type="button" aria-label="通知">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7a4 4 0 018 0c0 3 1 4 1 4H3s1-1 1-4z"/><path d="M6.5 13h3"/></svg>
+          <span class="dot"></span>
+        </button>
+        <div class="usr">
+          <span class="avatar round">陈</span>
+          <div>
+            <div class="nm">陈静</div>
+            <div class="dp">商务发展部 · 结算专员</div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div id="scrollArea">
+      <!-- ==================== 视图 01 结算工作台 ==================== -->
+      <section class="view active" id="v-01">
+        <div class="pagehead">
+          <h1>结算工作台</h1>
+          <span class="meta">基准日 2026-12-14 · 年度 2026</span>
+          <div class="right">
+            <span class="chip">合同 <b>18</b> 份</span>
+            <span class="chip">在途 <b>12</b> 单</span>
+            <span class="chip">本年定案 <b>21</b> 单</span>
+          </div>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi" data-go="v-03">
+            <div class="label">本年合同额</div>
+            <div class="value">￥12,860,000.00</div>
+            <div class="sub">18 份服务合同 · 5 种计量口径</div>
+          </div>
+          <div class="kpi" data-go="v-03">
+            <div class="label">已结算</div>
+            <div class="value">￥9,860,000.00</div>
+            <div class="sub">结算率 <em>76.7%</em></div>
+          </div>
+          <div class="kpi" data-go="v-03">
+            <div class="label">待结算</div>
+            <div class="value">￥2,860,000.00</div>
+            <div class="sub">含在途 ￥886,000.00</div>
+          </div>
+          <div class="kpi" data-go="v-03">
+            <div class="label">送审中</div>
+            <div class="value">12 单</div>
+            <div class="sub">待技术审核 2 · 待商务审核 1</div>
+          </div>
+          <div class="kpi" data-go="v-03">
+            <div class="label">核减金额</div>
+            <div class="value dg">￥426,000.00</div>
+            <div class="sub">核减率 4.1% · 争议 1 单</div>
+          </div>
+          <div class="kpi">
+            <div class="label">平均结算周期</div>
+            <div class="value">32 天</div>
+            <div class="sub">编制至定案 · 最长 58 天</div>
+          </div>
+        </div>
+
+        <div class="cols">
+          <div class="stack">
+            <div class="card">
+              <div class="ch">
+                <h2>结算推进</h2>
+                <div class="right"><span class="tag">在途 12 单</span><span class="tag brass">本周新增 3 单</span></div>
+              </div>
+              <div class="cb">
+                <div class="settlebar">
+                  <div class="sg" style="flex:1.5 1 0">
+                    <div class="sn"><i class="dot"></i>待编制</div>
+                    <div class="sv">￥1,286,000.00</div>
+                    <div class="sc">5 单</div>
+                  </div>
+                  <div class="sg" style="flex:1.1 1 0">
+                    <div class="sn"><i class="dot"></i>编制中</div>
+                    <div class="sv">￥860,000.00</div>
+                    <div class="sc">4 单</div>
+                  </div>
+                  <div class="sg warn" style="flex:1 1 0">
+                    <div class="sn"><i class="dot"></i>内部审核</div>
+                    <div class="sv">￥596,000.00</div>
+                    <div class="sc">3 单</div>
+                  </div>
+                  <div class="sg warn" style="flex:1.2 1 0">
+                    <div class="sn"><i class="dot"></i>送审中</div>
+                    <div class="sv">￥886,000.00</div>
+                    <div class="sc">5 单</div>
+                  </div>
+                  <div class="sg ok" style="flex:2 1 0">
+                    <div class="sn"><i class="dot"></i>已定案</div>
+                    <div class="sv">￥9,860,000.00</div>
+                    <div class="sc">21 单</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="ch">
+                <h2>待我处理</h2>
+                <div class="right"><span class="tag">陈静 · 商务发展部</span><span class="tag brass">9 项</span></div>
+              </div>
+              <div class="cb">
+                <div class="taskgrid">
+                  <div class="taskcol">
+                    <div class="thd">待编制<span class="n">3</span></div>
+                    <div class="taskrow" data-go="v-04">
+                      <span class="id">HT-2026-0102</span><span class="am">￥385,800.00</span>
+                      <span class="nm">世豪广场三期 · 第 1 期</span>
+                    </div>
+                    <div class="taskrow" data-go="v-04">
+                      <span class="id">HT-2026-0088</span><span class="am">￥224,000.00</span>
+                      <span class="nm">某建设集团 · 第 4 期</span>
+                    </div>
+                    <div class="taskrow" data-go="v-04">
+                      <span class="id">HT-2026-0092</span><span class="am">￥120,000.00</span>
+                      <span class="nm">某物流园 · 第 2 期</span>
+                    </div>
+                  </div>
+                  <div class="taskcol">
+                    <div class="thd">审核退回<span class="n">2</span></div>
+                    <div class="taskrow" data-go="v-04">
+                      <span class="id">JS-2026-0198</span><span class="am">￥223,999.42</span>
+                      <span class="nm dg">某建设集团 · 技术审核退回</span>
+                    </div>
+                    <div class="taskrow" data-go="v-04">
+                      <span class="id">JS-2026-0201</span><span class="am">￥688,000.00</span>
+                      <span class="nm dg">某建设集团 · 商务审核退回</span>
+                    </div>
+                  </div>
+                  <div class="taskcol">
+                    <div class="thd">待送审<span class="n">2</span></div>
+                    <div class="taskrow" data-go="v-03">
+                      <span class="id">JS-2026-0192</span><span class="am">￥224,000.00</span>
+                      <span class="nm">某建设集团 · 第 2 期</span>
+                    </div>
+                    <div class="taskrow" data-go="v-03">
+                      <span class="id">JS-2026-0176</span><span class="am">￥179,000.00</span>
+                      <span class="nm">某区教育局 · 第 1 期</span>
+                    </div>
+                  </div>
+                  <div class="taskcol">
+                    <div class="thd">甲方核减待处理<span class="n">2</span></div>
+                    <div class="taskrow" data-go="v-03">
+                      <span class="id">JS-2026-0186</span><span class="am">核减 ￥24,000.00</span>
+                      <span class="nm dg">某建设集团 · 第 1 期 争议未闭合</span>
+                    </div>
+                    <div class="taskrow" data-go="v-03">
+                      <span class="id">JS-2026-0156</span><span class="am">核减 ￥8,200.00</span>
+                      <span class="nm">成都某医院 · 第 1 期 待确认</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="ch">
+                <h2>近期应结算</h2>
+                <div class="right"><span class="tag">触发条件已达成的合同期次</span></div>
+              </div>
+              <div class="cb zero">
+                <div class="tblwrap">
+                  <table class="tbl compact">
+                    <thead>
+                      <tr>
+                        <th>合同编号</th><th>甲方</th><th>期次</th><th>计量口径</th><th class="r">应结算金额</th>
+                        <th>触发条件</th><th>达成日期</th><th>状态</th><th class="ops">操作</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr class="part">
+                        <td>HT-2026-0088</td><td>某建设集团</td><td>第 3 期</td>
+                        <td><span class="calibertag">面积单价法</span></td>
+                        <td class="money">￥223,999.42</td>
+                        <td><span class="two"><span>审查合格书</span><b>JF-2026-0162</b></span></td><td>2026-12-09</td>
+                        <td><span class="badge warn">条件已达成</span></td>
+                        <td class="ops"><button class="link" type="button" data-go="v-04">发起结算</button></td>
+                      </tr>
+                      <tr class="part">
+                        <td>HT-2026-0102</td><td>世豪广场三期</td><td>第 1 期</td>
+                        <td><span class="calibertag c2">固定总价法</span></td>
+                        <td class="money">￥385,800.00</td>
+                        <td><span class="two"><span>审查合格书</span><b>JF-2026-0184</b></span></td><td>2026-12-11</td>
+                        <td><span class="badge warn">条件已达成</span></td>
+                        <td class="ops"><button class="link" type="button" data-go="v-04">发起结算</button></td>
+                      </tr>
+                      <tr class="over">
+                        <td>HT-2026-0092</td><td>某物流园</td><td>第 2 期</td>
+                        <td><span class="calibertag c5">人天工日法</span></td>
+                        <td class="money">￥120,000.00</td>
+                        <td><span class="two"><span>阶段节点</span><b>JF-2026-0178</b></span></td><td>2026-11-26</td>
+                        <td><span class="badge danger">超期未发起</span></td>
+                        <td class="ops"><button class="link" type="button" data-go="v-04">发起结算</button></td>
+                      </tr>
+                      <tr>
+                        <td>HT-2026-0077</td><td>成都某医院</td><td>第 2 期</td>
+                        <td><span class="calibertag">面积单价法</span></td>
+                        <td class="money">￥152,000.00</td>
+                        <td><span class="two"><span>甲方核定单</span><b>2026-12-10</b></span></td><td>2026-12-10</td>
+                        <td><span class="badge warn">已送审</span></td>
+                        <td class="ops"><button class="link" type="button" data-go="v-03">查看</button></td>
+                      </tr>
+                      <tr>
+                        <td>HT-2026-0098</td><td>某区教育局</td><td>第 2 期</td>
+                        <td><span class="calibertag c4">节约额分成法</span></td>
+                        <td class="money">￥286,000.00</td>
+                        <td><span class="two"><span>优化报告采纳</span><b>2026-12-05</b></span></td><td>2026-12-05</td>
+                        <td><span class="badge todo">待甲方确认</span></td>
+                        <td class="ops"><button class="link" type="button" data-go="v-06">核验</button></td>
+                      </tr>
+                      <tr>
+                        <td>HT-2026-0088</td><td>某建设集团</td><td>第 4 期</td>
+                        <td><span class="calibertag c4">节约额分成法</span></td>
+                        <td class="money">￥688,000.00</td>
+                        <td><span class="two"><span>优化报告采纳</span><b>2026-12-12</b></span></td><td>2026-12-12</td>
+                        <td><span class="badge todo">待编制</span></td>
+                        <td class="ops"><button class="link" type="button" data-go="v-04">发起结算</button></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="sumrow">
+                  <span><span class="k">应结算合计</span><span class="v">￥1,855,799.42</span></span>
+                  <span><span class="k">条件已达成</span><span class="v">2 项</span></span>
+                  <span><span class="k">超期未发起</span><span class="v dg">1 项</span></span>
+                  <span class="sp">超期判定：触发条件达成日 + 7 天未发起</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="ch"><h2>近 6 月结算</h2><div class="right"><span class="tag">单位：万元</span></div></div>
+              <div class="cb">
+                <div class="bars">
+                  <div class="bcol">
+                    <div class="bpair"><i class="r" style="height:57.4%" title="送审 ￥1,286,000.00"></i><i class="p" style="height:55.4%" title="审定 ￥1,240,000.00"></i></div>
+                    <div class="blab">07 月</div><div class="bval"><span>128.6</span><span>124.0</span></div>
+                  </div>
+                  <div class="bcol">
+                    <div class="bpair"><i class="r" style="height:83.0%" title="送审 ￥1,860,000.00"></i><i class="p" style="height:79.5%" title="审定 ￥1,780,000.00"></i></div>
+                    <div class="blab">08 月</div><div class="bval"><span>186.0</span><span>178.0</span></div>
+                  </div>
+                  <div class="bcol">
+                    <div class="bpair"><i class="r" style="height:100%" title="送审 ￥2,240,000.00"></i><i class="p" style="height:96.4%" title="审定 ￥2,160,000.00"></i></div>
+                    <div class="blab">09 月</div><div class="bval"><span>224.0</span><span>216.0</span></div>
+                  </div>
+                  <div class="bcol">
+                    <div class="bpair"><i class="r" style="height:75.0%" title="送审 ￥1,680,000.00"></i><i class="p" style="height:71.9%" title="审定 ￥1,610,000.00"></i></div>
+                    <div class="blab">10 月</div><div class="bval"><span>168.0</span><span>161.0</span></div>
+                  </div>
+                  <div class="bcol">
+                    <div class="bpair"><i class="r" style="height:87.5%" title="送审 ￥1,960,000.00"></i><i class="p" style="height:83.9%" title="审定 ￥1,880,000.00"></i></div>
+                    <div class="blab">11 月</div><div class="bval"><span>196.0</span><span>188.0</span></div>
+                  </div>
+                  <div class="bcol">
+                    <div class="bpair"><i class="r" style="height:56.3%" title="送审 ￥1,260,000.00"></i><i class="p" style="height:53.1%" title="审定 ￥1,190,000.00"></i></div>
+                    <div class="blab">12 月</div><div class="bval"><span>126.0</span><span>119.0</span></div>
+                  </div>
+                </div>
+                <div class="legend">
+                  <span><i class="r"></i>送审额</span>
+                  <span><i class="p"></i>审定额</span>
+                  <span style="margin-left:auto">合计 1,028.6 / 986.0</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="ch"><h2>最近定案</h2><div class="right"><span class="tag">3 单</span></div></div>
+              <div class="cb">
+                <ul class="tl">
+                  <li class="ok">
+                    <div class="t">2026-12-11</div>
+                    <div class="h">JS-2026-0192 · 某建设集团 · ￥224,000.00</div>
+                    <div class="d">第 2 期 · 面积单价法 · 核减 ￥0.00</div>
+                  </li>
+                  <li class="ok">
+                    <div class="t">2026-12-08</div>
+                    <div class="h">JS-2026-0176 · 某区教育局 · ￥179,000.00</div>
+                    <div class="d">第 1 期 · 固定总价法 · 核减 ￥0.00</div>
+                  </li>
+                  <li class="ok">
+                    <div class="t">2026-11-28</div>
+                    <div class="h">JS-2026-0156 · 成都某医院 · ￥137,600.00</div>
+                    <div class="d">第 1 期 · 面积单价法 · 核减 ￥8,200.00</div>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="ch"><h2>按甲方 Top5</h2><div class="right"><span class="tag">本年累计</span><span class="tag brass">核减合计 ￥32,200.00</span></div></div>
+          <div class="cb zero">
+            <div class="tblwrap">
+              <table class="tbl compact fixed">
+                <colgroup>
+                  <col style="width:220px"><col style="width:170px"><col style="width:170px">
+                  <col style="width:220px"><col style="width:150px"><col style="width:120px">
+                </colgroup>
+                <thead>
+                  <tr><th>甲方</th><th class="r">合同额</th><th class="r">已结算</th><th>结算率</th><th class="r">核减额</th><th class="r">核减率</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>某建设集团</td><td class="money">￥1,120,000.00</td><td class="money">￥560,000.00</td>
+                    <td><span class="pbar"><span class="bar"><i style="width:50.0%"></i></span><em>50.0%</em></span></td>
+                    <td class="money">￥0.00</td><td class="money">0.0%</td>
+                  </tr>
+                  <tr>
+                    <td>某区教育局</td><td class="money">￥596,600.00</td><td class="money">￥179,000.00</td>
+                    <td><span class="pbar"><span class="bar"><i style="width:30.0%"></i></span><em>30.0%</em></span></td>
+                    <td class="money">￥0.00</td><td class="money">0.0%</td>
+                  </tr>
+                  <tr>
+                    <td>成都某医院</td><td class="money">￥486,000.00</td><td class="money">￥145,800.00</td>
+                    <td><span class="pbar"><span class="bar"><i style="width:30.0%"></i></span><em>30.0%</em></span></td>
+                    <td class="money dg">￥32,200.00</td><td class="money dg">10.8%</td>
+                  </tr>
+                  <tr>
+                    <td>世豪广场三期</td><td class="money">￥1,286,000.00</td><td class="money">￥0.00</td>
+                    <td><span class="pbar"><span class="bar"><i class="off" style="width:0%"></i></span><em>0.0%</em></span></td>
+                    <td class="money">￥0.00</td><td class="money">0.0%</td>
+                  </tr>
+                  <tr>
+                    <td>某商业综合体</td><td class="money">￥640,000.00</td><td class="money">￥640,000.00</td>
+                    <td><span class="pbar"><span class="bar"><i class="ok" style="width:100%"></i></span><em>100.0%</em></span></td>
+                    <td class="money">￥0.00</td><td class="money">0.0%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== 视图 02 结算规则 ==================== -->
+      <section class="view" id="v-02">
+        <div class="pagehead">
+          <h1>结算规则</h1>
+          <span class="meta">规则版本 v2026.12 · 生效 2026-12-01</span>
+          <div class="right">
+            <span class="chip">维护人 <b>赵敏 · 商务负责人</b></span>
+            <span class="chip">口径 <b>5</b> 个</span>
+          </div>
+        </div>
+
+        <div class="cols">
+          <div class="stack">
+            <div class="card">
+              <div class="ch">
+                <h2>计量口径定义</h2>
+                <div class="right"><span class="tag ok">5 个口径全部启用</span><span class="link">新增口径</span></div>
+              </div>
+              <div class="cb zero">
+                <div class="tblwrap">
+                  <table class="tbl compact dense flow">
+                    <colgroup>
+                      <col style="width:64px"><col style="width:104px"><col style="width:118px"><col style="width:186px">
+                      <col style="width:162px"><col style="width:100px"><col style="width:58px"><col style="width:78px">
+                    </colgroup>
+                    <thead>
+                      <tr>
+                        <th>口径编号</th><th>口径名称</th><th>适用业务类型</th><th>计算公式</th>
+                        <th>取数字段</th><th>精度要求</th><th>状态</th><th class="ops">操作</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>JL-01</td>
+                        <td><span class="calibertag">面积单价法</span></td>
+                        <td>施工图审查</td>
+                        <td class="wrap">计量金额 = 建筑面积 × 单价 × 折扣系数</td>
+                        <td class="wrap">建筑面积取自 交付管理／生产管理</td>
+                        <td>面积 2 位、金额 2 位</td>
+                        <td><span class="badge ok">启用</span></td>
+                        <td class="ops"><button class="link" type="button">查看</button><button class="link" type="button">编辑</button></td>
+                      </tr>
+                      <tr>
+                        <td>JL-02</td>
+                        <td><span class="calibertag c2">固定总价法</span></td>
+                        <td>全部类型</td>
+                        <td class="wrap">计量金额 = 合同额 × 节点比例</td>
+                        <td class="wrap">合同额取自 合同管理</td>
+                        <td>金额 2 位</td>
+                        <td><span class="badge ok">启用</span></td>
+                        <td class="ops"><button class="link" type="button">查看</button><button class="link" type="button">编辑</button></td>
+                      </tr>
+                      <tr>
+                        <td>JL-03</td>
+                        <td><span class="calibertag c3">轮次计价法</span></td>
+                        <td>施工图审查（初审／复核／复审）</td>
+                        <td class="wrap">计量金额 = 该轮次面积 × 轮次单价</td>
+                        <td class="wrap">轮次完成记录取自 交付管理</td>
+                        <td>面积 2 位、金额 2 位</td>
+                        <td><span class="badge ok">启用</span></td>
+                        <td class="ops"><button class="link" type="button">查看</button><button class="link" type="button">编辑</button></td>
+                      </tr>
+                      <tr>
+                        <td>JL-04</td>
+                        <td><span class="calibertag c4">节约额分成法</span></td>
+                        <td>结果优化</td>
+                        <td class="wrap">计量金额 = 优化节约造价 × 分成比例</td>
+                        <td class="wrap">节约额取自 生产管理（优化报告）</td>
+                        <td>金额 2 位</td>
+                        <td><span class="badge ok">启用</span></td>
+                        <td class="ops"><button class="link" type="button">查看</button><button class="link" type="button">编辑</button></td>
+                      </tr>
+                      <tr>
+                        <td>JL-05</td>
+                        <td><span class="calibertag c5">人天工日法</span></td>
+                        <td>过程咨询</td>
+                        <td class="wrap">计量金额 = 实际工日 × 工日单价</td>
+                        <td class="wrap">工日取自 生产管理</td>
+                        <td>工日 2 位、金额 2 位</td>
+                        <td><span class="badge ok">启用</span></td>
+                        <td class="ops"><button class="link" type="button">查看</button><button class="link" type="button">编辑</button></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="sumrow">
+                  <span><span class="k">口径数</span><span class="v">5 个</span></span>
+                  <span><span class="k">启用</span><span class="v">5 个</span></span>
+                  <span><span class="k">停用</span><span class="v">0 个</span></span>
+                  <span class="sp">组合口径：固定总价法 + 节约额分成法，可在同一合同不同期次分别适用</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="ch"><h2>精度与取整规则</h2><div class="right"><span class="tag">4 项</span></div></div>
+              <div class="cb">
+                <div class="dtl">
+                  <div class="d">
+                    <div class="k">金额精度</div>
+                    <div class="v">结算金额精确到分（0.01 元），四舍五入。</div>
+                  </div>
+                  <div class="d">
+                    <div class="k">面积精度</div>
+                    <div class="v num">面积保留 2 位小数，单位 ㎡；上游不足 2 位按 0 补齐。</div>
+                  </div>
+                  <div class="d">
+                    <div class="k">核减计算</div>
+                    <div class="v">核减额 = 送审额 − 审定额，自动计算；核定后不再回写送审额。</div>
+                  </div>
+                  <div class="d">
+                    <div class="k">尾差处理</div>
+                    <div class="v">尾差超过 ￥0.05 提示人工复核，不自动进位、不跨行调平。</div>
+                  </div>
+                  <div class="d">
+                    <div class="k">折扣系数</div>
+                    <div class="v num">保留 2 位小数，默认 1.00，取自合同管理计价附件。</div>
+                  </div>
+                  <div class="d">
+                    <div class="k">期次唯一</div>
+                    <div class="v">同一合同同一期次仅允许一张有效结算单；作废后该期次可重建，单号不顺延。</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="ch"><h2>结算触发条件</h2><div class="right"><span class="tag ok">5 类业务全部启用</span></div></div>
+              <div class="cb zero">
+                <div class="tblwrap">
+                  <table class="tbl compact dense">
+                    <thead>
+                      <tr><th>业务类型</th><th>触发条件</th><th>依据单据</th><th>是否需要验收</th><th>是否需要甲方确认</th><th>状态</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>施工图审查</td><td>出具审查合格书</td><td>JF-2026-0156</td><td>需</td><td>需</td><td><span class="badge ok">启用</span></td></tr>
+                      <tr><td>结果优化</td><td>优化报告经甲方书面采纳</td><td>JF-2026-0162</td><td>需</td><td>需</td><td><span class="badge ok">启用</span></td></tr>
+                      <tr><td>过程咨询</td><td>按阶段节点（月度／阶段）</td><td>JF-2026-0178</td><td>需</td><td>需</td><td><span class="badge ok">启用</span></td></tr>
+                      <tr><td>精细化审图</td><td>按批次或楼栋交付</td><td>JF-2026-0184</td><td>需</td><td>需</td><td><span class="badge ok">启用</span></td></tr>
+                      <tr><td>组合服务</td><td>各分项条件分别达成后合并结算</td><td>—</td><td>需</td><td>需</td><td><span class="badge ok">启用</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="sumrow">
+                  <span><span class="k">触发条件</span><span class="v">5 条</span></span>
+                  <span><span class="k">需验收</span><span class="v">5 条</span></span>
+                  <span><span class="k">需甲方确认</span><span class="v">5 条</span></span>
+                  <span class="sp">组合服务须各分项条件均达成，缺一项不合并</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="ch"><h2>口径使用统计</h2><div class="right"><span class="tag">本年累计</span></div></div>
+              <div class="cb">
+                <div class="kv"><span class="k">面积单价法 · 14 单</span><span class="v">￥6,860,000.00</span></div>
+                <div class="kv"><span class="k">固定总价法 · 8 单</span><span class="v">￥2,460,000.00</span></div>
+                <div class="kv"><span class="k">轮次计价法 · 3 单</span><span class="v">￥386,000.00</span></div>
+                <div class="kv"><span class="k">节约额分成法 · 2 单</span><span class="v">￥1,376,000.00</span></div>
+                <div class="kv"><span class="k">人天工日法 · 1 单</span><span class="v">￥120,000.00</span></div>
+                <div class="hr"></div>
+                <div class="kv big"><span class="k">合计 28 单</span><span class="v">￥11,202,000.00</span></div>
+              </div>
+            </div>
+            <div class="note">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v4M8 5h.01"/></svg>
+              <span>规则由商务负责人维护，修改仅对新结算单生效，历史结算单口径锁定。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="footbar" style="margin-top:12px">
+          <button class="btn pri" type="button" id="btnSaveRule">保存规则</button>
+          <button class="btn" type="button" id="btnExpRule">导出规则表</button>
+          <span class="sp"><span class="tag">规则版本 v2026.12</span><span class="tag">最近修改 赵敏 · 2026-12-01 09:20</span></span>
+        </div>
+      </section>
+
+      <!-- ==================== 视图 03 结算单列表 ==================== -->
+      <section class="view" id="v-03">
+        <div class="pagehead">
+          <h1>结算单列表</h1>
+          <span class="meta">本年 42 单 · 定案 21 单</span>
+          <div class="right">
+            <button class="btn" type="button">导出</button>
+            <button class="btn pri" type="button" data-go="v-04">新建结算单</button>
+          </div>
+        </div>
+
+        <div class="cols">
+          <div class="stack">
+            <div class="card">
+              <div class="filters">
+                <div class="f">
+                  <label>合同编号</label>
+                  <select>
+                    <option value="">全部</option>
+                    <option>HT-2026-0088</option>
+                    <option>HT-2026-0098</option>
+                    <option>HT-2026-0077</option>
+                    <option>HT-2026-0102</option>
+                    <option>HT-2026-0092</option>
+                    <option>HT-2025-0042</option>
+                  </select>
+                </div>
+                <div class="f">
+                  <label>甲方</label>
+                  <select>
+                    <option value="">全部</option>
+                    <option>某建设集团</option>
+                    <option>某区教育局</option>
+                    <option>成都某医院</option>
+                    <option>世豪广场三期</option>
+                    <option>某物流园</option>
+                  </select>
+                </div>
+                <div class="f">
+                  <label>结算期次</label>
+                  <select>
+                    <option value="">全部</option>
+                    <option>第 1 期</option>
+                    <option>第 2 期</option>
+                    <option>第 3 期</option>
+                    <option>第 4 期</option>
+                    <option>第 5 期</option>
+                  </select>
+                </div>
+                <div class="f">
+                  <label>计量口径</label>
+                  <select>
+                    <option value="">全部</option>
+                    <option>面积单价法</option>
+                    <option>固定总价法</option>
+                    <option>轮次计价法</option>
+                    <option>节约额分成法</option>
+                    <option>人天工日法</option>
+                  </select>
+                </div>
+                <div class="f">
+                  <label>结算状态</label>
+                  <select>
+                    <option value="">全部</option>
+                    <option>草稿</option>
+                    <option>编制中</option>
+                    <option>待技术审核</option>
+                    <option>待商务审核</option>
+                    <option>待审批</option>
+                    <option>送审中</option>
+                    <option>甲方核定</option>
+                    <option>已定案</option>
+                    <option>已作废</option>
+                  </select>
+                </div>
+                <div class="f">
+                  <label>结算期间</label>
+                  <div class="range">
+                    <input type="text" value="2026-01-01">
+                    <span>至</span>
+                    <input type="text" value="2026-12-31">
+                  </div>
+                </div>
+                <div class="f">
+                  <label>经办人</label>
+                  <select>
+                    <option value="">全部</option>
+                    <option selected>陈静</option>
+                    <option>周敏</option>
+                    <option>赵敏</option>
+                  </select>
+                </div>
+                <div class="f">
+                  <label>送审金额区间（元）</label>
+                  <div class="range">
+                    <input type="number" placeholder="最小">
+                    <span>至</span>
+                    <input type="number" placeholder="最大">
+                  </div>
+                </div>
+                <div class="acts" style="grid-column:1/-1">
+                  <button class="btn pri" type="button">查询</button>
+                  <button class="btn" type="button">重置</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="ch"><h2>状态分布</h2><div class="right"><span class="tag">本年 42 单</span></div></div>
+                <div class="cb">
+                  <div class="kv"><span class="k">草稿</span><span class="v">5</span></div>
+                  <div class="kv"><span class="k">编制中</span><span class="v">4</span></div>
+                  <div class="kv"><span class="k">待技术审核</span><span class="v">2</span></div>
+                  <div class="kv"><span class="k">待商务审核</span><span class="v">1</span></div>
+                  <div class="kv"><span class="k">待审批</span><span class="v">2</span></div>
+                  <div class="kv"><span class="k">送审中</span><span class="v">5</span></div>
+                  <div class="kv"><span class="k">甲方核定</span><span class="v">2</span></div>
+                  <div class="kv"><span class="k">已定案</span><span class="v">21</span></div>
+                  <div class="hr"></div>
+                  <div class="kv big"><span class="k">在途合计</span><span class="v">12 单</span></div>
+                </div>
+              </div>
+              <div class="note">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v4M8 5h.01"/></svg>
+                <span>结算单编号按年连续，作废后号段不复用；一张结算单只对应一个合同期次。</span>
+              </div>
+            </div>
+          </div>
+
+        <div class="card" style="margin-top:12px">
+            <div class="tabgroup" data-tabscope>
+                <button class="tab on" type="button" data-tab="all">全部<em>11</em></button>
+                <button class="tab" type="button" data-tab="send">送审中<em>2</em></button>
+                <button class="tab" type="button" data-tab="audit">待审核<em>3</em></button>
+                <button class="tab" type="button" data-tab="cut">核减<em>2</em></button>
+                <button class="tab" type="button" data-tab="done">已定案<em>4</em></button>
+              </div>
+
+              <div class="tblwrap">
+                <table class="tbl compact dense stick" style="min-width:1044px">
+                  <colgroup>
+                    <col style="width:104px"><col style="width:104px"><col style="width:104px"><col style="width:46px">
+                    <col style="width:96px"><col style="width:92px"><col style="width:92px"><col style="width:82px">
+                    <col style="width:56px"><col style="width:80px"><col style="width:46px"><col style="width:78px">
+                    <col style="width:64px">
+                  </colgroup>
+                  <thead>
+                    <tr>
+                      <th>结算单号</th><th>合同编号</th><th>甲方</th><th>期次</th><th>计量口径</th>
+                      <th class="r">送审金额</th><th class="r">审定金额</th><th class="r">核减金额</th><th class="r">核减率</th>
+                      <th>状态</th><th>经办人</th><th>最近更新</th><th class="ops">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody id="billBody">
+                    <tr data-st="已定案" data-cut="0">
+                      <td>JS-2026-0186</td><td>HT-2026-0088</td><td>某建设集团</td><td>第 1 期</td>
+                      <td><span class="calibertag c2">固定总价</span></td>
+                      <td class="money">￥336,000.00</td><td class="money">￥336,000.00</td>
+                      <td class="money">￥0.00</td><td class="money">0.0%</td>
+                      <td><span class="badge ok">已定案</span></td><td>陈静</td><td>2026-11-16</td>
+                      <td class="ops"><button class="link" type="button">查看</button></td>
+                    </tr>
+                    <tr data-st="已定案" data-cut="0">
+                      <td>JS-2026-0192</td><td>HT-2026-0088</td><td>某建设集团</td><td>第 2 期</td>
+                      <td><span class="calibertag">面积单价</span></td>
+                      <td class="money">￥224,000.00</td><td class="money">￥224,000.00</td>
+                      <td class="money">￥0.00</td><td class="money">0.0%</td>
+                      <td><span class="badge ok">已定案</span></td><td>陈静</td><td>2026-12-11</td>
+                      <td class="ops"><button class="link" type="button">查看</button></td>
+                    </tr>
+                    <tr data-st="送审中" data-cut="0">
+                      <td>JS-2026-0198</td><td>HT-2026-0088</td><td>某建设集团</td><td>第 3 期</td>
+                      <td><span class="calibertag">面积单价</span></td>
+                      <td class="money">￥224,000.00</td><td class="money">—</td>
+                      <td class="money">—</td><td class="money">—</td>
+                      <td><span class="badge warn">送审中</span></td><td>陈静</td><td>2026-12-12</td>
+                      <td class="ops"><button class="link" type="button" data-go="v-04">查看</button><button class="link" type="button" data-go="v-04">编辑</button></td>
+                    </tr>
+                    <tr data-st="草稿" data-cut="0">
+                      <td>JS-2026-0201</td><td>HT-2026-0088</td><td>某建设集团</td><td>第 4 期</td>
+                      <td><span class="calibertag c4">节约额分成</span></td>
+                      <td class="money">￥688,000.00</td><td class="money">—</td>
+                      <td class="money">—</td><td class="money">—</td>
+                      <td><span class="badge todo">草稿</span></td><td>陈静</td><td>2026-12-12</td>
+                      <td class="ops"><button class="link" type="button" data-go="v-04">编辑</button><button class="link" type="button">送审</button></td>
+                    </tr>
+                    <tr data-st="已定案" data-cut="0">
+                      <td>JS-2026-0176</td><td>HT-2026-0098</td><td>某区教育局</td><td>第 1 期</td>
+                      <td><span class="calibertag c2">固定总价</span></td>
+                      <td class="money">￥179,000.00</td><td class="money">￥179,000.00</td>
+                      <td class="money">￥0.00</td><td class="money">0.0%</td>
+                      <td><span class="badge ok">已定案</span></td><td>陈静</td><td>2026-12-08</td>
+                      <td class="ops"><button class="link" type="button">查看</button></td>
+                    </tr>
+                    <tr data-st="已定案" data-cut="8200" class="over">
+                      <td>JS-2026-0156</td><td>HT-2026-0077</td><td>成都某医院</td><td>第 1 期</td>
+                      <td><span class="calibertag">面积单价</span></td>
+                      <td class="money">￥145,800.00</td><td class="money">￥137,600.00</td>
+                      <td class="money dg">￥8,200.00</td><td class="money dg">5.6%</td>
+                      <td><span class="badge ok">已定案</span></td><td>陈静</td><td>2026-11-28</td>
+                      <td class="ops"><button class="link" type="button">查看</button></td>
+                    </tr>
+                    <tr data-st="甲方核定" data-cut="24000" class="over">
+                      <td>JS-2026-0148</td><td>HT-2026-0077</td><td>成都某医院</td><td>第 2 期</td>
+                      <td><span class="calibertag">面积单价</span></td>
+                      <td class="money">￥152,000.00</td><td class="money">￥128,000.00</td>
+                      <td class="money dg">￥24,000.00</td><td class="money dg">15.8%</td>
+                      <td><span class="badge warn">甲方核定</span></td><td>陈静</td><td>2026-12-10</td>
+                      <td class="ops"><button class="link" type="button">查看</button><button class="link dg" type="button">核减处理</button></td>
+                    </tr>
+                    <tr data-st="待技术审核" data-cut="0">
+                      <td>JS-2026-0204</td><td>HT-2026-0102</td><td>世豪广场三期</td><td>第 1 期</td>
+                      <td><span class="calibertag c2">固定总价</span></td>
+                      <td class="money">￥385,800.00</td><td class="money">—</td>
+                      <td class="money">—</td><td class="money">—</td>
+                      <td><span class="badge warn">待技术审核</span></td><td>陈静</td><td>2026-12-13</td>
+                      <td class="ops"><button class="link" type="button">查看</button></td>
+                    </tr>
+                    <tr data-st="待商务审核" data-cut="0">
+                      <td>JS-2026-0206</td><td>HT-2026-0092</td><td>某物流园</td><td>第 2 期</td>
+                      <td><span class="calibertag c5">人天工日</span></td>
+                      <td class="money">￥120,000.00</td><td class="money">—</td>
+                      <td class="money">—</td><td class="money">—</td>
+                      <td><span class="badge warn">待商务审核</span></td><td>陈静</td><td>2026-12-09</td>
+                      <td class="ops"><button class="link" type="button">查看</button></td>
+                    </tr>
+                    <tr data-st="送审中" data-cut="0">
+                      <td>JS-2026-0207</td><td>HT-2026-0098</td><td>某区教育局</td><td>第 2 期</td>
+                      <td><span class="calibertag c4">节约额分成</span></td>
+                      <td class="money">￥286,000.00</td><td class="money">—</td>
+                      <td class="money">—</td><td class="money">—</td>
+                      <td><span class="badge warn">送审中</span></td><td>陈静</td><td>2026-12-13</td>
+                      <td class="ops"><button class="link" type="button">查看</button></td>
+                    </tr>
+                    <tr data-st="待审批" data-cut="0">
+                      <td>JS-2026-0209</td><td>HT-2026-0102</td><td>世豪广场三期</td><td>第 2 期</td>
+                      <td><span class="calibertag c2">固定总价</span></td>
+                      <td class="money">￥321,500.00</td><td class="money">—</td>
+                      <td class="money">—</td><td class="money">—</td>
+                      <td><span class="badge warn">待审批</span></td><td>陈静</td><td>2026-12-12</td>
+                      <td class="ops"><button class="link" type="button">查看</button><span class="tag">SP-2026-0092</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="sumrow">
+                <span><span class="k">本年结算</span><span class="v">21 单</span></span>
+                <span><span class="k">送审</span><span class="v">￥10,286,000.00</span></span>
+                <span><span class="k">审定</span><span class="v">￥9,860,000.00</span></span>
+                <span><span class="k">核减</span><span class="v dg">￥426,000.00</span></span>
+                <span><span class="k">核减率</span><span class="v">4.1%</span></span>
+                <span class="sp">当前筛选 11 单 · 已作废号段不复用</span>
+              </div>
+            </div>
+      </section>
+
+      <!-- ==================== 视图 04 结算单编制 ==================== -->
+      <section class="view" id="v-04">
+        <div class="contracthead">
+          <div>
+            <div class="no">HT-2026-0088 · 引用 合同管理 · 第 3 期</div>
+            <h2>某建设集团住宅项目施工图审图合同 <span class="badge todo" id="billState">草稿</span></h2>
+            <div class="meta">
+              <span>甲方 <b>某建设集团</b> KH-2024-0007</span>
+              <span>合同额 <b>￥1,120,000.00</b></span>
+              <span>已结算 <b>￥560,000.00</b>（50.0%）</span>
+              <span>剩余可结算 <b>￥336,000.58</b></span>
+              <span>计价方式 <b>面积单价法</b> · 2.90 元/㎡ · 系数 1.00</span>
+            </div>
+          </div>
+          <div class="acts">
+            <div class="prog"><span>结算进度</span><span class="bar"><i id="progFill" style="width:70%"></i></span><em id="progPct">70.0%</em></div>
+            <span class="tag">结算单 JS-2026-0198 · 5 期中第 3 期</span>
+          </div>
+        </div>
+
+        <div class="cols3" style="margin-top:12px">
+          <div class="card">
+            <div class="ch"><h2>结算单基本信息</h2><div class="right"><span class="tag">期次锁定</span></div></div>
+            <div class="cb">
+              <div class="dtl">
+                <div class="d">
+                  <div class="k">结算单号</div>
+                  <div class="v num">JS-2026-0198 <span class="lk">自动生成</span></div>
+                </div>
+                <div class="d">
+                  <div class="k">合同编号</div>
+                  <div class="v num">HT-2026-0088 <span class="lk">引用 合同管理</span></div>
+                </div>
+                <div class="d">
+                  <div class="k">甲方</div>
+                  <div class="v">某建设集团 <span class="lk">KH-2024-0007</span></div>
+                </div>
+                <div class="d">
+                  <div class="k">结算期次</div>
+                  <div class="v">第 3 期 · 地下室结构复核</div>
+                </div>
+                <div class="d">
+                  <div class="k">结算期间</div>
+                  <div class="v num">2026-12-01 至 2026-12-31</div>
+                </div>
+                <div class="d">
+                  <div class="k">经办人 / 编制日期</div>
+                  <div class="v">陈静 · 商务发展部 <span class="lk">2026-12-12</span></div>
+                </div>
+                <div class="d w2">
+                  <div class="k">计量口径（本期采用）</div>
+                  <div class="v" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:5px">
+                    <span class="calibertag on">面积单价法</span>
+                    <span class="calibertag c2">固定总价法</span>
+                    <span class="calibertag c3">轮次计价法</span>
+                    <span class="calibertag c4">节约额分成法</span>
+                    <span class="calibertag c5">人天工日法</span>
+                  </div>
+                </div>
+                <div class="d">
+                  <div class="k">计价方式</div>
+                  <div class="v">面积单价 · 2.90 元/㎡ <span class="lk">合同附件计价表</span></div>
+                </div>
+                <div class="d">
+                  <div class="k">折扣系数</div>
+                  <div class="v num">1.00</div>
+                </div>
+                <div class="d">
+                  <div class="k">上游生产任务</div>
+                  <div class="v num">SC-2026-0188 <span class="lk">引用 生产管理</span></div>
+                </div>
+                <div class="d">
+                  <div class="k">上游交付单</div>
+                  <div class="v num">JF-2026-0162 <span class="lk">引用 交付管理</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="ch">
+                <h2>编制校验</h2>
+                <div class="right"><span class="tag danger" id="ckCount">未通过 1 项</span></div>
+              </div>
+              <div class="cb">
+                <ul class="checklist" id="ckList">
+                  <li data-ck="1">
+                    <span class="ic i-ok"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 5"/></svg></span>
+                    <span class="ic i-no"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></span>
+                    <span class="tx">合同有效且未终止<span class="why"></span></span>
+                  </li>
+                  <li data-ck="2">
+                    <span class="ic i-ok"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 5"/></svg></span>
+                    <span class="ic i-no"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></span>
+                    <span class="tx">合同余额充足<span class="why"></span></span>
+                  </li>
+                  <li data-ck="3">
+                    <span class="ic i-ok"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 5"/></svg></span>
+                    <span class="ic i-no"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></span>
+                    <span class="tx">本期金额不超剩余额度<span class="why"></span></span>
+                  </li>
+                  <li data-ck="4">
+                    <span class="ic i-ok"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 5"/></svg></span>
+                    <span class="ic i-no"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></span>
+                    <span class="tx">计量明细行 ≥ 1<span class="why"></span></span>
+                  </li>
+                  <li data-ck="5">
+                    <span class="ic i-ok"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 5"/></svg></span>
+                    <span class="ic i-no"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></span>
+                    <span class="tx">数量与取数依据一致<span class="why"></span></span>
+                  </li>
+                  <li data-ck="6">
+                    <span class="ic i-ok"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 5"/></svg></span>
+                    <span class="ic i-no"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></span>
+                    <span class="tx">单价与合同一致<span class="why"></span></span>
+                  </li>
+                  <li data-ck="7">
+                    <span class="ic i-ok"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 5"/></svg></span>
+                    <span class="ic i-no"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></span>
+                    <span class="tx">交付验收已完成<span class="why"></span></span>
+                  </li>
+                  <li data-ck="8" class="no">
+                    <span class="ic i-ok"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 5"/></svg></span>
+                    <span class="ic i-no"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 4l8 8M12 4l-8 8"/></svg></span>
+                    <span class="tx">附件齐全<span class="why">缺 甲方签收确认件</span></span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="lock">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5.2a2.5 2.5 0 015 0V7"/></svg>
+              <span>合同额、单价、系数、期次均只读引用合同管理；如需调整须回合同管理发起变更。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="ch">
+            <h2>计量明细</h2>
+            <div class="right">
+              <span class="tag brass">口径 面积单价法</span>
+              <span class="tag">明细行号 JS-2026-0198-01 起</span>
+              <button class="btn sm" type="button" id="btnAddRow">增行</button>
+            </div>
+          </div>
+          <div class="cb zero">
+            <div class="tblwrap">
+              <table class="tbl edit metersheet fixed">
+                <colgroup>
+                  <col style="width:44px"><col style="width:112px"><col style="width:178px"><col style="width:120px">
+                  <col style="width:46px"><col style="width:96px"><col style="width:82px"><col style="width:122px">
+                  <col style="width:112px"><col style="width:56px">
+                </colgroup>
+                <thead>
+                  <tr>
+                    <th class="c">序号</th><th>计量项目</th><th>部位／批次</th><th class="r">数量</th><th class="c">单位</th>
+                    <th class="r">单价</th><th class="r">折扣系数</th><th class="r">计量金额</th><th>取数依据</th><th class="c">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="meterBody"></tbody>
+              </table>
+            </div>
+            <div class="sumrow" id="meterSum"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="ch"><h2>算式与汇总</h2><div class="right"><span class="tag">金额单位：元</span></div></div>
+          <div class="cb">
+            <div class="calcrow">
+              <div class="ct">本期计量金额合计</div>
+              <div class="cx">
+                <span class="tm" id="calcQty">77,241.18 ㎡</span><span class="op">×</span>
+                <span class="tm" id="calcPrice">2.90 元/㎡</span><span class="op">×</span>
+                <span class="tm" id="calcCoef">1.00</span><span class="eq">=</span>
+                <span class="rs" id="calcAmt">￥223,999.42</span>
+              </div>
+              <div class="sub">计量金额 = 数量 × 单价 × 折扣系数，逐行四舍五入到分后合计</div>
+            </div>
+            <div class="calcrow">
+              <div class="ct">本期送审金额</div>
+              <div class="cx">
+                <span class="tm">计量金额 <b id="calcAmt2">￥223,999.42</b></span><span class="op">+</span>
+                <span class="tm">追加项 ￥0.00</span><span class="eq">=</span>
+                <span class="rs" id="calcSend">￥223,999.42</span>
+              </div>
+              <div class="sub">追加项须附甲方确认件，无确认件不得计入送审额</div>
+            </div>
+            <div class="calcrow">
+              <div class="ct">合同已结算 + 本期</div>
+              <div class="cx">
+                <span class="tm">￥560,000.00</span><span class="op">+</span>
+                <span class="tm" id="calcNow">￥223,999.42</span><span class="eq">=</span>
+                <span class="rs" id="calcTotal">￥783,999.42</span>
+                <span class="op">/</span>
+                <span class="tm">合同额 ￥1,120,000.00</span>
+                <span class="op">·</span>
+                <span class="tm">剩余 <b id="calcRest">￥336,000.58</b></span>
+              </div>
+              <div class="sub" id="quotaLine">额度校验：已定案 ￥560,000.00 + 本期 ￥223,999.42 ≤ 合同额 ￥1,120,000.00，余额充足</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="ch"><h2>说明与附件</h2><div class="right"><span class="tag">附件 3 个</span><span class="tag danger">缺 1 个</span></div></div>
+          <div class="cb">
+            <div class="fld" style="margin-bottom:12px">
+              <label>结算说明</label>
+              <textarea rows="2" style="width:100%;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:8px 9px;font-family:inherit;font-size:var(--fs-body);color:var(--c-text);outline:none;resize:vertical;line-height:1.6">第 3 期地下室结构复核已完成，交付合格书 JF-2026-0162，按合同附件计价表 2.90 元/㎡ 计取。</textarea>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <span class="chip">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 1.8H4.2v12.4h7.6V4.6z"/><path d="M9 1.8v2.8h2.8"/></svg>
+                交付合格书.pdf
+              </span>
+              <span class="chip">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 1.8H4.2v12.4h7.6V4.6z"/><path d="M9 1.8v2.8h2.8"/></svg>
+                面积计算书.xlsx
+              </span>
+              <span class="chip">
+                <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 1.8H4.2v12.4h7.6V4.6z"/><path d="M9 1.8v2.8h2.8"/></svg>
+                图纸目录.pdf
+              </span>
+              <span class="chip" style="border-style:dashed;color:var(--c-danger);border-color:var(--c-danger-b)">甲方签收确认件 未上传</span>
+            </div>
+            <div class="hr"></div>
+            <div class="dtl">
+              <div class="d">
+                <div class="k">关联交付单</div>
+                <div class="v num">JF-2026-0162 <span class="lk">引用 交付管理 · 合格 2026-12-09</span></div>
+              </div>
+              <div class="d">
+                <div class="k">关联生产任务</div>
+                <div class="v num">SC-2026-0188 <span class="lk">引用 生产管理 · 工作量 77,241.18 ㎡</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footbar" style="margin-top:12px">
+          <button class="btn" type="button" id="btnSaveBill">保存草稿</button>
+          <button class="btn pri" type="button" id="btnSubmitBill" disabled title="未通过：附件齐全（缺 甲方签收确认件）">提交技术审核</button>
+          <button class="btn" type="button" id="btnVoidBill">作废</button>
+          <span class="sp"><span class="tag" id="ckFlag">校验未通过 1 项 · 提交已禁用</span></span>
+        </div>
+        <div class="note" style="margin-top:8px">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v4M8 5h.01"/></svg>
+          <span>提交后进入技术审核，不可再改计量明细；退回后可修改并留痕。审批统一走审批引擎 SP-2026-0092。</span>
+        </div>
+      </section>
+
+      <!-- ==================== 视图 05 计量取数 ==================== -->
+      <section class="view" id="v-05">
+        <div class="pagehead">
+          <h1>计量取数</h1>
+          <span class="meta">取数基准日 2026-12-14 · 只读引用上游单据</span>
+          <div class="right">
+            <span class="chip">合同 <b>HT-2026-0088</b></span>
+            <span class="chip">生产任务 <b>SC-2026-0188</b></span>
+          </div>
+        </div>
+
+        <div class="g3">
+          <div class="card">
+            <div class="ch"><h2>生产管理取数</h2><div class="right"><span class="tag">引用 生产管理</span></div></div>
+            <div class="cb tight">
+              <div class="src">
+                <span class="id">SC-2026-0188</span><span class="am">77,241.18 ㎡</span>
+                <span class="nm">地下室结构复核 · 完成日期 2026-12-08 · 已完成</span>
+              </div>
+              <div class="src">
+                <span class="id">SC-2026-0156</span><span class="am">51,200.00 ㎡</span>
+                <span class="nm">门诊楼主楼审查 · 完成日期 2026-11-20 · 已完成</span>
+              </div>
+              <div class="src">
+                <span class="id">SC-2026-0122</span><span class="am">86,400.00 ㎡</span>
+                <span class="nm">物流园 1# 仓库优化 · 完成日期 — · 进行中</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="ch"><h2>交付管理取数</h2><div class="right"><span class="tag">引用 交付管理</span></div></div>
+            <div class="cb tight">
+              <div class="src">
+                <span class="id">JF-2026-0162</span><span class="am">77,241.18 ㎡</span>
+                <span class="nm">地下室结构审查合格书 · 交付 2026-12-09 · 验收 合格</span>
+              </div>
+              <div class="src">
+                <span class="id">JF-2026-0156</span><span class="am">42,924.00 ㎡</span>
+                <span class="nm">门诊楼审查合格书 · 交付 2026-11-22 · 验收 合格</span>
+              </div>
+              <div class="src">
+                <span class="id">JF-2026-0184</span><span class="am">28,600.00 ㎡</span>
+                <span class="nm">世豪广场三期 1# 楼合格书 · 交付 2026-12-11 · 验收 合格</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="ch"><h2>合同管理取数</h2><div class="right"><span class="tag">引用 合同管理</span></div></div>
+            <div class="cb tight">
+              <div class="src">
+                <span class="id">HT-2026-0088</span><span class="am">2.90 元/㎡</span>
+                <span class="nm">计价表附件 · 施工图审查 地下室结构 · 计价单位 ㎡</span>
+              </div>
+              <div class="src">
+                <span class="id">HT-2026-0088</span><span class="am">1.00</span>
+                <span class="nm">折扣系数 · 无浮动 · 适用范围 全期次</span>
+              </div>
+              <div class="src">
+                <span class="id">HT-2026-0088</span><span class="am">5 期</span>
+                <span class="nm">收款与结算节点 · 336,000 / 224,000 / 224,000 / 224,000 / 112,000</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cols3" style="margin-top:12px">
+          <div class="stack">
+            <div class="card">
+              <div class="ch">
+                <h2>面积与工日台账</h2>
+                <div class="right"><span class="tag danger">数据不一致 1 行</span><span class="tag brass">未确认 2 行</span></div>
+              </div>
+              <div class="cb zero">
+                <div class="tblwrap">
+                  <table class="tbl compact dense">
+                    <colgroup>
+                      <col style="width:118px"><col style="width:120px"><col style="width:62px"><col style="width:76px">
+                      <col style="width:30px"><col style="width:96px"><col style="width:74px"><col style="width:98px">
+                      <col style="width:48px">
+                    </colgroup>
+                    <thead>
+                      <tr>
+                        <th>项目</th><th>部位／批次</th><th>计量类型</th><th class="r">数量</th><th>单位</th>
+                        <th>数据来源单号</th><th>确认日期</th><th>状态</th><th class="ops">操作</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>某建设集团住宅项目</td><td>地下室结构（B1-B2）</td><td>审查面积</td>
+                        <td class="money">28,643.20</td><td>㎡</td><td>SC-2026-0188</td><td>2026-12-08</td>
+                        <td><span class="badge ok">已确认</span></td>
+                        <td class="ops"><button class="link" type="button">查看</button></td>
+                      </tr>
+                      <tr>
+                        <td>某建设集团住宅项目</td><td>地下室结构（B3）</td><td>审查面积</td>
+                        <td class="money">21,846.40</td><td>㎡</td><td>SC-2026-0188</td><td>2026-12-08</td>
+                        <td><span class="badge ok">已确认</span></td>
+                        <td class="ops"><button class="link" type="button">查看</button></td>
+                      </tr>
+                      <tr>
+                        <td>某建设集团住宅项目</td><td>人防地下室</td><td>审查面积</td>
+                        <td class="money">14,268.90</td><td>㎡</td><td>SC-2026-0188</td><td>2026-12-08</td>
+                        <td><span class="badge ok">已确认</span></td>
+                        <td class="ops"><button class="link" type="button">查看</button></td>
+                      </tr>
+                      <tr>
+                        <td>某建设集团住宅项目</td><td>附建式车库</td><td>审查面积</td>
+                        <td class="money">12,482.68</td><td>㎡</td><td>SC-2026-0188</td><td>2026-12-08</td>
+                        <td><span class="badge ok">已确认</span></td>
+                        <td class="ops"><button class="link" type="button">查看</button></td>
+                      </tr>
+                      <tr class="over">
+                        <td>成都某医院门诊楼</td><td>主楼</td><td>审查面积</td>
+                        <td class="money dg">51,200.00</td><td>㎡</td><td>SC-2026-0156</td><td>2026-11-20</td>
+                        <td><span class="badge danger">数据不一致</span><span class="sub2 dg">差 8,276.00 ㎡</span></td>
+                        <td class="ops"><button class="link dg" type="button">复核</button></td>
+                      </tr>
+                      <tr class="part">
+                        <td>某物流园</td><td>1# 仓库</td><td>优化面积</td>
+                        <td class="money">86,400.00</td><td>㎡</td><td>SC-2026-0122</td><td>—</td>
+                        <td><span class="badge todo">未确认</span></td>
+                        <td class="ops"><button class="link" type="button">查看</button></td>
+                      </tr>
+                      <tr>
+                        <td>某区教育局教学楼</td><td>教学楼 A 区</td><td>优化面积</td>
+                        <td class="money">32,400.00</td><td>㎡</td><td>SC-2026-0136</td><td>2026-12-02</td>
+                        <td><span class="badge ok">已确认</span></td>
+                        <td class="ops"><button class="link" type="button">查看</button></td>
+                      </tr>
+                      <tr>
+                        <td>某商业综合体</td><td>机电</td><td>投入工日</td>
+                        <td class="money">96.00</td><td>工日</td><td>SC-2026-0144</td><td>2026-12-06</td>
+                        <td><span class="badge ok">已确认</span></td>
+                        <td class="ops"><button class="link" type="button">查看</button></td>
+                      </tr>
+                      <tr class="part">
+                        <td>某物流园</td><td>2# 仓库</td><td>优化面积</td>
+                        <td class="money">24,600.00</td><td>㎡</td><td>SC-2026-0122</td><td>—</td>
+                        <td><span class="badge todo">未确认</span></td>
+                        <td class="ops"><button class="link" type="button">查看</button></td>
+                      </tr>
+                      <tr>
+                        <td>成都某医院门诊楼</td><td>附楼</td><td>审查面积</td>
+                        <td class="money">8,800.00</td><td>㎡</td><td>SC-2026-0156</td><td>2026-11-20</td>
+                        <td><span class="badge ok">已确认</span></td>
+                        <td class="ops"><button class="link" type="button">查看</button></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="sumrow">
+                  <span><span class="k">台账行</span><span class="v">10 行</span></span>
+                  <span><span class="k">已确认</span><span class="v">7 行</span></span>
+                  <span><span class="k">未确认</span><span class="v">2 行</span></span>
+                  <span><span class="k">数据不一致</span><span class="v dg">1 行</span></span>
+                  <span class="sp">来源 51,200.00 ㎡ / 交付 42,924.00 ㎡，以交付单为准</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="ch"><h2>节约额台账</h2><div class="right"><span class="tag">节约额分成法专用</span><span class="tag brass">待确认 1 行</span></div></div>
+              <div class="cb zero">
+                <div class="tblwrap">
+                  <table class="tbl compact dense">
+                    <colgroup>
+                      <col style="width:124px"><col style="width:46px"><col style="width:110px"><col style="width:110px">
+                      <col style="width:104px"><col style="width:68px"><col style="width:112px"><col style="width:50px">
+                    </colgroup>
+                    <thead>
+                      <tr>
+                        <th>项目</th><th>优化专业</th><th class="r">原造价</th><th class="r">优化后造价</th>
+                        <th class="r">节约造价</th><th>甲方确认状态</th><th>确认单号</th><th class="ops">操作</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>某建设集团住宅项目</td><td>结构</td>
+                        <td class="money">￥42,860,000.00</td><td class="money">￥34,260,000.00</td>
+                        <td class="money">￥8,600,000.00</td>
+                        <td><span class="badge ok">已确认</span></td>
+                        <td class="num"><span class="two"><b>YS-2026-0198</b><span>客户管理确认件</span></span></td>
+                        <td class="ops"><button class="link" type="button">查看</button></td>
+                      </tr>
+                      <tr>
+                        <td>某学校教学楼</td><td>结构</td>
+                        <td class="money">￥18,600,000.00</td><td class="money">￥16,200,000.00</td>
+                        <td class="money">￥2,400,000.00</td>
+                        <td><span class="badge ok">已确认</span></td>
+                        <td class="num">YS-2026-0176</td>
+                        <td class="ops"><button class="link" type="button">查看</button></td>
+                      </tr>
+                      <tr>
+                        <td>某商业综合体</td><td>机电</td>
+                        <td class="money">￥26,400,000.00</td><td class="money">￥24,860,000.00</td>
+                        <td class="money">￥1,540,000.00</td>
+                        <td><span class="badge todo">待确认</span></td>
+                        <td>—</td>
+                        <td class="ops"><button class="link dg" type="button">催确认</button></td>
+                      </tr>
+                      <tr>
+                        <td>某区教育局教学楼</td><td>结构</td>
+                        <td class="money">￥12,800,000.00</td><td class="money">￥11,420,000.00</td>
+                        <td class="money">￥1,380,000.00</td>
+                        <td><span class="badge ok">已确认</span></td>
+                        <td class="num">YS-2026-0206</td>
+                        <td class="ops"><button class="link" type="button">查看</button></td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+                <div class="sumrow">
+                  <span><span class="k">台账行</span><span class="v">4 行</span></span>
+                  <span><span class="k">已确认节约额</span><span class="v">￥12,380,000.00</span></span>
+                  <span><span class="k">待确认</span><span class="v">￥1,540,000.00</span></span>
+                  <span class="sp">分成比例取自合同管理，未确认不参与计量</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="ch"><h2>取数规则</h2><div class="right"><span class="tag">5 条</span></div></div>
+              <div class="cb">
+                <div class="kv"><span class="k">面积来源</span><span class="v">以交付验收单为准</span></div>
+                <div class="kv"><span class="k">工日来源</span><span class="v">以生产管理确认为准</span></div>
+                <div class="kv"><span class="k">节约额</span><span class="v">须甲方书面确认</span></div>
+                <div class="kv"><span class="k">不一致处理</span><span class="v">以交付单为准并提示复核</span></div>
+                <div class="kv"><span class="k">重复取数</span><span class="v">同一部位不得重复取数</span></div>
+              </div>
+            </div>
+            <div class="note">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v4M8 5h.01"/></svg>
+              <span>取数只读，修正须回上游单据处理；本页不修改生产、交付、合同数据。</span>
+            </div>
+            <div class="card">
+              <div class="ch"><h2>本批取数汇总</h2><div class="right"><span class="tag">HT-2026-0088</span></div></div>
+              <div class="cb">
+                <div class="kv"><span class="k">审查面积合计</span><span class="v">77,241.18 ㎡</span></div>
+                <div class="kv"><span class="k">合同单价</span><span class="v">2.90 元/㎡</span></div>
+                <div class="kv"><span class="k">折扣系数</span><span class="v">1.00</span></div>
+                <div class="hr"></div>
+                <div class="kv big"><span class="k">计量金额</span><span class="v">￥223,999.42</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="footbar" style="margin-top:12px">
+          <button class="btn" type="button" id="btnRefetch">重新取数</button>
+          <button class="btn" type="button" id="btnExpFetch">导出取数明细</button>
+          <span class="sp"><span class="tag">最近取数 2026-12-12 16:40</span></span>
+        </div>
+        <div class="note" style="margin-top:8px">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v4M8 5h.01"/></svg>
+          <span>同一合同同一部位重复取数将拦截提交。</span>
+        </div>
+      </section>
+
+      <!-- ==================== 视图 06 结算条件核验 ==================== -->
+      <section class="view" id="v-06">
+        <div class="pagehead">
+          <h1>结算条件核验</h1>
+          <span class="meta">核验时间 2026-12-12 10:24 · 核验人 陈静</span>
+          <div class="right"><span class="chip">审批引擎 <b>SP-2026-0092</b></span></div>
+        </div>
+
+        <div class="card">
+          <div class="cb" style="display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap">
+            <div class="fld" style="flex:0 0 340px">
+              <label>结算合同</label>
+              <select disabled>
+                <option>HT-2026-0088 某建设集团住宅项目施工图审图合同</option>
+              </select>
+            </div>
+            <div class="fld" style="flex:0 0 150px">
+              <label>结算期次</label>
+              <select disabled>
+                <option>第 3 期 地下室结构复核</option>
+              </select>
+            </div>
+            <div class="fld" style="flex:0 0 130px">
+              <label>合同额</label>
+              <input value="￥1,120,000.00" readonly>
+            </div>
+            <div class="fld" style="flex:0 0 130px">
+              <label>已结算</label>
+              <input value="￥560,000.00" readonly>
+            </div>
+            <div class="fld" style="flex:0 0 130px">
+              <label>剩余额度</label>
+              <input value="￥336,000.58" readonly>
+            </div>
+            <div class="fld" style="flex:0 0 120px">
+              <label>本期金额</label>
+              <input value="￥223,999.42" readonly>
+            </div>
+          </div>
+        </div>
+
+        <div class="cols3" style="margin-top:12px">
+          <div class="card">
+            <div class="ch">
+              <h2>条件核验清单</h2>
+              <div class="right"><span class="tag ok">通过 7 项</span><span class="tag danger">未通过 1 项</span></div>
+            </div>
+            <div class="cb">
+              <div class="condlist">
+                <div class="cond">
+                  <div class="no">01</div>
+                  <div class="nm">合同有效且未终止</div>
+                  <div class="ev">HT-2026-0088 · 2026-11-02 生效 · 履约中</div>
+                  <div class="st"><span class="badge ok">通过</span></div>
+                </div>
+                <div class="cond">
+                  <div class="no">02</div>
+                  <div class="nm">本期服务已完成</div>
+                  <div class="ev">SC-2026-0188 · 已完成 · 2026-12-08</div>
+                  <div class="st"><span class="badge ok">通过</span></div>
+                </div>
+                <div class="cond">
+                  <div class="no">03</div>
+                  <div class="nm">交付成果已验收合格</div>
+                  <div class="ev">JF-2026-0162 · 合格 · 2026-12-09</div>
+                  <div class="st"><span class="badge ok">通过</span></div>
+                </div>
+                <div class="cond">
+                  <div class="no">04</div>
+                  <div class="nm">本期计量已完成</div>
+                  <div class="ev">77,241.18 ㎡ · 明细 4 行 · 已确认</div>
+                  <div class="st"><span class="badge ok">通过</span></div>
+                </div>
+                <div class="cond">
+                  <div class="no">05</div>
+                  <div class="nm">合同剩余额度充足</div>
+                  <div class="ev">剩余 ￥336,000.58 ≥ 本期 ￥223,999.42</div>
+                  <div class="st"><span class="badge ok">通过</span></div>
+                </div>
+                <div class="cond">
+                  <div class="no">06</div>
+                  <div class="nm">前序期次已结算</div>
+                  <div class="ev">第 1 期 JS-2026-0186 · 第 2 期 JS-2026-0192 · 已定案</div>
+                  <div class="st"><span class="badge ok">通过</span></div>
+                </div>
+                <div class="cond">
+                  <div class="no">07</div>
+                  <div class="nm">无在途结算单</div>
+                  <div class="ev">本期无草稿或送审中单据</div>
+                  <div class="st"><span class="badge ok">通过</span></div>
+                </div>
+                <div class="cond bad">
+                  <div class="no">08</div>
+                  <div class="nm">甲方确认件已归档</div>
+                  <div class="ev">缺 甲方签收确认件 · 归档号 —</div>
+                  <div class="st"><span class="badge danger">未通过</span></div>
+                </div>
+              </div>
+
+              <div class="sumrow" style="border:1px solid var(--c-border);border-radius:var(--r-sm);margin-top:12px">
+                <span><span class="k">核验结果</span><span class="v">7 项通过 / 1 项未通过</span></span>
+                <span><span class="k">结论</span><span class="v dg">暂不具备结算条件</span></span>
+                <span class="sp">
+                  <button class="btn pri" type="button" disabled title="未通过：08 甲方确认件已归档（缺 甲方签收确认件）">发起结算单</button>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="stack">
+            <div class="card">
+              <div class="ch"><h2>本期可结算额度</h2><div class="right"><span class="tag">HT-2026-0088</span></div></div>
+              <div class="cb">
+                <div class="kv"><span class="k">合同额</span><span class="v">￥1,120,000.00</span></div>
+                <div class="kv"><span class="k">已结算</span><span class="v">￥560,000.00</span></div>
+                <div class="kv"><span class="k">在途</span><span class="v">￥223,999.42</span></div>
+                <div class="kv big"><span class="k">剩余可结算</span><span class="v">￥336,000.58</span></div>
+                <div style="margin-top:10px">
+                  <div class="bar"><i style="width:70.0%"></i></div>
+                  <div style="display:flex;justify-content:space-between;margin-top:5px;font-size:11px;color:var(--c-text3)">
+                    <span>已结算 + 在途 70.0%</span><span>剩余 30.0%</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="lock">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3.5" y="7" width="9" height="6.5" rx="1"/><path d="M5.5 7V5.2a2.5 2.5 0 015 0V7"/></svg>
+              <span>额度按合同额 − 已定案 − 在途 计算；本页只核验，不调整合同额度。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="ch"><h2>结算进程</h2><div class="right"><span class="tag">当前节点 条件核验</span></div></div>
+          <div class="cb">
+            <ul class="tl">
+              <li class="ok">
+                <div class="t">2026-11-02</div>
+                <div class="h">合同生效 · HT-2026-0088</div>
+                <div class="d">5 期 · 合同额 ￥1,120,000.00 · 面积单价 2.90 元/㎡</div>
+              </li>
+              <li class="ok">
+                <div class="t">2026-12-08</div>
+                <div class="h">生产完成 · SC-2026-0188</div>
+                <div class="d">地下室结构复核 · 工作量 77,241.18 ㎡</div>
+              </li>
+              <li class="ok">
+                <div class="t">2026-12-09</div>
+                <div class="h">交付验收 · JF-2026-0162</div>
+                <div class="d">地下室结构审查合格书 · 验收结论 合格 · 面积 77,241.18 ㎡</div>
+              </li>
+              <li>
+                <div class="t">2026-12-12</div>
+                <div class="h">条件核验 · 当前节点</div>
+                <div class="d">7 项通过 / 1 项未通过 · 暂不具备结算条件</div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+<div id="toastBox"></div>
+<script>
+/* ==========================================================================
+   ③ 工具层（唯一共享区，后四批直接调用，不得重写）
+   ========================================================================== */
+(function(){
+  'use strict';
+
+  /* ---------- ③-1 fmtMoney：￥ + 千分位 + 两位小数 ---------- */
+  function fmtMoney(n){
+    n = Math.round((Number(n) || 0) * 100) / 100;
+    var neg = n < 0, abs = Math.abs(n).toFixed(2).split('.');
+    abs[0] = abs[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (neg ? '-' : '') + '￥' + abs[0] + '.' + abs[1];
+  }
+  /* ---------- ③-2 fmtPct：百分比一位小数 ---------- */
+  function fmtPct(v, d){
+    d = (d === undefined ? 1 : d);
+    var p = Math.pow(10, d);
+    return (Math.round((Number(v) || 0) * p) / p).toFixed(d) + '%';
+  }
+  /* ---------- ③-3 fmtArea：千分位 + 两位小数 + ㎡ ---------- */
+  function fmtArea(n){
+    var v = Math.round((Number(n) || 0) * 100) / 100;
+    var p = Math.abs(v).toFixed(2).split('.');
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (v < 0 ? '-' : '') + p[0] + '.' + p[1] + ' ㎡';
+  }
+  /* ---------- ③-3b num2（内部辅助）：千分位 + 两位小数，不带单位，用于输入框回显 ---------- */
+  function num2(n){
+    var v = Math.round((Number(n) || 0) * 100) / 100;
+    var p = Math.abs(v).toFixed(2).split('.');
+    p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    return (v < 0 ? '-' : '') + p[0] + '.' + p[1];
+  }
+  /* ---------- ③-4 dateDiff：自然日差值（b − a） ---------- */  function dateDiff(a, b){
+    if(!a || !b) return 0;
+    var A = new Date(a + 'T00:00:00'), B = new Date(b + 'T00:00:00');
+    return Math.round((B - A) / 86400000);
+  }
+  /* ---------- ③-5 roundTo：四舍五入到指定小数位 ---------- */
+  function roundTo(v, d){
+    d = (d === undefined ? 2 : d);
+    var p = Math.pow(10, d), x = Number(v) || 0;
+    return Math.round((x + (x >= 0 ? 1e-9 : -1e-9)) * p) / p;
+  }
+  /* ---------- ③-6 statusClass：状态 → 徽标色类 ---------- */
+  function statusClass(s){
+    var m = {
+      '已定案':'ok', '通过':'ok', '已确认':'ok', '已完成':'ok', '合格':'ok',
+      '甲方核定':'warn', '送审中':'warn', '待技术审核':'warn', '待商务审核':'warn', '待审批':'warn',
+      '条件已达成':'warn', '待甲方确认':'warn', '未确认':'warn',
+      '草稿':'todo', '编制中':'todo', '待编制':'todo', '未确认状态':'todo',
+      '未通过':'danger', '数据不一致':'danger', '超期未发起':'danger', '争议':'danger',
+      '已作废':'off', '已归档':'off'
+    };
+    return m[s] || 'todo';
+  }
+  /* ---------- ③-7 sumBy：按字段名或取值函数求和 ---------- */
+  function sumBy(arr, key){
+    if(!arr || !arr.length) return 0;
+    var f = (typeof key === 'function') ? key : function(o){ return o[key]; };
+    return arr.reduce(function(t, o){ return t + (Number(f(o)) || 0); }, 0);
+  }
+  /* ---------- 共享辅助（非业务，仅供本文件内部复用） ---------- */
+  function el(id){ return document.getElementById(id); }
+  function qsa(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  var toastTimer = null;
+  function toast(msg){
+    var box = el('toastBox');
+    if(!box) return;
+    box.textContent = msg;
+    box.style.opacity = '1';
+    box.style.transform = 'translateY(0)';
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){
+      box.style.opacity = '0';
+      box.style.transform = 'translateY(6px)';
+    }, 2200);
+  }
+
+  /* ================= 共享常量（全批一致口径） ================= */
+  var BASE = '2026-12-14';
+  var CT = {
+    no:'HT-2026-0088', name:'某建设集团住宅项目施工图审图合同', cust:'某建设集团', kh:'KH-2024-0007',
+    amt:1120000, settled:560000, period:224000, price:2.90, coef:1.00, terms:5, term:'第 3 期'
+  };
+  var BILL = { no:'JS-2026-0198', sc:'SC-2026-0188', jf:'JF-2026-0162', sp:'SP-2026-0092' };
+
+  /* ================= 视图 04 计量明细数据与渲染 ================= */
+  var METER = [
+    { name:'施工图审查', part:'地下室结构（B1-B2）', qty:28643.20, unit:'㎡', price:2.90, coef:1.00, src:'SC-2026-0188' },
+    { name:'施工图审查', part:'地下室结构（B3）',    qty:21846.40, unit:'㎡', price:2.90, coef:1.00, src:'SC-2026-0188' },
+    { name:'施工图审查', part:'人防地下室',          qty:14268.90, unit:'㎡', price:2.90, coef:1.00, src:'SC-2026-0188' },
+    { name:'施工图审查', part:'附建式车库',          qty:12482.68, unit:'㎡', price:2.90, coef:1.00, src:'SC-2026-0188' }
+  ];
+  /* 计量金额计算函数：数量 × 单价 × 系数，四舍五入到分 */
+  function meterAmt(r){
+    return roundTo((Number(r.qty) || 0) * (Number(r.price) || 0) * (Number(r.coef) || 0), 2);
+  }
+
+  function renderMeter(){
+    el('meterBody').innerHTML = METER.map(function(r, i){
+      return '<tr data-i="' + i + '">' +
+        '<td class="c seq">' + ('0' + (i + 1)).slice(-2) + '</td>' +
+        '<td><input class="cin nm" value="' + r.name + '"></td>' +
+        '<td><input class="cin part" value="' + r.part + '"></td>' +
+        '<td class="r"><input class="cin r qty" value="' + num2(r.qty) + '"></td>' +
+        '<td class="c">' + r.unit + '</td>' +
+        '<td class="r"><input class="cin r price" value="' + Number(r.price).toFixed(2) + '"></td>' +
+        '<td class="r"><input class="cin r coef" value="' + Number(r.coef).toFixed(2) + '"></td>' +
+        '<td class="money" data-amt>' + fmtMoney(meterAmt(r)) + '</td>' +
+        '<td><input class="cin src" value="' + r.src + '"></td>' +
+        '<td class="c"><button class="link dg" type="button" data-del="' + i + '">删除</button></td>' +
+        '</tr>';
+    }).join('');
+  }
+
+  /* 合同剩余额度校验函数：合同额 − 已定案额 − 在途额 */
+  function quotaLeft(inflight){
+    return roundTo(CT.amt - CT.settled - (Number(inflight) || 0), 2);
+  }
+
+  var submitted = false;
+
+  function recalc(){
+    var rows = qsa('#meterBody tr');
+    var qtyList = [], amtList = [], priceSet = {}, coefSet = {};
+
+    rows.forEach(function(tr){
+      var q = parseFloat(String(tr.querySelector('.qty').value).replace(/,/g, '')) || 0;
+      var p = parseFloat(String(tr.querySelector('.price').value).replace(/,/g, '')) || 0;
+      var c = parseFloat(String(tr.querySelector('.coef').value).replace(/,/g, '')) || 0;
+      var a = roundTo(q * p * c, 2);
+      tr.querySelector('[data-amt]').textContent = fmtMoney(a);
+      tr.querySelector('[data-amt]').setAttribute('data-v', a);
+      qtyList.push(q);
+      amtList.push(a);
+      priceSet[p.toFixed(2)] = 1;
+      coefSet[c.toFixed(2)] = 1;
+    });
+
+    var qtySum = roundTo(sumBy(qtyList, function(v){ return v; }), 2);
+    var amtSum = roundTo(sumBy(amtList, function(v){ return v; }), 2);
+
+    var prices = Object.keys(priceSet);
+    var coefs = Object.keys(coefSet);
+    var priceTxt = (prices.length === 1) ? (prices[0] + ' 元/㎡') : '综合单价';
+
+    /* 算式区一：计量金额 */
+    el('calcQty').textContent = fmtArea(qtySum);
+    el('calcPrice').textContent = priceTxt;
+    el('calcCoef').textContent = (coefs.length === 1) ? coefs[0] : '综合';
+    el('calcAmt').textContent = fmtMoney(amtSum);
+    el('calcAmt2').textContent = fmtMoney(amtSum);
+
+    /* 算式区二：送审金额 */
+    el('calcSend').textContent = fmtMoney(amtSum);
+
+    /* 算式区三：合同已结算 + 本期 */
+    var total = roundTo(CT.settled + amtSum, 2);
+    var rest = roundTo(CT.amt - total, 2);
+    el('calcNow').textContent = fmtMoney(amtSum);
+    el('calcTotal').textContent = fmtMoney(total);
+    el('calcRest').textContent = fmtMoney(rest);
+
+    /* 合同抬头结算进度 */
+    var pct = CT.amt ? (total / CT.amt * 100) : 0;
+    if(el('progFill')) el('progFill').style.width = Math.max(0, Math.min(100, pct)).toFixed(1) + '%';
+    if(el('progPct')) el('progPct').textContent = fmtPct(pct);
+
+    /* 表尾合计与尾差 */
+    var diff = roundTo(CT.period - amtSum, 2);
+    var tailTip = Math.abs(diff) > 0.05
+      ? '<span class="sp"><span class="tag danger">尾差 ' + fmtMoney(Math.abs(diff)) + ' 超 ￥0.05，需人工复核取整方式</span></span>'
+      : '<span class="sp"><span class="tag ok">尾差 ' + fmtMoney(Math.abs(diff)) + ' ≤ ￥0.05</span></span>';
+    el('meterSum').innerHTML =
+      '<span><span class="k">计量面积合计</span><span class="v">' + fmtArea(qtySum) + '</span></span>' +
+      '<span><span class="k">计量金额合计</span><span class="v">' + fmtMoney(amtSum) + '</span></span>' +
+      '<span><span class="k">合同计价表标准值</span><span class="v">' + fmtMoney(CT.period) + '</span></span>' +
+      '<span><span class="k">差异</span><span class="v' + (Math.abs(diff) > 0.05 ? ' dg' : '') + '">' + fmtMoney(diff) + '</span></span>' +
+      tailTip;
+
+    /* 额度 */
+    var inflightOther = 0;                       /* 本单以外在途 */
+    var avail = quotaLeft(inflightOther);        /* 提交前可用 = 合同额 − 已定案 − 在途 */
+    var over = amtSum - avail;
+    el('quotaLine').innerHTML = over > 0.005
+      ? '额度校验：可用 ' + fmtMoney(avail) + '，本期 ' + fmtMoney(amtSum) +
+        ' 超 <b style="color:var(--c-danger)">' + fmtMoney(over) + '</b>，不可提交'
+      : '额度校验：已定案 ' + fmtMoney(CT.settled) + ' + 本期 ' + fmtMoney(amtSum) +
+        ' ≤ 合同额 ' + fmtMoney(CT.amt) + '，余额充足（提交后剩余 ' + fmtMoney(rest) + '）';
+
+    /* 校验清单 */
+    var checks = {
+      '1': true,
+      '2': amtSum <= avail + 0.005,
+      '3': amtSum <= avail + 0.005,
+      '4': rows.length > 0,
+      '5': rows.length > 0 && rows.every(function(tr){
+             return tr.querySelector('.src').value.trim().length > 0 &&
+                    tr.querySelector('.qty').value.trim().length > 0;
+           }),
+      '6': prices.length === 1 && prices[0] === CT.price.toFixed(2),
+      '7': true,
+      '8': false
+    };
+    var why = {
+      '2': '可用额度 ' + fmtMoney(avail) + '，本期 ' + fmtMoney(amtSum),
+      '3': over > 0.005 ? '超额 ' + fmtMoney(over) : '',
+      '4': '至少保留 1 行计量明细',
+      '5': '存在未填数量或取数依据的明细行',
+      '6': '单价须全部等于合同单价 2.90 元/㎡',
+      '8': '缺 甲方签收确认件'
+    };
+    var fails = 0, failNames = [];
+    Object.keys(checks).forEach(function(k){
+      var li = document.querySelector('#ckList li[data-ck="' + k + '"]');
+      if(!li) return;
+      var ok = checks[k];
+      if(!ok){ fails++; failNames.push(li.querySelector('.tx').firstChild.textContent); }
+      li.classList.toggle('no', !ok);
+      var w = li.querySelector('.why');
+      if(w && !ok) w.textContent = why[k] || '';
+      if(w && ok) w.textContent = '';
+    });
+
+    el('ckCount').textContent = fails ? ('未通过 ' + fails + ' 项') : '未通过 0 项';
+    el('ckCount').className = 'tag' + (fails ? ' danger' : ' ok');
+    el('ckFlag').textContent = fails ? ('校验未通过 ' + fails + ' 项 · 提交已禁用') : '校验通过 8 项';
+    el('ckFlag').className = 'tag' + (fails ? ' danger' : ' ok');
+
+    var btn = el('btnSubmitBill');
+    btn.disabled = fails > 0 || submitted;
+    btn.title = fails ? ('未通过：' + failNames.join('、')) : '提交后进入技术审核';
+  }
+
+  /* ================= 视图 04 计量明细交互 ================= */
+  function bindMeter(){
+    var body = el('meterBody');
+
+    body.addEventListener('input', function(e){
+      var tr = e.target.closest('tr'); if(!tr) return;
+      var i = +tr.getAttribute('data-i');
+      var r = METER[i]; if(!r) return;
+      if(e.target.classList.contains('nm')) r.name = e.target.value;
+      else if(e.target.classList.contains('part')) r.part = e.target.value;
+      else if(e.target.classList.contains('src')) r.src = e.target.value;
+      else if(e.target.classList.contains('qty')) r.qty = parseFloat(String(e.target.value).replace(/,/g, '')) || 0;
+      else if(e.target.classList.contains('price')) r.price = parseFloat(String(e.target.value).replace(/,/g, '')) || 0;
+      else if(e.target.classList.contains('coef')) r.coef = parseFloat(String(e.target.value).replace(/,/g, '')) || 0;
+      else return;
+      recalc();
+    });
+
+    body.addEventListener('blur', function(e){
+      var t = e.target;
+      if(!t.classList || (!t.classList.contains('qty') && !t.classList.contains('price') && !t.classList.contains('coef'))) return;
+      var v = parseFloat(String(t.value).replace(/,/g, ''));
+      if(isNaN(v)) v = 0;
+      t.value = t.classList.contains('qty') ? num2(v) : v.toFixed(2);
+      recalc();
+    }, true);
+
+    body.addEventListener('click', function(e){
+      var del = e.target.closest('[data-del]'); if(!del) return;
+      if(submitted) return;
+      METER.splice(+del.getAttribute('data-del'), 1);
+      renderMeter(); recalc();
+    });
+
+    el('btnAddRow').addEventListener('click', function(){
+      if(submitted) return;
+      METER.push({ name:'施工图审查', part:'', qty:0, unit:'㎡', price:CT.price, coef:CT.coef, src:BILL.sc });
+      renderMeter(); recalc();
+    });
+
+    el('btnSaveBill').addEventListener('click', function(){
+      if(submitted) return;
+      el('billState').textContent = '草稿';
+      el('billState').className = 'badge ' + statusClass('草稿');
+      toast('草稿已保存 · ' + BILL.no);
+    });
+
+    el('btnSubmitBill').addEventListener('click', function(){
+      if(el('btnSubmitBill').disabled) return;
+      submitted = true;
+      el('billState').textContent = '待技术审核';
+      el('billState').className = 'badge ' + statusClass('待技术审核');
+      recalc();
+      toast('已提交技术审核 · ' + BILL.sp);
+    });
+
+    el('btnVoidBill').addEventListener('click', function(){
+      el('billState').textContent = '已作废';
+      el('billState').className = 'badge ' + statusClass('已作废');
+      toast('结算单已作废 · 号段不复用');
+    });
+  }
+
+  /* ================= 视图 03 页签筛选（作用域限定最近的 .tabgroup） ================= */
+  qsa('.tabgroup').forEach(function(g){
+    qsa('.tab', g).forEach(function(t){
+      t.addEventListener('click', function(){
+        qsa('.tab', g).forEach(function(x){ x.classList.toggle('on', x === t); });
+        var key = t.getAttribute('data-tab');
+        qsa('#billBody tr').forEach(function(tr){
+          var st = tr.getAttribute('data-st') || '';
+          var cut = Number(tr.getAttribute('data-cut') || 0);
+          var hit = (key === 'all') ||
+                    (key === 'send' && st === '送审中') ||
+                    (key === 'audit' && (st === '待技术审核' || st === '待商务审核' || st === '待审批')) ||
+                    (key === 'cut' && cut > 0) ||
+                    (key === 'done' && st === '已定案');
+          tr.style.display = hit ? '' : 'none';
+        });
+      });
+    });
+  });
+
+  /* ================= 路由 ================= */
+  var VIEWS = { 'v-01':'结算工作台', 'v-02':'结算规则', 'v-03':'结算单列表', 'v-04':'结算单编制', 'v-05':'计量取数', 'v-06':'结算条件核验' };
+  function showView(id){
+    if(!VIEWS[id]) return;
+    qsa('.view').forEach(function(v){ v.classList.toggle('active', v.id === id); });
+    qsa('#sideNav .navitem').forEach(function(a){ a.classList.toggle('on', a.getAttribute('data-view') === id); });
+    var c = el('crumbCur');
+    if(c) c.textContent = VIEWS[id];
+    var sc = el('scrollArea');
+    if(sc) sc.scrollTop = 0;
+    try { if(history.replaceState) history.replaceState(null, '', '#' + id); } catch(err) {}
+  }
+  document.addEventListener('click', function(e){
+    var nav = e.target.closest('.navitem[data-view]');
+    if(nav){ showView(nav.getAttribute('data-view')); return; }
+    var go = e.target.closest('[data-go]');
+    if(go){ showView(go.getAttribute('data-go')); }
+  });
+
+  /* ================= 静态按钮 ================= */
+  var EXPORTS = {
+    btnSaveRule:'规则已保存 · v2026.12',
+    btnExpRule:'规则表已导出 · settlement-rules-2026.xlsx',
+    btnRefetch:'已重新取数 · 审查面积 77,241.18 ㎡',
+    btnExpFetch:'取数明细已导出 · measurement-2026-12.xlsx'
+  };
+  Object.keys(EXPORTS).forEach(function(id){
+    var n = el(id); if(!n) return;
+    n.addEventListener('click', function(){ toast(EXPORTS[id]); });
+  });
+
+  /* ================= 视图 01 超期天数（dateDiff 口径） ================= */
+  qsa('#v-01 tbody tr').forEach(function(tr){
+    var b = tr.querySelector('.badge.danger');
+    if(!b || b.textContent.indexOf('超期') < 0) return;
+    var cells = tr.children;
+    var date = (cells[6] ? cells[6].textContent : '').trim();
+    var days = dateDiff(date, BASE);
+    if(days > 0 && cells[6]){
+      cells[6].innerHTML = '<span class="two"><span>' + date + '</span>' +
+        '<b style="color:var(--c-danger)">超期 ' + days + ' 天</b></span>';
+    }
+  });
+
+  /* ================= 初始化 ================= */
+  renderMeter();
+  recalc();
+  bindMeter();
+
+  var hash = (location.hash || '').replace('#', '');
+  showView(VIEWS[hash] ? hash : 'v-01');
+})();
+</script>
+</body>
+</html>
