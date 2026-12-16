@@ -1,6 +1,6 @@
 # 导航结构（唯一真相）
 
-共 3 组 21 项，顺序固定：需求与计划(req 6) → 寻源与合同(src 6) → 履约结算与配置(settle 9)。
+共 3 组 22 项，顺序固定：需求与计划(req 6) → 寻源与合同(src 7) → 履约结算与配置(settle 9)。
 
 - group=req
 - group=src
@@ -17,6 +17,7 @@
 - v-10 · 采购合同详情
 - v-11 · 采购订单与派工
 - v-12 · 到货验收与入库
+- v-22 · 零星采购（非合同通道，src 组第 7 项，插在 v-12 之后）
 - v-13 · 服务履约与考核
 - v-14 · 发票与结算匹配
 - v-21 · 采购结算单（插在 v-14 与 v-15 之间，编号最大但位置在履约组第 2 位）
@@ -29,7 +30,7 @@
 
 ## 约束
 
-- 导航项使用 `data-view` / `data-label`，不得改 id；`v-19` 是采购分类，`v-20` 是操作日志，不得对调；`v-21` 是采购结算单，插在 `v-14` 与 `v-15` 之间，DOM 位置在 `#viewHost` 末尾（显示顺序只由导航与 active 决定）
+- 导航项使用 `data-view` / `data-label`，不得改 id；`v-19` 是采购分类，`v-20` 是操作日志，不得对调；`v-21` 是采购结算单，插在 `v-14` 与 `v-15` 之间；`v-22` 是零星采购，插在 `v-12` 之后，DOM 位置在 `#viewHost` 末尾（显示顺序只由导航与 active 决定）
 - 点击导航写 `#crumbView` 面包屑末段，并只切换 `#viewHost` 下对应 `.view`
 - 视图 DOM 必须全部挂在 `#viewHost`（`main.content`）内，禁止任何 `.view` 成为 `.app` 的直接子元素（会造成右侧被裁）
-- 弹窗 / 工作台（`#niMask`、`#svMask`、`#ctMask`、`#stMask`、`#poMask`、`#dpMask`、`#pmMask`、`#slMask`、`#peMask`、`#plMask`、`#rfMask`、`#grMask`）一律位于 `.app` 之外，不进入导航
+- 弹窗 / 工作台（`#niMask`、`#svMask`、`#ctMask`、`#stMask`、`#poMask`、`#dpMask`、`#pmMask`、`#slMask`、`#peMask`、`#plMask`、`#rfMask`、`#grMask`、`#xcMask`）一律位于 `.app` 之外，不进入导航
