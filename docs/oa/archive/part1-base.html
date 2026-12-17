@@ -1,0 +1,1788 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>档案管理 · 基础与归集</title>
+<!--
+  档案管理 · 第 1 批（基础与归集）· 6 屏 · 单文件原型
+  唯一外壳：顶栏 + 左侧五组导航（本批仅 base 组 6 项，后续批次按 base→cat→store→use→disp 追加）
+  共享三层：令牌层（:root）/ 组件层 / 工具层（同文件内唯一，后四批只引用）
+  ------------------------------------------------------------------
+  需假设的口径（工程落地时固化，勿散落各处）：
+  1. 档号 WH-{门类}-{年度}-{类别}-{流水}，流水 4 位；案卷 {年度}-{门类}-{流水}；件号追加 -01。
+  2. 库位 库房-排-组-节-层，排/组/节两位、层一位，例 A-03-02-04-3；库位唯一，释放后 1 个盘点周期方可复用。
+  3. 归档时限按工作日计（不含法定节假日），逾期天数按自然日展示；时限自事项办结次日起算。
+  4. 保管期限起算日 = 归档年度次年 1 月 1 日；到期前 180 天进入到期清单；永久不设到期日。
+  5. 期间：本年 2026-01-01~2026-12-31；本季 2026-10-01~2026-12-31；本月 2026-12-01~2026-12-31。
+  6. 检索、筛选、排序均为前端过滤，不改数据；写操作（新增行、交接、回执）仅在本页内存态演示。
+  7. 校验在提交时统一执行，任一项不通过即拒绝并回滚，不产生部分成功。
+  8. 统计以“件”为主单位，“卷”为折算值（3.9 件/卷）；完整率 = 实归 ÷ 应归，在途不计入分子。
+  9. 状态流转只作用于档案模块自身，不回写合同、财务、生产等来源模块的任何状态。
+  10. 数据为静态样例，与 README 数据契约表一致：12,860 件 / 3,286 卷 / 7 门类。
+  11. 原型交互以行内展开与轻提示呈现，不弹独立窗口，不做多界面截图堆叠。
+  12. 最小宽度 1280；内容区自身滚动；窄屏（≤1439）隐藏次要列，表格不横向滚动。
+-->
+<style>/* ============================================================
+   ① 令牌层（唯一 :root，后四批只引用，不改名、不改值）
+   ============================================================ */
+:root{
+  --c-shell:#EDE9E0;--c-page:#F5F2EC;--c-card:#FFFFFF;--c-card2:#FAF8F4;
+  --c-text:#22272B;--c-text2:#3D444A;--c-text3:#8A8A82;--c-disabled:#9CA3AF;
+  --c-brass:#B08A5A;--c-brass-d:#8B6A3F;--c-border:#E3DDD1;--c-divide:#EDE9E0;--c-thead:#FAF8F4;
+  --c-ok:#5B7C63;--c-warn:#B08A5A;--c-todo:#3D444A;--c-danger:#A34A3A;--c-off:#9CA3AF;
+  --r-sm:4px;--r-md:6px;--sd-1:0 1px 2px rgba(34,39,43,.06);
+  --fs-title:16px;--fs-group:14px;--fs-body:13px;--fs-th:13px;--fs-aux:12px;--lh:1.6;
+}
+/* 扩展令牌（间距/尺寸，同样唯一） */
+:root{
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:20px;--sp-6:24px;
+  --fs-kpi:22px;--fs-mono:12px;
+  --w-nav:240px;--w-rail:320px;--w-tree:280px;--h-top:56px;--h-row:40px;--h-th:36px;
+  --sd-2:0 2px 8px rgba(34,39,43,.08);
+}
+/* ============================================================
+   ② 组件层（唯一，后四批只引用）
+   ============================================================ */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:var(--fs-body);line-height:var(--lh);color:var(--c-text);background:var(--c-page);
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,dl,dd,ul,ol{margin:0;padding:0}
+button{font-family:inherit}
+.app{display:grid;grid-template-columns:var(--w-nav) minmax(0,1fr);grid-template-rows:var(--h-top) minmax(0,1fr);
+  height:100vh;min-width:1280px;background:var(--c-page)}
+
+/* 顶栏 */
+.topbar{grid-column:1/-1;display:flex;align-items:center;gap:var(--sp-4);height:var(--h-top);
+  padding:0 var(--sp-4);background:var(--c-card);border-bottom:1px solid var(--c-border)}
+.tb-brand{display:flex;align-items:center;gap:var(--sp-2);width:calc(var(--w-nav) - var(--sp-4) * 2);flex:none;overflow:hidden}
+.tb-brand svg{flex:none}
+.tb-brand b{font-size:var(--fs-title);font-weight:600;letter-spacing:.5px;flex:none;white-space:nowrap}
+.tb-brand i{font-style:normal;font-size:var(--fs-aux);color:var(--c-text3);padding-left:var(--sp-2);
+  border-left:1px solid var(--c-border);margin-left:var(--sp-1);min-width:0;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.tb-search{flex:1 1 auto;max-width:400px;position:relative;display:flex;align-items:center}
+.tb-search svg{position:absolute;left:8px}
+.tb-search input{width:100%;height:32px;padding:0 8px 0 30px;border:1px solid var(--c-border);
+  border-radius:var(--r-sm);background:var(--c-card2);color:var(--c-text);font-size:var(--fs-aux);font-family:inherit}
+.tb-search input::placeholder{color:var(--c-disabled)}
+.tb-search input:focus{outline:none;border-color:var(--c-brass);background:var(--c-card)}
+.tb-right{display:flex;align-items:center;gap:var(--sp-3);margin-left:auto;flex:none}
+.seg{display:inline-flex;border:1px solid var(--c-border);border-radius:var(--r-sm);overflow:hidden}
+.seg button{height:26px;padding:0 10px;border:0;border-right:1px solid var(--c-border);background:var(--c-card);
+  color:var(--c-text2);font-size:var(--fs-aux);cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button.is-active{background:var(--c-card2);color:var(--c-text);font-weight:600}
+.tb-todo{position:relative;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;
+  border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);font-size:var(--fs-aux);color:var(--c-text2);cursor:pointer}
+.tb-todo b{color:var(--c-brass-d);font-weight:600}
+.tb-user{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-aux);color:var(--c-text2)}
+.tb-user .av{width:26px;height:26px;border-radius:50%;background:var(--c-card2);border:1px solid var(--c-border);
+  color:var(--c-brass-d);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600}
+
+/* 左导航 */
+.sidenav{background:var(--c-page);border-right:1px solid var(--c-border);padding:var(--sp-3) 0;overflow:auto}
+.nav-fonds{margin:0 var(--sp-3) var(--sp-3);padding:var(--sp-2) var(--sp-3);background:var(--c-card);
+  border:1px solid var(--c-border);border-radius:var(--r-md)}
+.nav-fonds .nf-k{font-size:11px;color:var(--c-text3);letter-spacing:.5px}
+.nav-fonds .nf-v{font-size:var(--fs-aux);color:var(--c-text);margin-top:2px}
+.nav-fonds .nf-s{font-size:11px;color:var(--c-text3);margin-top:2px}
+.nav-group-t{font-size:11px;color:var(--c-text3);letter-spacing:1px;padding:var(--sp-2) var(--sp-4) var(--sp-1)}
+.nav-item{display:flex;align-items:center;gap:10px;width:100%;height:38px;padding:0 var(--sp-4);
+  border:0;border-left:3px solid transparent;background:transparent;color:var(--c-text2);
+  font-size:var(--fs-body);text-align:left;cursor:pointer}
+.nav-item svg{flex:none}
+.nav-item:hover{background:var(--c-card2)}
+.nav-item.is-active{border-left-color:var(--c-brass);background:var(--c-card2);color:var(--c-text);font-weight:600}
+.nav-item .nv{font-size:11px;color:var(--c-text3);margin-left:auto}
+
+/* 内容区 */
+.content{overflow:auto;padding:var(--sp-4);min-width:0}
+.view{display:none}
+.view.is-active{display:block}
+.viewhead{display:flex;align-items:flex-end;gap:var(--sp-3);margin-bottom:var(--sp-3)}
+.viewhead h1{font-size:var(--fs-title);font-weight:600;letter-spacing:.5px}
+.viewhead .vh-sub{font-size:var(--fs-aux);color:var(--c-text3);padding-bottom:1px}
+.viewhead .vh-act{margin-left:auto;display:flex;gap:var(--sp-2)}
+
+/* 卡片 */
+.card{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-1);min-width:0}
+.card-h{display:flex;align-items:center;gap:var(--sp-2);padding:0 var(--sp-3);height:40px;
+  border-bottom:1px solid var(--c-divide)}
+.card-t{font-size:var(--fs-group);font-weight:600;color:var(--c-text)}
+.card-x{font-size:var(--fs-aux);color:var(--c-text3);margin-left:auto}
+.card-b{padding:var(--sp-3)}
+.card-b.flat{padding:0}
+.card-f{border-top:1px solid var(--c-divide);padding:var(--sp-2) var(--sp-3);display:flex;gap:var(--sp-2);align-items:center}
+
+/* 栅格 */
+.kpirow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--sp-3)}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-3)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-3)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) var(--w-rail);gap:var(--sp-3);align-items:start}
+.split-t{display:grid;grid-template-columns:var(--w-tree) minmax(0,1fr);gap:var(--sp-3);align-items:start}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--sp-3);align-content:start}
+.mt3{margin-top:var(--sp-3)}
+.mt2{margin-top:var(--sp-2)}
+.g4060{display:grid;grid-template-columns:40% minmax(0,1fr);gap:var(--sp-3);align-items:start}
+
+/* KPI */
+.kpi{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);
+  padding:var(--sp-3);box-shadow:var(--sd-1);min-width:0}
+.kpi-l{font-size:var(--fs-aux);color:var(--c-text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-v{font-size:var(--fs-kpi);font-weight:600;line-height:1.3;margin-top:2px;color:var(--c-text);letter-spacing:.2px}
+.kpi-v small{font-size:var(--fs-aux);font-weight:400;color:var(--c-text3);margin-left:2px}
+.kpi-s{font-size:11px;color:var(--c-text3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi.is-brass .kpi-v{color:var(--c-brass-d)}
+.kpi.is-danger .kpi-v{color:var(--c-danger)}
+.kpi.is-ok .kpi-v{color:var(--c-ok)}
+
+/* 表格 */
+.tw{overflow-x:auto;overflow-y:hidden}
+.tw::-webkit-scrollbar{height:8px}
+.tw::-webkit-scrollbar-thumb{background:var(--c-border);border-radius:4px}
+.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-body)}
+.tbl th{background:var(--c-thead);color:var(--c-text2);font-size:var(--fs-th);font-weight:600;
+  text-align:left;padding:0 10px;height:var(--h-th);border-bottom:1px solid var(--c-border);white-space:nowrap}
+.tbl td{height:var(--h-row);padding:0 10px;border-bottom:1px solid var(--c-divide);color:var(--c-text2);
+  vertical-align:middle;white-space:nowrap}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover{background:var(--c-card2)}
+.tbl .num{text-align:right}
+.tbl .cen{text-align:center}
+.tbl .sumrow td{background:var(--c-card2);font-weight:600;color:var(--c-text);height:38px;border-top:1px solid var(--c-border)}
+.tbl .tt{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--c-text)}
+.tbl.dense,.tbl.dense th{font-size:11px}
+.tbl.dense td{padding:0 8px}
+.tbl.fixed{table-layout:fixed}
+.tbl .sub{display:block;font-size:11px;color:var(--c-text3);line-height:1.2}
+.minitable td,.minitable th{height:34px;font-size:var(--fs-aux);padding:0 8px}
+.minitable th{height:30px}
+
+/* 标签 / 徽标 / 期限 / 密级 */
+.badge{display:inline-flex;align-items:center;height:20px;padding:0 6px;border:1px solid var(--c-border);
+  border-radius:var(--r-sm);background:var(--c-card2);color:var(--c-text2);font-size:11px;white-space:nowrap}
+.b-ok{color:var(--c-ok);border-color:rgba(91,124,99,.38);background:rgba(91,124,99,.08)}
+.b-warn{color:var(--c-brass-d);border-color:rgba(176,138,90,.42);background:rgba(176,138,90,.10)}
+.b-danger{color:var(--c-danger);border-color:rgba(163,74,58,.36);background:rgba(163,74,58,.08)}
+.b-todo{color:var(--c-todo);border-color:var(--c-border);background:var(--c-card2)}
+.b-off{color:var(--c-off);border-color:var(--c-border);background:var(--c-card2)}
+.b-dot::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;margin-right:4px}
+.holdterm{display:inline-flex;align-items:center;height:19px;padding:0 6px;border-radius:var(--r-sm);
+  color:#fff;font-size:11px;background:var(--c-brass);white-space:nowrap}
+.holdterm.ht-p{background:var(--c-brass-d)}
+.holdterm.ht-30{background:var(--c-brass)}
+.holdterm.ht-10{background:var(--c-text3)}
+.archno{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:var(--fs-mono);color:var(--c-text2);letter-spacing:.2px}
+.loccode{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:var(--fs-mono);
+  color:var(--c-text2);background:var(--c-card2);border:1px solid var(--c-border);border-radius:var(--r-sm);padding:0 5px}
+.doctag{display:inline-flex;align-items:center;height:18px;padding:0 5px;border:1px solid var(--c-border);
+  border-radius:var(--r-sm);font-size:11px;color:var(--c-text2);background:var(--c-card)}
+.doctag::before{content:"";width:4px;height:4px;border-radius:1px;background:var(--c-brass);margin-right:4px}
+.locrow{display:flex;align-items:center;gap:8px;height:26px;font-size:var(--fs-aux);color:var(--c-text2)}
+.locrow .lr-t{flex:1 1 0;min-width:0;color:var(--c-text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.termbadge{font-size:11px;color:var(--c-text3);white-space:nowrap}
+.termbadge.is-warn{color:var(--c-brass-d)}
+.termbadge.is-over{color:var(--c-danger);font-weight:600}
+
+/* 进度条 */
+.bar{position:relative;height:6px;background:var(--c-divide);border-radius:2px;overflow:hidden;min-width:40px}
+.bar>i{display:block;height:100%;background:var(--c-brass);border-radius:2px}
+.bar>i.gray{background:#D8CFBE}
+.bar>i.ok{background:var(--c-ok)}
+.bar>i.danger{background:var(--c-danger)}
+.bar.th::after{content:"";position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--c-text3);left:85%}
+.bar-lg{height:10px;border-radius:3px}
+.bar-cell{display:flex;align-items:center;gap:6px;min-width:110px}
+.bar-cell .bar{flex:1}
+
+/* 分布列表（门类分布 / 及时率） */
+.dist{display:grid;gap:2px}
+.drow{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-aux);color:var(--c-text2);padding:3px 0}
+.drow .dcat{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drow .dcat b{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--c-text3);font-weight:500;margin-right:4px}
+.drow .dval{width:52px;text-align:right;color:var(--c-text);font-weight:600}
+.drow .dpct{width:44px;text-align:right;color:var(--c-text3)}
+.drow .drilllink{width:62px;text-align:right}
+.drow.sum{border-top:1px solid var(--c-border);margin-top:4px;padding-top:6px;font-weight:600;color:var(--c-text)}
+
+/* 柱状（纯 CSS） */
+.chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--sp-2);padding:var(--sp-1) 0 0}
+.cbar{display:flex;flex-direction:column;align-items:center;font-size:11px;color:var(--c-text3);min-width:0}
+.cbar b{font-size:var(--fs-aux);color:var(--c-text2);font-weight:600}
+.cbar .track{height:84px;width:100%;display:flex;align-items:flex-end;justify-content:center}
+.cbar .col{width:20px;background:var(--c-brass);border-radius:2px 2px 0 0}
+.cbar .col.dim{background:#D8CFBE}
+.cbar span{margin-top:4px}
+.cbar em{font-style:normal;color:var(--c-text3);font-size:10px}
+
+/* 时间轴 */
+.tl{list-style:none;position:relative;padding-left:14px}
+.tl::before{content:"";position:absolute;left:3px;top:8px;bottom:8px;width:1px;background:var(--c-border)}
+.tl li{position:relative;padding:5px 0 5px 8px;font-size:var(--fs-aux);color:var(--c-text2);line-height:1.5}
+.tl li::before{content:"";position:absolute;left:-14px;top:11px;width:7px;height:7px;border-radius:50%;
+  background:var(--c-card);border:1.5px solid var(--c-brass)}
+.tl li.is-done::before{background:var(--c-brass);border-color:var(--c-brass)}
+.tl li.is-bad::before{border-color:var(--c-danger)}
+.tl li .tm{display:block;font-size:11px;color:var(--c-text3);font-variant-numeric:tabular-nums}
+.tl li .tx{display:block;color:var(--c-text)}
+.tl li .by{color:var(--c-text3)}
+.tl.flat li{padding-top:2px;padding-bottom:2px}
+
+/* 表单字段块 */
+.fields{display:grid;gap:0}
+.fld{display:grid;grid-template-columns:104px minmax(0,1fr);gap:var(--sp-2);padding:6px 0;
+  border-bottom:1px dashed var(--c-divide);font-size:var(--fs-aux);align-items:start}
+.fld:last-child{border-bottom:0}
+.fld dt{color:var(--c-text3);white-space:nowrap}
+.fld dd{color:var(--c-text);min-width:0;overflow-wrap:anywhere}
+.fld dd .badge{vertical-align:middle}
+.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--sp-2) var(--sp-3)}
+.formgrid .fi{display:grid;gap:2px;min-width:0}
+.formgrid .fi.full{grid-column:1/-1}
+.fi-l{font-size:11px;color:var(--c-text3)}
+.fi-l .req{color:var(--c-danger);margin-left:2px}
+.inp{width:100%;height:28px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);
+  color:var(--c-text);padding:0 8px;font-size:var(--fs-aux);font-family:inherit;min-width:0}
+.inp::placeholder{color:var(--c-disabled)}
+.inp:focus{outline:none;border-color:var(--c-brass);box-shadow:0 0 0 2px rgba(176,138,90,.12)}
+.inp[readonly]{background:var(--c-card2);color:var(--c-text2)}
+.inp:disabled{background:var(--c-card2);color:var(--c-text3);border-color:var(--c-divide)}
+textarea.inp{height:54px;padding:5px 8px;resize:vertical;line-height:1.5}
+select.inp{appearance:none;background-image:none;padding-right:20px}
+.unitwrap{display:flex;align-items:center;gap:4px;min-width:0}
+.unitwrap .inp{flex:1 1 0;width:auto;min-width:0}
+.unitwrap .u{font-size:11px;color:var(--c-text3);white-space:nowrap;flex:none}
+
+/* 按钮 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:28px;padding:0 12px;
+  border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);color:var(--c-text2);
+  font-size:var(--fs-aux);cursor:pointer;white-space:nowrap}
+.btn:hover{background:var(--c-card2);border-color:#D6CEBE}
+.btn-primary{background:var(--c-brass);border-color:var(--c-brass);color:#fff}
+.btn-primary:hover{background:var(--c-brass-d);border-color:var(--c-brass-d)}
+.btn[disabled],.btn-primary[disabled]{background:var(--c-divide);border-color:var(--c-border);color:var(--c-disabled);cursor:not-allowed}
+.btn-ico{width:28px;padding:0}
+.btn-sm{height:24px;padding:0 8px;font-size:11px}
+.btn-row{display:flex;gap:var(--sp-2);flex-wrap:wrap}
+
+/* 页签 */
+.tabs{display:inline-flex;border:1px solid var(--c-border);border-radius:var(--r-sm);overflow:hidden;background:var(--c-card)}
+.tab{height:26px;padding:0 12px;border:0;border-right:1px solid var(--c-border);background:transparent;
+  color:var(--c-text2);font-size:var(--fs-aux);cursor:pointer;white-space:nowrap}
+.tab:last-child{border-right:0}
+.tab.is-active{background:var(--c-card2);color:var(--c-text);font-weight:600}
+
+/* 筛选行 */
+.filter{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:flex-end;padding:var(--sp-3);
+  background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-1)}
+.filter .fi{display:grid;gap:2px;min-width:132px}
+.filter .fi.wide{min-width:180px}
+.filter .fend{margin-left:auto;display:flex;gap:var(--sp-2)}
+
+/* 树 */
+.archtree{list-style:none;font-size:var(--fs-aux);padding:var(--sp-1) 0}
+.archtree ul{list-style:none;padding-left:16px}
+.archtree li{position:relative}
+.trow{display:flex;align-items:center;gap:6px;height:30px;padding:0 8px 0 6px;border-radius:var(--r-sm);
+  color:var(--c-text2);cursor:pointer;border-left:2px solid transparent}
+.trow:hover{background:var(--c-card2)}
+.trow.is-sel{background:var(--c-card2);border-left-color:var(--c-brass);color:var(--c-text);font-weight:600}
+.trow .tname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trow .tcnt{font-size:11px;color:var(--c-text3);font-variant-numeric:tabular-nums}
+.trow .caret{width:10px;color:var(--c-text3);font-size:10px;flex:none;text-align:center}
+.trow.is-root{font-weight:600;color:var(--c-text)}
+.tnode>ul{display:none}
+.tnode.is-open>ul{display:block}
+
+/* 案卷盒卡 */
+.volbox{border:1px solid var(--c-border);border-left:3px solid var(--c-brass);border-radius:var(--r-sm);
+  padding:var(--sp-2) var(--sp-3);background:var(--c-card2);display:grid;gap:2px}
+.volbox .vb-no{font-family:ui-monospace,Menlo,monospace;font-size:var(--fs-mono);color:var(--c-brass-d)}
+.volbox .vb-t{font-size:var(--fs-aux);color:var(--c-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.volbox .vb-m{display:flex;align-items:center;gap:var(--sp-2);font-size:11px;color:var(--c-text3)}
+
+/* 著录卡片 */
+.catalogcard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 var(--sp-4);padding:var(--sp-2) var(--sp-3)}
+.catalogcard .fld{border-bottom:1px dashed var(--c-divide)}
+
+/* 清册 / 矩阵 */
+.invlist{width:100%;border-collapse:collapse;font-size:var(--fs-aux)}
+.invlist th{background:var(--c-thead);color:var(--c-text2);font-size:11px;font-weight:600;text-align:left;
+  height:30px;padding:0 6px;border-bottom:1px solid var(--c-border);white-space:nowrap}
+.invlist td{height:32px;padding:0 6px;border-bottom:1px solid var(--c-divide);color:var(--c-text2);white-space:nowrap}
+.invlist td .inp{height:24px;border-color:transparent;background:transparent;padding:0 4px;font-size:11px}
+.invlist td .inp:hover,.invlist td .inp:focus{border-color:var(--c-border);background:var(--c-card)}
+.invlist .sumrow td{background:var(--c-card2);font-weight:600;color:var(--c-text);border-top:1px solid var(--c-border)}
+.matrixbox{width:100%;border-collapse:collapse;font-size:11px}
+.matrixbox th{background:var(--c-thead);color:var(--c-text2);font-size:11px;font-weight:600;text-align:left;
+  height:32px;padding:0 6px;border-bottom:1px solid var(--c-border);white-space:nowrap}
+.matrixbox td{height:38px;padding:4px 6px;border-bottom:1px solid var(--c-divide);color:var(--c-text2);white-space:nowrap;line-height:1.35}
+.matrixbox td:nth-child(6){white-space:normal}
+.matrixbox tbody tr:hover td{background:var(--c-card2)}
+.matrixbox th:first-child,.matrixbox td:first-child{position:sticky;left:0;z-index:2;background:var(--c-card)}
+.matrixbox thead th:first-child{z-index:3;background:var(--c-thead)}
+.matrixbox tbody tr:hover td:first-child{background:var(--c-card2)}
+.matrixbox .mt{max-width:230px;overflow:hidden;text-overflow:ellipsis;display:block;color:var(--c-text)}
+
+/* 链接 / 提示条 / 提示文字 */
+.drilllink{font-size:11px;color:var(--c-brass-d);cursor:pointer;border-bottom:1px dotted var(--c-brass);
+  background:none;border-top:0;border-left:0;border-right:0;padding:0}
+.drilllink:hover{color:var(--c-text)}
+.note{display:flex;gap:6px;padding:var(--sp-2) var(--sp-3);background:var(--c-card2);
+  border-left:3px solid var(--c-brass);border-radius:0 var(--r-sm) var(--r-sm) 0;
+  font-size:11px;color:var(--c-text2);line-height:1.6}
+.note.is-danger{border-left-color:var(--c-danger);background:rgba(163,74,58,.05)}
+.hint{font-size:11px;color:var(--c-text3)}
+.msg{font-size:11px;color:var(--c-ok)}
+.msg.is-bad{color:var(--c-danger)}
+
+/* 快捷入口 */
+.shortcut{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+.sc{display:flex;align-items:center;gap:6px;height:32px;padding:0 10px;border:1px solid var(--c-border);
+  border-radius:var(--r-sm);background:var(--c-card);color:var(--c-text2);font-size:11px;cursor:pointer;text-align:left;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.sc:hover{background:var(--c-card2);border-color:#D6CEBE;color:var(--c-text)}
+.sc::before{content:"";width:5px;height:5px;background:var(--c-brass);border-radius:1px;flex:none}
+
+/* 校验清单 */
+.checks{display:grid;gap:2px}
+.chk{display:flex;align-items:center;gap:6px;font-size:var(--fs-aux);color:var(--c-text2);height:26px}
+.chk i{width:14px;height:14px;border-radius:50%;border:1px solid var(--c-border);display:inline-flex;
+  align-items:center;justify-content:center;font-size:9px;font-style:normal;color:var(--c-text3);flex:none}
+.chk.is-ok i{border-color:var(--c-ok);color:var(--c-ok)}
+.chk.is-bad i{border-color:var(--c-danger);color:var(--c-danger)}
+.chk.is-pending{color:var(--c-text3)}
+.chk .cv{margin-left:auto;font-size:11px;color:var(--c-text3)}
+.chk.is-bad .cv{color:var(--c-danger)}
+.chk.is-ok .cv{color:var(--c-ok)}
+
+/* 单据头 */
+.billhead{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-2) var(--sp-3);padding:var(--sp-3)}
+.billhead .fi{display:grid;gap:2px;min-width:0}
+/* 单据章 / 索引 / 滚动态 */
+.stamp{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:1px dashed var(--c-brass);
+  border-radius:var(--r-sm);color:var(--c-brass-d);font-size:11px;background:rgba(176,138,90,.06)}
+.idx{color:var(--c-text3);font-size:11px}
+.roll{max-height:none}
+.rail-sticky{position:sticky;top:0}
+/* ============================================================
+   ③ 本批新增组件（可排序表头 / 行内详情 / 热力 / 环图 / 三段状态 / 提示）
+   ============================================================ */
+/* 可排序表头 */
+.tbl th.sortable{cursor:pointer;user-select:none}
+.tbl th.sortable:hover{color:var(--c-text);background:#F4F0E7}
+.tbl th .si{display:inline-block;width:9px;margin-left:3px;color:var(--c-text3);font-size:9px;vertical-align:1px}
+.tbl th.is-sort .si{color:var(--c-brass-d)}
+/* 工具栏（表头右侧） */
+.toolbar{display:flex;align-items:center;gap:var(--sp-2);margin-left:auto}
+.toolbar .inp{height:26px;width:150px;font-size:11px}
+.toolbar .inp.wide{width:210px}
+.count-chip{font-size:11px;color:var(--c-text3);white-space:nowrap}
+/* 行内详情（同外壳内展开，不做浮层窗口） */
+.detail{border-top:1px solid var(--c-border);background:var(--c-card2);padding:var(--sp-3);display:none}
+.detail.is-open{display:block}
+.detail-h{display:flex;align-items:center;gap:var(--sp-2);margin-bottom:var(--sp-2)}
+.detail-h .dt{font-size:var(--fs-group);font-weight:600}
+.detail-h .dn{font-family:ui-monospace,Menlo,monospace;font-size:var(--fs-mono);color:var(--c-brass-d)}
+.detail-h .dx{margin-left:auto}
+.kvgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sp-2) var(--sp-3)}
+.kvgrid .kv{display:grid;gap:1px;min-width:0}
+.kvgrid .kv-k{font-size:11px;color:var(--c-text3)}
+.kvgrid .kv-v{font-size:var(--fs-aux);color:var(--c-text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 三段状态 */
+.stepper{display:flex;align-items:center;gap:0;padding:var(--sp-2) 0}
+.step{display:flex;align-items:center;gap:6px;font-size:var(--fs-aux);color:var(--c-text3);white-space:nowrap}
+.step i{width:18px;height:18px;border-radius:50%;border:1px solid var(--c-border);background:var(--c-card);
+  display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-style:normal;flex:none}
+.step.is-done{color:var(--c-ok)}
+.step.is-done i{border-color:var(--c-ok);color:var(--c-ok);background:rgba(91,124,99,.08)}
+.step.is-cur{color:var(--c-brass-d);font-weight:600}
+.step.is-cur i{border-color:var(--c-brass);color:#fff;background:var(--c-brass)}
+.step-line{flex:1 1 0;height:1px;background:var(--c-border);margin:0 10px;min-width:18px}
+.step-line.is-done{background:var(--c-ok)}
+/* 库位热力 */
+.heat{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px}
+.hcell{height:22px;border-radius:2px;background:#EFEAE0;border:1px solid rgba(0,0,0,.03);cursor:pointer;position:relative}
+.hcell.l1{background:#E4DACA}.hcell.l2{background:#D3C0A2}.hcell.l3{background:#C0A47C}
+.hcell.l4{background:#AC8B5F}.hcell.l5{background:#8B6A3F}
+.hcell.is-sel{outline:2px solid var(--c-text);outline-offset:1px}
+.heat-legend{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--c-text3);margin-top:var(--sp-2)}
+.heat-legend .sw{width:14px;height:8px;border-radius:1px;display:inline-block}
+/* 环图 */
+.donut{width:104px;height:104px;border-radius:50%;position:relative;flex:none}
+.donut::after{content:"";position:absolute;inset:18px;border-radius:50%;background:var(--c-card)}
+.donut .dc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1}
+.donut .dc b{font-size:16px;font-weight:600;color:var(--c-text);line-height:1.1}
+.donut .dc span{font-size:10px;color:var(--c-text3)}
+.donut-wrap{display:flex;align-items:center;gap:var(--sp-3)}
+/* 迷你趋势（SVG 折线由 JS 注入） */
+.spark{display:block;width:100%;height:26px;margin-top:2px}
+.spark polyline{fill:none;stroke:var(--c-brass);stroke-width:1.4}
+.spark polygon{fill:rgba(176,138,90,.12);stroke:none}
+/* 空态 */
+.empty{padding:26px 12px;text-align:center;color:var(--c-text3);font-size:var(--fs-aux)}
+.empty b{display:block;color:var(--c-text2);font-weight:600;margin-bottom:2px}
+/* 轻提示 */
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);z-index:60;
+  background:var(--c-text);color:#F7F4EE;font-size:var(--fs-aux);padding:8px 14px;border-radius:var(--r-md);
+  box-shadow:var(--sd-2);opacity:0;pointer-events:none;transition:.18s;max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast.is-on{opacity:1;transform:translateX(-50%) translateY(0)}
+/* 表格内小进度 */
+.mbar{display:inline-flex;align-items:center;gap:6px;width:100%}
+.mbar .bar{flex:1;min-width:34px}
+.mbar em{font-style:normal;font-size:11px;color:var(--c-text3);width:30px;text-align:right}
+/* 明细可编辑行 */
+.invlist td .inp.num{text-align:right}
+.rowdel{width:22px;height:22px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);
+  color:var(--c-text3);font-size:12px;line-height:1;cursor:pointer;padding:0}
+.rowdel:hover{color:var(--c-danger);border-color:rgba(163,74,58,.4)}
+/* 责任矩阵三态 */
+.pm{display:inline-flex;align-items:center;justify-content:center;width:26px;height:20px;border-radius:3px;
+  font-size:11px;border:1px solid transparent;cursor:default}
+.pm.on{color:var(--c-ok);background:rgba(91,124,99,.10);border-color:rgba(91,124,99,.3)}
+.pm.ro{color:var(--c-brass-d);background:rgba(176,138,90,.10);border-color:rgba(176,138,90,.3)}
+.pm.off{color:var(--c-off);background:transparent;border-color:var(--c-divide)}
+/* 窄屏收敛（1280—1439）：只收本批次要列，不改列序 */
+@media (max-width:1439px){
+  #v-03 #rule-tbl th:nth-child(7),#v-03 #rule-tbl td:nth-child(7){display:none}
+  #v-04 #scope-tbl th:nth-child(6),#v-04 #scope-tbl td:nth-child(6){display:none}
+  #v-05 #task-tbl th:nth-child(5),#v-05 #task-tbl td:nth-child(5),
+  #v-05 #task-tbl th:nth-child(9),#v-05 #task-tbl td:nth-child(9){display:none}
+  #v-02 #loc-tbl th:nth-child(7),#v-02 #loc-tbl td:nth-child(7){display:none}
+  .kvgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* 树 + 主区 + 附属带（附属带在窄屏自动落到下方两列，不产生横向滚动） */
+.split3t{display:grid;grid-template-columns:280px minmax(0,1fr);gap:var(--sp-3);align-items:start}
+.split3t>div:nth-child(3){grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--sp-3);align-items:start}
+/* 分布行网格化：列宽固定，避免条形与数值错行 */
+.drow.b{display:grid;grid-template-columns:132px minmax(0,1fr) 56px 46px;gap:6px}
+.drow.e{display:grid;grid-template-columns:minmax(0,1fr) 120px 58px;gap:6px}
+.drow.c{display:grid;grid-template-columns:minmax(0,1fr) 56px 108px;gap:6px}
+.drow.d{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:6px}
+.drow.f{display:grid;grid-template-columns:minmax(0,1fr) 40px 26px;gap:6px}
+.drow.b .dval,.drow.c .dval,.drow.d .dval,.drow.e .dval,.drow.f .dval{width:auto;text-align:right}
+.drow.b .dpct,.drow.c .dpct,.drow.f .dpct{width:auto}
+.drow.b .bar-cell,.drow.e .bar-cell{min-width:0;width:100%}
+.bar-cell{width:100%}
+.tbl .bar-cell{min-width:60px}
+/* 关键字段跨列 */
+.kv.wide{grid-column:span 2}
+.kv.wide .kv-v{white-space:normal;line-height:1.4}
+/* 动态时间轴行内署名 */
+.tl li .tx{display:inline}
+.tl li .by{margin-left:6px}
+/* 热力带行标签 */
+.heat{grid-template-columns:34px repeat(12,minmax(0,1fr))}
+.hlabel{font-size:10px;color:var(--c-text3);display:flex;align-items:center;justify-content:flex-end;
+  padding-right:5px;font-variant-numeric:tabular-nums;height:20px}
+.hcell{height:20px}
+.drow.sum.b>.dval{grid-column:3}
+.drow.sum.b>.dpct{grid-column:4}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- ===================== 应用外壳（30 屏共用，唯一） ===================== -->
+  <header class="topbar">
+    <div class="tb-brand">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8B6A3F" stroke-width="1.5">
+        <rect x="2.5" y="2" width="11" height="12" rx="1"/><path d="M5 5.5h6M5 8h6M5 10.5h4"/>
+      </svg>
+      <b>档案管理</b><i>维海智能化信息平台</i>
+    </div>
+    <div class="tb-search">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3D444A" stroke-width="1.5">
+        <circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 13.5 13.5"/>
+      </svg>
+      <input type="text" id="global-q" placeholder="搜索档号、题名、文号、责任者（当前视图内过滤）">
+    </div>
+    <div class="tb-right">
+      <div class="seg" id="seg-period">
+        <button class="is-active" data-p="year">本年</button>
+        <button data-p="quarter">本季</button>
+        <button data-p="month">本月</button>
+      </div>
+      <button class="tb-todo" id="tb-todo">待办<b>42</b></button>
+      <div class="tb-user"><span class="av">杨</span>杨乾维 总经理</div>
+    </div>
+  </header>
+
+  <nav class="sidenav" id="sidenav">
+    <div class="nav-fonds">
+      <div class="nf-k">全宗号 WH</div>
+      <div class="nf-v">四川维海科技有限公司</div>
+      <div class="nf-s">12,860 件 · 3,286 卷 · 7 门类</div>
+    </div>
+    <div class="nav-group" data-group="base">
+      <div class="nav-group-t">基础与归集</div>
+      <button class="nav-item is-active" data-view="v-01">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3D444A" stroke-width="1.5">
+          <rect x="2" y="2" width="5" height="5" rx="1"/><rect x="9" y="2" width="5" height="5" rx="1"/>
+          <rect x="2" y="9" width="5" height="5" rx="1"/><rect x="9" y="9" width="5" height="5" rx="1"/>
+        </svg>
+        <span>档案工作台</span>
+      </button>
+      <button class="nav-item" data-view="v-02">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3D444A" stroke-width="1.5">
+          <path d="M8 2 14 5 8 8 2 5z"/><path d="M2 8l6 3 6-3M2 11l6 3 6-3"/>
+        </svg>
+        <span>全宗与档案库</span>
+      </button>
+      <button class="nav-item" data-view="v-03">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3D444A" stroke-width="1.5">
+          <path d="M3 3.5h10M3 8h10M3 12.5h6"/>
+        </svg>
+        <span>分类与保管期限</span>
+      </button>
+      <button class="nav-item" data-view="v-04">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3D444A" stroke-width="1.5">
+          <rect x="2" y="3" width="12" height="10" rx="1"/><path d="M2 6.5h12M6 6.5V13M10 6.5V13"/>
+        </svg>
+        <span>归档范围与责任</span>
+      </button>
+      <button class="nav-item" data-view="v-05">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3D444A" stroke-width="1.5">
+          <rect x="2.5" y="2.5" width="11" height="11" rx="1"/><path d="M5.5 8l1.8 1.8 3.2-3.6"/>
+        </svg>
+        <span>归档任务</span><span class="nv">42</span>
+      </button>
+      <button class="nav-item" data-view="v-06">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3D444A" stroke-width="1.5">
+          <path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5V6h3"/><path d="M8.5 9.5h3M8.5 11.5h3"/>
+        </svg>
+        <span>移交接收单</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="content" id="content">
+    <!-- ============ 视图 01 档案工作台 ============ -->
+    <section class="view is-active" id="v-01">
+      <div class="viewhead">
+        <h1>档案工作台</h1>
+        <span class="vh-sub">全宗 WH · 2026 年度</span>
+        <div class="vh-act">
+          <span class="badge b-todo b-dot">在库 12,706</span>
+          <span class="badge b-todo b-dot">借出 68</span>
+          <span class="badge b-warn b-dot">待入库 86</span>
+        </div>
+      </div>
+
+      <div class="kpirow">
+        <div class="kpi">
+          <div class="kpi-l">档案总量</div>
+          <div class="kpi-v">12,860<small>件</small></div>
+          <div class="kpi-s">3,286 卷 · 7 门类</div>
+          <svg class="spark" data-spark="9,10,9.6,11,11.4,12.2"></svg>
+        </div>
+        <div class="kpi">
+          <div class="kpi-l">本年新增归档</div>
+          <div class="kpi-v">1,860<small>件</small></div>
+          <div class="kpi-s">较上年 +14.6%</div>
+          <svg class="spark" data-spark="8,9.4,9,10.6,11.2,12"></svg>
+        </div>
+        <div class="kpi">
+          <div class="kpi-l">待归档任务</div>
+          <div class="kpi-v">42<small>项</small></div>
+          <div class="kpi-s">其中逾期 6 项</div>
+          <svg class="spark" data-spark="12,11,10.4,9.8,9,8.6"></svg>
+        </div>
+        <div class="kpi">
+          <div class="kpi-l">待入库</div>
+          <div class="kpi-v">86<small>件</small></div>
+          <div class="kpi-s">已著录待上架</div>
+          <svg class="spark" data-spark="7,7.6,8.2,8,8.4,8.6"></svg>
+        </div>
+        <div class="kpi is-brass">
+          <div class="kpi-l">在借</div>
+          <div class="kpi-v">68<small>件</small></div>
+          <div class="kpi-s">待审批 5 · 逾期 3</div>
+          <svg class="spark" data-spark="6,6.8,6.2,7,7.4,6.8"></svg>
+        </div>
+        <div class="kpi is-danger">
+          <div class="kpi-l">到期待鉴定</div>
+          <div class="kpi-v">124<small>件</small></div>
+          <div class="kpi-s">180 天内预警</div>
+          <svg class="spark" data-spark="8.2,8.8,9.6,10.2,11,12.4"></svg>
+        </div>
+      </div>
+
+      <div class="g3 mt3">
+        <div class="card">
+          <div class="card-h"><span class="card-t">门类分布</span><span class="card-x">7 门类 · 12,860 件</span></div>
+          <div class="card-b">
+            <div class="dist" id="d-cat"></div>
+            
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-t">近 6 月归档量</span><span class="card-x">最高 386 件 / 最低 186 件</span></div>
+          <div class="card-b">
+            <div class="chart" id="d-month"></div>
+            <div class="hint mt2">单位：件 · 折算卷数按 3.9 件/卷</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-h"><span class="card-t">库房容量</span><span class="card-x">库房 A（主库）86 ㎡</span></div>
+          <div class="card-b">
+            <div class="donut-wrap">
+              <div class="donut" style="background:conic-gradient(var(--c-brass) 0 75.4%, #E7E0D2 75.4% 100%)">
+                <div class="dc"><b>75.4%</b><span>已用</span></div>
+              </div>
+              <div style="flex:1 1 0;min-width:0">
+                <div class="locrow"><span class="lr-t">容量</span><b>3,860 卷</b></div>
+                <div class="locrow"><span class="lr-t">已用</span><b>2,912 卷</b></div>
+                <div class="locrow"><span class="lr-t">剩余</span><b>948 卷</b></div>
+                <div class="locrow"><span class="lr-t">密集架</span><span>12 组 · 144 节</span></div>
+              </div>
+            </div>
+            <div class="dist mt2">
+              <div class="drow"><span class="dcat">公开</span><span class="dval">8,286</span><span class="dpct">64.4%</span></div>
+              <div class="drow"><span class="dcat">内部</span><span class="dval">4,386</span><span class="dpct">34.1%</span></div>
+              <div class="drow"><span class="dcat">秘密</span><span class="dval">188</span><span class="dpct">1.5%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="split mt3">
+        <div class="stack">
+          <div class="card">
+            <div class="card-h"><span class="card-t">待我处理</span><span class="card-x">孙倩 · 档案管理员</span></div>
+            <div class="card-b flat">
+              <div class="tw">
+                <table class="tbl">
+                  <thead><tr><th style="width:38%">事项</th><th class="num" style="width:18%">件数 / 项数</th><th>来源</th><th style="width:88px" class="cen">处理</th></tr></thead>
+                  <tbody>
+                    <tr><td><span class="tt">归档任务确认</span></td><td class="num">8</td><td><span class="hint">归档任务</span></td><td class="cen"><button class="drilllink" data-go="v-05">去处理</button></td></tr>
+                    <tr><td><span class="tt">待著录</span></td><td class="num">86</td><td><span class="hint">著录编目</span></td><td class="cen"><button class="drilllink" data-go="v-05">去处理</button></td></tr>
+                    <tr><td><span class="tt">待入库上架</span></td><td class="num">86</td><td><span class="hint">入库上架</span></td><td class="cen"><button class="drilllink" data-go="v-05">去处理</button></td></tr>
+                    <tr><td><span class="tt">待鉴定</span></td><td class="num">124</td><td><span class="hint">到期鉴定</span></td><td class="cen"><button class="drilllink" data-go="v-03">去处理</button></td></tr>
+                    <tr><td><span class="tt">借阅待审批</span></td><td class="num">5</td><td><span class="hint">借阅管理</span></td><td class="cen"><button class="drilllink" data-go="v-06">去处理</button></td></tr>
+                    <tr><td><span class="tt">归还逾期催办</span></td><td class="num">3</td><td><span class="hint">借阅管理</span></td><td class="cen"><button class="drilllink" data-go="v-06">去处理</button></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card-f"><span class="hint">按责任人聚合，逾期项置顶</span><button class="drilllink" style="margin-left:auto" data-toast="已按逾期优先重排待办">全部待办 42</button></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><span class="card-t">最近归档动态</span><span class="card-x">近 6 条</span></div>
+            <div class="card-b">
+              <ul class="tl" id="d-feed"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-h"><span class="card-t">归档及时率</span><span class="card-x">按责任部门</span></div>
+            <div class="card-b">
+              <div id="d-dept"></div>
+              <div class="note mt2">低于 92% 的部门进入月度通报，连续两月低于 90% 由分管领导约谈。</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><span class="card-t">档案健康度</span><span class="card-x">2026 年度</span></div>
+            <div class="card-b">
+              <div class="dist" id="d-health"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><span class="card-t">快捷入口</span></div>
+            <div class="card-b">
+              <div class="shortcut">
+                <button class="sc" data-go="v-05">新建归档任务</button>
+                <button class="sc" data-go="v-06">开具移交单</button>
+                <button class="sc" data-go="v-02">库位查询</button>
+                <button class="sc" data-go="v-03">期限查询</button>
+                <button class="sc" data-go="v-04">责任查询</button>
+                <button class="sc" data-toast="已导出台账（示例，无写操作）">导出台账</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 视图 02 全宗与档案库 ============ -->
+    <section class="view" id="v-02">
+      <div class="viewhead">
+        <h1>全宗与档案库</h1>
+        <span class="vh-sub">全宗 WH · 库房 A（主库）· 12 组 144 节</span>
+        <div class="vh-act">
+          <span class="badge b-todo b-dot">容量 3,860 卷</span>
+          <span class="badge b-warn b-dot">已用 75.4%</span>
+        </div>
+      </div>
+
+      <div class="split3t">
+        <div class="card">
+          <div class="card-h"><span class="card-t">全宗树</span><span class="card-x">3 层</span></div>
+          <div class="card-b" style="padding:8px">
+            <ul class="archtree" id="fonds-tree">
+              <li class="tnode is-open">
+                <div class="trow is-root is-sel" data-node="WH"><span class="caret">▾</span><span class="tname">全宗 WH 维海科技</span><span class="tcnt">12,860</span></div>
+                <ul>
+                  <li class="tnode is-open">
+                    <div class="trow" data-node="A"><span class="caret">▾</span><span class="tname">库房 A 主库</span><span class="tcnt">3,286</span></div>
+                    <ul>
+                      <li class="tnode is-open">
+                        <div class="trow" data-node="A-01"><span class="caret">▾</span><span class="tname">排 01</span><span class="tcnt">286</span></div>
+                        <ul>
+                          <li><div class="trow" data-node="A-01-02"><span class="caret"></span><span class="tname">组 02</span><span class="tcnt">96</span></div></li>
+                          <li><div class="trow" data-node="A-01-03"><span class="caret"></span><span class="tname">组 03</span><span class="tcnt">104</span></div></li>
+                          <li><div class="trow" data-node="A-01-04"><span class="caret"></span><span class="tname">组 04</span><span class="tcnt">86</span></div></li>
+                        </ul>
+                      </li>
+                      <li class="tnode is-open">
+                        <div class="trow" data-node="A-03"><span class="caret">▾</span><span class="tname">排 03</span><span class="tcnt">318</span></div>
+                        <ul>
+                          <li><div class="trow" data-node="A-03-02"><span class="caret"></span><span class="tname">组 02</span><span class="tcnt">112</span></div></li>
+                          <li><div class="trow" data-node="A-03-03"><span class="caret"></span><span class="tname">组 03</span><span class="tcnt">108</span></div></li>
+                          <li><div class="trow" data-node="A-03-04"><span class="caret"></span><span class="tname">组 04</span><span class="tcnt">98</span></div></li>
+                        </ul>
+                      </li>
+                      <li><div class="trow" data-node="A-05"><span class="caret">▸</span><span class="tname">排 05</span><span class="tcnt">296</span></div></li>
+                      <li><div class="trow" data-node="A-07"><span class="caret">▸</span><span class="tname">排 07</span><span class="tcnt">268</span></div></li>
+                      <li><div class="trow" data-node="A-09"><span class="caret">▸</span><span class="tname">排 09</span><span class="tcnt">242</span></div></li>
+                      <li><div class="trow" data-node="A-11"><span class="caret">▸</span><span class="tname">排 11</span><span class="tcnt">206</span></div></li>
+                    </ul>
+                  </li>
+                </ul>
+              </li>
+            </ul>
+            <div class="note">库位号唯一，格式：库房-排-组-节-层，例 A-03-02-04-3。</div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-h"><span class="card-t">全宗信息</span><span class="card-x" id="f-node">全宗 WH</span></div>
+            <div class="card-b">
+              <div class="kvgrid">
+                <div class="kv"><span class="kv-k">全宗号</span><span class="kv-v">WH</span></div>
+                <div class="kv"><span class="kv-k">全宗名称</span><span class="kv-v">四川维海科技有限公司</span></div>
+                <div class="kv"><span class="kv-k">成立时间</span><span class="kv-v">2016-03-18</span></div>
+                <div class="kv"><span class="kv-k">档案起止年度</span><span class="kv-v">2016 — 2026</span></div>
+                <div class="kv"><span class="kv-k">档案总量</span><span class="kv-v">12,860 件 / 3,286 卷</span></div>
+                <div class="kv"><span class="kv-k">门类</span><span class="kv-v">7 类（JY·SC·CW·RS·XZ·ZZ·SS）</span></div>
+                <div class="kv wide"><span class="kv-k">保管期限</span><span class="kv-v">永久 4,286 件 · 30 年 6,286 件 · 10 年 2,288 件</span></div>
+                <div class="kv"><span class="kv-k">档案室负责人</span><span class="kv-v">孙倩 · 档案管理员</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpirow" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+            <div class="kpi"><div class="kpi-l">库房面积</div><div class="kpi-v">86<small>㎡</small></div><div class="kpi-s">主库 1 间</div></div>
+            <div class="kpi"><div class="kpi-l">密集架</div><div class="kpi-v">12<small>组 / 144 节</small></div><div class="kpi-s">节均 26.8 卷</div></div>
+            <div class="kpi"><div class="kpi-l">设计容量</div><div class="kpi-v">3,860<small>卷</small></div><div class="kpi-s">剩余 948 卷</div></div>
+            <div class="kpi is-brass"><div class="kpi-l">已用率</div><div class="kpi-v">75.4<small>%</small></div><div class="kpi-s">阈值 85%</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><span class="card-t">库位占用</span><span class="card-x">12 组 × 12 节 · 点击查看</span></div>
+            <div class="card-b">
+              <div class="heat" id="heat"></div>
+              <div class="heat-legend">
+                <span>空置</span><span class="sw" style="background:#EFEAE0"></span>
+                <span class="sw" style="background:#E4DACA"></span><span class="sw" style="background:#D3C0A2"></span>
+                <span class="sw" style="background:#C0A47C"></span><span class="sw" style="background:#AC8B5F"></span>
+                <span class="sw" style="background:#8B6A3F"></span><span>满载</span>
+                <span style="margin-left:auto" class="count-chip" id="heat-stat">已用 — 节 · 空置 — 节 · 超阈值 — 节</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><span class="card-t">库位明细</span>
+              <span class="card-x" id="loc-x">全部 · 8 条</span>
+              <div class="toolbar"><input class="inp" id="loc-q" placeholder="库位号 / 档号" style="width:160px"></div>
+            </div>
+            <div class="card-b flat">
+              <div class="tw">
+                <table class="tbl" id="loc-tbl">
+                  <thead><tr>
+                    <th style="width:126px" class="sortable" data-k="loc">库位号<span class="si">↕</span></th>
+                    <th class="sortable" data-k="no">存放档号<span class="si">↕</span></th>
+                    <th>题名</th>
+                    <th style="width:56px" class="num">卷数</th>
+                    <th style="width:96px">占用</th>
+                    <th style="width:74px">状态</th>
+                    <th style="width:96px">最近调阅</th>
+                  </tr></thead>
+                  <tbody id="loc-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card-f"><span class="hint">节内满载按 26 卷计，超出阈值 90% 标铜</span><button class="drilllink" style="margin-left:auto" data-toast="已切换为按排汇总（示例）">按排汇总</button></div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-h"><span class="card-t">温湿度与八防</span><span class="card-x">最近巡检 12-16 09:20</span></div>
+            <div class="card-b">
+              <div class="dist">
+                <div class="drow"><span class="dcat">温度</span><span class="dval">20.4℃</span><span class="dpct">14—24</span></div>
+                <div class="drow"><span class="dcat">相对湿度</span><span class="dval">52%</span><span class="dpct">45—60</span></div>
+              </div>
+              <div class="checks mt2" id="eight"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><span class="card-t">库房规则</span><span class="card-x">6 条</span></div>
+            <div class="card-b">
+              <div class="fields">
+                <div class="fld"><dt>温度区间</dt><dd>14—24℃，超标 30 分钟报警</dd></div>
+                <div class="fld"><dt>湿度区间</dt><dd>45%—60%，超标联动除湿</dd></div>
+                <div class="fld"><dt>占用预警</dt><dd>库位占用 &gt; 90% 提示扩容</dd></div>
+                <div class="fld"><dt>通道净宽</dt><dd>密集架开启后 ≥ 0.8 m</dd></div>
+                <div class="fld"><dt>盘点频次</dt><dd>年度全面盘点 1 次，抽盘 4 次</dd></div>
+                <div class="fld"><dt>库位复用</dt><dd>释放后空置 1 个盘点周期方可复用</dd></div>
+              </div>
+              <div class="note mt2">库位一经占用不得跨排调拨，调拨须生成 ZT- 状态变更单。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 视图 03 分类与保管期限 ============ -->
+    <section class="view" id="v-03">
+      <div class="viewhead">
+        <h1>分类与保管期限</h1>
+        <span class="vh-sub">7 门类 · 18 条类别 · 期限起算 归档年度次年 1 月 1 日</span>
+        <div class="vh-act"><span class="badge b-warn b-dot">到期预警 124</span></div>
+      </div>
+
+      <div class="split3t">
+        <div class="card">
+          <div class="card-h"><span class="card-t">门类与类别</span><span class="card-x">按件数</span></div>
+          <div class="card-b" style="padding:8px">
+            <ul class="archtree" id="cat-tree">
+              <li class="tnode is-open">
+                <div class="trow is-root" data-cat="ALL"><span class="caret">▾</span><span class="tname">全部门类</span><span class="tcnt">12,860</span></div>
+                <ul>
+                  <li class="tnode is-open">
+                    <div class="trow is-sel" data-cat="JY"><span class="caret">▾</span><span class="tname">JY 经营管理</span><span class="tcnt">5,860</span></div>
+                    <ul>
+                      <li><div class="trow" data-cat="JY-HT"><span class="caret"></span><span class="tname">HT 合同</span><span class="tcnt">3,286</span></div></li>
+                      <li><div class="trow" data-cat="JY-YJ"><span class="caret"></span><span class="tname">YJ 审查意见</span><span class="tcnt">1,860</span></div></li>
+                      <li><div class="trow" data-cat="JY-XY"><span class="caret"></span><span class="tname">XY 补充协议</span><span class="tcnt">714</span></div></li>
+                    </ul>
+                  </li>
+                  <li><div class="trow" data-cat="SC"><span class="caret">▸</span><span class="tname">SC 生产管理</span><span class="tcnt">3,286</span></div></li>
+                  <li><div class="trow" data-cat="CW"><span class="caret">▸</span><span class="tname">CW 财务管理</span><span class="tcnt">1,860</span></div></li>
+                  <li><div class="trow" data-cat="RS"><span class="caret">▸</span><span class="tname">RS 人事管理</span><span class="tcnt">726</span></div></li>
+                  <li><div class="trow" data-cat="XZ"><span class="caret">▸</span><span class="tname">XZ 行政管理</span><span class="tcnt">886</span></div></li>
+                  <li><div class="trow" data-cat="ZZ"><span class="caret">▸</span><span class="tname">ZZ 证照资质</span><span class="tcnt">186</span></div></li>
+                  <li><div class="trow" data-cat="SS"><span class="caret">▸</span><span class="tname">SS 诉讼管理</span><span class="tcnt">56</span></div></li>
+                </ul>
+              </li>
+            </ul>
+            <div class="note">类别代码 2 位大写字母，与档号第 4 段一致。</div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="kpirow" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+            <div class="kpi"><div class="kpi-l">门类 / 类别</div><div class="kpi-v">7<small>/ 18</small></div><div class="kpi-s">全部启用</div></div>
+            <div class="kpi"><div class="kpi-l">保管期限规则</div><div class="kpi-v">18<small>条</small></div><div class="kpi-s">永久 · 30 年 · 10 年</div></div>
+            <div class="kpi"><div class="kpi-l">永久档案</div><div class="kpi-v">4,286<small>件</small></div><div class="kpi-s">占比 33.3%</div></div>
+            <div class="kpi is-danger"><div class="kpi-l">到期预警</div><div class="kpi-v">124<small>件</small></div><div class="kpi-s">30 年 86 · 10 年 38</div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><span class="card-t">保管期限规则</span><span class="card-x" id="rule-x">JY 经营管理 · 4 条</span>
+              <div class="toolbar"><input class="inp" id="rule-q" placeholder="类别 / 依据条款" style="width:170px"></div>
+            </div>
+            <div class="card-b flat">
+              <div class="tw">
+                <table class="tbl" id="rule-tbl">
+                  <thead><tr>
+                    <th style="width:52px">门类</th>
+                    <th style="width:64px">类别</th>
+                    <th>类别名称</th>
+                    <th style="width:92px">默认保管期限</th>
+                    <th style="width:132px">起算规则</th>
+                    <th style="width:104px">到期预警</th>
+                    <th style="width:150px">依据条款</th>
+                    <th style="width:88px" class="num">在库件数</th>
+                  </tr></thead>
+                  <tbody id="rule-body"></tbody>
+                  <tfoot><tr class="sumrow"><td colspan="7">合计</td><td class="num" id="rule-sum">5,860</td></tr></tfoot>
+                </table>
+              </div>
+            </div>
+            <div class="card-f"><span class="hint">期限调整须新增规则版本，不改历史版本</span><button class="drilllink" style="margin-left:auto" data-toast="已导出期限规则（示例）">导出规则</button></div>
+          </div>
+
+          <div class="g2">
+            <div class="card">
+              <div class="card-h"><span class="card-t">期限分布</span><span class="card-x">12,860 件</span></div>
+              <div class="card-b">
+                <div class="dist" id="d-term"></div>
+                
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h"><span class="card-t">到期年度分布</span><span class="card-x">近 3 年</span></div>
+              <div class="card-b">
+                <div class="dist" id="d-duye"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-h"><span class="card-t">期限规则</span><span class="card-x">6 条</span></div>
+            <div class="card-b">
+              <div class="fields">
+                <div class="fld"><dt>起算日</dt><dd>归档年度次年 1 月 1 日</dd></div>
+                <div class="fld"><dt>期限档位</dt><dd>永久 / 30 年 / 10 年，三档不等</dd></div>
+                <div class="fld"><dt>多载体</dt><dd>同内容多载体按最长期限</dd></div>
+                <div class="fld"><dt>到期预警</dt><dd>到期前 180 天进入清单</dd></div>
+                <div class="fld"><dt>期限变更</dt><dd>须鉴定结论支撑并留痕</dd></div>
+                <div class="fld"><dt>永久档案</dt><dd>不设到期日，不进入到期清单</dd></div>
+              </div>
+              <div class="note mt2">到期仅触发鉴定，不改变保管状态、不产生销毁动作。</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><span class="card-t">类别数量</span><span class="card-x">按门类</span></div>
+            <div class="card-b">
+              <div class="dist">
+                <div class="drow f"><span class="dcat"><b>JY</b>经营管理</span><span class="dval">3</span><span class="dpct">类</span></div>
+                <div class="drow f"><span class="dcat"><b>SC</b>生产管理</span><span class="dval">4</span><span class="dpct">类</span></div>
+                <div class="drow f"><span class="dcat"><b>CW</b>财务管理</span><span class="dval">4</span><span class="dpct">类</span></div>
+                <div class="drow f"><span class="dcat"><b>RS</b>人事管理</span><span class="dval">3</span><span class="dpct">类</span></div>
+                <div class="drow f"><span class="dcat"><b>XZ</b>行政管理</span><span class="dval">2</span><span class="dpct">类</span></div>
+                <div class="drow f"><span class="dcat"><b>ZZ</b>证照资质</span><span class="dval">1</span><span class="dpct">类</span></div>
+                <div class="drow f"><span class="dcat"><b>SS</b>诉讼管理</span><span class="dval">1</span><span class="dpct">类</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 视图 04 归档范围与责任 ============ -->
+    <section class="view" id="v-04">
+      <div class="viewhead">
+        <h1>归档范围与责任</h1>
+        <span class="vh-sub">18 项归档范围 · 6 个责任部门 · 归档时限按工作日计</span>
+        <div class="vh-act"><span class="badge b-ok b-dot">完整率 96.2%</span></div>
+      </div>
+
+      <div class="kpirow" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+        <div class="kpi"><div class="kpi-l">归档范围</div><div class="kpi-v">18<small>项</small></div><div class="kpi-s">覆盖 7 门类</div></div>
+        <div class="kpi"><div class="kpi-l">责任部门</div><div class="kpi-v">6<small>个</small></div><div class="kpi-s">责任人 6 名</div></div>
+        <div class="kpi"><div class="kpi-l">本年应归</div><div class="kpi-v">1,860<small>件</small></div><div class="kpi-s">已归 1,790 · 在途 70</div></div>
+        <div class="kpi is-brass"><div class="kpi-l">归档完整率</div><div class="kpi-v">96.2<small>%</small></div><div class="kpi-s">目标 ≥ 95%</div></div>
+      </div>
+
+      <div class="split mt3">
+        <div class="stack">
+          <div class="card">
+            <div class="card-h"><span class="card-t">归档范围</span><span class="card-x" id="scope-x">全部 · 10 条</span>
+              <div class="toolbar">
+                <select class="inp" id="scope-cat" style="width:120px"><option value="">全部门类</option></select>
+                <input class="inp" id="scope-q" placeholder="范围 / 责任部门" style="width:160px">
+              </div>
+            </div>
+            <div class="card-b flat">
+              <div class="tw">
+                <table class="tbl" id="scope-tbl">
+                  <thead><tr>
+                    <th style="width:38px" class="num">序号</th>
+                    <th style="width:52px">门类</th>
+                    <th>归档范围</th>
+                    <th style="width:110px">责任部门</th>
+                    <th style="width:86px" class="num">归档时限</th>
+                    <th style="width:62px">载体</th>
+                    <th style="width:78px">保管期限</th>
+                    <th style="width:74px">状态</th>
+                  </tr></thead>
+                  <tbody id="scope-body"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card-f"><span class="hint">时限自事项办结次日起算，节假日顺延</span><button class="drilllink" style="margin-left:auto" data-toast="已导出台账（示例）">导出范围表</button></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><span class="card-t">部门归档情况</span><span class="card-x">2026 年度</span></div>
+            <div class="card-b flat">
+              <table class="tbl">
+                <thead><tr><th>责任部门</th><th style="width:74px" class="num">应归</th><th style="width:74px" class="num">实归</th><th style="width:74px" class="num">在途</th><th style="width:74px" class="num">逾期</th><th style="width:150px">完整率</th></tr></thead>
+                <tbody id="dept2-body"></tbody>
+              </table>
+            </div>
+            <div class="card-f"><span class="hint">完整率 = 实归 ÷ 应归，在途不计入分子</span></div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-h"><span class="card-t">责任矩阵</span><span class="card-x">✓ 主责 · ○ 协同</span></div>
+            <div class="card-b flat">
+              <table class="matrixbox" id="mx-tbl">
+                <thead><tr><th>部门</th><th class="cen">收集</th><th class="cen">整理</th><th class="cen">著录</th><th class="cen">移交</th><th class="cen">审核</th></tr></thead>
+                <tbody id="mx-body"></tbody>
+              </table>
+            </div>
+            <div class="card-f"><span class="hint">主责不可空缺，协同至少 1 个部门</span></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><span class="card-t">责任规则</span><span class="card-x">5 条</span></div>
+            <div class="card-b">
+              <div class="fields">
+                <div class="fld"><dt>主责唯一</dt><dd>每项范围仅 1 个主责部门</dd></div>
+                <div class="fld"><dt>时限</dt><dd>办结次日起 30 个工作日内归档</dd></div>
+                <div class="fld"><dt>逾期升级</dt><dd>逾期 7 天升级至分管领导</dd></div>
+                <div class="fld"><dt>完整性</dt><dd>正文 + 附件 + 审批单三件齐全</dd></div>
+                <div class="fld"><dt>责任变更</dt><dd>须书面交接并更新责任人</dd></div>
+              </div>
+              <div class="note mt2">责任部门变更只影响后续任务，不追溯已归档档案。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 视图 05 归档任务 ============ -->
+    <section class="view" id="v-05">
+      <div class="viewhead">
+        <h1>归档任务</h1>
+        <span class="vh-sub">2026 年度 · 应归 1,860 件 · 已归 1,790 件</span>
+        <div class="vh-act"><span class="badge b-danger b-dot">逾期 6 项</span></div>
+      </div>
+
+      <div class="kpirow" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+        <div class="kpi"><div class="kpi-l">待处理任务</div><div class="kpi-v">42<small>项</small></div><div class="kpi-s">含待开始 12 · 进行中 30</div></div>
+        <div class="kpi is-brass"><div class="kpi-l">进行中</div><div class="kpi-v">30<small>项</small></div><div class="kpi-s">平均停留 4.2 天</div></div>
+        <div class="kpi is-danger"><div class="kpi-l">逾期</div><div class="kpi-v">6<small>项</small></div><div class="kpi-s">最长逾期 11 天</div></div>
+        <div class="kpi is-ok"><div class="kpi-l">本月完成</div><div class="kpi-v">86<small>项</small></div><div class="kpi-s">一次通过率 94.2%</div></div>
+      </div>
+
+      <div class="filter mt3">
+        <div class="fi"><span class="fi-l">责任部门</span><select class="inp" id="f-dept"><option value="">全部</option></select></div>
+        <div class="fi"><span class="fi-l">环节</span><select class="inp" id="f-stage"><option value="">全部</option></select></div>
+        <div class="fi"><span class="fi-l">状态</span><select class="inp" id="f-status"><option value="">全部</option></select></div>
+        <div class="fi wide"><span class="fi-l">关键词</span><input class="inp" id="f-q" placeholder="任务号 / 题名 / 责任人"></div>
+        <div class="fend">
+          <button class="btn" id="f-reset">重置</button>
+          <button class="btn btn-primary" id="f-apply">查询</button>
+        </div>
+      </div>
+
+      <div class="split mt3">
+        <div class="stack">
+          <div class="card">
+            <div class="card-h"><span class="card-t">任务清单</span><span class="card-x" id="task-x">12 项</span></div>
+            <div class="card-b flat">
+              <div class="tw">
+                <table class="tbl fixed" id="task-tbl">
+                  <thead><tr>
+                    <th style="width:96px" class="sortable" data-k="no">任务号<span class="si">↕</span></th>
+                    <th style="width:44px">门类</th>
+                    <th>任务名称</th>
+                    <th style="width:88px">责任部门</th>
+                    <th style="width:56px">责任人</th>
+                    <th style="width:84px" class="sortable" data-k="due">应归档日<span class="si">↕</span></th>
+                    <th style="width:70px" class="num">剩余天</th>
+                    <th style="width:50px">环节</th>
+                    <th style="width:84px">进度</th>
+                    <th style="width:64px">状态</th>
+                  </tr></thead>
+                  <tbody id="task-body"></tbody>
+                </table>
+              </div>
+              <div class="detail" id="task-detail"></div>
+            </div>
+            <div class="card-f"><span class="hint">点击行展开任务详情；逾期项按剩余天升序置顶</span><button class="drilllink" style="margin-left:auto" data-toast="已催办 6 项逾期任务（示例）">批量催办</button></div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-h"><span class="card-t">环节分布</span><span class="card-x">42 项</span></div>
+            <div class="card-b">
+              <div class="dist" id="d-stage"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><span class="card-t">任务规则</span><span class="card-x">5 条</span></div>
+            <div class="card-b">
+              <div class="fields">
+                <div class="fld"><dt>生成方式</dt><dd>事项办结自动生成，可手工补建</dd></div>
+                <div class="fld"><dt>时限</dt><dd>30 个工作日，节假日顺延</dd></div>
+                <div class="fld"><dt>环节</dt><dd>收集 → 整理 → 著录 → 移交 → 审核</dd></div>
+                <div class="fld"><dt>逾期升级</dt><dd>7 天升级分管领导，14 天通报</dd></div>
+                <div class="fld"><dt>关闭条件</dt><dd>审核通过且入库上架完成</dd></div>
+              </div>
+              <div class="note mt2">任务关闭后不可重开，补归档须新建任务并关联原任务号。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 视图 06 移交接收单 ============ -->
+    <section class="view" id="v-06">
+      <div class="viewhead">
+        <h1>移交接收单</h1>
+        <span class="vh-sub">单据 YJ-2026-001 · 技术管理部 → 档案室</span>
+        <div class="vh-act">
+          <span class="badge b-warn b-dot">草稿</span>
+          <span class="badge b-todo b-dot">14 件 · 6 卷</span>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="stack">
+          <div class="card">
+            <div class="card-h"><span class="card-t">单据信息</span><span class="card-x">移交接收单</span></div>
+            <div class="billhead">
+              <div class="fi"><span class="fi-l">单据号</span><input class="inp" value="YJ-2026-001" readonly></div>
+              <div class="fi"><span class="fi-l">移交部门</span><input class="inp" value="技术管理部" readonly></div>
+              <div class="fi"><span class="fi-l">移交人</span><input class="inp" value="周敏" readonly></div>
+              <div class="fi"><span class="fi-l">接收人</span><input class="inp" value="孙倩" readonly></div>
+              <div class="fi"><span class="fi-l">移交日期</span><input class="inp" value="2026-12-20" readonly></div>
+              <div class="fi"><span class="fi-l">载体</span><input class="inp" value="纸质 + 电子" readonly></div>
+              <div class="fi"><span class="fi-l">密级</span><input class="inp" value="内部" readonly></div>
+              <div class="fi"><span class="fi-l">保管期限</span><input class="inp" value="30 年 / 永久" readonly></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><span class="card-t">移交明细</span><span class="card-x" id="inv-x">6 行</span>
+              <div class="toolbar"><button class="btn btn-sm" id="inv-add">新增行</button></div>
+            </div>
+            <div class="card-b flat">
+              <div class="tw">
+                <table class="invlist" id="inv-tbl">
+                  <thead><tr>
+                    <th style="width:30px">#</th>
+                    <th style="width:150px">档号</th>
+                    <th>题名</th>
+                    <th style="width:54px">年度</th>
+                    <th style="width:62px">期限</th>
+                    <th style="width:56px" class="num">件数</th>
+                    <th style="width:52px" class="num">卷数</th>
+                    <th style="width:60px">密级</th>
+                    <th style="width:30px"></th>
+                  </tr></thead>
+                  <tbody id="inv-body"></tbody>
+                  <tfoot><tr class="sumrow"><td colspan="5">合计</td><td class="num" id="inv-items">14</td><td class="num" id="inv-vols">6</td><td colspan="2"></td></tr></tfoot>
+                </table>
+              </div>
+            </div>
+            <div class="card-f"><span class="hint">件数与卷数自动合计，提交前须与单据头一致</span><span class="msg" id="inv-msg"></span></div>
+          </div>
+
+          <div class="g2">
+            <div class="card">
+              <div class="card-h"><span class="card-t">交接校验</span><span class="card-x" id="chk-x">5 项</span></div>
+              <div class="card-b">
+                <div class="checks" id="inv-checks"></div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-h"><span class="card-t">回执登记</span><span class="card-x">接收方填写</span></div>
+              <div class="card-b">
+                <div class="formgrid">
+                  <div class="fi"><span class="fi-l">回执编号<span class="req">*</span></span><input class="inp" id="rc-no" placeholder="R-2026-0xxx"></div>
+                  <div class="fi"><span class="fi-l">回执日期<span class="req">*</span></span><input class="inp" id="rc-date" placeholder="2026-12-21"></div>
+                  <div class="fi"><span class="fi-l">回执方式</span><select class="inp" id="rc-mode"><option>纸质</option><option>电子</option></select></div>
+                  <div class="fi"><span class="fi-l">接收单位</span><input class="inp" value="维海科技 · 档案室" readonly></div>
+                </div>
+                <div class="note mt2">无回执不得置为「已接收」，回执与移交单永久保存。</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-h"><span class="card-t">单据状态</span><span class="card-x" id="step-x">编制中</span></div>
+            <div class="card-b">
+              <div class="stepper">
+                <span class="step is-cur" data-step="1"><i>1</i>编制</span>
+                <span class="step-line"></span>
+                <span class="step" data-step="2"><i>2</i>交接</span>
+                <span class="step-line"></span>
+                <span class="step" data-step="3"><i>3</i>接收</span>
+              </div>
+              <div class="btn-row mt2">
+                <button class="btn btn-primary" id="st-next">登记交接</button>
+                <button class="btn" id="st-reset">撤回草稿</button>
+              </div>
+              <div class="hint mt2" id="st-hint">校验通过后可登记交接，交接后生成回执待收。</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><span class="card-t">移交规则</span><span class="card-x">5 条</span></div>
+            <div class="card-b">
+              <div class="fields">
+                <div class="fld"><dt>逐件核对</dt><dd>档号、题名、件数、卷数四项一致</dd></div>
+                <div class="fld"><dt>电子随交</dt><dd>光盘 1 张 + 目录 1 份</dd></div>
+                <div class="fld"><dt>回执</dt><dd>回执编号必填，缺则不得完成</dd></div>
+                <div class="fld"><dt>状态流转</dt><dd>保管中 → 已移交，库位释放</dd></div>
+                <div class="fld"><dt>留痕</dt><dd>交接与回执均写入操作日志</dd></div>
+              </div>
+              <div class="note mt2">移交只转移实体与保管责任，不改档案内容与保管期限。</div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-h"><span class="card-t">随交材料</span></div>
+            <div class="card-b">
+              <ul class="tl">
+                <li class="is-done"><span class="tx">纸质档案 14 件</span><span class="by">已装盒、贴签</span></li>
+                <li class="is-done"><span class="tx">电子目录 1 份</span><span class="by">XLSX · 含档号与校验码</span></li>
+                <li class="is-done"><span class="tx">光盘 1 张</span><span class="by">只读封盘</span></li>
+                <li><span class="tx">回执原件</span><span class="by">接收方签收后补</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+<script>
+/* ============================================================
+   视图数据（第 1 批静态样例，口径与 README 数据契约一致）
+   ============================================================ */
+var CAT=[{c:'JY',n:'经营管理',v:5860},{c:'SC',n:'生产管理',v:3286},{c:'CW',n:'财务管理',v:1860},
+  {c:'RS',n:'人事管理',v:726},{c:'XZ',n:'行政管理',v:886},{c:'ZZ',n:'证照资质',v:186},{c:'SS',n:'诉讼管理',v:56}];
+var MONTH=[{m:'07',v:186,vol:48},{m:'08',v:232,vol:59},{m:'09',v:286,vol:73},
+  {m:'10',v:318,vol:82},{m:'11',v:356,vol:91},{m:'12',v:386,vol:99}];
+var DEPTS=[{n:'商务发展部',v:96.2},{n:'技术管理部',v:94.8},{n:'财务管理部',v:98.6},
+  {n:'人事行政部',v:92.4},{n:'结构一所',v:91.6},{n:'结构二所',v:89.2}];
+var FEED=[
+  {t:'12-16 16:20',x:'WH-CW-2026-JS-0198 第 3 期结算单及甲方核定文件已入库',b:'孙倩'},
+  {t:'12-16 11:05',x:'WH-JY-2026-HT-0086 某项目施工图精细化审查合同已著录',b:'陈静'},
+  {t:'12-15 15:42',x:'WH-SC-2026-SJ-0062 结构计算书（第 4 版）已通过审核',b:'周敏'},
+  {t:'12-15 09:18',x:'WH-XZ-2026-HY-0031 经营例会纪要（12 月）已归档',b:'王强'},
+  {t:'12-14 17:30',x:'WH-RS-2026-RZ-0018 新员工入职材料 3 件已归档',b:'王敏'},
+  {t:'12-14 10:02',x:'WH-ZZ-2024-ZZ-0008 工程设计资质证书已数字化',b:'刘洋'}];
+var HEALTH=[{n:'归档完整率',v:96.2,p:'96.2%'},{n:'数字化率',v:78.6,p:'78.6% · 10,108 件'},
+  {n:'按期归还率',v:98.6,p:'98.6%'},{n:'库位准确率',v:99.2,p:'99.2%'}];
+var TERM=[{n:'永久',v:4286,p:33.3},{n:'30 年',v:6286,p:48.9},{n:'10 年',v:2288,p:17.8}];
+var DUEY=[{n:'2026 已到期',v:38,p:'10 年期'},{n:'2027 到期',v:86,p:'10 年期'},{n:'2047 到期',v:1286,p:'30 年期 · 2016'}];
+var LOC=[
+  {loc:'A-03-02-04-3',no:'WH-CW-2026-JS-0198',t:'第 3 期结算单及甲方核定文件',vol:6,rate:92,st:'满载',d:'12-16'},
+  {loc:'A-03-02-04-1',no:'WH-JY-2026-HT-0086',t:'某项目施工图精细化审查合同',vol:4,rate:68,st:'在库',d:'12-11'},
+  {loc:'A-01-02-01-2',no:'WH-SC-2026-SJ-0062',t:'结构计算书（第 4 版）',vol:3,rate:54,st:'在库',d:'12-09'},
+  {loc:'A-03-03-02-1',no:'WH-JY-2026-YJ-0021',t:'某项目审查意见书',vol:5,rate:78,st:'在库',d:'12-08'},
+  {loc:'A-01-03-05-4',no:'WH-XZ-2026-HY-0031',t:'经营例会纪要（12 月）',vol:2,rate:36,st:'在库',d:'12-05'},
+  {loc:'A-03-04-01-1',no:'WH-RS-2026-RZ-0018',t:'新员工入职材料',vol:1,rate:22,st:'空置预警',d:'11-28'},
+  {loc:'A-05-01-02-3',no:'WH-ZZ-2024-ZZ-0008',t:'工程设计资质证书',vol:1,rate:18,st:'在库',d:'11-20'},
+  {loc:'A-01-02-02-1',no:'WH-SS-2026-SS-0002',t:'诉讼案卷（某工程款纠纷）',vol:5,rate:96,st:'满载',d:'11-18'}];
+var EIGHT=[{n:'防火',v:'灭火器 6 具 · 有效',ok:1},{n:'防盗',v:'门禁 + 监控 4 路',ok:1},
+  {n:'防潮',v:'除湿机 2 台 · 自动',ok:1},{n:'防光',v:'窗帘闭合 · 无西晒',ok:1},
+  {n:'防尘',v:'密封柜 · 月度清洁',ok:1},{n:'防虫',v:'防虫剂 12 处 · 季度更换',ok:1},
+  {n:'防鼠',v:'挡鼠板 2 处 · 完好',ok:1},{n:'防高温',v:'空调 2 台 · 1 台待检修',ok:0}];
+var RULES=[
+  {cat:'JY',code:'HT',name:'合同（含补充协议）',term:'30 年',start:'次年 1/1',warn:'180 天',basis:'会计档案管理办法 第 14 条',v:3286},
+  {cat:'JY',code:'YJ',name:'施工图审查意见书',term:'30 年',start:'次年 1/1',warn:'180 天',basis:'建设工程质量管理条例 第 17 条',v:1860},
+  {cat:'JY',code:'XY',name:'补充协议',term:'10 年',start:'次年 1/1',warn:'180 天',basis:'企业档案管理规定 第 12 条',v:714},
+  {cat:'SC',code:'SJ',name:'结构计算书',term:'30 年',start:'次年 1/1',warn:'180 天',basis:'建设工程文件归档规范 4.2',v:1286},
+  {cat:'SC',code:'SC',name:'施工图（蓝图）',term:'永久',start:'—',warn:'—',basis:'建设工程文件归档规范 4.3',v:2000},
+  {cat:'CW',code:'PZ',name:'记账凭证',term:'30 年',start:'次年 1/1',warn:'180 天',basis:'会计档案管理办法 第 14 条',v:1286},
+  {cat:'CW',code:'JS',name:'决算与结算单',term:'30 年',start:'次年 1/1',warn:'180 天',basis:'会计档案管理办法 第 14 条',v:574},
+  {cat:'RS',code:'RZ',name:'入职与离职材料',term:'10 年',start:'次年 1/1',warn:'180 天',basis:'企业职工档案管理规定 第 9 条',v:726},
+  {cat:'XZ',code:'HY',name:'会议纪要',term:'10 年',start:'次年 1/1',warn:'180 天',basis:'企业档案管理规定 第 12 条',v:886},
+  {cat:'ZZ',code:'ZZ',name:'资质证照',term:'永久',start:'—',warn:'—',basis:'企业档案管理规定 第 11 条',v:186},
+  {cat:'SS',code:'SS',name:'诉讼案卷',term:'永久',start:'—',warn:'—',basis:'诉讼法相关规定',v:56}];
+var SCOPE=[
+  {c:'JY',t:'施工图审查合同、补充协议及结算依据',d:'商务发展部',lim:'30 个工作日',car:'纸质',term:'30 年',st:1},
+  {c:'JY',t:'审查意见书及回复单（含签章页）',d:'技术管理部',lim:'20 个工作日',car:'纸质 + 电子',term:'30 年',st:1},
+  {c:'SC',t:'结构计算书、计算模型与校审记录',d:'结构一所',lim:'20 个工作日',car:'电子',term:'30 年',st:1},
+  {c:'SC',t:'施工图蓝图及设计变更单',d:'结构二所',lim:'30 个工作日',car:'纸质',term:'永久',st:1},
+  {c:'CW',t:'记账凭证、银行回单与发票',d:'财务管理部',lim:'15 个工作日',car:'纸质',term:'30 年',st:1},
+  {c:'CW',t:'项目决算与结算单',d:'财务管理部',lim:'30 个工作日',car:'纸质',term:'30 年',st:1},
+  {c:'RS',t:'入职、转正、离职材料',d:'人事行政部',lim:'10 个工作日',car:'纸质 + 电子',term:'10 年',st:1},
+  {c:'XZ',t:'经营例会与专题会纪要',d:'人事行政部',lim:'5 个工作日',car:'电子',term:'10 年',st:1},
+  {c:'ZZ',t:'工程设计资质证书、安许证',d:'人事行政部',lim:'5 个工作日',car:'纸质',term:'永久',st:2},
+  {c:'SS',t:'诉讼、仲裁案卷及生效裁判文书',d:'商务发展部',lim:'10 个工作日',car:'纸质',term:'永久',st:1}];
+var DEPT2=[{n:'商务发展部',a:560,r:542,w:14,o:4},{n:'技术管理部',a:480,r:462,w:16,o:2},
+  {n:'财务管理部',a:320,r:312,w:8,o:0},{n:'人事行政部',a:240,r:228,w:12,o:0},
+  {n:'结构一所',a:160,r:150,w:10,o:0},{n:'结构二所',a:100,r:96,w:10,o:0}];
+var MX=[{d:'商务发展部',r:['on','off','ro','on','off']},{d:'技术管理部',r:['on','on','on','on','ro']},
+  {d:'财务管理部',r:['on','off','on','ro','off']},{d:'人事行政部',r:['on','ro','off','off','on']},
+  {d:'结构一所',r:['on','on','on','ro','off']},{d:'结构二所',r:['on','on','ro','ro','off']}];
+var TASKS=[
+  {no:'RW-2026-0186',cat:'CW',name:'第 3 期结算单及甲方核定文件',dept:'财务管理部',own:'王敏',due:'2026-12-14',left:-3,stage:'著录',prog:70,st:'逾期'},
+  {no:'RW-2026-0185',cat:'JY',name:'某物流园施工图审查合同',dept:'商务发展部',own:'陈静',due:'2026-12-15',left:-2,stage:'整理',prog:45,st:'逾期'},
+  {no:'RW-2026-0184',cat:'SC',name:'结构计算书（第 4 版）校审记录',dept:'结构一所',own:'周敏',due:'2026-12-16',left:-1,stage:'收集',prog:20,st:'逾期'},
+  {no:'RW-2026-0183',cat:'RS',name:'新员工入职材料 3 件',dept:'人事行政部',own:'王强',due:'2026-12-18',left:1,stage:'移交',prog:85,st:'进行中'},
+  {no:'RW-2026-0182',cat:'JY',name:'某学校加固改造合同',dept:'商务发展部',own:'陈静',due:'2026-12-19',left:2,stage:'著录',prog:65,st:'进行中'},
+  {no:'RW-2026-0181',cat:'ZZ',name:'工程设计资质证书（换证）',dept:'人事行政部',own:'王强',due:'2026-12-20',left:3,stage:'审核',prog:95,st:'待审核'},
+  {no:'RW-2026-0180',cat:'SC',name:'施工图蓝图（12 月出图）',dept:'结构二所',own:'张涛',due:'2026-12-22',left:5,stage:'整理',prog:40,st:'进行中'},
+  {no:'RW-2026-0179',cat:'CW',name:'12 月记账凭证（第一批）',dept:'财务管理部',own:'王敏',due:'2026-12-24',left:7,stage:'收集',prog:15,st:'进行中'},
+  {no:'RW-2026-0178',cat:'XZ',name:'经营例会纪要（12 月）',dept:'人事行政部',own:'王强',due:'2026-12-25',left:8,stage:'著录',prog:60,st:'进行中'},
+  {no:'RW-2026-0177',cat:'SS',name:'诉讼案卷（工程款纠纷）',dept:'商务发展部',own:'赵敏',due:'2026-12-28',left:11,stage:'整理',prog:35,st:'待开始'},
+  {no:'RW-2026-0176',cat:'JY',name:'某园区审查意见书（补充）',dept:'技术管理部',own:'周敏',due:'2026-12-30',left:13,stage:'收集',prog:10,st:'待开始'},
+  {no:'RW-2026-0175',cat:'RS',name:'年度培训记录汇总',dept:'人事行政部',own:'王强',due:'2027-01-05',left:19,stage:'收集',prog:5,st:'待开始'}];
+var STAGES=[{n:'收集',v:12},{n:'整理',v:9},{n:'著录',v:11},{n:'移交',v:6},{n:'审核',v:4}];
+var INV=[
+  {no:'WH-JY-2026-HT-0086',t:'第 3 期结算单及甲方核定文件',y:'2026',term:'30 年',items:2,vols:1,sec:'内部'},
+  {no:'WH-JY-2026-HT-0087',t:'某园区施工图审查合同',y:'2026',term:'30 年',items:3,vols:1,sec:'内部'},
+  {no:'WH-JY-2026-YJ-0021',t:'某项目审查意见书',y:'2026',term:'30 年',items:2,vols:1,sec:'内部'},
+  {no:'WH-JY-2026-YJ-0022',t:'某项目审查意见书（补充）',y:'2026',term:'30 年',items:2,vols:1,sec:'内部'},
+  {no:'WH-JY-2026-HT-0088',t:'设计优化服务合同',y:'2026',term:'30 年',items:3,vols:1,sec:'内部'},
+  {no:'WH-JY-2026-HT-0089',t:'某学校加固改造合同',y:'2026',term:'30 年',items:2,vols:1,sec:'内部'}];
+
+/* ============================================================
+   工具
+   ============================================================ */
+function $(s,r){return (r||document).querySelector(s);}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s));}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function num(n){return Number(n).toLocaleString('en-US');}
+var toastTimer=null;
+function toast(msg){
+  var t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';t.className='toast';document.body.appendChild(t);}
+  t.textContent=msg;t.classList.add('is-on');clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){t.classList.remove('is-on');},1800);
+}
+function bar(pct,cls){return '<div class="bar"><i class="'+(cls||'')+'" style="width:'+Math.max(0,Math.min(100,pct))+'%"></i></div>';}
+
+/* ============================================================
+   外壳：视图切换 / 搜索 / 期间 / 提示
+   ============================================================ */
+function showView(id){
+  $$('.view').forEach(function(v){v.classList.toggle('is-active',v.id===id);});
+  $$('.nav-item').forEach(function(b){b.classList.toggle('is-active',b.getAttribute('data-view')===id);});
+  var c=$('#content');if(c){c.scrollTop=0;}
+  if(location.hash!=='#'+id){try{history.replaceState(null,'','#'+id);}catch(e){location.hash=id;}}
+  var q=$('#global-q');if(q&&q.value){applySearch(q.value);}
+}
+$$('.nav-item').forEach(function(b){b.addEventListener('click',function(){showView(b.getAttribute('data-view'));});});
+$$('[data-go]').forEach(function(b){b.addEventListener('click',function(){showView(b.getAttribute('data-go'));});});
+$$('[data-toast]').forEach(function(b){b.addEventListener('click',function(){toast(b.getAttribute('data-toast'));});});
+
+function applySearch(q){
+  var v=$('.view.is-active');if(!v)return;
+  q=(q||'').trim().toLowerCase();
+  var shown=0,any=0;
+  $$('table tbody tr',v).forEach(function(tr){
+    if(tr.closest('.detail'))return;
+    any++;
+    var hit=!q||tr.textContent.toLowerCase().indexOf(q)>-1;
+    tr.style.display=hit?'':'none';
+    if(hit)shown++;
+  });
+  var chip=$('.card-x',v);
+  if(q&&any&&chip){chip.textContent='筛选 '+shown+' / '+any+' 行';}
+}
+var gq=$('#global-q');
+if(gq){var gt=null;gq.addEventListener('input',function(){clearTimeout(gt);gt=setTimeout(function(){applySearch(gq.value);},120);});}
+
+$$('#seg-period button').forEach(function(b){
+  b.addEventListener('click',function(){
+    $$('#seg-period button').forEach(function(x){x.classList.remove('is-active');});
+    b.classList.add('is-active');
+    var map={year:'本年 2026-01-01 — 2026-12-31',quarter:'本季 2026-10-01 — 2026-12-31',month:'本月 2026-12-01 — 2026-12-31'};
+    toast('口径已切换：'+map[b.getAttribute('data-p')]);
+  });
+});
+var todo=$('#tb-todo');
+if(todo){todo.addEventListener('click',function(){showView('v-05');toast('已跳转归档任务，待办 42 项');});}
+
+/* 迷你趋势线 */
+$$('.spark').forEach(function(svg){
+  var vals=(svg.getAttribute('data-spark')||'').split(',').map(Number);
+  if(vals.length<2)return;
+  var w=100,h=26,min=Math.min.apply(null,vals),max=Math.max.apply(null,vals),span=(max-min)||1;
+  var pts=vals.map(function(v,i){
+    var x=(i/(vals.length-1))*w, y=h-2-((v-min)/span)*(h-6);
+    return x.toFixed(1)+','+y.toFixed(1);
+  });
+  svg.setAttribute('viewBox','0 0 100 26');
+  svg.setAttribute('preserveAspectRatio','none');
+  svg.innerHTML='<polygon points="0,26 '+pts.join(' ')+' 100,26"></polygon>'+
+    '<polyline points="'+pts.join(' ')+'"></polyline>';
+});
+
+/* ============================================================
+   视图 01
+   ============================================================ */
+function renderV1(){
+  var total=CAT.reduce(function(a,b){return a+b.v;},0);
+  $('#d-cat').innerHTML=CAT.map(function(x){
+    var p=x.v/total*100;
+    return '<div class="drow b"><span class="dcat"><b>'+x.c+'</b>'+x.n+'</span>'+
+      '<span class="bar-cell">'+bar(p)+'</span>'+
+      '<span class="dval">'+num(x.v)+'</span><span class="dpct">'+p.toFixed(1)+'%</span></div>';
+  }).join('')+'<div class="drow sum b"><span class="dcat">合计</span><span></span><span class="dval">'+num(total)+'</span><span class="dpct">100%</span></div>';
+  var mx=Math.max.apply(null,MONTH.map(function(m){return m.v;}));
+  $('#d-month').innerHTML=MONTH.map(function(m){
+    var h=Math.round(m.v/mx*84);
+    return '<div class="cbar"><b>'+m.v+'</b><div class="track"><div class="col" style="height:'+h+'px"></div></div>'+
+      '<span>'+m.m+' 月</span><em>'+m.vol+' 卷</em></div>';
+  }).join('');
+  $('#d-feed').innerHTML=FEED.map(function(f,i){
+    return '<li class="'+(i===0?'is-done':'')+'"><span class="tm">'+f.t+'</span>'+
+      '<span class="tx">'+esc(f.x)+'</span><span class="by">'+f.b+'</span></li>';
+  }).join('');
+  $('#d-dept').innerHTML=DEPTS.map(function(d){
+    return '<div class="drow e"><span class="dcat">'+d.n+'</span>'+
+      '<span class="bar-cell">'+bar(d.v, d.v<92?'gray':'')+'</span>'+
+      '<span class="dval">'+d.v.toFixed(1)+'%</span></div>';
+  }).join('')+'<div class="drow sum"><span class="dcat">全宗加权</span><span class="bar-cell">'+bar(93.8)+'</span><span class="dval">93.8%</span></div>';
+  $('#d-health').innerHTML=HEALTH.map(function(h){
+    return '<div class="drow d"><span class="dcat">'+h.n+'</span><span class="dval">'+h.p+'</span></div>';
+  }).join('');
+}
+
+/* ============================================================
+   视图 02
+   ============================================================ */
+function renderHeat(){
+  var box=$('#heat');if(!box)return;
+  var order=[],emptySet={};
+  for(var k=0;k<144;k++){order.push(k);}
+  order.sort(function(a,b){return ((a*37+11)%144)-((b*37+11)%144);});
+  order.slice(0,35).forEach(function(i){emptySet[i]=1;});
+  var html='',used=0,empty=0,high=0;
+  for(var g=1;g<=12;g++){
+    for(var s=1;s<=12;s++){
+      if(s===1){html+='<div class="hlabel">'+String(g).padStart(2,'0')+'</div>';}
+      var i=(g-1)*12+(s-1), isUsed=!emptySet[i], rate=isUsed?(32+((i*53)%68)):0;
+      if(isUsed){used++;if(rate>90)high++;}else{empty++;}
+      var lv=rate===0?0:rate<45?1:rate<68?2:rate<82?3:rate<92?4:5;
+      var code='A-'+String(g).padStart(2,'0')+'-'+String(s).padStart(2,'0');
+      html+='<div class="hcell'+(lv?' l'+lv:'')+'" data-code="'+code+'" title="'+code+' · 占用 '+rate+'%"></div>';
+    }
+  }
+  box.innerHTML=html;
+  var st=document.getElementById('heat-stat');if(st){st.textContent='已用 '+used+' 节 · 空置 '+empty+' 节 · 超阈值 '+high+' 节';}
+  $$('.hcell',box).forEach(function(c){
+    c.addEventListener('click',function(){
+      $$('.hcell',box).forEach(function(x){x.classList.remove('is-sel');});
+      c.classList.add('is-sel');
+      var code=c.getAttribute('data-code');
+      var q=$('#loc-q');if(q){q.value=code;}
+      renderLoc(code);
+    });
+  });
+}
+function renderLoc(q){
+  var tb=$('#loc-body');if(!tb)return;
+  var rows=LOC.filter(function(r){return !q||r.loc.indexOf(q)===0||r.no.toLowerCase().indexOf(q.toLowerCase())===0;});
+  tb.innerHTML=rows.length?rows.map(function(r){
+    return '<tr><td><span class="loccode">'+r.loc+'</span></td><td><span class="archno">'+r.no+'</span></td>'+
+      '<td><span class="tt" title="'+esc(r.t)+'">'+esc(r.t)+'</span></td>'+
+      '<td class="num">'+r.vol+'</td>'+
+      '<td><span class="bar-cell">'+bar(r.rate,r.rate>=90?'danger':'')+'<em>'+r.rate+'%</em></span></td>'+
+      '<td>'+(r.st==='满载'?'<span class="badge b-danger">满载</span>':r.st==='空置预警'?'<span class="badge b-warn">待复核</span>':'<span class="badge b-ok">在库</span>')+'</td>'+
+      '<td>'+r.d+'</td></tr>';
+  }).join(''):'<tr><td colspan="7"><div class="empty"><b>该节暂无在库档案</b>空置库位可接收新入库档案</div></td></tr>';
+  $('#loc-x').textContent=(q?('筛选 '+rows.length+' 条'):'全部 · '+rows.length+' 条');
+}
+function renderV2(){
+  renderHeat();renderLoc('');
+  var lq=$('#loc-q');
+  if(lq){lq.addEventListener('input',function(){renderLoc(lq.value.trim());});}
+  $$('#fonds-tree .trow').forEach(function(t){
+    t.addEventListener('click',function(){
+      $$('#fonds-tree .trow').forEach(function(x){x.classList.remove('is-sel');});
+      t.classList.add('is-sel');
+      var n=t.getAttribute('data-node');
+      $('#f-node').textContent='节点 '+n;
+      var prefix=n==='WH'||n==='A'?'':n;
+      renderLoc(prefix);
+      var ul=t.parentNode.querySelector('ul');
+      if(ul){t.parentNode.classList.toggle('is-open');}
+    });
+  });
+  $('#eight').innerHTML=EIGHT.map(function(e){
+    return '<div class="chk '+(e.ok?'is-ok':'is-bad')+'"><i>'+(e.ok?'✓':'!')+'</i><span>'+e.n+'</span><span class="cv">'+e.v+'</span></div>';
+  }).join('');
+}
+
+/* ============================================================
+   视图 03
+   ============================================================ */
+function renderRules(cat){
+  var tb=$('#rule-body');if(!tb)return;
+  var rows=RULES.filter(function(r){return !cat||cat==='ALL'||r.cat===cat||(cat.length>2&&r.cat===cat.slice(0,2));});
+  tb.innerHTML=rows.map(function(r){
+    var termCls=r.term==='永久'?'ht-p':r.term==='30 年'?'ht-30':'ht-10';
+    return '<tr><td><b>'+r.cat+'</b></td><td>'+r.code+'</td><td><span class="tt">'+esc(r.name)+'</span></td>'+
+      '<td><span class="holdterm '+termCls+'">'+r.term+'</span></td><td>'+r.start+'</td><td>'+r.warn+'</td>'+
+      '<td><span class="hint">'+esc(r.basis)+'</span></td><td class="num">'+num(r.v)+'</td></tr>';
+  }).join('');
+  var sum=rows.reduce(function(a,b){return a+b.v;},0);
+  $('#rule-sum').textContent=num(sum);
+  $('#rule-x').textContent=(cat&&cat!=='ALL'?cat+' · ':'全部 · ')+rows.length+' 条';
+}
+function renderV3(){
+  renderRules('JY');
+  var total=TERM.reduce(function(a,b){return a+b.v;},0);
+  $('#d-term').innerHTML=TERM.map(function(t){
+    var p=t.v/total*100;
+    return '<div class="drow b"><span class="dcat">'+t.n+'</span><span class="bar-cell">'+bar(p)+'</span>'+
+      '<span class="dval">'+num(t.v)+'</span><span class="dpct">'+p.toFixed(1)+'%</span></div>';
+  }).join('')+'<div class="drow sum b"><span class="dcat">合计</span><span></span>'+
+    '<span class="dval">'+num(total)+'</span><span class="dpct">100%</span></div>';
+  $('#d-duye').innerHTML=DUEY.map(function(d){
+    return '<div class="drow c"><span class="dcat">'+d.n+'</span><span class="dval">'+num(d.v)+'</span>'+
+      '<span class="dpct">'+d.p+'</span></div>';
+  }).join('');
+  $$('#cat-tree .trow').forEach(function(t){
+    t.addEventListener('click',function(){
+      $$('#cat-tree .trow').forEach(function(x){x.classList.remove('is-sel');});
+      t.classList.add('is-sel');
+      renderRules(t.getAttribute('data-cat'));
+      var ul=t.parentNode.querySelector('ul');if(ul){t.parentNode.classList.toggle('is-open');}
+    });
+  });
+  var rq=$('#rule-q');
+  if(rq){rq.addEventListener('input',function(){
+    var q=rq.value.trim().toLowerCase();
+    $$('#rule-body tr').forEach(function(tr){tr.style.display=!q||tr.textContent.toLowerCase().indexOf(q)>-1?'':'none';});
+  });}
+}
+
+/* ============================================================
+   视图 04
+   ============================================================ */
+var scopeCat='';
+function renderScope(){
+  var tb=$('#scope-body');if(!tb)return;
+  var rows=SCOPE.filter(function(s){return !scopeCat||s.c===scopeCat;});
+  tb.innerHTML=rows.map(function(s,i){
+    return '<tr><td class="num idx">'+(i+1)+'</td><td>'+s.c+'</td>'+
+      '<td><span class="tt" title="'+esc(s.t)+'">'+esc(s.t)+'</span></td><td>'+s.d+'</td>'+
+      '<td class="num">'+s.lim+'</td><td>'+s.car+'</td><td><span class="holdterm '+(s.term==='永久'?'ht-p':'ht-30')+'">'+s.term+'</span></td>'+
+      '<td>'+(s.st===1?'<span class="badge b-ok">启用</span>':'<span class="badge b-warn">待更新</span>')+'</td></tr>';
+  }).join('');
+  $('#scope-x').textContent=(scopeCat||'全部')+' · '+rows.length+' 条';
+}
+function renderV4(){
+  var opts=CAT.map(function(c){return '<option value="'+c.c+'">'+c.c+' '+c.n+'</option>';}).join('');
+  var sc=$('#scope-cat');if(sc){sc.innerHTML='<option value="">全部门类</option>'+opts;
+    sc.addEventListener('change',function(){scopeCat=sc.value;renderScope();});}
+  renderScope();
+  var sq=$('#scope-q');
+  if(sq){sq.addEventListener('input',function(){
+    var q=sq.value.trim().toLowerCase();
+    $$('#scope-body tr').forEach(function(tr){tr.style.display=!q||tr.textContent.toLowerCase().indexOf(q)>-1?'':'none';});
+  });}
+  $('#dept2-body').innerHTML=DEPT2.map(function(d){
+    var rate=d.r/d.a*100;
+    return '<tr><td>'+d.n+'</td><td class="num">'+d.a+'</td><td class="num">'+d.r+'</td>'+
+      '<td class="num">'+d.w+'</td><td class="num">'+(d.o?'<span style="color:var(--c-danger);font-weight:600">'+d.o+'</span>':'0')+'</td>'+
+      '<td><span class="bar-cell">'+bar(rate,rate<95?'gray':'ok')+'<em>'+rate.toFixed(1)+'%</em></span></td></tr>';
+  }).join('');
+  $('#mx-body').innerHTML=MX.map(function(m){
+    return '<tr><td>'+m.d+'</td>'+m.r.map(function(s){
+      var cls=s==='on'?'on':s==='ro'?'ro':'off',txt=s==='on'?'✓':s==='ro'?'○':'—';
+      return '<td class="cen"><span class="pm '+cls+'">'+txt+'</span></td>';
+    }).join('')+'</tr>';
+  }).join('');
+}
+
+/* ============================================================
+   视图 05
+   ============================================================ */
+function taskRow(t){
+  var stCls=t.st==='逾期'?'b-danger':t.st==='待审核'?'b-warn':t.st==='进行中'?'b-todo':'b-off';
+  return '<tr data-no="'+t.no+'"><td><span class="archno">'+t.no+'</span></td><td>'+t.cat+'</td>'+
+    '<td><span class="tt" title="'+esc(t.name)+'">'+esc(t.name)+'</span></td><td>'+t.dept+'</td><td>'+t.own+'</td>'+
+    '<td>'+t.due+'</td><td class="num"'+(t.left<0?' style="color:var(--c-danger);font-weight:600"':'')+'>'+(t.left<0?('逾期 '+Math.abs(t.left)+' 天'):('剩 '+t.left+' 天'))+'</td>'+
+    '<td>'+t.stage+'</td><td><span class="mbar">'+bar(t.prog,t.prog>=90?'ok':'')+'<em>'+t.prog+'%</em></span></td>'+
+    '<td><span class="badge '+stCls+'">'+t.st+'</span></td></tr>';
+}
+function renderTasks(){
+  var tb=$('#task-body');if(!tb)return;
+  var dept=$('#f-dept').value,stage=$('#f-stage').value,st=$('#f-status').value,q=$('#f-q').value.trim().toLowerCase();
+  var rows=TASKS.filter(function(t){
+    return (!dept||t.dept===dept)&&(!stage||t.stage===stage)&&(!st||t.st===st)&&
+      (!q||(t.no+t.name+t.own).toLowerCase().indexOf(q)>-1);
+  }).sort(function(a,b){return a.left-b.left;});
+  tb.innerHTML=rows.length?rows.map(taskRow).join(''):
+    '<tr><td colspan="10"><div class="empty"><b>无匹配任务</b>调整部门、环节或关键词后重试</div></td></tr>';
+  $('#task-x').textContent='筛选 '+rows.length+' / '+TASKS.length+' 项';
+  $$('#task-body tr[data-no]').forEach(function(tr){
+    tr.addEventListener('click',function(){
+      var t=TASKS.filter(function(x){return x.no===tr.getAttribute('data-no');})[0];
+      if(!t)return;
+      var d=$('#task-detail');
+      d.innerHTML='<div class="detail-h"><span class="dt">任务详情</span><span class="dn">'+t.no+'</span>'+
+        '<span class="badge b-todo">'+t.stage+'</span><span class="dx"><button class="drilllink" id="d-close">收起</button></span></div>'+
+        '<div class="kvgrid"><div class="kv"><span class="kv-k">门类</span><span class="kv-v">'+t.cat+'</span></div>'+
+        '<div class="kv"><span class="kv-k">责任部门</span><span class="kv-v">'+t.dept+'</span></div>'+
+        '<div class="kv"><span class="kv-k">责任人</span><span class="kv-v">'+t.own+'</span></div>'+
+        '<div class="kv"><span class="kv-k">应归档日</span><span class="kv-v">'+t.due+'（'+(t.left<0?'逾期 '+Math.abs(t.left)+' 天':'剩 '+t.left+' 天')+'）</span></div>'+
+        '<div class="kv" style="grid-column:span 2"><span class="kv-k">任务名称</span><span class="kv-v">'+esc(t.name)+'</span></div>'+
+        '<div class="kv"><span class="kv-k">当前环节</span><span class="kv-v">'+t.stage+' · '+t.prog+'%</span></div>'+
+        '<div class="kv"><span class="kv-k">关联档号</span><span class="kv-v">'+t.no.replace('RW','WH')+'-01</span></div></div>'+
+        '<div class="checks mt2">'+
+        '<div class="chk '+(t.prog>=20?'is-ok':'is-pending')+'"><i>'+(t.prog>=20?'✓':'·')+'</i><span>材料收集齐全（正文 + 附件 + 审批单）</span><span class="cv">'+(t.prog>=20?'通过':'待补')+'</span></div>'+
+        '<div class="chk '+(t.prog>=45?'is-ok':'is-pending')+'"><i>'+(t.prog>=45?'✓':'·')+'</i><span>整理立卷并赋档号</span><span class="cv">'+(t.prog>=45?'通过':'待办')+'</span></div>'+
+        '<div class="chk '+(t.prog>=65?'is-ok':'is-pending')+'"><i>'+(t.prog>=65?'✓':'·')+'</i><span>著录字段完整率 ≥ 96%</span><span class="cv">'+(t.prog>=65?'通过':'待办')+'</span></div>'+
+        '<div class="chk '+(t.prog>=85?'is-ok':'is-pending')+'"><i>'+(t.prog>=85?'✓':'·')+'</i><span>移交接收单已签署</span><span class="cv">'+(t.prog>=85?'通过':'待办')+'</span></div>'+
+        '</div>';
+      d.classList.add('is-open');
+      $('#d-close').addEventListener('click',function(){d.classList.remove('is-open');});
+    });
+  });
+}
+function renderV5(){
+  var dOpts=DEPT2.map(function(d){return '<option>'+d.n+'</option>';}).join('');
+  $('#f-dept').innerHTML='<option value="">全部</option>'+dOpts;
+  $('#f-stage').innerHTML='<option value="">全部</option>'+STAGES.map(function(s){return '<option>'+s.n+'</option>';}).join('');
+  $('#f-status').innerHTML='<option value="">全部</option><option>逾期</option><option>进行中</option><option>待审核</option><option>待开始</option>';
+  renderTasks();
+  $('#f-apply').addEventListener('click',renderTasks);
+  $('#f-reset').addEventListener('click',function(){
+    $('#f-dept').value='';$('#f-stage').value='';$('#f-status').value='';$('#f-q').value='';
+    renderTasks();toast('筛选条件已重置');
+  });
+  $('#f-q').addEventListener('keydown',function(e){if(e.key==='Enter'){renderTasks();}});
+  var mx=Math.max.apply(null,STAGES.map(function(s){return s.v;}));
+  $('#d-stage').innerHTML=STAGES.map(function(s){
+    return '<div class="drow"><span class="dcat">'+s.n+'</span><span class="bar-cell">'+bar(s.v/mx*100)+'</span>'+
+      '<span class="dval">'+s.v+'</span><span class="dpct">项</span></div>';
+  }).join('');
+}
+
+/* ============================================================
+   视图 06：明细增删、合计、校验、三段状态
+   ============================================================ */
+var state6=1;
+function invSums(){
+  var items=0,vols=0;
+  $$('#inv-body tr').forEach(function(tr){
+    items+=Number($('.c-items',tr).value||0);
+    vols+=Number($('.c-vols',tr).value||0);
+  });
+  return {items:items,vols:vols};
+}
+function renderInv(){
+  var tb=$('#inv-body');
+  tb.innerHTML=INV.map(function(r,i){
+    return '<tr data-i="'+i+'"><td class="idx">'+(i+1)+'</td>'+
+      '<td><input class="inp c-no" value="'+esc(r.no)+'"></td>'+
+      '<td><input class="inp c-title" value="'+esc(r.t)+'"></td>'+
+      '<td><input class="inp c-year" value="'+r.y+'" style="text-align:center"></td>'+
+      '<td><input class="inp c-term" value="'+r.term+'" style="text-align:center"></td>'+
+      '<td><input class="inp c-items num" value="'+r.items+'"></td>'+
+      '<td><input class="inp c-vols num" value="'+r.vols+'"></td>'+
+      '<td><input class="inp c-sec" value="'+r.sec+'" style="text-align:center"></td>'+
+      '<td><button class="rowdel" title="移除该行">×</button></td></tr>';
+  }).join('');
+  $$('#inv-body .rowdel').forEach(function(b){
+    b.addEventListener('click',function(){
+      var tr=b.closest('tr');var idx=Number(tr.getAttribute('data-i'));
+      if($$('#inv-body tr').length<=1){toast('至少保留 1 行明细');return;}
+      INV.splice(idx,1);renderInv();refreshInv();
+    });
+  });
+  $$('#inv-body input').forEach(function(inp){inp.addEventListener('input',refreshInv);});
+  refreshInv();
+}
+function checkInv(){
+  var s=invSums();
+  var nos=$$('#inv-body .c-no').map(function(i){return i.value.trim();});
+  var secs=$$('#inv-body .c-sec').map(function(i){return i.value.trim();});
+  var dup=nos.some(function(n,i){return n&&nos.indexOf(n)!==i;});
+  var secOk=secs.every(function(x){return x==='内部';});
+  var rows=$$('#inv-body tr').length;
+  return [
+    {t:'明细行数 ≥ 1',ok:rows>=1,v:rows+' 行'},
+    {t:'件数合计 = 单据头 14 件',ok:s.items===14,v:s.items+' 件'},
+    {t:'卷数合计 = 单据头 6 卷',ok:s.vols===6,v:s.vols+' 卷'},
+    {t:'档号唯一且格式 WH-门类-年度-类别-流水',ok:!dup&&nos.every(function(n){return /^WH-[A-Z]{2}-\d{4}-[A-Z]{2}-\d{4}$/.test(n);}),v:dup?'存在重复':'通过'},
+    {t:'密级与单据头一致（内部）',ok:secOk,v:secOk?'一致':'不一致'}
+  ];
+}
+function refreshInv(){
+  var s=invSums();
+  $('#inv-items').textContent=s.items;
+  $('#inv-vols').textContent=s.vols;
+  $('#inv-x').textContent=$$('#inv-body tr').length+' 行';
+  var ck=checkInv();
+  $('#inv-checks').innerHTML=ck.map(function(c){
+    return '<div class="chk '+(c.ok?'is-ok':'is-bad')+'"><i>'+(c.ok?'✓':'!')+'</i><span>'+c.t+'</span><span class="cv">'+c.v+'</span></div>';
+  }).join('');
+  $('#chk-x').textContent=ck.filter(function(c){return c.ok;}).length+' / '+ck.length+' 通过';
+  var ok=ck.every(function(c){return c.ok;});
+  $('#inv-msg').textContent=ok?'校验通过':'存在未通过项';
+  $('#inv-msg').className='msg'+(ok?'':' is-bad');
+  var btn=$('#st-next');
+  if(state6===1){btn.textContent='登记交接';btn.disabled=!ok;}
+  if(state6===2){
+    var rc=$('#rc-no').value.trim(),rd=$('#rc-date').value.trim();
+    btn.textContent='登记回执';btn.disabled=!(rc&&rd);
+    $('#st-hint').textContent=btn.disabled?'填写回执编号与日期后方可完成接收。':'回执信息已填写，可登记接收。';
+  }
+}
+function paintSteps(){
+  $$('.step').forEach(function(s){
+    var n=Number(s.getAttribute('data-step'));
+    s.classList.toggle('is-done',n<state6);
+    s.classList.toggle('is-cur',n===state6);
+  });
+  $$('.step-line').forEach(function(l,i){l.classList.toggle('is-done',i<state6-1);});
+  var map={1:'编制中',2:'已交接 · 待回执',3:'已接收'};
+  $('#step-x').textContent=map[state6];
+  var b=$('.viewhead .vh-act .badge',document.getElementById('v-06'));
+  if(b){b.textContent=map[state6];b.className='badge b-dot '+(state6===3?'b-ok':state6===2?'b-todo':'b-warn');}
+  if(state6===3){$('#st-next').disabled=true;$('#st-next').textContent='已完成';}
+}
+function renderV6(){
+  renderInv();paintSteps();
+  $('#st-next').addEventListener('click',function(){
+    var ck=checkInv(),ok=ck.every(function(c){return c.ok;});
+    if(state6===1){
+      if(!ok){toast('校验未通过，无法登记交接');return;}
+      state6=2;paintSteps();refreshInv();
+      $('#st-hint').textContent='交接已登记，待接收方回执。';
+      toast('已登记交接：14 件 / 6 卷');
+    }else if(state6===2){
+      var rc=$('#rc-no').value.trim(),rd=$('#rc-date').value.trim();
+      if(!rc||!rd){toast('回执编号与日期必填');return;}
+      state6=3;paintSteps();
+      $('#st-hint').textContent='回执 '+rc+' 已登记，移交完成。';
+      toast('移交完成，回执 '+rc+' 已归档');
+    }
+  });
+  $('#st-reset').addEventListener('click',function(){
+    state6=1;paintSteps();$('#rc-no').value='';$('#rc-date').value='';
+    $('#st-hint').textContent='校验通过后可登记交接，交接后生成回执待收。';
+    refreshInv();toast('已撤回至草稿');
+  });
+  $('#rc-no').addEventListener('input',refreshInv);
+  $('#rc-date').addEventListener('input',refreshInv);
+  $('#inv-add').addEventListener('click',function(){
+    INV.push({no:'',t:'',y:'2026',term:'30 年',items:1,vols:1,sec:'内部'});
+    renderInv();refreshInv();toast('已新增 1 行，请补全档号与题名');
+  });
+}
+
+/* ============================================================
+   初始化
+   ============================================================ */
+renderV1();renderV2();renderV3();renderV4();renderV5();renderV6();
+var h=(location.hash||'').replace('#','');
+if(/^v-0[1-6]$/.test(h)){showView(h);}else{showView('v-01');}
+
+</script>
+</body>
+</html>
