@@ -2,7 +2,7 @@
   <div class="view-head">
     <div class="vh-l">
       <div class="vh-title">付款管理<span class="badge wait">账期 30 天</span></div>
-      <div class="vh-meta"><span>申请 → 审批 → 执行登记 → 供应商对账</span><span class="sep">·</span><span>付款登记即记账：确认付款时同步生成记账凭证</span></div>
+      <div class="vh-meta"><span>发票匹配 → 付款申请 → 审批 → 执行登记 → 对账</span><span class="sep">·</span><span>付款登记即记账：确认付款时同步生成记账凭证</span></div>
     </div>
     <div class="vh-r">
       <button class="btn">导出付款清单</button>
@@ -10,16 +10,24 @@
     </div>
   </div>
 
-  <div class="kpis c4">
+  <div class="kpis c4" id="pmKpiPay">
     <div class="kpi"><div class="k-l">待付款</div><div class="k-v"><span id="pmKpiCnt">3</span> <small>笔</small></div><div class="k-s">合计 <span id="pmKpiAmt">￥124,000</span></div></div>
     <div class="kpi"><div class="k-l">本周应付</div><div class="k-v">￥81,500</div><div class="k-s">2 笔到期 · 距账期 3 天</div></div>
     <div class="kpi"><div class="k-l">本月已付</div><div class="k-v">￥168,000</div><div class="k-s">9 笔 · 银行转账 7 笔</div></div>
     <div class="kpi"><div class="k-l">逾期应付</div><div class="k-v">1 <small>笔</small></div><div class="k-s"><span class="red">FK-2026-0421 逾期 2 天</span></div></div>
   </div>
 
+  <div class="kpis c4" id="pmKpiInv" style="display:none">
+    <div class="kpi"><div class="k-l">待匹配发票</div><div class="k-v"><span id="pmInvWait">3</span> <small>张</small></div><div class="k-s">货物 2 · 服务 1 · ￥41,386</div></div>
+    <div class="kpi"><div class="k-l">本月已匹配</div><div class="k-v">10 <small>张</small></div><div class="k-s">金额 ￥186,400</div></div>
+    <div class="kpi"><div class="k-l">差异待处理</div><div class="k-v"><span class="red">2</span> <small>笔</small></div><div class="k-s">超容差 1 笔 · 差额净 ￥100</div></div>
+    <div class="kpi"><div class="k-l">可转付款</div><div class="k-v">￥49,100</div><div class="k-s">3 张 · 转付款申请</div></div>
+  </div>
+
   <div class="tabgroup">
     <div class="tabs">
       <button class="tab active" data-tab="t1">付款申请<span class="cnt" id="pmTabCnt">5</span></button>
+      <button class="tab" data-tab="inv">发票<span class="cnt" id="invTabCnt">8</span></button>
       <button class="tab" data-tab="t2">付款执行<span class="cnt">5</span></button>
       <button class="tab" data-tab="t3">供应商对账<span class="cnt">5</span></button>
     </div>
@@ -135,6 +143,123 @@
       </div>
     </div>
 
+    <div class="pane" data-pane="inv">
+      <div class="withside s300">
+        <div class="col">
+          <div class="card">
+            <div class="card-hd">发票台账<span class="hd-r">货物三单匹配 · 服务四方匹配 · 容差 ±1%</span></div>
+            <div class="card-bd flush">
+              <div class="tblwrap">
+                <table class="tbl dense" id="invTable">
+                  <thead><tr>
+                    <th style="width:92px">发票号</th>
+                    <th style="width:46px">类型</th>
+                    <th style="width:86px">供应商</th>
+                    <th style="width:92px">关联单据</th>
+                    <th style="width:66px">发票金额</th>
+                    <th style="width:66px">比对金额</th>
+                    <th style="width:66px">差异</th>
+                    <th style="width:68px">匹配口径</th>
+                    <th style="width:76px">开票日</th>
+                    <th style="width:76px">状态</th>
+                    <th style="width:64px">操作</th>
+                  </tr></thead>
+                  <tbody id="invBody">
+                    <tr>
+                      <td>FP-2026-1198</td><td><span class="type svc">服务</span></td><td>精工设备</td>
+                      <td>JS-2026-0009<div class="mini">PC-2026-0038</div></td>
+                      <td class="money">￥8,500</td><td class="money">￥8,500</td><td class="money diff0">￥0</td>
+                      <td class="ctr">四方</td><td>2026-11-19</td><td><span class="badge ok">已匹配</span></td>
+                      <td><button class="lk" data-inv-go="FP-2026-1198">转付款</button></td>
+                    </tr>
+                    <tr>
+                      <td>FP-2026-1201</td><td><span class="type goods">货物</span></td><td>成都文印</td>
+                      <td>PO-2026-0132<div class="mini">FA-2026-0007</div></td>
+                      <td class="money">￥28,600</td><td class="money">￥28,600</td><td class="money diff0">￥0</td>
+                      <td class="ctr">三单</td><td>2026-11-17</td><td><span class="badge ok">已匹配</span></td>
+                      <td><button class="lk" data-inv-go="FP-2026-1201">转付款</button></td>
+                    </tr>
+                    <tr class="sel">
+                      <td>FP-2026-1202</td><td><span class="type goods">货物</span></td><td>精工设备</td>
+                      <td>PO-2026-0125<div class="mini">PC-2026-0038</div></td>
+                      <td class="money">￥8,600</td><td class="money">￥8,400</td><td class="money neg">+￥200</td>
+                      <td class="ctr">三单</td><td>2026-11-20</td><td><span class="badge bad">差异待处理</span></td>
+                      <td><button class="lk bad" data-inv-diff="FP-2026-1202">差异处理</button></td>
+                    </tr>
+                    <tr>
+                      <td>FP-2026-1203</td><td><span class="type goods">货物</span></td><td>卓越云服</td>
+                      <td>PO-2026-0126<div class="mini">PC-2026-0042</div></td>
+                      <td class="money">￥27,166</td><td class="money">￥27,166</td><td class="money diff0">￥0</td>
+                      <td class="ctr">三单</td><td>2026-11-21</td><td><span class="badge wait">待匹配</span></td>
+                      <td><button class="lk" data-inv-match="1">匹配</button></td>
+                    </tr>
+                    <tr>
+                      <td>FP-2026-1205</td><td><span class="type goods">货物</span></td><td>成都文印</td>
+                      <td>PO-2026-0132<div class="mini">FA-2026-0007</div></td>
+                      <td class="money">￥5,720</td><td class="money">￥5,720</td><td class="money diff0">￥0</td>
+                      <td class="ctr">三单</td><td>2026-11-22</td><td><span class="badge wait">待匹配</span></td>
+                      <td><button class="lk" data-inv-match="1">匹配</button></td>
+                    </tr>
+                    <tr>
+                      <td>FP-2026-1208</td><td><span class="type goods">货物</span></td><td>恒达机电</td>
+                      <td>PO-2026-0118<div class="mini">PC-2026-0031</div></td>
+                      <td class="money">￥12,000</td><td class="money">￥12,000</td><td class="money diff0">￥0</td>
+                      <td class="ctr">三单</td><td>2026-10-28</td><td><span class="badge ok">已匹配</span></td>
+                      <td><button class="lk" data-inv-go="FP-2026-1208">转付款</button></td>
+                    </tr>
+                    <tr>
+                      <td>FP-2026-1204</td><td><span class="type svc">服务</span></td><td>四季园林</td>
+                      <td>JS-2026-0003<div class="mini">PC-2026-0022</div></td>
+                      <td class="money">￥3,100</td><td class="money">￥3,200</td><td class="money neg">－￥100</td>
+                      <td class="ctr">四方</td><td>2026-11-14</td><td><span class="badge bad">差异待处理</span></td>
+                      <td><button class="lk bad" data-inv-diff="FP-2026-1204">差异处理</button></td>
+                    </tr>
+                    <tr>
+                      <td>FP-2026-1209</td><td><span class="type svc">服务</span></td><td>精工设备</td>
+                      <td>JS-2026-0011<div class="mini">PC-2026-0038</div></td>
+                      <td class="money">￥8,500</td><td class="money">￥8,500</td><td class="money diff0">￥0</td>
+                      <td class="ctr">四方</td><td>2026-11-25</td><td><span class="badge wait">待匹配</span></td>
+                      <td><button class="lk" data-inv-match="1">匹配</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="pager"><span id="invPager">共 8 张 · 待匹配 3 · 差异 2</span><div class="pg"><button>1</button></div></div>
+            </div>
+          </div>
+          <div class="note"><span class="nk">提示</span><span>匹配通过点「转付款」即生成付款申请，单据直接落到右侧「付款申请」页签；发票号作为付款申请的必备字段带入，不再单独维护发票台账。</span></div>
+        </div>
+
+        <div class="aside">
+          <div class="card">
+            <div class="card-hd">三单对照<span class="hd-r">FP-2026-1202</span></div>
+            <div class="card-bd flush">
+              <table class="tbl dense cmp">
+                <thead><tr><th style="width:64px">项目</th><th class="num">订单</th><th class="num">验收</th><th class="num">发票</th></tr></thead>
+                <tbody>
+                  <tr><td>金额</td><td>￥8,400</td><td>￥8,400</td><td>￥8,600</td></tr>
+                  <tr><td>数量</td><td>2</td><td>2</td><td>2</td></tr>
+                  <tr><td>税额</td><td>￥966</td><td>￥966</td><td>￥990</td></tr>
+                  <tr><td>差异</td><td colspan="3" class="diff" style="white-space:normal;line-height:1.5;text-align:left">金额 +￥200<br>税额 +￥24</td></tr>
+                </tbody>
+              </table>
+              <div class="matnote">差异 2.4% 超容差 ±1% <span class="badge bad" style="margin-left:6px">不可匹配</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd">匹配进度<span class="hd-r">本月</span></div>
+            <div class="card-bd">
+              <div class="kvline"><span>待匹配</span><b id="invWaitCnt">3 张 · ￥41,386</b></div>
+              <div class="kvline"><span>差异待处理</span><b class="red"><span id="invDiffNum">2</span> 笔 · 差额净 ￥100</b></div>
+              <div class="kvline"><span>可转付款</span><b class="accent" id="invOkCnt">3 张 · ￥49,100</b></div>
+              <div class="kvline"><span>容差口径</span><b>±1% · 数量 ±2%</b></div>
+              <div class="kvline"><span>服务匹配</span><b>实结 = 发票</b></div>
+              <div class="hint" style="margin-top:8px"><span class="green">✓</span> 本月已匹配 10 张 ￥186,400</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
     <div class="pane" data-pane="t2">
       <div class="withside s300">
         <div class="col" style="display:contents">
@@ -329,4 +454,5 @@
       </div>
     </div>
   </div>
+  <div class="pl-toast" id="invToast"></div>
 </section>

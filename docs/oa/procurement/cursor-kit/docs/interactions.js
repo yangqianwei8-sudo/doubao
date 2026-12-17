@@ -3989,3 +3989,69 @@ function renderHist(o){
   }
 })();
 
+
+/* 付款管理 · 发票页签（原 v-14 发票与结算匹配并入本模块第 2 个页签） */
+(function(){
+  var v15=document.getElementById('v-15'); if(!v15)return;
+  var pay=document.getElementById('pmKpiPay'), invK=document.getElementById('pmKpiInv');
+  var body=document.getElementById('invBody'), tst=document.getElementById('invToast'), tt;
+  function toast(m){ if(!tst)return; tst.innerHTML=m; tst.classList.add('on'); clearTimeout(tt); tt=setTimeout(function(){tst.classList.remove('on');},3000); }
+  function num(s){ return parseFloat(String(s||'').replace(/[￥,\s]/g,''))||0; }
+  function money(n){ return '￥'+Math.round(n).toLocaleString('en-US'); }
+  function syncKpi(){
+    var a=v15.querySelector('.tabgroup > .tabs > .tab.active');
+    var k=a?a.getAttribute('data-tab'):'t1';
+    if(pay)pay.style.display=(k==='inv')?'none':'';
+    if(invK)invK.style.display=(k==='inv')?'':'none';
+  }
+  function recalc(){
+    if(!body)return;
+    var w=0,wa=0,d=0,o=0,oa=0,n=0;
+    [].forEach.call(body.querySelectorAll('tr'),function(tr){
+      var st=tr.querySelector('td:nth-child(10) .badge');
+      var amt=num(tr.querySelector('td:nth-child(5)').textContent);
+      n++;
+      if(!st)return;
+      var s=st.textContent;
+      if(s.indexOf('待匹配')>=0){w++;wa+=amt;}
+      else if(s.indexOf('差异')>=0){d++;}
+      else if(s.indexOf('已匹配')>=0){o++;oa+=amt;}
+    });
+    var set=function(id,v){var e=document.getElementById(id); if(e)e.textContent=v;};
+    set('pmInvWait',w);
+    set('invWaitCnt',w+' 张 · '+money(wa));
+    set('invDiffNum',d);
+    set('invOkCnt',o+' 张 · '+money(oa));
+    set('invPager','共 '+n+' 张 · 待匹配 '+w+' · 差异 '+d);
+    var k3=document.getElementById('pmInvWaitAmt');
+    if(k3)k3.textContent='货物 / 服务 · '+money(wa);
+  }
+  var g=v15.querySelector('.tabgroup');
+  if(g)g.addEventListener('click',function(e){ if(e.target.closest('.tab'))syncKpi(); });
+  if(body)body.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b)return;
+    var tr=b.closest('tr'); if(!tr)return;
+    var no=tr.querySelector('td:nth-child(1)').textContent.trim();
+    if(b.hasAttribute('data-inv-go')){
+      var amt=num(tr.querySelector('td:nth-child(5)').textContent);
+      var t1=v15.querySelector('.tabgroup > .tabs > .tab[data-tab="t1"]');
+      if(t1)t1.click();
+      syncKpi();
+      toast('<b>'+no+'</b> 已转付款申请 '+money(amt)+' · 单号 FK-2026-0427 · 已进入「付款申请」页签，发票号自动带入');
+      return;
+    }
+    if(b.hasAttribute('data-inv-match')){
+      tr.querySelector('td:nth-child(7)').innerHTML='<span class="diff0">￥0</span>';
+      tr.querySelector('td:nth-child(10)').innerHTML='<span class="badge ok">已匹配</span>';
+      tr.querySelector('td:nth-child(11)').innerHTML='<button class="lk" data-inv-go="'+no+'">转付款</button>';
+      tr.classList.remove('sel');
+      recalc();
+      toast('<b>'+no+'</b> 匹配通过 · 订单 / 验收 / 发票三方一致，差异 ￥0，可转付款');
+      return;
+    }
+    if(b.hasAttribute('data-inv-diff')){
+      toast('<b>'+no+'</b> 差异需人工处理：可要求供应商重开票，或按验收金额付款（部门负责人审批，差额在结算调整留痕）');
+    }
+  });
+  syncKpi(); recalc();
+})();
