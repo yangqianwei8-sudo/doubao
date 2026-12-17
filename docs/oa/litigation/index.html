@@ -520,8 +520,35 @@ select.fin{appearance:none;background-image:linear-gradient(45deg,transparent 50
           <span>成本与赔付</span>
         </div>
       </div>
+      <div class="nav-group" data-group="risk">
+        <div class="nav-grp">期限与风险</div>
+        <div class="nav-item" data-view="v-19">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="5.5"/><path d="M8 4.5V8l2.4 1.6"/></svg>
+          <span>时效与期限</span>
+        </div>
+        <div class="nav-item" data-view="v-20">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="3.5" width="11" height="10" rx="1"/><path d="M2.5 6.5h11M5.5 2.5v2M10.5 2.5v2"/></svg>
+          <span>期限日历</span>
+        </div>
+        <div class="nav-item" data-view="v-21">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5l5.5 10h-11z"/><path d="M8 6.5v2.6M8 11v.5"/></svg>
+          <span>风险预警</span>
+        </div>
+        <div class="nav-item" data-view="v-22">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v10M5 13h6M3 6h10"/><path d="M3 6l-1.5 3h3zM13 6l-1.5 3h3z"/></svg>
+          <span>律师与律所</span>
+        </div>
+        <div class="nav-item" data-view="v-23">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h6.5L13 6v7.5H3z"/><path d="M9 2.5V6h3.5"/><path d="M5.5 9h5M5.5 11h3.5"/></svg>
+          <span>类案与法条</span>
+        </div>
+        <div class="nav-item" data-view="v-24">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5V6l4-2.5v10"/><path d="M6.5 8l4-2v7.5"/><path d="M10.5 9.5l3-1.5v5.5"/><path d="M2 13.5h11"/></svg>
+          <span>客户与项目影响</span>
+        </div>
+      </div>
     </nav>
-    <div class="nav-ft"><span>诉讼管理</span><span>18 屏</span></div>
+    <div class="nav-ft"><span>诉讼管理</span><span>24 屏</span></div>
   </aside>
 
   <!-- ================= 主区 ================= -->
@@ -4680,6 +4707,1088 @@ select.fin{appearance:none;background-image:linear-gradient(45deg,transparent 50
         </div>
       </section>
 
+      <!-- ================= 视图 19 时效与期限 ================= -->
+      <section class="view" id="v-19">
+
+        <div class="kpis k5">
+          <div class="kpi">
+            <div class="kpi-lb">监控中时效</div>
+            <div class="kpi-v sm">186 <span class="kpi-sub">项</span></div>
+            <div class="kpi-sub">逐合同 · 逐应收</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">时效临近（90 日内）</div>
+            <div class="kpi-v sm danger">3 <span class="kpi-sub">项</span></div>
+            <div class="kpi-sub">最近 14 天 · 须启动催告</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">已中断</div>
+            <div class="kpi-v sm">12 <span class="kpi-sub">项</span></div>
+            <div class="kpi-sub">书面凭证齐备</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">已过期</div>
+            <div class="kpi-v sm ok">0 <span class="kpi-sub">项</span></div>
+            <div class="kpi-sub">无实体权利丧失</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">程序期限在办</div>
+            <div class="kpi-v sm">8 <span class="kpi-sub">项</span></div>
+            <div class="kpi-sub">2 项 3 日内</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd"><span class="card-ti">诉讼时效监控<small>届满日 = 最近有效中断日 + 3 年</small></span><span class="card-tl">列示 10 项 · 全量 186 项</span></div>
+          <div class="card-bd bare">
+            <div class="tbl-wrap">
+              <table class="tbl tbl-sm wrap sticky" style="min-width:940px" id="lim-body-wrap">
+                <thead>
+                  <tr>
+                    <th class="c" style="min-width:22px">序号</th>
+                    <th style="min-width:100px">关联合同</th>
+                    <th style="min-width:100px">关联应收</th>
+                    <th style="min-width:64px">债务人</th>
+                    <th class="num" style="min-width:92px">应收金额</th>
+                    <th class="c" style="min-width:86px">应付到期日</th>
+                    <th class="c" style="min-width:86px">时效起算日</th>
+                    <th class="c" style="min-width:86px">时效届满日</th>
+                    <th class="c" style="min-width:56px">剩余天数</th>
+                    <th style="min-width:66px">中断事由</th>
+                    <th class="c" style="min-width:86px">最近中断日</th>
+                    <th style="min-width:46px">责任人</th>
+                    <th style="min-width:64px">状态</th>
+                  </tr>
+                </thead>
+                <tbody id="lim-body">
+                  <tr>
+                    <td class="c">1</td><td>HT-2025-0042</td><td>LS-2025-0086</td><td>某物流园</td>
+                    <td class="num">￥286,000.00</td><td class="c">2025-06-30</td><td class="c">2025-07-01</td>
+                    <td class="c" data-due="2029-06-18">2029-06-18</td>
+                    <td class="c" data-due="2029-06-18"><span class="js-days">—</span> 天</td>
+                    <td>催告函</td><td class="c">2026-06-18</td><td>赵敏</td>
+                    <td><span class="badge todo">监控中</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c">2</td><td>HT-2026-0102</td><td>LS-2026-0402</td><td>某置业</td>
+                    <td class="num">￥380,000.00</td><td class="c">2026-02-28</td><td class="c">2026-03-01</td>
+                    <td class="c" data-due="2029-09-02">2029-09-02</td>
+                    <td class="c" data-due="2029-09-02"><span class="js-days">—</span> 天</td>
+                    <td>对账确认</td><td class="c">2026-09-02</td><td>赵敏</td>
+                    <td><span class="badge todo">监控中</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c">3</td><td>HT-2024-0118</td><td>LS-2024-0186</td><td>某客户</td>
+                    <td class="num">￥120,000.00</td><td class="c">2024-12-31</td><td class="c">2025-01-01</td>
+                    <td class="c" data-due="2028-01-01">2028-01-01</td>
+                    <td class="c" data-due="2028-01-01"><span class="js-days">—</span> 天</td>
+                    <td class="dash">无</td><td class="c dash">—</td><td>陈静</td>
+                    <td><span class="badge todo">监控中</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c">4</td><td>HT-2023-0086</td><td>LS-2023-0126</td><td>某项目</td>
+                    <td class="num">￥86,000.00</td><td class="c">2024-03-31</td><td class="c">2024-04-01</td>
+                    <td class="c" data-due="2028-11-12">2028-11-12</td>
+                    <td class="c" data-due="2028-11-12"><span class="js-days">—</span> 天</td>
+                    <td>已起诉</td><td class="c">2025-11-12</td><td>赵敏</td>
+                    <td><span class="badge ok">已中断</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c">5</td><td>HT-2025-0086</td><td>LS-2025-0126</td><td>某劳务</td>
+                    <td class="num">￥68,000.00</td><td class="c">2025-09-30</td><td class="c">2025-10-01</td>
+                    <td class="c" data-due="2029-03-18">2029-03-18</td>
+                    <td class="c" data-due="2029-03-18"><span class="js-days">—</span> 天</td>
+                    <td>部分履行</td><td class="c">2026-03-18</td><td>张伟</td>
+                    <td><span class="badge todo">监控中</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c">6</td><td>HT-2023-0042</td><td>LS-2024-0086</td><td>某装饰</td>
+                    <td class="num">￥74,000.00</td><td class="c">2023-12-31</td><td class="c">2024-01-01</td>
+                    <td class="c" data-due="2027-01-01">2027-01-01</td>
+                    <td class="c" data-due="2027-01-01"><span class="js-days">—</span> 天</td>
+                    <td class="dash">无</td><td class="c dash">—</td><td>陈静</td>
+                    <td><span class="badge danger">临近</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c">7</td><td>HT-2024-0068</td><td>LS-2024-0102</td><td>某材料</td>
+                    <td class="num">￥40,000.00</td><td class="c">2024-02-29</td><td class="c">2024-03-01</td>
+                    <td class="c" data-due="2027-03-01">2027-03-01</td>
+                    <td class="c" data-due="2027-03-01"><span class="js-days">—</span> 天</td>
+                    <td class="dash">无</td><td class="c dash">—</td><td>陈静</td>
+                    <td><span class="badge danger">临近</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c">8</td><td>HT-2024-0086</td><td>LS-2024-0118</td><td>某设计</td>
+                    <td class="num">￥36,000.00</td><td class="c">2024-02-15</td><td class="c">2024-02-16</td>
+                    <td class="c" data-due="2027-02-16">2027-02-16</td>
+                    <td class="c" data-due="2027-02-16"><span class="js-days">—</span> 天</td>
+                    <td class="dash">无</td><td class="c dash">—</td><td>张伟</td>
+                    <td><span class="badge danger">临近</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c">9</td><td>HT-2024-0134</td><td>LS-2024-0152</td><td>某供应</td>
+                    <td class="num">￥96,000.00</td><td class="c">2024-06-01</td><td class="c">2024-06-01</td>
+                    <td class="c" data-due="2027-06-01">2027-06-01</td>
+                    <td class="c" data-due="2027-06-01"><span class="js-days">—</span> 天</td>
+                    <td class="dash">无</td><td class="c dash">—</td><td>赵敏</td>
+                    <td><span class="badge brass">观察</span></td>
+                  </tr>
+                  <tr>
+                    <td class="c">10</td><td>HT-2026-0018</td><td>LS-2026-0102</td><td>某工程</td>
+                    <td class="num">￥152,000.00</td><td class="c">2026-01-31</td><td class="c">2026-02-01</td>
+                    <td class="c" data-due="2029-11-30">2029-11-30</td>
+                    <td class="c" data-due="2029-11-30"><span class="js-days">—</span> 天</td>
+                    <td>对方承诺</td><td class="c">2026-11-30</td><td>陈静</td>
+                    <td><span class="badge todo">监控中</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card-ft"><span>列示 10 项 ￥1,338,000.00 · 临近 3 项 ￥150,000.00</span><span>全量 186 项 · 已过期 0 项</span></div>
+        </div>
+
+        <div class="grid mt3">
+          <div class="card">
+            <div class="card-hd"><span class="card-ti">中断事由登记<small>有效中断自中断日重新起算 3 年</small></span><span class="card-tl">6 条</span></div>
+            <div class="card-bd bare">
+              <div class="tbl-wrap">
+                <table class="tbl tbl-sm wrap" style="min-width:860px">
+                  <thead>
+                    <tr><th class="c" style="min-width:28px">序号</th><th style="min-width:88px">事由类型</th><th class="c" style="min-width:80px">发生日期</th><th style="min-width:96px">凭证编号</th><th style="min-width:82px">关联应收</th><th style="min-width:56px">是否有效</th><th style="min-width:46px">登记人</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td class="c">1</td><td>催告（律师函）</td><td class="c">2026-06-18</td><td>CG-2026-0134</td><td>LS-2025-0086</td><td><span class="badge ok">有效</span></td><td>赵敏</td></tr>
+                    <tr><td class="c">2</td><td>对账确认</td><td class="c">2026-09-02</td><td>DZ-2026-0076</td><td>LS-2026-0402</td><td><span class="badge ok">有效</span></td><td>赵敏</td></tr>
+                    <tr><td class="c">3</td><td>起诉（受理）</td><td class="c">2025-11-12</td><td>(2025)川0106民初8626号</td><td>LS-2023-0126</td><td><span class="badge ok">有效</span></td><td>赵敏</td></tr>
+                    <tr><td class="c">4</td><td>部分履行</td><td class="c">2026-03-18</td><td>HZ-2026-0186</td><td>LS-2025-0126</td><td><span class="badge ok">有效</span></td><td>张伟</td></tr>
+                    <tr><td class="c">5</td><td>对方承诺履行</td><td class="c">2026-11-30</td><td>CN-2026-0208</td><td>LS-2026-0102</td><td><span class="badge danger">无效</span></td><td>陈静</td></tr>
+                    <tr><td class="c">6</td><td>申请仲裁</td><td class="c">2026-05-20</td><td>仲受字 2026-086</td><td>LS-2025-0142</td><td><span class="badge ok">有效</span></td><td>陈静</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card-ft"><span>无效事由不中断时效</span><span>须补充书面凭证</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd"><span class="card-ti">期限规则</span><span class="card-tl">法定期限</span></div>
+            <div class="card-bd">
+              <div class="fgrid c3">
+                <div class="field"><div class="flb"><span>诉讼时效</span></div><div class="fld-read">3 年</div></div>
+                <div class="field"><div class="flb"><span>时效起算</span></div><div class="fld-read">知道权利受侵害之日</div></div>
+                <div class="field"><div class="flb"><span>中断事由</span></div><div class="fld-read">须有书面凭证</div></div>
+                <div class="field"><div class="flb"><span>时效预警</span></div><div class="fld-read">届满前 90 日</div></div>
+                <div class="field"><div class="flb"><span>程序期限提醒</span></div><div class="fld-read">届满前 3 日强制</div></div>
+                <div class="field"><div class="flb"><span>末日顺延</span></div><div class="fld-read">遇节假日顺延</div></div>
+              </div>
+            </div>
+            <div class="card-ft"><span>时效属实体权利</span><span>届满即丧失胜诉权</span></div>
+          </div>
+        </div>
+
+        <div class="card mt3">
+          <div class="card-hd"><span class="card-ti">程序期限在办<small>答辩 / 举证 / 上诉 / 申请执行 / 缴纳费用 / 续保</small></span><span class="card-tl">8 项 · 2 项 3 日内</span></div>
+          <div class="card-bd bare">
+            <div class="tbl-wrap">
+              <table class="tbl tbl-sm wrap" style="min-width:840px">
+                <thead>
+                  <tr><th style="min-width:92px">案件号</th><th style="min-width:80px">期限类型</th><th class="c" style="min-width:80px">起算日</th><th class="c" style="min-width:80px">到期日</th><th class="c" style="min-width:68px">剩余天数</th><th style="min-width:50px">责任人</th><th style="min-width:72px">提醒状态</th><th style="min-width:66px">状态</th></tr>
+                </thead>
+                <tbody id="pg-body">
+                  <tr><td>SS-2026-0006</td><td>举证</td><td class="c">2026-12-06</td><td class="c" data-due="2026-12-20">2026-12-20</td><td class="c" data-due="2026-12-20"><span class="js-days">—</span> 天</td><td>赵敏</td><td>已提醒 · 3 日</td><td><span class="badge danger">待办</span></td></tr>
+                  <tr><td>SS-2025-0018</td><td>上诉期</td><td class="c">2026-12-10</td><td class="c" data-due="2026-12-20">2026-12-20</td><td class="c" data-due="2026-12-20"><span class="js-days">—</span> 天</td><td>赵敏</td><td>已提醒 · 3 日</td><td><span class="badge danger">待决策</span></td></tr>
+                  <tr><td>SS-2026-0014</td><td>缴纳费用</td><td class="c">2026-12-14</td><td class="c" data-due="2026-12-24">2026-12-24</td><td class="c" data-due="2026-12-24"><span class="js-days">—</span> 天</td><td>陈静</td><td>已提醒 · 7 日</td><td><span class="badge todo">处理中</span></td></tr>
+                  <tr><td>SS-2026-0012</td><td>答辩</td><td class="c">2026-12-11</td><td class="c" data-due="2026-12-26">2026-12-26</td><td class="c" data-due="2026-12-26"><span class="js-days">—</span> 天</td><td>赵敏</td><td>已提醒 · 7 日</td><td><span class="badge todo">处理中</span></td></tr>
+                  <tr><td>SS-2026-0002</td><td>续保</td><td class="c">2026-06-30</td><td class="c" data-due="2026-12-31">2026-12-31</td><td class="c" data-due="2026-12-31"><span class="js-days">—</span> 天</td><td>王敏</td><td>已提醒 · 30 日</td><td><span class="badge brass">处理中</span></td></tr>
+                  <tr><td>SS-2026-0012</td><td>举证</td><td class="c">2026-12-18</td><td class="c" data-due="2027-01-04">2027-01-04</td><td class="c" data-due="2027-01-04"><span class="js-days">—</span> 天</td><td>赵敏</td><td>未提醒</td><td><span class="badge todo">待办</span></td></tr>
+                  <tr><td>SS-2024-0008</td><td>终本查控</td><td class="c">2026-09-20</td><td class="c" data-due="2027-03-20">2027-03-20</td><td class="c" data-due="2027-03-20"><span class="js-days">—</span> 天</td><td>赵敏</td><td>已提醒 · 30 日</td><td><span class="badge todo">持续</span></td></tr>
+                  <tr><td>SS-2026-0002</td><td>申请执行</td><td class="c">2026-06-12</td><td class="c" data-due="2028-06-12">2028-06-12</td><td class="c" data-due="2028-06-12"><span class="js-days">—</span> 天</td><td>赵敏</td><td>已提醒 · 180 日</td><td><span class="badge todo">持续</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card-ft"><span>程序期限为硬约束</span><span>届满未办理即程序失权</span></div>
+        </div>
+
+        <div class="layout mt3">
+          <div class="stack">
+            <div class="actbar">
+              <span class="left">时效依据回款管理应收清单生成 · 只读</span>
+              <button class="btn btn-pri" data-toast="已登记中断 · 届满日按中断日重新起算 3 年">登记中断</button>
+              <button class="btn" data-toast="已导入应收清单 12 项 · 未结清全部纳入监控">批量导入应收</button>
+              <button class="btn" data-toast="已导出时效台账 · 含合同号与应收单号">导出时效台账</button>
+            </div>
+          </div>
+          <div class="rail">
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">责任人分布</span><span class="card-tl">186 项</span></div>
+              <div class="card-bd bare">
+                <table class="tbl tbl-sm">
+                  <thead><tr><th style="min-width:56px">责任人</th><th class="num" style="min-width:56px">监控项</th><th class="num" style="min-width:52px">占比</th><th style="min-width:80px">分布</th></tr></thead>
+                  <tbody>
+                    <tr><td>赵敏</td><td class="num">86</td><td class="num">46.2%</td><td><span class="bar"><i style="width:46%"></i></span></td></tr>
+                    <tr><td>陈静</td><td class="num">62</td><td class="num">33.3%</td><td><span class="bar"><i style="width:33%"></i></span></td></tr>
+                    <tr><td>张伟</td><td class="num">38</td><td class="num">20.4%</td><td><span class="bar"><i style="width:20%"></i></span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="note">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 7v4M8 5v.6" stroke-linecap="round"/></svg>
+              <span>时效监控依据回款管理的应收清单生成，应收未结清即纳入监控，清收后方可移出。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 20 期限日历 ================= -->
+      <section class="view" id="v-20">
+
+        <div class="kpis k4">
+          <div class="kpi">
+            <div class="kpi-lb">本月期限事项</div>
+            <div class="kpi-v">12 <span class="kpi-sub">项</span></div>
+            <div class="kpi-sub">2026-12 · 含已完成 2 项</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">本周</div>
+            <div class="kpi-v">5 <span class="kpi-sub">项</span></div>
+            <div class="kpi-sub">12-14 至 12-20</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">今日</div>
+            <div class="kpi-v brass">2 <span class="kpi-sub">项</span></div>
+            <div class="kpi-sub">2026-12-18 星期五</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">已逾期未处理</div>
+            <div class="kpi-v ok">0 <span class="kpi-sub">项</span></div>
+            <div class="kpi-sub">升级 0 次</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd">
+            <span class="card-ti">2026 年 12 月<small>点击日期联动下方清单</small></span>
+            <span class="card-tl">红 ≤3 日 · 铜 ≤7 日 · 灰 其他</span>
+          </div>
+          <div class="card-bd">
+            <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px">
+              <div style="text-align:center;font-size:12px;color:var(--c-text3);padding-bottom:2px">一</div>
+              <div style="text-align:center;font-size:12px;color:var(--c-text3);padding-bottom:2px">二</div>
+              <div style="text-align:center;font-size:12px;color:var(--c-text3);padding-bottom:2px">三</div>
+              <div style="text-align:center;font-size:12px;color:var(--c-text3);padding-bottom:2px">四</div>
+              <div style="text-align:center;font-size:12px;color:var(--c-text3);padding-bottom:2px">五</div>
+              <div style="text-align:center;font-size:12px;color:var(--c-text3);padding-bottom:2px">六</div>
+              <div style="text-align:center;font-size:12px;color:var(--c-text3);padding-bottom:2px">日</div>
+
+              <div class="cal-c" data-day="2026-11-30" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card2);padding:4px 6px;cursor:pointer;opacity:.65"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text3)"><span>30</span></div></div>
+              <div class="cal-c" data-day="2026-12-01" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>1</span></div></div>
+              <div class="cal-c" data-day="2026-12-02" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>2</span></div></div>
+              <div class="cal-c" data-day="2026-12-03" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>3</span></div></div>
+              <div class="cal-c" data-day="2026-12-04" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>4</span></div></div>
+              <div class="cal-c" data-day="2026-12-05" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text3)"><span>5</span></div></div>
+              <div class="cal-c" data-day="2026-12-06" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text3)"><span>6</span></div></div>
+
+              <div class="cal-c" data-day="2026-12-07" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>7</span></div></div>
+              <div class="cal-c" data-day="2026-12-08" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>8</span><span class="badge off" style="height:17px;padding:0 5px;font-size:11px">1</span></div><div style="font-size:11px;color:var(--c-text3);margin-top:3px">开庭</div></div>
+              <div class="cal-c" data-day="2026-12-09" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>9</span></div></div>
+              <div class="cal-c" data-day="2026-12-10" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>10</span></div></div>
+              <div class="cal-c" data-day="2026-12-11" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>11</span><span class="badge off" style="height:17px;padding:0 5px;font-size:11px">1</span></div><div style="font-size:11px;color:var(--c-text3);margin-top:3px">立案受理</div></div>
+              <div class="cal-c" data-day="2026-12-12" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text3)"><span>12</span></div></div>
+              <div class="cal-c" data-day="2026-12-13" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text3)"><span>13</span></div></div>
+
+              <div class="cal-c" data-day="2026-12-14" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>14</span></div></div>
+              <div class="cal-c" data-day="2026-12-15" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>15</span></div></div>
+              <div class="cal-c" data-day="2026-12-16" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>16</span></div></div>
+              <div class="cal-c" data-day="2026-12-17" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>17</span></div></div>
+              <div class="cal-c" data-day="2026-12-18" style="min-height:58px;border:1px solid var(--c-brass);border-radius:var(--r-sm);background:#FBF6EE;padding:4px 6px;cursor:pointer;box-shadow:0 0 0 2px rgba(176,138,90,.16)"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text);font-weight:600"><span>18</span><span class="badge warn" style="height:17px;padding:0 5px;font-size:11px">2</span></div><div style="font-size:11px;color:var(--c-brass-d);margin-top:3px">时效预警 · 复核</div></div>
+              <div class="cal-c" data-day="2026-12-19" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>19</span><span class="badge warn" style="height:17px;padding:0 5px;font-size:11px">1</span></div><div style="font-size:11px;color:var(--c-text3);margin-top:3px">时效预警</div></div>
+              <div class="cal-c" data-day="2026-12-20" style="min-height:58px;border:1px solid #E0BCB4;border-radius:var(--r-sm);background:#FBF3F1;padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text);font-weight:600"><span>20</span><span class="badge danger" style="height:17px;padding:0 5px;font-size:11px">2</span></div><div style="font-size:11px;color:var(--c-danger);margin-top:3px">举证 · 上诉期</div></div>
+
+              <div class="cal-c" data-day="2026-12-21" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>21</span></div></div>
+              <div class="cal-c" data-day="2026-12-22" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>22</span><span class="badge warn" style="height:17px;padding:0 5px;font-size:11px">1</span></div><div style="font-size:11px;color:var(--c-text3);margin-top:3px">开庭 09:30</div></div>
+              <div class="cal-c" data-day="2026-12-23" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>23</span></div></div>
+              <div class="cal-c" data-day="2026-12-24" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>24</span><span class="badge warn" style="height:17px;padding:0 5px;font-size:11px">2</span></div><div style="font-size:11px;color:var(--c-text3);margin-top:3px">证据交换 · 缴费</div></div>
+              <div class="cal-c" data-day="2026-12-25" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>25</span></div></div>
+              <div class="cal-c" data-day="2026-12-26" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>26</span><span class="badge off" style="height:17px;padding:0 5px;font-size:11px">1</span></div><div style="font-size:11px;color:var(--c-text3);margin-top:3px">答辩届满</div></div>
+              <div class="cal-c" data-day="2026-12-27" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text3)"><span>27</span></div></div>
+
+              <div class="cal-c" data-day="2026-12-28" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>28</span></div></div>
+              <div class="cal-c" data-day="2026-12-29" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>29</span></div></div>
+              <div class="cal-c" data-day="2026-12-30" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>30</span></div></div>
+              <div class="cal-c" data-day="2026-12-31" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:4px 6px;cursor:pointer"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text2)"><span>31</span><span class="badge warn" style="height:17px;padding:0 5px;font-size:11px">1</span></div><div style="font-size:11px;color:var(--c-text3);margin-top:3px">担保到期</div></div>
+              <div class="cal-c" data-day="2027-01-01" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card2);padding:4px 6px;cursor:pointer;opacity:.65"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text3)"><span>1</span></div></div>
+              <div class="cal-c" data-day="2027-01-02" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card2);padding:4px 6px;cursor:pointer;opacity:.65"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text3)"><span>2</span></div></div>
+              <div class="cal-c" data-day="2027-01-03" style="min-height:58px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card2);padding:4px 6px;cursor:pointer;opacity:.65"><div style="display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--c-text3)"><span>3</span></div></div>
+            </div>
+          </div>
+          <div class="card-ft"><span id="cal-pick">未选择日期 · 清单显示全部</span><span id="cal-count">本月 12 项 · 清单列示 10 项</span></div>
+        </div>
+
+        <div class="card mt3">
+          <div class="card-hd"><span class="card-ti">期限事项清单<small>与日历联动</small></span><span class="card-tl">10 项</span></div>
+          <div class="card-bd bare">
+            <div class="tbl-wrap">
+              <table class="tbl tbl-sm wrap" style="min-width:900px" id="dz-tbl">
+                <thead>
+                  <tr><th class="c" style="min-width:76px">日期</th><th class="c" style="min-width:52px">时间</th><th style="min-width:92px">案件号 / 合同号</th><th style="min-width:76px">事项类型</th><th style="min-width:186px">事项内容</th><th style="min-width:62px">责任人</th><th style="min-width:84px">提醒方式</th><th class="c" style="min-width:66px">是否已确认</th><th style="min-width:68px">状态</th></tr>
+                </thead>
+                <tbody id="dz-body">
+                  <tr data-day="2026-12-18"><td class="c">12-18</td><td class="c dash">—</td><td>HT-2024-0068</td><td>时效预警</td><td>时效届满剩 60 天，建议启动书面催告</td><td>陈静</td><td>飞书</td><td class="c">未确认</td><td><span class="badge brass">待处理</span></td></tr>
+                  <tr data-day="2026-12-18"><td class="c">12-18</td><td class="c dash">—</td><td>SS-2026-0006</td><td>期限复核</td><td>举证期限届满前 2 日复核证据清单</td><td>赵敏</td><td>站内</td><td class="c">未确认</td><td><span class="badge todo">待处理</span></td></tr>
+                  <tr data-day="2026-12-19"><td class="c">12-19</td><td class="c dash">—</td><td>HT-2024-0042</td><td>时效预警</td><td>时效届满剩 88 天，启动对账确认</td><td>陈静</td><td>飞书</td><td class="c">未确认</td><td><span class="badge brass">待处理</span></td></tr>
+                  <tr data-day="2026-12-20"><td class="c">12-20</td><td class="c dash">—</td><td>SS-2026-0006</td><td>举证截止</td><td>法院指定举证期限届满</td><td>赵敏</td><td>飞书 + 短信</td><td class="c">已确认</td><td><span class="badge danger">处理中</span></td></tr>
+                  <tr data-day="2026-12-20"><td class="c">12-20</td><td class="c dash">—</td><td>SS-2025-0018</td><td>上诉期届满</td><td>裁定书上诉期最后一日</td><td>赵敏</td><td>飞书 + 短信</td><td class="c">未确认</td><td><span class="badge danger">待处理</span></td></tr>
+                  <tr data-day="2026-12-22"><td class="c">12-22</td><td class="c">09:30</td><td>SS-2026-0006</td><td>开庭</td><td>第三法庭第一次开庭</td><td>赵敏</td><td>飞书</td><td class="c">已确认</td><td><span class="badge warn">待开庭</span></td></tr>
+                  <tr data-day="2026-12-24"><td class="c">12-24</td><td class="c">14:00</td><td>SS-2026-0012</td><td>证据交换</td><td>第七法庭证据交换</td><td>赵敏、周敏</td><td>飞书</td><td class="c">已确认</td><td><span class="badge warn">待开庭</span></td></tr>
+                  <tr data-day="2026-12-24"><td class="c">12-24</td><td class="c dash">—</td><td>SS-2026-0014</td><td>缴纳费用</td><td>仲裁费缴纳期限届满</td><td>陈静</td><td>飞书</td><td class="c">已确认</td><td><span class="badge todo">待办</span></td></tr>
+                  <tr data-day="2026-12-26"><td class="c">12-26</td><td class="c dash">—</td><td>SS-2026-0012</td><td>答辩届满</td><td>答辩期最后一日，须提交答辩状</td><td>赵敏</td><td>飞书 + 短信</td><td class="c">未确认</td><td><span class="badge todo">待处理</span></td></tr>
+                  <tr data-day="2026-12-31"><td class="c">12-31</td><td class="c dash">—</td><td>SS-2026-0002</td><td>担保到期</td><td>保函到期，须续保</td><td>王敏</td><td>飞书</td><td class="c">已确认</td><td><span class="badge brass">处理中</span></td></tr>
+                  <tr id="dz-empty" style="display:none"><td colspan="9"><div class="empty">当日无期限事项</div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card-ft"><span>未确认不计已受理</span><span>逾期 1 日升级 · 3 日上报</span></div>
+        </div>
+
+        <div class="layout mt3">
+          <div class="stack">
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">提醒规则</span><span class="card-tl">按级别</span></div>
+              <div class="card-bd">
+                <div class="fgrid c3">
+                  <div class="field"><div class="flb"><span>提前天数</span></div><div class="fld-read">时效 90 · 上诉 3 · 举证 7/3</div></div>
+                  <div class="field"><div class="flb"><span>开庭提醒</span></div><div class="fld-read">3 天 · 1 天</div></div>
+                  <div class="field"><div class="flb"><span>续保提醒</span></div><div class="fld-read">30 天 · 15 天</div></div>
+                  <div class="field"><div class="flb"><span>提醒对象</span></div><div class="fld-read">责任人 → 承办人 → 领导</div></div>
+                  <div class="field"><div class="flb"><span>升级规则</span></div><div class="fld-read">1 日升级 / 3 日上报</div></div>
+                  <div class="field"><div class="flb"><span>提醒渠道</span></div><div class="fld-read">站内 · 飞书 · 短信</div></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">确认与升级记录</span><span class="card-tl">6 条</span></div>
+              <div class="card-bd bare">
+                <div class="tbl-wrap">
+                  <table class="tbl tbl-sm wrap">
+                    <thead><tr><th style="min-width:150px">事项</th><th class="c" style="min-width:86px">提醒时间</th><th class="c" style="min-width:86px">确认时间</th><th style="min-width:50px">确认人</th><th style="min-width:60px">是否升级</th><th style="min-width:72px">升级对象</th></tr></thead>
+                    <tbody>
+                      <tr><td>SS-2026-0006 举证截止</td><td class="c">2026-12-17</td><td class="c">2026-12-17</td><td>赵敏</td><td>否</td><td class="dash">—</td></tr>
+                      <tr><td>SS-2025-0018 上诉期届满</td><td class="c">2026-12-18</td><td class="c dash">—</td><td class="dash">—</td><td><span class="badge warn">是</span></td><td>分管领导</td></tr>
+                      <tr><td>SS-2026-0012 答辩届满</td><td class="c">2026-12-18</td><td class="c dash">—</td><td class="dash">—</td><td>否</td><td class="dash">—</td></tr>
+                      <tr><td>SS-2026-0002 担保到期</td><td class="c">2026-12-16</td><td class="c">2026-12-16</td><td>王敏</td><td>否</td><td class="dash">—</td></tr>
+                      <tr><td>HT-2024-0068 时效预警</td><td class="c">2026-12-18</td><td class="c dash">—</td><td class="dash">—</td><td>否</td><td class="dash">—</td></tr>
+                      <tr><td>SS-2026-0014 缴纳费用</td><td class="c">2026-12-15</td><td class="c">2026-12-15</td><td>陈静</td><td>否</td><td class="dash">—</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="actbar">
+              <span class="left">期限事项均可倒计时与追责</span>
+              <button class="btn" data-toast="已新增期限事项 · 自动生成提醒">新增期限事项</button>
+              <button class="btn" data-toast="已批量确认 4 项 · 未确认项保持升级">批量确认</button>
+              <button class="btn" data-toast="已导出日历 · 2026-12">导出日历</button>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">本周概览</span><span class="card-tl">12-14 ~ 12-20</span></div>
+              <div class="card-bd">
+                <div class="fbrow"><span class="fbk">期限事项</span><span class="fbv">5 项</span></div>
+                <div class="fbrow"><span class="fbk">开庭</span><span class="fbv">0 场</span></div>
+                <div class="fbrow"><span class="fbk">举证</span><span class="fbv">1 项</span></div>
+                <div class="fbrow"><span class="fbk">上诉期</span><span class="fbv danger">1 项</span></div>
+                <div class="fbrow"><span class="fbk">时效预警</span><span class="fbv brass">3 项</span></div>
+                <div class="fbrow"><span class="fbk">担保</span><span class="fbv">0 项</span></div>
+              </div>
+              <div class="card-ft"><span>未确认</span><span>3 项</span></div>
+            </div>
+            <div class="note">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 7v4M8 5v.6" stroke-linecap="round"/></svg>
+              <span>未确认的期限事项不算已受理，逾期未确认自动升级至上级。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 21 风险预警 ================= -->
+      <section class="view" id="v-21">
+
+        <div class="kpis k5">
+          <div class="kpi">
+            <div class="kpi-lb">预警总数（在办）</div>
+            <div class="kpi-v sm">6 <span class="kpi-sub">项</span></div>
+            <div class="kpi-sub">累计登记 10 项</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">红色</div>
+            <div class="kpi-v sm danger" id="rk-red">2 <span class="kpi-sub">项</span></div>
+            <div class="kpi-sub">24 小时内响应</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">铜色</div>
+            <div class="kpi-v sm brass" id="rk-brass">3 <span class="kpi-sub">项</span></div>
+            <div class="kpi-sub">7 日内处置</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">灰色</div>
+            <div class="kpi-v sm" id="rk-grey">1 <span class="kpi-sub">项</span></div>
+            <div class="kpi-sub">补件补齐即关闭</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">已关闭</div>
+            <div class="kpi-v sm ok" id="rk-closed">4 <span class="kpi-sub">项</span></div>
+            <div class="kpi-sub">均填写处理结果</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd"><span class="card-ti">风险预警<small>规则触发 + 人工评定</small></span><span class="card-tl">10 条 · 在办 6 条</span></div>
+          <div class="card-bd bare">
+            <div class="tbl-wrap">
+              <table class="tbl tbl-sm wrap" style="min-width:950px" id="rk-tbl">
+                <thead>
+                  <tr>
+                    <th class="c" style="min-width:26px">序号</th>
+                    <th class="c" style="min-width:44px">等级</th>
+                    <th style="min-width:68px">风险类型</th>
+                    <th style="min-width:100px">案件号</th>
+                    <th style="min-width:124px">风险描述</th>
+                    <th style="min-width:110px">触发规则</th>
+                    <th class="num" style="min-width:112px">影响金额</th>
+                    <th style="min-width:48px">责任人</th>
+                    <th style="min-width:96px">处置措施</th>
+                    <th style="min-width:66px">处置状态</th>
+                    <th class="c" style="min-width:86px">发现日</th>
+                    <th class="c" style="min-width:86px">关闭日</th>
+                  </tr>
+                </thead>
+                <tbody id="rk-body">
+                  <tr data-lv="red" data-type="败诉风险">
+                    <td class="c">1</td><td class="c"><span class="riskflag lv4">红</span></td><td>败诉风险</td><td>SS-2026-0012</td>
+                    <td>关键证据缺失，因果链不完整</td><td>证据不足 + 标的 &gt; ￥1,000,000.00</td>
+                    <td class="num">￥1,260,000.00</td><td>赵敏</td><td>补充设计单位整改回复</td>
+                    <td><span class="badge brass">处置中</span></td><td class="c">2026-12-15</td><td class="c dash">—</td>
+                  </tr>
+                  <tr data-lv="red" data-type="时效风险">
+                    <td class="c">2</td><td class="c"><span class="riskflag lv4">红</span></td><td>时效风险</td><td>HT-2024-0068</td>
+                    <td>时效剩 60 天未启动催告</td><td>时效剩余 &lt; 90 天</td>
+                    <td class="num">￥40,000.00</td><td>陈静</td><td>发书面催告函</td>
+                    <td><span class="badge danger">待处置</span></td><td class="c">2026-12-18</td><td class="c dash">—</td>
+                  </tr>
+                  <tr data-lv="brass" data-type="执行不能">
+                    <td class="c">3</td><td class="c"><span class="riskflag lv2">铜</span></td><td>执行不能</td><td>SS-2024-0008</td>
+                    <td>被执行人无财产，已终本</td><td>执行终本</td>
+                    <td class="num">￥286,000.00</td><td>赵敏</td><td>每 6 月查控一次</td>
+                    <td><span class="badge todo">持续监控</span></td><td class="c">2026-09-20</td><td class="c dash">—</td>
+                  </tr>
+                  <tr data-lv="brass" data-type="客户关系">
+                    <td class="c">4</td><td class="c"><span class="riskflag lv2">铜</span></td><td>客户关系</td><td>SS-2026-0012</td>
+                    <td>与某地产集团同时有 2 个在产项目</td><td>客户在产项目 &gt; 1</td>
+                    <td class="num">￥3,860,000.00</td><td>赵敏</td><td>总经理约谈</td>
+                    <td><span class="badge brass">处置中</span></td><td class="c">2026-12-16</td><td class="c dash">—</td>
+                  </tr>
+                  <tr data-lv="brass" data-type="败诉风险">
+                    <td class="c">5</td><td class="c"><span class="riskflag lv2">铜</span></td><td>败诉风险</td><td>SS-2026-0006</td>
+                    <td>交付成果签收单缺失</td><td>证据不足 + 标的 ≤ ￥1,000,000.00</td>
+                    <td class="num">￥380,000.00</td><td>赵敏</td><td>补取成果签收单</td>
+                    <td><span class="badge brass">处置中</span></td><td class="c">2026-12-10</td><td class="c dash">—</td>
+                  </tr>
+                  <tr data-lv="grey" data-type="文书缺件">
+                    <td class="c">6</td><td class="c"><span class="riskflag lv1">灰</span></td><td>文书缺件</td><td>SS-2026-0014</td>
+                    <td>催告回执未归档</td><td>材料齐全度 &lt; 100%</td>
+                    <td class="num dash">—</td><td>陈静</td><td>补齐回执并归档</td>
+                    <td><span class="badge todo">待处置</span></td><td class="c">2026-12-17</td><td class="c dash">—</td>
+                  </tr>
+                  <tr data-lv="grey" data-type="文书缺件" data-closed="1">
+                    <td class="c">7</td><td class="c"><span class="riskflag lv1">灰</span></td><td>文书缺件</td><td>SS-2026-0006</td>
+                    <td>缺少对方签收的催告回执</td><td>材料齐全度 &lt; 100%</td>
+                    <td class="num dash">—</td><td>陈静</td><td>补取回执</td>
+                    <td><span class="badge ok">已关闭</span></td><td class="c">2026-12-05</td><td class="c">2026-12-12</td>
+                  </tr>
+                  <tr data-lv="grey" data-type="时效风险" data-closed="1">
+                    <td class="c">8</td><td class="c"><span class="riskflag lv1">灰</span></td><td>时效风险</td><td>HT-2026-0102</td>
+                    <td>中断凭证未归档</td><td>凭证缺失</td>
+                    <td class="num dash">—</td><td>赵敏</td><td>归档对账确认单</td>
+                    <td><span class="badge ok">已关闭</span></td><td class="c">2026-11-28</td><td class="c">2026-12-06</td>
+                  </tr>
+                  <tr data-lv="grey" data-type="执行不能" data-closed="1">
+                    <td class="c">9</td><td class="c"><span class="riskflag lv1">灰</span></td><td>执行不能</td><td>SS-2026-0002</td>
+                    <td>被执行人账户余额不足</td><td>查控无足额财产</td>
+                    <td class="num">￥588,600.00</td><td>王敏</td><td>追加担保人</td>
+                    <td><span class="badge ok">已关闭</span></td><td class="c">2026-10-18</td><td class="c">2026-11-02</td>
+                  </tr>
+                  <tr data-lv="grey" data-type="客户关系" data-closed="1">
+                    <td class="c">10</td><td class="c"><span class="riskflag lv1">灰</span></td><td>客户关系</td><td>SS-2025-0018</td>
+                    <td>客户对二审结果不满</td><td>客户投诉 ≥ 1</td>
+                    <td class="num dash">—</td><td>赵敏</td><td>上门沟通</td>
+                    <td><span class="badge ok">已关闭</span></td><td class="c">2026-11-12</td><td class="c">2026-11-25</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card-ft"><span id="rk-foot">在办 6 项 · 红 2 / 铜 3 / 灰 1</span><span>已关闭 4 项 · 均填结果</span></div>
+        </div>
+
+        <div class="card mt3">
+          <div class="card-hd"><span class="card-ti">处置跟踪</span><span class="card-tl">5 条</span></div>
+          <div class="card-bd bare">
+            <div class="tbl-wrap">
+              <table class="tbl tbl-sm wrap" style="min-width:860px">
+                <thead><tr><th style="min-width:132px">预警</th><th style="min-width:140px">处置措施</th><th style="min-width:56px">责任人</th><th class="c" style="min-width:82px">计划完成</th><th class="c" style="min-width:82px">实际完成</th><th style="min-width:96px">效果</th><th class="c" style="min-width:66px">是否关闭</th></tr></thead>
+                <tbody>
+                  <tr><td>红 · 败诉风险 SS-2026-0012</td><td>补充设计单位整改回复</td><td>赵敏</td><td class="c">2026-12-26</td><td class="c dash">—</td><td>证据链补强中</td><td class="c"><span class="badge danger">否</span></td></tr>
+                  <tr><td>铜 · 客户关系 SS-2026-0012</td><td>总经理约谈</td><td>赵敏</td><td class="c">2026-12-24</td><td class="c dash">—</td><td>约谈待安排</td><td class="c"><span class="badge danger">否</span></td></tr>
+                  <tr><td>铜 · 执行不能 SS-2024-0008</td><td>每 6 月查控一次</td><td>赵敏</td><td class="c">2027-03-20</td><td class="c dash">—</td><td>未发现新财产</td><td class="c"><span class="badge danger">否</span></td></tr>
+                  <tr><td>灰 · 文书缺件 SS-2026-0006</td><td>补取对方签收回执</td><td>陈静</td><td class="c">2026-12-12</td><td class="c">2026-12-12</td><td>回执已归档</td><td class="c"><span class="badge ok">是</span></td></tr>
+                  <tr><td>灰 · 文书缺件 SS-2026-0014</td><td>补送达仲裁申请副本</td><td>陈静</td><td class="c">2026-11-26</td><td class="c">2026-11-26</td><td>送达回证已取</td><td class="c"><span class="badge ok">是</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="layout mt3">
+          <div class="stack">
+            <div class="grid g2">
+              <div class="card">
+                <div class="card-hd"><span class="card-ti">风险类型分布</span><span class="card-tl">在办 6 项</span></div>
+                <div class="card-bd" id="rk-dist">
+                  <div class="barrow" data-type-row="败诉风险"><span class="bl">败诉风险</span><span class="bar"><i class="danger" style="width:100%"></i></span><span class="bv">2</span></div>
+                  <div class="barrow" data-type-row="时效风险"><span class="bl">时效风险</span><span class="bar"><i class="danger" style="width:50%"></i></span><span class="bv">1</span></div>
+                  <div class="barrow" data-type-row="执行不能"><span class="bl">执行不能</span><span class="bar"><i style="width:50%"></i></span><span class="bv">1</span></div>
+                  <div class="barrow" data-type-row="客户关系"><span class="bl">客户关系</span><span class="bar"><i style="width:50%"></i></span><span class="bv">1</span></div>
+                  <div class="barrow" data-type-row="文书缺件"><span class="bl">文书缺件</span><span class="bar"><i class="off" style="width:50%"></i></span><span class="bv">1</span></div>
+                </div>
+                <div class="card-ft"><span>合计</span><span>6 项</span></div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd"><span class="card-ti">升级记录</span><span class="card-tl">4 条</span></div>
+                <div class="card-bd">
+                  <ul class="tl">
+                    <li><div class="tl-h">2026-12-18 08:40</div><div class="tl-b"><b>时效风险 HT-2024-0068</b> 升级至 分管领导<span class="tl-o">剩 60 天未启动催告</span></div></li>
+                    <li><div class="tl-h">2026-12-16 09:12</div><div class="tl-b"><b>败诉风险 SS-2026-0012</b> 升级至 总经理<span class="tl-o">标的超百万且证据不足</span></div></li>
+                    <li><div class="tl-h">2026-12-12 10:05</div><div class="tl-b"><b>客户关系 SS-2026-0012</b> 升级至 总经理<span class="tl-o">同一客户 2 个在产项目</span></div></li>
+                    <li><div class="tl-h">2026-11-20 15:30</div><div class="tl-b"><b>文书缺件 SS-2026-0014</b> 升级至 承办人<span class="tl-o">材料齐全度不足</span></div></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="actbar">
+              <span class="left">等级由规则提示 + 人工评定 · 人工调整须填理由</span>
+              <button class="btn" data-toast="已新增预警 · 等级待人工评定">新增预警</button>
+              <button class="btn btn-pri" data-toast="已登记处置措施 · 计入处置跟踪">登记处置</button>
+              <button class="btn" data-toast="关闭预警须填写处理结果 · 请补充后提交">关闭预警</button>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">预警规则</span><span class="card-tl">5 条</span></div>
+              <div class="card-bd">
+                <div class="fbrow"><span class="fbk">标的 &gt; 100 万 且 证据不足</span><span class="fbv danger">红</span></div>
+                <div class="fbrow"><span class="fbk">时效剩余 &lt; 90 天</span><span class="fbv danger">红</span></div>
+                <div class="fbrow"><span class="fbk">执行终本</span><span class="fbv brass">铜</span></div>
+                <div class="fbrow"><span class="fbk">同一客户在产项目 &gt; 1</span><span class="fbv brass">铜</span></div>
+                <div class="fbrow"><span class="fbk">文书缺件</span><span class="fbv">灰</span></div>
+              </div>
+              <div class="card-ft"><span>红级响应</span><span>24 小时内</span></div>
+            </div>
+            <div class="note">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 7v4M8 5v.6" stroke-linecap="round"/></svg>
+              <span>风险等级由规则触发与人工评定共同决定，人工调整须填写理由并留痕。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 22 律师与律所 ================= -->
+      <section class="view" id="v-22">
+
+        <div class="kpis k4">
+          <div class="kpi">
+            <div class="kpi-lb">合作律所</div>
+            <div class="kpi-v">2 <span class="kpi-sub">家</span></div>
+            <div class="kpi-sub">1 家合作中 · 1 家观察中</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">在用律师</div>
+            <div class="kpi-v">4 <span class="kpi-sub">名</span></div>
+            <div class="kpi-sub">承办 10 件</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">本年委托</div>
+            <div class="kpi-v">6 <span class="kpi-sub">次</span></div>
+            <div class="kpi-sub">累计 12 次</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">平均每案律师费</div>
+            <div class="kpi-v sm">￥32,167.00</div>
+            <div class="kpi-sub">累计 ￥386,000.00 ÷ 12</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd"><span class="card-ti">律所台账<small>按累计委托归集</small></span><span class="card-tl">2 家</span></div>
+          <div class="card-bd bare">
+            <div class="tbl-wrap">
+              <table class="tbl tbl-sm wrap" style="min-width:900px">
+                <thead>
+                  <tr>
+                    <th style="min-width:132px">律所名称</th><th class="c" style="min-width:82px">合作起始</th>
+                    <th class="num" style="min-width:78px">代理案件数</th><th class="num" style="min-width:82px">胜诉 / 调解</th>
+                    <th class="num" style="min-width:58px">败诉数</th><th class="num" style="min-width:62px">胜诉率</th>
+                    <th class="num" style="min-width:92px">费用合计</th><th class="num" style="min-width:88px">平均每案费用</th>
+                    <th class="c" style="min-width:78px">响应时效</th><th class="c" style="min-width:62px">评价等级</th>
+                    <th style="min-width:70px">状态</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>甲律所（张明、李静）</td><td class="c">2023-01</td><td class="num">8 件</td><td class="num">6 件</td>
+                    <td class="num">2 件</td><td class="num">75.0%</td><td class="num">￥286,000.00</td><td class="num">￥35,750.00</td>
+                    <td class="c">平均 4.2 小时</td><td class="c"><span class="badge ok">A</span></td><td><span class="badge todo">合作中</span></td>
+                  </tr>
+                  <tr>
+                    <td>乙律所（王某）</td><td class="c">2025-06</td><td class="num">2 件</td><td class="num">1 件</td>
+                    <td class="num">1 件</td><td class="num">50.0%</td><td class="num">￥100,000.00</td><td class="num">￥50,000.00</td>
+                    <td class="c">平均 8.6 小时</td><td class="c"><span class="badge warn">B</span></td><td><span class="badge brass">观察中</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card-ft"><span>代理 10 件 · 费用 ￥386,000.00</span><span>胜诉 / 调解 7 件</span></div>
+        </div>
+
+        <div class="card mt3">
+          <div class="card-hd"><span class="card-ti">律师评价<small>五项各 1–5 分 · 综合评价为五项均分</small></span><span class="card-tl">4 名</span></div>
+          <div class="card-bd bare">
+            <div class="tbl-wrap">
+              <table class="tbl tbl-sm wrap" style="min-width:760px">
+                <thead>
+                  <tr>
+                    <th style="min-width:50px">律师</th><th style="min-width:96px">律所</th>
+                    <th class="num" style="min-width:72px">承办案件数</th><th class="num" style="min-width:62px">胜诉率</th>
+                    <th class="c" style="min-width:64px">文书质量</th><th class="c" style="min-width:78px">响应速度</th>
+                    <th class="c" style="min-width:66px">出庭准备</th><th class="c" style="min-width:78px">费用合理性</th>
+                    <th class="c" style="min-width:64px">沟通配合</th><th class="c" style="min-width:64px">综合评价</th>
+                    <th class="c" style="min-width:88px">最近评价日</th>
+                  </tr>
+                </thead>
+                <tbody id="lw-body">
+                  <tr data-q="4,5,5,4,4"><td>张明</td><td>甲律所</td><td class="num">4</td><td class="num">75.0%</td><td class="c">4</td><td class="c">3.6 小时</td><td class="c">5</td><td class="c">4</td><td class="c">4</td><td class="c"><b class="lw-avg">—</b></td><td class="c">2026-12-10</td></tr>
+                  <tr data-q="5,4,4,4,5"><td>李静</td><td>甲律所</td><td class="num">4</td><td class="num">75.0%</td><td class="c">5</td><td class="c">4.8 小时</td><td class="c">4</td><td class="c">4</td><td class="c">5</td><td class="c"><b class="lw-avg">—</b></td><td class="c">2026-11-28</td></tr>
+                  <tr data-q="3,3,3,3,3"><td>王某</td><td>乙律所</td><td class="num">1</td><td class="num">0.0%</td><td class="c">3</td><td class="c">8.6 小时</td><td class="c">3</td><td class="c">3</td><td class="c">3</td><td class="c"><b class="lw-avg">—</b></td><td class="c">2026-10-16</td></tr>
+                  <tr data-q="3,3,3,4,3"><td>陈某</td><td>乙律所</td><td class="num">1</td><td class="num">100.0%</td><td class="c">3</td><td class="c">12.0 小时</td><td class="c">3</td><td class="c">4</td><td class="c">3</td><td class="c"><b class="lw-avg">—</b></td><td class="c">2026-09-20</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card-ft"><span id="lw-foot">均分区间 3.0 ~ 4.4</span><span>≤ 3 分累计 2 案列入观察</span></div>
+        </div>
+
+        <div class="layout mt3">
+          <div class="stack">
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">评价录入<small>选中 张明 · 2026 年度</small></span><span class="card-tl">5 维度</span></div>
+              <div class="card-bd">
+                <div class="fgrid c3">
+                  <div class="field"><div class="flb"><span>评价期间</span></div><div class="fld-read">2026 年度</div></div>
+                  <div class="field"><div class="flb"><span>承办案件</span></div><div class="fld-read">4 件</div></div>
+                  <div class="field"><div class="flb"><span>结果</span></div><div class="fld-read">3 胜 1 调解</div></div>
+                  <div class="field"><div class="flb"><span>文书质量</span></div><div class="fld-read">4 分</div></div>
+                  <div class="field"><div class="flb"><span>响应速度</span></div><div class="fld-read">平均 3.6 小时</div></div>
+                  <div class="field"><div class="flb"><span>出庭准备</span></div><div class="fld-read">5 分</div></div>
+                  <div class="field"><div class="flb"><span>费用合理性</span></div><div class="fld-read">4 分</div></div>
+                  <div class="field"><div class="flb"><span>沟通配合</span></div><div class="fld-read">4 分</div></div>
+                  <div class="field"><div class="flb"><span>是否续用</span></div><div class="fld-read">是</div></div>
+                </div>
+                <div class="field" style="margin-top:10px">
+                  <div class="flb"><span>问题与建议 · 限 200 字</span></div>
+                  <div class="fld-read" style="height:auto;min-height:52px;padding:6px 10px;line-height:1.6;white-space:normal">庭审准备充分，证据目录清晰。建议对设计单位整改回复的补强方案提前一周出具书面意见。</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">委托历史</span><span class="card-tl">8 条 · 累计 12 次</span></div>
+              <div class="card-bd bare">
+                <div class="tbl-wrap">
+                  <table class="tbl tbl-sm wrap">
+                    <thead><tr><th style="min-width:92px">案件号</th><th style="min-width:66px">律所</th><th style="min-width:46px">律师</th><th style="min-width:72px">委托方式</th><th class="num" style="min-width:92px">费用</th><th style="min-width:86px">结果</th><th class="c" style="min-width:56px">评价</th></tr></thead>
+                    <tbody>
+                      <tr><td>SS-2026-0012</td><td>甲律所</td><td>张明</td><td>一般代理</td><td class="num">￥60,000.00</td><td>调解中</td><td class="c">—</td></tr>
+                      <tr><td>SS-2026-0006</td><td>甲律所</td><td>张明</td><td>一般代理</td><td class="num">￥50,000.00</td><td>审理中</td><td class="c">—</td></tr>
+                      <tr><td>SS-2026-0002</td><td>甲律所</td><td>李静</td><td>一般代理</td><td class="num">￥46,000.00</td><td>胜诉</td><td class="c">4.4</td></tr>
+                      <tr><td>SS-2025-0018</td><td>甲律所</td><td>李静</td><td>二审另委托</td><td class="num">￥40,000.00</td><td>发回重审</td><td class="c">4.2</td></tr>
+                      <tr><td>SS-2025-0012</td><td>甲律所</td><td>张明</td><td>一般代理</td><td class="num">￥36,000.00</td><td>二审改判</td><td class="c">4.0</td></tr>
+                      <tr><td>SS-2024-0008</td><td>乙律所</td><td>王某</td><td>风险代理</td><td class="num">￥60,000.00</td><td>终本</td><td class="c">3.2</td></tr>
+                      <tr><td>SS-2026-0014</td><td>乙律所</td><td>陈某</td><td>一般代理</td><td class="num">￥40,000.00</td><td>仲裁中</td><td class="c">3.4</td></tr>
+                      <tr><td>SS-2023-0012</td><td>甲律所</td><td>张明</td><td>一般代理</td><td class="num">￥54,000.00</td><td>败诉</td><td class="c">3.0</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="actbar">
+              <span class="left">评价结果仅用于选择代理律师</span>
+              <button class="btn btn-pri" data-toast="已新增评价 · 五项均分自动汇总">新增评价</button>
+              <button class="btn" data-toast="已新增律所 · 待补充合作协议">新增律所</button>
+              <button class="btn" data-toast="已导出评价表 · 含五项维度与均分">导出评价表</button>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">评价规则</span><span class="card-tl">5 条</span></div>
+              <div class="card-bd">
+                <div class="fbrow"><span class="fbk">评价时点</span><span class="fbv">结案后 30 日内</span></div>
+                <div class="fbrow"><span class="fbk">评价维度</span><span class="fbv">5 项 · 各 1–5 分</span></div>
+                <div class="fbrow"><span class="fbk">列入观察</span><span class="fbv brass">连续 2 案 ≤ 3 分</span></div>
+                <div class="fbrow"><span class="fbk">观察期内</span><span class="fbv brass">新案不再委托</span></div>
+                <div class="fbrow"><span class="fbk">评价披露</span><span class="fbv">不对外</span></div>
+              </div>
+              <div class="card-ft"><span>综合评价</span><span>五项均分</span></div>
+            </div>
+            <div class="note">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 7v4M8 5v.6" stroke-linecap="round"/></svg>
+              <span>评价用于选择代理律师，不作为对外评价或商业宣传依据。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 23 类案与法条 ================= -->
+      <section class="view" id="v-23">
+
+        <div class="kpis k4">
+          <div class="kpi">
+            <div class="kpi-lb">收录类案</div>
+            <div class="kpi-v">42 <span class="kpi-sub">件</span></div>
+            <div class="kpi-sub">按案由分类</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">收录法条</div>
+            <div class="kpi-v">186 <span class="kpi-sub">条</span></div>
+            <div class="kpi-sub">现行有效优先</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">本年引用</div>
+            <div class="kpi-v">26 <span class="kpi-sub">次</span></div>
+            <div class="kpi-sub">均已登记环节</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">待更新</div>
+            <div class="kpi-v brass">3 <span class="kpi-sub">条</span></div>
+            <div class="kpi-sub">修订 / 口径 / 新案例</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:300px minmax(0,1fr);gap:var(--sp-3);align-items:start">
+          <div class="card">
+            <div class="card-hd"><span class="card-ti">分类树</span><span class="card-tl">42 件 / 186 条</span></div>
+            <div class="card-bd" style="padding:8px 10px">
+              <div style="font-size:var(--fs-aux);color:var(--c-text3);padding:2px 6px 4px">案由</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:var(--r-sm);background:var(--c-card2);font-size:var(--fs-body)"><span>服务合同</span><span class="badge todo">18</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;font-size:var(--fs-body);color:var(--c-text2)"><span>技术服务</span><span>12</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;font-size:var(--fs-body);color:var(--c-text2)"><span>设计责任</span><span>7</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;font-size:var(--fs-body);color:var(--c-text2)"><span>劳动争议</span><span>3</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;font-size:var(--fs-body);color:var(--c-text2)"><span>执行异议</span><span>2</span></div>
+              <div style="height:1px;background:var(--c-divide);margin:6px 0"></div>
+              <div style="font-size:var(--fs-aux);color:var(--c-text3);padding:2px 6px 4px">法条</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;font-size:var(--fs-body);color:var(--c-text2)"><span>民法典</span><span>96</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;font-size:var(--fs-body);color:var(--c-text2)"><span>民诉法</span><span>48</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;font-size:var(--fs-body);color:var(--c-text2)"><span>司法解释</span><span>32</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:5px 8px;font-size:var(--fs-body);color:var(--c-text2)"><span>地方规定</span><span>10</span></div>
+            </div>
+            <div class="card-ft"><span>当前</span><span>服务合同</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd"><span class="card-ti">法条库<small>现行有效优先</small></span><span class="card-tl">列示 8 条</span></div>
+            <div class="card-bd bare">
+              <div class="tbl-wrap">
+                <table class="tbl tbl-sm wrap" style="min-width:620px">
+                  <thead>
+                    <tr><th style="min-width:118px">法律名称 / 条款号</th><th style="min-width:150px">条文要点</th><th style="min-width:98px">适用场景</th><th class="num" style="min-width:52px">累计引用</th><th class="c" style="min-width:78px">生效日期</th><th class="c" style="min-width:58px">现行有效</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><span class="lawref"><b>民法典</b>第 188 条</span></td><td>三年诉讼时效期间</td><td>时效监控</td><td class="num">26</td><td class="c">2021-01-01</td><td class="c"><span class="badge ok">是</span></td></tr>
+                    <tr><td><span class="lawref"><b>民法典</b>第 195 条</span></td><td>中断事由与重新起算</td><td>中断登记</td><td class="num">14</td><td class="c">2021-01-01</td><td class="c"><span class="badge ok">是</span></td></tr>
+                    <tr><td><span class="lawref"><b>民法典</b>第 577 条</span></td><td>违约责任承担方式</td><td>服务费追收</td><td class="num">12</td><td class="c">2021-01-01</td><td class="c"><span class="badge ok">是</span></td></tr>
+                    <tr><td><span class="lawref"><b>民法典</b>第 807 条</span></td><td>工程价款优先受偿</td><td>执行异议</td><td class="num">4</td><td class="c">2021-01-01</td><td class="c"><span class="badge ok">是</span></td></tr>
+                    <tr><td><span class="lawref"><b>民诉法</b>第 171 条</span></td><td>判决上诉期十五日</td><td>上诉决策</td><td class="num">9</td><td class="c">2024-01-01</td><td class="c"><span class="badge ok">是</span></td></tr>
+                    <tr><td><span class="lawref"><b>民诉法</b>第 246 条</span></td><td>申请执行期间二年</td><td>执行申请</td><td class="num">6</td><td class="c">2024-01-01</td><td class="c"><span class="badge ok">是</span></td></tr>
+                    <tr><td><span class="lawref"><b>司法解释</b>建工解释（一）13 条</span></td><td>质量不合格的减价与修复</td><td>质量抗辩</td><td class="num">8</td><td class="c">2021-01-01</td><td class="c"><span class="badge ok">是</span></td></tr>
+                    <tr><td><span class="lawref"><b>地方规定</b>川高法指引 12 条</span></td><td>对账确认的证据效力</td><td>证据组织</td><td class="num">3</td><td class="c">2025-06-01</td><td class="c"><span class="badge warn">待核</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card-ft"><span>8 条 · 累计引用 82 次</span><span>现行有效 7 条</span></div>
+          </div>
+        </div>
+
+        <div class="card mt3">
+          <div class="card-hd"><span class="card-ti">类案库<small>裁判要旨由承办人提炼</small></span><span class="card-tl">列示 8 件 · 全量 42 件</span></div>
+          <div class="tabs" id="sim-tabs">
+            <button class="tab active" data-sim="all">全部 8</button>
+            <button class="tab" data-sim="高">相似度高 4</button>
+            <button class="tab" data-sim="中">相似度中 3</button>
+            <button class="tab" data-sim="低">相似度低 1</button>
+          </div>
+          <div class="card-bd bare">
+            <div class="tbl-wrap">
+              <table class="tbl tbl-sm wrap" style="min-width:900px" id="pc-tbl">
+                <thead>
+                  <tr>
+                    <th class="c" style="min-width:26px">序号</th><th style="min-width:150px">案号（脱敏）</th>
+                    <th class="c" style="min-width:64px">法院层级</th><th style="min-width:84px">案由</th>
+                    <th style="min-width:178px">裁判要旨</th><th style="min-width:78px">裁判结果</th>
+                    <th class="c" style="min-width:58px">相似度</th><th class="num" style="min-width:56px">引用次数</th>
+                    <th style="min-width:46px">收录人</th><th class="c" style="min-width:78px">收录日</th>
+                  </tr>
+                </thead>
+                <tbody id="pc-body">
+                  <tr data-sim="高"><td class="c">1</td><td>(2025)川01民终3862号</td><td class="c">中级</td><td>技术服务合同</td><td>审查义务以合同约定范围为限</td><td>支持审查方</td><td class="c"><span class="badge ok">高</span></td><td class="num">4</td><td>赵敏</td><td class="c">2026-03-12</td></tr>
+                  <tr data-sim="高"><td class="c">2</td><td>(2024)川0106民初8626号</td><td class="c">基层</td><td>服务合同</td><td>对账确认构成时效中断</td><td>支持原告</td><td class="c"><span class="badge ok">高</span></td><td class="num">2</td><td>赵敏</td><td class="c">2026-06-18</td></tr>
+                  <tr data-sim="中"><td class="c">3</td><td>(2024)川01民终2214号</td><td class="c">中级</td><td>设计责任</td><td>设计缺陷按过错比例分担</td><td>部分支持</td><td class="c"><span class="badge warn">中</span></td><td class="num">3</td><td>周敏</td><td class="c">2026-04-08</td></tr>
+                  <tr data-sim="高"><td class="c">4</td><td>(2025)川0107民初1186号</td><td class="c">基层</td><td>服务合同</td><td>成果签收单可推定交付完成</td><td>支持原告</td><td class="c"><span class="badge ok">高</span></td><td class="num">5</td><td>赵敏</td><td class="c">2026-08-20</td></tr>
+                  <tr data-sim="中"><td class="c">5</td><td>(2023)川民申186号</td><td class="c">高院</td><td>技术服务</td><td>整改回复可作为免责证据</td><td>驳回再审</td><td class="c"><span class="badge warn">中</span></td><td class="num">1</td><td>李静</td><td class="c">2025-12-02</td></tr>
+                  <tr data-sim="低"><td class="c">6</td><td>(2025)川0106民初2042号</td><td class="c">基层</td><td>劳动争议</td><td>竞业限制补偿按实际履行计</td><td>部分支持</td><td class="c"><span class="badge off">低</span></td><td class="num">1</td><td>吴敏</td><td class="c">2026-05-14</td></tr>
+                  <tr data-sim="中"><td class="c">7</td><td>(2024)川01执异86号</td><td class="c">中级</td><td>执行异议</td><td>到期债权可代位执行</td><td>支持申请</td><td class="c"><span class="badge warn">中</span></td><td class="num">2</td><td>赵敏</td><td class="c">2026-02-26</td></tr>
+                  <tr data-sim="高"><td class="c">8</td><td>(2025)川0106民初3362号</td><td class="c">基层</td><td>服务合同</td><td>催告函须有签收凭证</td><td>驳回起诉</td><td class="c"><span class="badge ok">高</span></td><td class="num">3</td><td>陈静</td><td class="c">2026-09-10</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card-ft"><span id="pc-foot">列示 8 件 · 引用合计 21 次</span><span>全量 42 件 · 本年引用 26 次</span></div>
+        </div>
+
+        <div class="layout mt3">
+          <div class="stack">
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">案件引用登记</span><span class="card-tl">6 条</span></div>
+              <div class="card-bd bare">
+                <div class="tbl-wrap">
+                  <table class="tbl tbl-sm wrap">
+                    <thead><tr><th style="min-width:92px">案件号</th><th style="min-width:64px">引用类型</th><th style="min-width:170px">引用内容</th><th style="min-width:66px">引用环节</th><th style="min-width:46px">引用人</th><th class="c" style="min-width:78px">引用日</th></tr></thead>
+                    <tbody>
+                      <tr><td>SS-2026-0012</td><td>类案</td><td>(2025)川01民终3862号</td><td>答辩</td><td>赵敏</td><td class="c">2026-12-12</td></tr>
+                      <tr><td>SS-2026-0012</td><td>法条</td><td>民法典 第 577 条</td><td>答辩</td><td>赵敏</td><td class="c">2026-12-12</td></tr>
+                      <tr><td>SS-2026-0006</td><td>类案</td><td>(2025)川0107民初1186号</td><td>起诉</td><td>赵敏</td><td class="c">2026-11-20</td></tr>
+                      <tr><td>SS-2026-0006</td><td>法条</td><td>民法典 第 188 条</td><td>起诉</td><td>赵敏</td><td class="c">2026-11-20</td></tr>
+                      <tr><td>SS-2025-0018</td><td>法条</td><td>民诉法 第 171 条</td><td>上诉</td><td>李静</td><td class="c">2026-12-15</td></tr>
+                      <tr><td>SS-2024-0008</td><td>类案</td><td>(2024)川01执异86号</td><td>庭审</td><td>赵敏</td><td class="c">2026-10-08</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">待更新提示</span><span class="card-tl">3 条</span></div>
+              <div class="card-bd bare">
+                <div class="tbl-wrap">
+                  <table class="tbl tbl-sm wrap">
+                    <thead><tr><th style="min-width:88px">类型</th><th style="min-width:190px">涉及条款</th><th class="c" style="min-width:82px">更新时间</th><th style="min-width:46px">处理人</th></tr></thead>
+                    <tbody>
+                      <tr><td><span class="badge brass">司法解释修订</span></td><td>建设工程施工合同解释（一）第 13 条</td><td class="c">2026-11-30</td><td>赵敏</td></tr>
+                      <tr><td><span class="badge brass">口径变化</span></td><td>川高法服务合同审理指引 第 12 条</td><td class="c">2026-12-08</td><td>赵敏</td></tr>
+                      <tr><td><span class="badge todo">新收同类案例</span></td><td>服务合同 · 成果签收</td><td class="c">2026-12-16</td><td>陈静</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="actbar">
+              <span class="left">只做资料登记与检索</span>
+              <button class="btn btn-pri" data-toast="已新增类案 · 待提取裁判要旨">新增类案</button>
+              <button class="btn" data-toast="已新增法条 · 须核验现行有效">新增法条</button>
+              <button class="btn" data-toast="已登记引用 · 须指定起诉/答辩/庭审/上诉环节">登记引用</button>
+              <button class="btn" data-toast="已导出检索结果 · 含案号与引用次数">导出检索结果</button>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">检索规则</span><span class="card-tl">5 条</span></div>
+              <div class="card-bd">
+                <div class="fbrow"><span class="fbk">类案检索</span><span class="fbv">案由 + 争议焦点</span></div>
+                <div class="fbrow"><span class="fbk">法条检索</span><span class="fbv">现行有效优先</span></div>
+                <div class="fbrow"><span class="fbk">引用登记</span><span class="fbv">须到具体环节</span></div>
+                <div class="fbrow"><span class="fbk">裁判要旨</span><span class="fbv">承办人提炼</span></div>
+                <div class="fbrow"><span class="fbk">类案效力</span><span class="fbv">不构成裁判依据</span></div>
+              </div>
+              <div class="card-ft"><span>不得复制全文</span><span>限 40 字</span></div>
+            </div>
+            <div class="note">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 7v4M8 5v.6" stroke-linecap="round"/></svg>
+              <span>本模块只做资料登记与检索，不生成法律意见，不对案件结果作预测。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 24 客户与项目影响 ================= -->
+      <section class="view" id="v-24">
+
+        <div class="kpis k5">
+          <div class="kpi">
+            <div class="kpi-lb">涉诉客户</div>
+            <div class="kpi-v sm">6 <span class="kpi-sub">家</span></div>
+            <div class="kpi-sub">原告 5 · 被告 1</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">涉诉在产项目</div>
+            <div class="kpi-v sm">2 <span class="kpi-sub">个</span></div>
+            <div class="kpi-sub">均未交付</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">涉诉客户合同额</div>
+            <div class="kpi-v sm">￥6,860,000.00</div>
+            <div class="kpi-sub">累计签约</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">涉诉客户应收</div>
+            <div class="kpi-v sm" id="im-ar">￥1,860,000.00</div>
+            <div class="kpi-sub">与回款管理一致</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">商机受影响</div>
+            <div class="kpi-v sm brass">2 <span class="kpi-sub">个</span></div>
+            <div class="kpi-sub">预计 ￥2,120,000.00</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd"><span class="card-ti">涉诉客户影响<small>只读引用客户管理 · 合同管理 · 回款管理</small></span><span class="card-tl">6 家</span></div>
+          <div class="card-bd bare">
+            <div class="tbl-wrap">
+              <table class="tbl tbl-sm wrap" style="min-width:920px" id="im-tbl">
+                <thead>
+                  <tr>
+                    <th style="min-width:110px">客户名称</th><th class="c" style="min-width:48px">客户等级</th>
+                    <th class="num" style="min-width:96px">累计合同额</th><th class="num" style="min-width:78px">在履行合同数</th>
+                    <th class="num" style="min-width:92px">应收余额</th><th class="num" style="min-width:66px">涉诉案件数</th>
+                    <th class="c" style="min-width:56px">诉讼地位</th><th style="min-width:76px">合作状态</th>
+                    <th style="min-width:96px">风险提示</th>
+                  </tr>
+                </thead>
+                <tbody id="im-body">
+                  <tr><td>某建设集团</td><td class="c"><span class="badge todo">A</span></td><td class="num">￥2,860,000.00</td><td class="num">2 件</td><td class="num">￥560,000.00</td><td class="num">1 件</td><td class="c">原告</td><td>合作中</td><td><span class="badge brass">应收逾期</span></td></tr>
+                  <tr><td>某地产集团</td><td class="c"><span class="badge todo">A</span></td><td class="num">￥1,860,000.00</td><td class="num">3 件</td><td class="num">￥620,000.00</td><td class="num">1 件</td><td class="c">被告</td><td>合作中</td><td><span class="badge danger">关系敏感</span></td></tr>
+                  <tr><td>某置业公司</td><td class="c"><span class="badge todo">B</span></td><td class="num">￥1,120,000.00</td><td class="num">1 件</td><td class="num">￥380,000.00</td><td class="num">1 件</td><td class="c">原告</td><td>暂停合作</td><td><span class="badge brass">已起诉</span></td></tr>
+                  <tr><td>某装饰公司</td><td class="c"><span class="badge todo">B</span></td><td class="num">￥620,000.00</td><td class="num">1 件</td><td class="num">￥186,000.00</td><td class="num">1 件</td><td class="c">原告</td><td>合作中</td><td><span class="badge danger">时效临近</span></td></tr>
+                  <tr><td>某材料商</td><td class="c"><span class="badge todo">C</span></td><td class="num">￥260,000.00</td><td class="num">1 件</td><td class="num">￥74,000.00</td><td class="num">1 件</td><td class="c">原告</td><td>合作中</td><td><span class="badge brass">时效临近</span></td></tr>
+                  <tr><td>某劳务公司</td><td class="c"><span class="badge todo">C</span></td><td class="num">￥140,000.00</td><td class="num">0 件</td><td class="num">￥40,000.00</td><td class="num">1 件</td><td class="c">原告</td><td>已结清</td><td><span class="badge off">无</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card-ft"><span id="im-foot">合计 6 家 · 合同额 ￥6,860,000.00 · 应收 ￥1,860,000.00</span><span id="im-chk">口径一致</span></div>
+        </div>
+
+        <div class="card mt3">
+          <div class="card-hd"><span class="card-ti">涉诉项目影响<small>只读引用生产管理 · 交付管理</small></span><span class="card-tl">4 个项目</span></div>
+          <div class="card-bd bare">
+            <div class="tbl-wrap">
+              <table class="tbl tbl-sm wrap" style="min-width:880px">
+                <thead>
+                  <tr>
+                    <th style="min-width:96px">项目编号</th><th style="min-width:156px">项目名称</th><th style="min-width:96px">客户</th>
+                    <th class="num" style="min-width:92px">合同额</th><th class="c" style="min-width:78px">生产进度</th><th class="c" style="min-width:66px">交付状态</th>
+                    <th style="min-width:168px">涉诉情况</th><th style="min-width:90px">影响判断</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>SC-2026-0158</td><td>某地产集团住宅项目</td><td>某地产集团</td><td class="num">￥1,860,000.00</td><td class="c">审查中 62%</td><td class="c">未交付</td><td>被告案件关联，可能影响验收</td><td><span class="badge danger">需关注</span></td></tr>
+                  <tr><td>SC-2026-0102</td><td>某建设集团厂区改造</td><td>某建设集团</td><td class="num">￥860,000.00</td><td class="c">施工中 45%</td><td class="c">未交付</td><td>原告案件，不影响履约</td><td><span class="badge brass">需关注</span></td></tr>
+                  <tr><td>SC-2026-0142</td><td>某置业公司办公楼项目</td><td>某置业公司</td><td class="num">￥860,000.00</td><td class="c">已完成 100%</td><td class="c">已交付</td><td>原告案件，无质量争议</td><td><span class="badge off">无影响</span></td></tr>
+                  <tr><td>SC-2025-0186</td><td>某物流园仓储项目</td><td>某物流园公司</td><td class="num">￥286,000.00</td><td class="c">已完成 100%</td><td class="c">已交付</td><td>原告案件，已结算</td><td><span class="badge off">无影响</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card-ft"><span>在产 2 个 · 合同额 ￥2,720,000.00</span><span>已交付 2 个</span></div>
+        </div>
+
+        <div class="layout mt3">
+          <div class="stack">
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">商机影响<small>只读引用商机管理</small></span><span class="card-tl">3 个商机</span></div>
+              <div class="card-bd bare">
+                <div class="tbl-wrap">
+                  <table class="tbl tbl-sm wrap" style="min-width:600px">
+                    <thead><tr><th style="min-width:150px">商机名称</th><th style="min-width:100px">客户</th><th class="num" style="min-width:92px">预计金额</th><th style="min-width:70px">阶段</th><th class="c" style="min-width:66px">是否受影响</th><th style="min-width:132px">影响说明</th></tr></thead>
+                    <tbody>
+                      <tr><td>某地产集团二期设计</td><td>某地产集团</td><td class="num">￥1,260,000.00</td><td>方案汇报</td><td class="c"><span class="badge danger">是</span></td><td>诉讼期间暂停投标</td></tr>
+                      <tr><td>某置业新办公楼设计</td><td>某置业公司</td><td class="num">￥860,000.00</td><td>需求确认</td><td class="c"><span class="badge brass">是</span></td><td>客户暂停合作</td></tr>
+                      <tr><td>某物流园扩建</td><td>某物流园公司</td><td class="num">￥420,000.00</td><td>初步接触</td><td class="c"><span class="badge off">否</span></td><td>无关联</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">联动动作<small>仅登记 · 处置在客户与生产模块执行</small></span><span class="card-tl">3 类</span></div>
+              <div class="card-bd">
+                <div class="fgrid c3">
+                  <div class="field"><div class="flb"><span>约谈时间</span></div><div class="fld-read">2026-12-16</div></div>
+                  <div class="field"><div class="flb"><span>约谈对象</span></div><div class="fld-read">某地产集团</div></div>
+                  <div class="field"><div class="flb"><span>参与人</span></div><div class="fld-read">赵敏、周敏</div></div>
+                  <div class="field"><div class="flb"><span>约谈结论</span></div><div class="fld-read">分期结算并加快验收</div></div>
+                  <div class="field"><div class="flb"><span>维护措施 / 责任人</span></div><div class="fld-read">月度进度沟通 · 赵敏</div></div>
+                  <div class="field"><div class="flb"><span>维护计划完成</span></div><div class="fld-read">2027-01-31</div></div>
+                  <div class="field"><div class="flb"><span>暂停投标 / 暂停服务</span></div><div class="fld-read">是</div></div>
+                  <div class="field"><div class="flb"><span>审批单号</span></div><div class="fld-read">FA-2026-0186</div></div>
+                  <div class="field"><div class="flb"><span>登记人</span></div><div class="fld-read">赵敏</div></div>
+                </div>
+              </div>
+              <div class="card-ft"><span>只登记结论与单据号</span><span>不改客户与项目数据</span></div>
+            </div>
+
+            <div class="actbar">
+              <span class="left">只读影响分析</span>
+              <button class="btn" data-toast="已登记约谈记录 · 处置请在客户管理执行">登记约谈</button>
+              <button class="btn" data-toast="已导出影响清单 · 含应收与项目进度">导出影响清单</button>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">影响规则</span><span class="card-tl">5 条</span></div>
+              <div class="card-bd">
+                <div class="fbrow"><span class="fbk">涉诉金额 &gt; 100 万</span><span class="fbv brass">报总经理</span></div>
+                <div class="fbrow"><span class="fbk">被告案件涉在产项目</span><span class="fbv danger">评估交付</span></div>
+                <div class="fbrow"><span class="fbk">涉诉期间赊销</span><span class="fbv danger">不得新增</span></div>
+                <div class="fbrow"><span class="fbk">客户信息</span><span class="fbv">只读引用</span></div>
+                <div class="fbrow"><span class="fbk">影响判断</span><span class="fbv">承办人填写</span></div>
+              </div>
+              <div class="card-ft"><span>金额口径</span><span>同回款管理</span></div>
+            </div>
+            <div class="note">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.5"><circle cx="8" cy="8" r="6"/><path d="M8 7v4M8 5v.6" stroke-linecap="round"/></svg>
+              <span>本页为只读影响分析，任何处置动作在客户管理、生产管理或合同管理中执行。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
 
     </div>
   </div>
@@ -5374,6 +6483,196 @@ if(document.readyState === 'loading'){
     document.addEventListener('DOMContentLoaded', function(){ setTimeout(initExec, 0); });
   }else{
     setTimeout(initExec, 0);
+  }
+})();
+
+
+/* ==================================================================
+   第四批交互区（视图 19–24）—— 只调用共享函数，不重定义
+   ================================================================== */
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  function setKpi(id, n){ var el = $(id); if(el) el.innerHTML = n + ' <span class="kpi-sub">项</span>'; }
+
+  /* ① 外链导航（base / proc / exec）走页面跳转，不触发共享 go() */
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('a.nav-item');
+    if(a) e.stopPropagation();
+  }, true);
+
+  /* ② 时效：剩余天数按 90 / 180 天着色，届满日与剩余天数自洽 */
+  function limDays(){
+    var body = $('lim-body');
+    if(!body) return;
+    body.querySelectorAll('tr').forEach(function(tr){
+      var el = tr.querySelector('.js-days');
+      if(!el) return;
+      var box = el.closest('[data-due]');
+      var due = el.dataset.due || (box && box.dataset.due);
+      if(!due) return;
+      var d = daysLeft(due);
+      el.textContent = fmtNum(d);
+      el.classList.toggle('danger', d <= 90);
+      el.classList.toggle('warn', d > 90 && d <= 180);
+    });
+  }
+
+  /* ③ 程序期限：≤3 日强制红，≤7 日铜 */
+  function progDays(){
+    var body = $('pg-body');
+    if(!body) return;
+    body.querySelectorAll('tr').forEach(function(tr){
+      var el = tr.querySelector('.js-days');
+      if(!el) return;
+      var box = el.closest('[data-due]');
+      var due = el.dataset.due || (box && box.dataset.due);
+      if(!due) return;
+      var d = daysLeft(due);
+      el.textContent = fmtNum(d);
+      el.classList.toggle('danger', d <= 3);
+      el.classList.toggle('warn', d > 3 && d <= 7);
+    });
+  }
+
+  /* ④ 期限日历：点击日期联动清单过滤 */
+  var picked = '';
+  function calFilter(day){
+    var body = $('dz-body');
+    if(!body) return;
+    var n = 0;
+    body.querySelectorAll('tr[data-day]').forEach(function(tr){
+      var hit = (day === '' || tr.dataset.day === day);
+      tr.style.display = hit ? '' : 'none';
+      if(hit) n++;
+    });
+    var emp = $('dz-empty');
+    if(emp) emp.style.display = (day !== '' && n === 0) ? '' : 'none';
+    var pk = $('cal-pick');
+    if(pk) pk.textContent = (day === '') ? '未选择日期 · 清单显示全部' : (day + ' · ' + n + ' 项');
+    document.querySelectorAll('#v-20 .cal-c').forEach(function(c){
+      var on = (day !== '' && c.dataset.day === day);
+      c.style.outline = on ? '2px solid var(--c-brass)' : '';
+      c.style.outlineOffset = on ? '-2px' : '';
+    });
+  }
+  function calBind(){
+    var cells = document.querySelectorAll('#v-20 .cal-c');
+    if(!cells.length) return;
+    cells.forEach(function(c){
+      c.addEventListener('click', function(){
+        if(picked === c.dataset.day){ picked = ''; calFilter(''); return; }
+        picked = c.dataset.day; calFilter(picked);
+      });
+    });
+  }
+
+  /* ⑤ 风险预警：红 / 铜 / 灰 计数与类型分布同步 */
+  function riskCount(){
+    var body = $('rk-body');
+    if(!body) return;
+    var c = { red:0, brass:0, grey:0, closed:0 }, type = {}, open = 0;
+    body.querySelectorAll('tr').forEach(function(tr){
+      if(tr.dataset.closed){ c.closed++; return; }
+      if(c[tr.dataset.lv] !== undefined) c[tr.dataset.lv]++;
+      open++;
+      var t = tr.dataset.type;
+      if(t) type[t] = (type[t] || 0) + 1;
+    });
+    setKpi('rk-red', c.red); setKpi('rk-brass', c.brass); setKpi('rk-grey', c.grey); setKpi('rk-closed', c.closed);
+    var cl = $('rk-closed');
+    if(cl) cl.classList.toggle('ok', c.closed > 0);
+    var max = 1;
+    Object.keys(type).forEach(function(k){ if(type[k] > max) max = type[k]; });
+    document.querySelectorAll('#rk-dist .barrow').forEach(function(row){
+      var k = row.dataset.typeRow, n = type[k] || 0;
+      var bar = row.querySelector('.bar > i'), bv = row.querySelector('.bv');
+      if(bar) bar.style.width = (n / max * 100) + '%';
+      if(bv) bv.textContent = n;
+    });
+    var foot = $('rk-foot');
+    if(foot) foot.textContent = '在办 ' + open + ' 项 · 红 ' + c.red + ' / 铜 ' + c.brass + ' / 灰 ' + c.grey;
+  }
+
+  /* ⑥ 律师评价：五项均分自动汇总 */
+  function lawyerAvg(){
+    var body = $('lw-body');
+    if(!body) return;
+    var arr = [];
+    body.querySelectorAll('tr').forEach(function(tr){
+      var q = String(tr.dataset.q || '').split(',').map(Number).filter(function(n){ return !isNaN(n); });
+      if(!q.length) return;
+      var avg = q.reduce(function(a, b){ return a + b; }, 0) / q.length;
+      var el = tr.querySelector('.lw-avg');
+      if(el) el.textContent = avg.toFixed(1);
+      arr.push(avg);
+    });
+    var foot = $('lw-foot');
+    if(foot && arr.length){
+      foot.textContent = '均分区间 ' + Math.min.apply(null, arr).toFixed(1) + ' ~ ' + Math.max.apply(null, arr).toFixed(1);
+    }
+  }
+
+  /* ⑦ 类案：相似度筛选后引用次数合计一致 */
+  function precedentSum(sim){
+    var body = $('pc-body');
+    if(!body) return;
+    var sum = 0, n = 0;
+    body.querySelectorAll('tr').forEach(function(tr){
+      var hit = (sim === 'all' || tr.dataset.sim === sim);
+      tr.style.display = hit ? '' : 'none';
+      if(hit){
+        n++;
+        sum += Number(String(tr.children[7].textContent).replace(/[^0-9]/g, '')) || 0;
+      }
+    });
+    var foot = $('pc-foot');
+    if(foot) foot.textContent = '列示 ' + n + ' 件 · 引用合计 ' + sum + ' 次';
+  }
+  function simBind(){
+    var box = $('sim-tabs');
+    if(!box) return;
+    box.querySelectorAll('.tab').forEach(function(b){
+      b.addEventListener('click', function(){
+        box.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('active'); });
+        b.classList.add('active');
+        precedentSum(b.dataset.sim);
+      });
+    });
+  }
+
+  /* ⑧ 影响分析：应收余额与回款管理口径校验 */
+  function impactCheck(){
+    var body = $('im-body');
+    if(!body) return;
+    var sum = 0;
+    body.querySelectorAll('tr').forEach(function(tr){
+      sum += parseNum(tr.children[4].textContent);
+    });
+    var chk = $('im-chk');
+    if(chk){
+      var same = Math.round(sum) === 1860000;
+      chk.textContent = (same ? '口径一致 · ' : '口径不一致 · ') + fmtMoney(sum);
+      chk.style.color = same ? '' : 'var(--c-danger)';
+    }
+  }
+
+  function initRisk(){
+    limDays();
+    progDays();
+    calBind();
+    riskCount();
+    lawyerAvg();
+    simBind();
+    precedentSum('all');
+    impactCheck();
+    var h = (location.hash || '').replace('#', '');
+    if(/^v-(19|2[0-4])$/.test(h)) go(h);
+  }
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', function(){ setTimeout(initRisk, 0); });
+  }else{
+    setTimeout(initRisk, 0);
   }
 })();
 
