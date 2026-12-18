@@ -1,4 +1,4 @@
-# 发文管理 · 第 4 批 合规与异常（24 / 30 屏）
+# 发文管理 · 五批完成（30 / 30 屏）
 
 四川维海科技有限公司 · 维海智能化信息平台 · 发文管理模块
 
@@ -27,7 +27,17 @@
 4. **格式合规要机器判**——文号格式、标题三要素、主送、密级标注，阻断项不合格不进入下一环节。
 5. **版本要能对比**——V1 到 V4 改了什么，段落级 diff 可还原。
 
-本模块**只做发文**：不出现收文登记、会议纪要编辑、合同起草审批、用印申请流程、档案著录上架、公告发布、快递下单、邮件客户端、短信发送、印章图形；督办不承接项目任务分解、甘特图、工时填报，也不做即时通讯、评论、@提醒。
+第 5 批核心不变式：**发文最后一步是把证据链交出去，不是把文件塞进柜子**。五个硬动作：
+
+1. **归档要成套**——定稿、签发单、用印单、分发清单、回执、印制样张，8 项材料缺一不成卷（`checkArchiveMaterials(docId)`，缺项时「提交移交」置灰并高亮）。
+2. **统计只统计本模块**——286 / 274 / 12 / 4 / 2 全部来自发文台账、编号簿、分发清单，不重算合同、收文、用印、督办任何指标。
+3. **时效分析要能定位到环节与部门**——拟稿 3 / 核稿 1 / 会签 2 / 签发 2 / 用印 1 / 印发 1 逐环节对照，超时落到「文号 + 环节 + 责任人 + 部门」，不然永远只能怪「办公室慢」。
+4. **文种模板是长期资产**——可增可停，但变更不影响已生成文件，历史版本经 `doc_template_ver` 永久留痕。
+5. **日志是底线**——谁改过正文（前后字数 + 差异摘要）、谁改过密级（附审批单），必须可还原；日志只追加，任何角色无删除权限。
+
+第 5 批口径说明（**代码顶部注释第 4 条同步标注**）：**环节耗时之和 1.2+0.8+1.4+2.6+0.6+0.8 = 7.4 天，不等于平均全流程 5.8 天**——平均全流程按「印发日 − 拟稿日」首尾时间差统计（含等待、驳回重走、并行会签的时间被压缩），环节耗时按各环节提交与完成时间差统计，两者口径不同、不可相互校验，界面在 KPI 副标、表尾、右栏「时效口径」三处标注。
+
+本模块**只做发文**：不出现收文登记、会议纪要编辑、合同起草审批、用印申请流程、档案著录上架、公告发布、快递下单、邮件客户端、短信发送、印章图形；督办不承接项目任务分解、甘特图、工时填报，也不做即时通讯、评论、@提醒。归档**只生成移交单与材料清单**，著录、上架、档号分配在档案管理完成，本模块只回填档号。
 
 ## 1. 目录与入口
 
@@ -37,15 +47,16 @@ docs/oa/dispatch/
 ├── part2-sign.html   第 2 批 6 屏（v-07~v-12，data-group="sign"，仅追加，不改批一）
 ├── part3-track.html  第 3 批 6 屏（v-13~v-18，data-group="track"，仅追加，不改批一二）
 ├── part4-comp.html   第 4 批 6 屏（v-19~v-24，data-group="comp"，仅追加，不改批一二三）
-├── index.html        累计合并入口（v-01~v-24，导航四组共 24 项，共用一套共享层）
-└── README.md         本文件（用途 · 屏清单 · 批次进度 · 落地卡 · 共享清单 · 数据契约 · 硬约束）
+├── part5-close.html  第 5 批 6 屏（v-25~v-30，data-group="close"，仅追加，不改批一至批四）
+├── index.html        最终合并入口（v-01~v-30，导航五组共 30 项 base→sign→track→comp→close，共享层各只出现一次）
+└── README.md         本文件（用途 · 屏清单 · 批次进度 · 30 条落地卡 · 共享清单 · 数据契约 · 硬约束）
 ```
 
-- 在线入口：`https://yangqianwei8-sudo.github.io/doubao/oa/dispatch/`（`index.html`，24 屏同一外壳内切换）
-- 分册入口：`part1-base.html`（v-01~v-06）/ `part2-sign.html`（v-07~v-12）/ `part3-track.html`（v-13~v-18）/ `part4-comp.html`（v-19~v-24），均为页内 `data-view` 切换
-- 外壳：顶栏 56px（模块名 / 全局搜索 / 期间 本年·本季·本月 / 待办徽标 / 用户 杨乾维 总经理）+ 左导航 240px（`data-group="base"` 6 项 + `data-group="sign"` 6 项 + `data-group="track"` 6 项 + `data-group="comp"` 6 项，共 24 项；`close` 组本批不渲染、不留空标题）+ 内容区自身滚动
-- 分册侧栏跨册跳转：base / sign / track 三组在 `part4-comp.html` 内用 `data-link="partN-xxx.html#v-0X"`，comp 组用 `data-view="v-19..v-24"`；`index.html` 内 24 项全部为 `data-view`
-- 顶栏徽标：`index.html` 保持「待签发 4 件 → `#v-05`」，`part4-comp.html` 为「待处理 2 项 → `#v-24`」
+- 在线入口：`https://yangqianwei8-sudo.github.io/doubao/oa/dispatch/`（`index.html`，30 屏同一外壳内切换）
+- 分册入口：`part1-base.html`（v-01~v-06）/ `part2-sign.html`（v-07~v-12）/ `part3-track.html`（v-13~v-18）/ `part4-comp.html`（v-19~v-24）/ `part5-close.html`（v-25~v-30），均为页内 `data-view` 切换
+- 外壳：顶栏 56px（模块名 / 全局搜索 / 期间 本年·本季·本月 / 待办徽标 / 用户 杨乾维 总经理）+ 左导航 240px（`data-group="base"` 6 项 + `data-group="sign"` 6 项 + `data-group="track"` 6 项 + `data-group="comp"` 6 项 + `data-group="close"` 6 项，共 30 项）+ 内容区自身滚动
+- 分册侧栏跨册跳转：`part5-close.html` 内 base / sign / track / comp 四组 24 项用 `data-link="partN-xxx.html#v-0X"`，close 组 6 项用 `data-view="v-25..v-30"`；`index.html` 内 30 项全部为 `data-view`
+- 顶栏徽标：`index.html` 保持「待签发 4 件 → `#v-05`」，`part5-close.html` 为「待归档 6 件 → `#v-25`」
 - 外壳 `min-width:1280px`，内容区滚动，无整页横向滚动；超宽表格在 `.tbl-wrap` 内横向滚动
 - 演示基准日 `TODAY = 2026-12-18`（`const TODAY`，接入后改服务端时间），`daysLeft` 全部据此确定性渲染
 
@@ -77,6 +88,12 @@ docs/oa/dispatch/
 | 22 | 合规校验 | `#v-22` | comp | 4 指标（校验项 12 / 本月 286 次 / 不合规 6 · 铜 / 已修复 6）+ 校验规则 12 行（阻断 8 · 警告 4，逐项含结构化规则与不通过示例）+ 校验执行记录 8 列 10 行（三时点：提交核稿 96 · 提交签发 92 · 印发前 98）+ 不合规明细 6 行（可定位可修复）+ 校验统计 12 行（`.bar`，最高 3 项标铜）+ 3 动作；右栏校验规则 5 条 | 维海发〔2026〕90 号（敏感信息 · 正文第 2 段）· 维海函〔2026〕130 号（主送为空） | `#v-22` |
 | 23 | 版本修订 | `#v-23` | comp | 4 指标（当前 V4 锁定 / 修订 3 次 / 正文修订 2 / 要素修订 1）+ 版本列表 4 行（V1 862 → V2 886 → V3 912 → V4 912 · 当前 · 铜）+ 双栏对比 V3↔V4（逐段对照 · 浅铜底标注 · 新增/删除/修改段落标记 · 差异段落 2 / 新增 0 / 删除 0 / 修改 2）+ 要素变更 5 行（密级/主送/紧急程度/印发份数/附件数 V1→V4）+ 版本锁定 5 项 + 3 动作；右栏版本规则 6 条 | 维海发〔2026〕86 号 V4（签发定稿 12-10 11:05 · 杨乾维） | `#v-23` |
 | 24 | 异常处理 | `#v-24` | comp | 5 指标（异常 6 / 退回重拟 2 / 逾期未签发 1 · 红 / 编号占用未印发 2 · 铜 / 已印发未送达 1 · 铜）+ 异常清单 10 列 6 行（含 3 日 · 5 日 · 21 日停留）+ 异常处理字段块（说明 / 动作 4 选 / 意见 200 字 / 处理人 / 日期 / 是否上报）+ 异常规则 6 类（触发条件 + 升级路径）+ 按月统计 6 行与按类型统计 6 行（`.bar`）+ 3 动作；右栏异常规则 5 条 | 维海函〔2026〕130 号（逾期未签发 5 天）· 维海函〔2026〕124 号（21 天无回执） | `#v-24` |
+| 25 | 归档移交 | `#v-25` | close | 4 指标（待归档 6 / 本年已归档 268 · 93.7% / 材料不全 2 · 铜 / 待回填档号 1）+ 待归档清单 9 列 6 行（2 行材料不全 · 铜）+ **归档材料清单 8 项逐项校验**（定稿 / 签发单 / 核稿会签意见 / 用印单 / 分发清单 / 签收回执 / 印制样张 / 电子版；第 6 项「未齐 · 缺 1 份邮件回执」铜底）+ 移交信息 10 字段（GD-2026-0186 · 1 卷 8 件 · 14 页 · 保管期限按文种匹配 · 档号回填只读）+ 归档校验 `.compliancerow` 5 条 + 3 动作（提交移交缺项置灰）；右栏归档规则 6 条 | GD-2026-0186 · WH-XZ-2026-FW-0086 · YY-2026-0084 · HH-2026-0086 | `#v-25` |
+| 26 | 发文统计 | `#v-26` | close | 6 指标（286 / 274 / 12 / 4 / 2 / 5.8 天）+ 年度统计主表 14 行可切 2024·2025·2026（含同比 +12.6% / +11.4% / +50.0% / +2.1pt）+ 文种 9 行与密级 3 行（`.bar`，均合计 286）+ 部门分布 6 行（件数 / 占比 / 平均流转 / 退回 / `.bar`）+ 近 12 月纯 CSS 双色柱（登记 / 印发）+ 在办存量折线 + 3 动作；右栏统计口径 6 条 | 286 = 274 + 12；文种合计 = 密级合计 = 286；回执 276/286 = 96.5% | `#v-26` |
+| 27 | 时效分析 | `#v-27` | close | 5 指标（5.8 天 / 超时 14 · 4.9% / 最慢 签发 2.6 天 · 铜 / 最快 用印 0.6 天 / 退回率 6.3%）+ **环节耗时 6 行**（时限 / 平均 / 最长 / 超时件数 / 超时率 / 责任人角色 / `.bar`，合计 7.4 天并标注「首尾差口径」）+ 超时明细 10 行（3 行超 3 天 · 红）+ 按部门 6 行（技术管理部 5.2 最快 · 结构二所 7.4 最慢）+ 按文种 9 行（制度 8.6 天最长）+ 近 6 月折线与 6.0 天基准线 + 2 动作；右栏时效口径 5 条 | 签发超时 14 件 · 维海函〔2026〕130 号 超 5 天 | `#v-27` |
+| 28 | 文种模板维护 | `#v-28` | close | 4 指标（启用文种 9 / 模板 12 / 本年新增 2 / 停用 1）+ 文种维护 9 行（编号序列 / 审批链 / 必填要素 / 时限 / 默认密级 / 本年使用 / 行内编辑·停用）+ 模板列表 12 行（版本 / 必填要素 / 段落提示数 / 使用次数 / 最近修改 / 状态）+ 模板编辑字段块（必填要素勾选 8 / 段落提示 4 / 版本自动 +0.1 / 变更说明必填）+ 模板变更记录 `.tl` 5 条 + 4 动作；右栏维护规则 5 条 | 通知模板 V3 · 函模板 V2 · 制度模板 V4 · 督办函模板 V1（0 次已停用） | `#v-28` |
+| 29 | 权限与配置 | `#v-29` | close | 5 页签（角色权限 / 编号规则 / 时限规则 / 提醒规则 / 其他配置）+ **8 角色 × 19 权限项三态矩阵** `.matrixbox`（✓ / 只读 / ✗，含「签发与编号分配不同授」校验）+ 编号规则 3 序列 + 时限规则 9 项 + 提醒规则 6 条 + 其他配置 6 项 + 配置生效校验 5 条 + 3 动作（保存配置写日志）；右栏配置规则 6 条 | 总经理可同时持签发与编号分配；秘密级查看逐人配置 4 人 | `#v-29` |
+| 30 | 操作日志 | `#v-30` | close | 4 指标（今日 128 / 本月 2,486 / 敏感 18 · 铜 / 异常登录 0）+ 筛选 5 项（时间 / 操作人 / 文号 / 操作类型 12 类 / 敏感级别）+ **操作日志 14 行**（变更前 → 变更后 · 敏感级别 · IP 掩码 · 结果）+ **正文修改留痕 6 行**（版本 / 段落 / 原字数 → 新字数 / 是否关键段落 / 差异摘要，2 行铜）+ 敏感操作审计 8 行（1 行「未填理由忽略警告」标红）+ 删除尝试字段块（0 次 / 0 拦截）+ 2 动作；右栏日志规则 6 条 | 维海发〔2026〕88 号（字数 862 → 912）· 90 号（内部 → 秘密）· HH-2026-0092 | `#v-30` |
 
 ## 3. 批次进度
 
@@ -85,8 +102,9 @@ docs/oa/dispatch/
 | 批一 | 起草与审核 | v-01 ~ v-06 | 6 | ✅ 已交付（`part1-base.html`） |
 | 批二 | 签发与印发 | v-07 ~ v-12 | 6 | ✅ 已交付（`part2-sign.html`，只追加不改批一） |
 | 批三 | 督办与查阅 | v-13 ~ v-18 | 6 | ✅ 本批交付（`part3-track.html`，只追加不改批一二） |
-| 批四 | 合规与异常 | v-19 ~ v-24 | 6 | ✅ 本批交付（`part4-comp.html`，只追加不改批一二三） |
-| 批五 | 归档与分析 | v-25 ~ v-30 | 6 | 待开发 |
+| 批四 | 合规与异常 | v-19 ~ v-24 | 6 | ✅ 已交付（`part4-comp.html`，只追加不改批一二三） |
+| 批五 | 归档与分析 | v-25 ~ v-30 | 6 | ✅ 本批交付（`part5-close.html`，只追加不改批一至批四） |
+| 合计 | 五组 | v-01 ~ v-30 | **30** | ✅ 全部完成，`index.html` 为最终合并入口 |
 
 ## 4. Cursor 落地卡索引
 
@@ -116,6 +134,12 @@ docs/oa/dispatch/
 | 卡 22 | 合规校验 | `#v-22` / `initCheck()` / `ckRun()` / `ckLocate()` | `doc_check_rule`（规则可配）、`doc_check_run`（执行记录）、`doc_check_item`（不合规明细） | `dispatch.check`、`dispatch.check.rule`、`dispatch.check.ignore` |
 | 卡 23 | 版本修订 | `#v-23` / `initVersion()` / `vrDiff()` / `vrStat()` | `doc_version`、`doc_version_field`（要素变更）、`doc_version_lock` | `dispatch.version`、`dispatch.version.diff` |
 | 卡 24 | 异常处理 | `#v-24` / `initException()` / `exSync()` / `exSelect()` | `doc_exception`、`doc_exception_rule`（规则与升级路径） | `dispatch.exception`、`dispatch.exception.handle`、`dispatch.exception.urge` |
+| 卡 25 | 归档移交 | `#v-25` / `initArchive()` / `arRender()` / `arRow()` / `checkArchiveMaterials()` / `keepTerm()` | `doc_archive`、`doc_archive_item`（8 项材料） | `dispatch.archive`、`dispatch.archive.handover` |
+| 卡 26 | 发文统计 | `#v-26` / `initStat()` / `stRender()` / `stYoy()` / `stTrend()` | `doc_stat`（+ 台账 / 编号簿 / 分发清单只读聚合） | `dispatch.stat`、`dispatch.stat.export` |
+| 卡 27 | 时效分析 | `#v-27` / `initSla()` / `slRender()` / `workdaysBetween()` / `isWorkday()` | `doc_sla`（+ `doc_audit_log` 时点） | `dispatch.sla`、`dispatch.sla.export` |
+| 卡 28 | 文种模板维护 | `#v-28` / `initTemplate()` / `tpRender()` / `pick()` | `doc_template_ver`（+ `doc_type`、`doc_template`） | `dispatch.template`、`dispatch.template.save`、`dispatch.template.disable` |
+| 卡 29 | 权限与配置 | `#v-29` / `initConfig()` / `mxToggle()` | `doc_config`（+ 角色权限 JSON） | `dispatch.config`、`dispatch.config.role` |
+| 卡 30 | 操作日志 | `#v-30` / `initLog()` / `lgApply()` / `lgAppend()` | `doc_audit_log`（append-only） | `dispatch.log`、`dispatch.log.export`、`dispatch.audit.report` |
 
 ## 5. 共享清单表（批一建立，批二起只引用）
 
@@ -170,6 +194,10 @@ docs/oa/dispatch/
 批三同样只加业务函数（不改上面 7 个）：`t3E` `t3Int` `t3Set` `t3Bdg` · `supSync` / `supRowStatus` / `initSupervise` · `fbLogRound` / `initFeedback` · `ugAddTl` / `initUrge` · `initReply` · `rdSync` / `initRead` · `seApply` / `initSearch`。
 
 批四同样只加业务函数（不改上面 7 个）：`t4E` `t4Set` `t4Bdg` `t4Rows` · `cxSync` / `cxSelect` / `initCancel` · `nextCorrectNo` / `coSync` / `initCorrect` · `scSync` / `scCanRead` / `initSecurity` · `ckRun` / `ckLocate` / `initCheck` · `vrDiff` / `vrStat` / `initVersion` · `exSync` / `exSelect` / `initException`。批四**只追加一个展示件 `.diffbox` 系列**（`.diffhd` `.dpara` `.dside` `.dmark` `.diffsum`，版本段落级对照），其余复用上表。
+
+批五只追加两组展示件（**不改名、不重定义既有规则**，位于 `<style>` 末尾「⑥ 批五展示件」段）：`.matrixbox`（`.mxr` 行首列 / `.mon` ✓ / `.mro` 只读 / `.mno` ✗，角色 × 权限三态矩阵，`table-layout:fixed`）与行强调 `.tbl tbody tr.miss`（铜底，缺项 / 关键段落）、`.tbl tbody tr.late`（红底，超时 / 不合规）。其余 6 屏全部复用上表（指标 `.kpis .k5/.k4`、表格 `.tbl .tbl-sm .wrap`、规则块 `.vlist`/`.vrow`、字段块 `.fgrid`/`.field`/`.fld-read`、校验 `.compliancerow`、勾选 `.chkrow`、趋势 `.mchart`/`.mcols`/`.m-bar`/`.mline`、记录 `.tl`、页签 `.tabs`/`.tab`、按钮 `.btn`/`.btn-pri`/`.btn-sm`、`.note`、`.actbar`）。
+
+批五业务函数（不改前 7 个、不改批二至批四五组）：`t5E` `t5Set` `t5Badge` `t5Rows` `pick` · `checkArchiveMaterials(docId)` `keepTerm(type)` `isWorkday(d)` `workdaysBetween(from,to)` `HOLIDAYS` · `arRender` / `arRow` / `initArchive` · `stRender` / `stYoy` / `stTrend` / `initStat` · `slRender` / `initSla` · `tpRender` / `initTemplate` · `mxToggle` / `initConfig` · `lgApply` / `lgAppend` / `initLog` · `init5`（外壳绑定与 hash 路由，末位执行）。
 
 ## 6. 数据契约表（五批一致，一个数字不改）
 
@@ -310,6 +338,48 @@ docs/oa/dispatch/
 | 处理中 → 已上报 | 无法推进（编号占用超 5 日 / 逾期超时限 2 日） | 上报总经理确认作废编号或改派签发人 |
 | V(n) → V(n+1) | 环节提交（核稿 / 会签 / 签发） | `lock_flag=1` 后永久锁定，任何人不可解锁 |
 
+### 6.10 第 5 批六类数据（新增口径，与上表自洽）
+
+| 类型 | 口径 |
+|---|---|
+| 归档 | 待归档 6 件 = 待移交 3 + 材料不全 2 + 待回填档号 1；本年已归档 268 / 应归档 286 = **93.7%**；材料不全 2 件；待回填档号 1 件。移交单 `GD-2026-0186`（按档案管理规则生成）· 1 卷 8 件 · 14 页 · 保管期限 30 年（通知类自动匹配）· 密级 公开（与原文件一致）· 移交人 郑洁 · 接收人 孙倩 · 档号 `WH-XZ-2026-FW-0086`（回填只读）· 状态 待移交 |
+| 归档材料 | 8 项固定：① 文件定稿（签发版打印件）1 份 1 页 原件 ② 签发单 1/1 原件 ③ 核稿与会签意见 1/4 原件 ④ 用印单（YY-2026-0084）1/1 复印件 ⑤ 分发清单 1/2 原件 ⑥ 签收与回执（HH-2026-0086 等）3/3 原件 **未齐 · 缺 1 份邮件回执** ⑦ 印制样张 1/1 原件 ⑧ 电子版文件 1/— 电子。合计 8 项 / 齐备 7 / 缺 1 / 10 份 / 14 页 |
+| 统计 | 2026 / 2025 / 2024 / 2023：登记 286 / 254 / 231 / 208；已印发 274 / 246 / 224 / 202；在办 12 / 8 / 6 / 5；作废 4 / 2 / 3 / 1；更正 2 / 1 / 0 / 0；回执齐全率 96.5% / 94.4% / 92.6% / 91.8%；平均全流程 5.8 / 6.2 / 6.5 / 6.6 天。**本年同比**：登记 +12.6% · 已印发 +11.4% · 在办 +50.0% · 作废 +2 · 更正 +1 · 函 +10.3% · 通知 +9.7% · 决定 +50.0% · 制度 +12.5% · 秘密级 +4 · 特急 +4 · 内部签收 +12.6% · 外部送达 +19.4% · 回执齐全率 +2.1pt |
+| 统计构成 | 文种 9 项 = 函 86 · 通知 68 · 报告 42 · 制度 18 · 请示 18 · 意见 16 · 批复 14 · 决定 12 · 公告 12（合计 286）；密级 3 项 = 公开 186 · 内部 86 · 秘密 14（合计 286）；部门 6 行 = 技术管理部 84（29.4% · 5.2 天）· 质量管理部 56（19.6% · 5.3）· 结构一所 52（18.2% · 5.8）· 商务发展部 36（12.6% · 6.0）· 结构二所 30（10.5% · 7.4）· 财务管理部 28（9.8% · 6.1），合计 286 · 退回 18 次 |
+| 时效 | 平均全流程 5.8 天 · 超时 14 件（4.9%）· 最慢环节 签发 2.6 天 · 最快环节 用印 0.6 天 · 退回率 6.3%（18 次）。环节 6 项：拟稿 1.2/3（超 4 · 1.4%）· 核稿 0.8/1（超 6 · 2.1%）· 会签 1.4/2（超 3 · 1.0%）· 签发 2.6/2（超 14 · **4.9%**）· 用印 0.6/1（超 1 · 0.3%）· 印发 0.8/1（超 2 · 0.7%）；**环节耗时合计 7.4 天 ≠ 全流程 5.8 天（首尾差口径，见开头口径说明）**；超时件次合计 30。按部门：技术管理部 5.2 最快 / 结构二所 7.4 最慢；按文种：制度 8.6 天最长（超时率 11.1%），函 5.4 最短 |
+| 模板 | 启用文种 9（停用 1：会议纪要文种已停用）· 模板 12 套 · 本年新增 2 套（保密通知模板 V1 · 通知模板 V3 大版本）· 停用 1 套（督办函模板 V1，使用 0 次）· 本年使用合计 199 次；版本分布 V1.1~V4.2 |
+| 配置 | 角色 8（拟稿人 / 核稿人 / 会签部门负责人 / 签发人 / 印发员 / 档案管理员 / 全员 / 系统管理员）× 权限项 19；编号序列 3（维海发 / 维海函 / 维海办，流水 3 位、年度重置）；时限 9 项（拟稿 3 · 核稿 1 · 会签 2 · 签发 2 · 用印 1 · 印发 1 · 内部签收 1 · 外部送达 3 · 归档 30 工作日）；提醒 6 条；其他配置 6 项（默认印发机关 / 默认份数 12 / 查阅确认按文种 / 敏感词校验开 / 校验级别 阻断 / 允许暂缓签发 是） |
+| 日志 | 今日 128 次（拟稿 34 · 流转 62 · 导出 4）· 本月 2,486 次（日均 138 · 峰值 12-16）· 敏感操作 18 次 · 异常登录 0 次；日志表 14 行（敏感 8 · 涉及 6 人 · 成功 14 / 失败 0）；正文修改留痕 6 条（关键段落 2 条 · 净增 42 字 · 涉及 4 人 · V1~V3）；敏感操作审计 8 条（合规 7 · 不合规 1 · 缺审批单 1）；删除尝试 0 次 / 拦截 0 次 |
+
+### 6.11 第 5 批七张表（字段级契约）
+
+| 表 | 主键 | 关键字段 | 唯一 / 约束 |
+|---|---|---|---|
+| `doc_archive` 归档 | `id` | `doc_id` `doc_no` `title` `doc_type` `sign_date` `pub_date` `material_total`(恒 8) `material_done` `missing_cnt` `archive_due`（`pub_date + 30 工作日`）`remain_days` `volume_no` `volume_cnt`(1 卷) `item_cnt`(8 件) `pages` `keep_term`(永久/30 年/10 年) `keep_term_basis` `security_level` `handover_no` `handover_by` `receive_by` `handover_at` `archive_no`（档案管理回填，**单向只读**）`status`(待归档/材料校验/待移交/已接收) `check_json` | `doc_id` 唯一（一件一卷）；`keep_term` 由文种映射函数生成，不可手改；`archive_no` 仅档案管理可写；**提交移交前 `missing_cnt = 0`**，否则 409；无 delete 接口 |
+| `doc_archive_item` 归档材料 | `id` | `archive_id` `seq`(1~8) `item_name` `copies` `pages` `origin_type`(原件/复印件/电子) `required`(恒 1) `done` `missing_note` `checked_by` `checked_at` | `(archive_id, seq)` 唯一；`seq` 1~8 固定项，不可增删；`done = 0` 时 `missing_note` 必填；`required = 0` 的项目不参与完整性判定（本模块 8 项全为必须） |
+| `doc_stat` 统计 | `id` | `year` `metric_key` `metric_name` `cur_val` `prev_val` `yoy_type`(pct/cnt/pt) `yoy_val` `unit` `base_note` | `(year, metric_key)` 唯一；**只从本模块台账 / 编号簿 / 分发清单汇总**，不 join 其他模块业务表；作废件计入登记数并单列、更正件单独计数不计入登记数；三账不一致须在年报说明字段落库 |
+| `doc_sla` 时效 | `id` | `period`(月/季/年) `dim`(stage/dept/doctype) `dim_key` `limit_wd` `avg_days` `max_days` `overtime_cnt` `base_cnt` `overtime_rate` `owner_role` `calc_note` | `(period, dim, dim_key)` 唯一；`avg_days` 按工作日计算（`workdaysBetween`）；驳回重走重新计时；`calc_note` 固化为「首尾差」或「环节差」以区分全流程与环节口径 |
+| `doc_template_ver` 模板版本 | `id` | `template_id` `name` `doc_type` `ver`(V1.0…V4.2) `required_fields`(jsonb, 8 项) `hint_cnt` `hints`(jsonb) `default_org` `default_copies` `need_read_confirm` `status`(草稿/启用/停用) `change_note` `changed_by` `changed_at` `use_cnt` | `(template_id, ver)` 唯一且**只增不改**；`status='停用'` 时 `change_note` 必填；启用版本每文种至多 1 个；历史文件按生成时版本存档，不受后续变更影响；`use_cnt = 0` 的模板进入季度清理评估 |
+| `doc_config` 配置 | `id` | `cfg_group`(role/number/sla/remind/other) `cfg_key` `cfg_value`(jsonb) `effect_at` `changed_by` `changed_at` `log_id` | `(cfg_group, cfg_key)` 唯一；每次保存**同事务写 `doc_audit_log`**（`log_id` 回指）；`cfg_group='sla'` 变更只影响新建计时，不改在办文件已生成的时限快照 |
+| `doc_audit_log` 操作日志 | `id` | `log_at` `operator_id` `operator_role` `act_type`(拟稿/修改/提交/签发/编号分配/用印登记/分发/回执登记/作废/更正/密级变更/导出/配置变更/模板变更) `obj_type` `obj_no` `before_val` `after_val` `diff`(jsonb `{len_before,len_after,seg,diff_hash,diff_summary}`) `sensitive_level`(普通/敏感) `ip_mask`(如 `10.12.•.61`) `result`(成功/失败) `appr_no` | **只追加**：无 update / delete 接口，库层 `REVOKE UPDATE, DELETE`；保留 5 年；`act_type ∈ {签发, 编号分配, 密级变更, 导出, 作废, 更正}` 时 `sensitive_level='敏感'` 且须 `appr_no`；正文修改必写 `diff` 前后字数与差异摘要 |
+
+### 6.12 状态机（第 5 批主链）
+
+```
+归档：待归档 → 材料校验 → 待移交 → 已接收（档案管理回填档号）
+模板：草稿 → 启用 → 停用（历史文件不受影响）
+日志：append-only，无状态流转
+```
+
+| 迁移 | 前置校验 | 不可逆点 / 触发 |
+|---|---|---|
+| 待归档 → 材料校验 | 文件状态为已印发 · `pub_date` 非空 | 进入校验即锁定材料清单 8 项，缺项只能补登记 |
+| 材料校验 → 待移交 | `checkArchiveMaterials(docId).ok === true`（8 项齐）· 密级与原文件一致 · 电子版已上传 · 保管期限与文种匹配 · 移交单号已生成 | **材料不全不得移交**：前端按钮 `disabled` + 接口 409，缺项行 `.miss` 高亮 |
+| 待移交 → 已接收 | 接收人签收 · `handover_at` 落库 · 档案管理回填 `archive_no` | 移交后本模块只保留索引（台账可追溯），文件实体与著录信息归档案管理；`archive_no` 由档案管理写，本模块只读 |
+| 草稿 → 启用 | 必填要素 ≥ 1 · 段落提示可空 · 变更说明非空 · 版本号自动 +0.1 且未被占用 | 启用后新建拟稿入口可选；同文种旧版本自动置「停用」但保留 |
+| 启用 → 停用 | 填写停用原因 · 提示历史文件不受影响 | 停用后新建入口不可选，**历史文件与统计口径不变**；文种停用同理 |
+| 任意 → 日志追加 | 操作完成即写（同事务） | 日志不可改不可删，导出行为本身也写日志；审计报告生成须系统管理员发起并留痕 |
+
 ## 7. 硬约束
 
 ### 7.1 批一四条（继续有效）
@@ -339,10 +409,17 @@ docs/oa/dispatch/
 3. **不得修改已签发正文**：`doc_version.lock_flag = 1` 后段落快照与 `doc_draft.body_text` 只读，版本只增不删；要改只能出更正件另立版本线（`原号-1`）。
 4. **不得改写来源模块**：作废与更正只改本模块文件状态，不回写合同、收文、用印、档案；通知已收文单位只登记「通知事实 + 方式 + 日期 + 确认状态」，不做邮件 / 短信发送界面。
 
+### 7.5 批五四条（本批新增，违反即失败）
+
+1. **材料不全不得移交**：`checkArchiveMaterials(docId)` 返回 `ok === false` 时，「提交移交」按钮 `disabled` 且缺项行标铜；服务层再校验一次（8 项 `required=1` 的 `done` 全为 1），不通过返回 409，前端置灰不作为唯一防线。
+2. **不得物理删除任何记录**：归档、材料、统计、时效、模板版本、配置、日志七张表均无 delete 接口；文件、正文、分发、回执、日志禁止物理删除，只允许状态变更；「删除尝试」次数恒为 0，拦截规则写进字段块与库层 `REVOKE`。
+3. **不得在统计中重算其他模块指标**：`doc_stat` 只汇总本模块台账、编号簿、分发清单；合同、收文、用印、督办、档案的件数与口径一律不进入本模块统计（三账一致性校验 `doc_no_book × doc_ledger × doc_dist` 也只在这三张本模块表内做差集）。
+4. **归档只回填档号**：著录、上架、档号分配在档案管理完成，本模块只生成移交单与材料清单、接收 `archive_no`；不出现档案著录表单、上架货位、档号生成规则，也不出现印章图形、红头样张、公文影印图、身份证号、完整银行账号。
+
 ## 8. 提交
 
 ```bash
-git add docs/oa/dispatch/part4-comp.html docs/oa/dispatch/index.html docs/oa/dispatch/README.md
-git commit -m "feat(dispatch): 第4批 合规与异常 6屏"
+git add docs/oa/dispatch/part5-close.html docs/oa/dispatch/index.html docs/oa/dispatch/README.md
+git commit -m "feat(dispatch): 第5批 归档与分析 6屏 + 最终合并入口"
 git push origin main
 ```
