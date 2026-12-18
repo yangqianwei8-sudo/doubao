@@ -1,5 +1,4 @@
 <!DOCTYPE html>
-<!-- index.html · 发文管理 第 1 批（起草与审核）累计合并入口：v-01~v-06，内容与 part1-base.html 一致 -->
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -532,8 +531,35 @@ select.fin{appearance:none;background-image:linear-gradient(45deg,transparent 50
           <span>会签</span>
         </div>
       </div>
+      <div class="nav-group" data-group="sign">
+        <div class="nav-grp">签发与印发</div>
+        <div class="nav-item" data-view="v-07">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 2.5l2.5 2.5-7 7H4v-2.5z"/><path d="M3 14h10"/></svg>
+          <span>签发</span>
+        </div>
+        <div class="nav-item" data-view="v-08">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><path d="M2.5 4.5h11v7h-11z"/><path d="M5 8h6"/><path d="M8 2v2.5M8 11.5V14"/></svg>
+          <span>编号登记</span>
+        </div>
+        <div class="nav-item" data-view="v-09">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><path d="M6.6 9.4a2.6 2.6 0 0 0 3.7 0l1.9-1.9a2.6 2.6 0 0 0-3.7-3.7l-1 1"/><path d="M9.4 6.6a2.6 2.6 0 0 0-3.7 0L3.8 8.5a2.6 2.6 0 0 0 3.7 3.7l1-1"/></svg>
+          <span>用印衔接</span>
+        </div>
+        <div class="nav-item" data-view="v-10">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6" width="11" height="5"/><path d="M5 6V3h6v3"/><path d="M5 11v2.5h6V11"/></svg>
+          <span>印制装订</span>
+        </div>
+        <div class="nav-item" data-view="v-11">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 5h6.5v6H1.5z"/><path d="M8 7h3l2.5 2.5V11H8z"/><circle cx="4" cy="12.5" r="1.2"/><circle cx="11" cy="12.5" r="1.2"/></svg>
+          <span>分发送达</span>
+        </div>
+        <div class="nav-item" data-view="v-12">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h10v11H3z"/><path d="M5.5 8.3l2 2 3.5-4"/></svg>
+          <span>签收回执</span>
+        </div>
+      </div>
     </nav>
-    <div class="nav-ft"><span>发文管理</span><span>批一 · 6/30 屏</span></div>
+    <div class="nav-ft"><span>发文管理</span><span>批二 · 12/30 屏</span></div>
   </aside>
 
   <!-- ================= 主区（30 屏共用同一外壳） ================= -->
@@ -553,7 +579,7 @@ select.fin{appearance:none;background-image:linear-gradient(45deg,transparent 50
           <button class="seg-btn" data-period="quarter">本季</button>
           <button class="seg-btn" data-period="month">本月</button>
         </div>
-        <div class="warn-badge" id="warnbadge" data-go="v-05">
+        <div class="warn-badge" id="warnbadge" data-go="v-07">
           <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><path d="M8 2.5a4 4 0 0 0-4 4v3l-1 2h10l-1-2v-3a4 4 0 0 0-4-4z"/><path d="M6.6 13a1.5 1.5 0 0 0 2.8 0"/></svg>
           <span>待签发</span><span class="wnum">4</span><span>件</span>
         </div>
@@ -683,7 +709,7 @@ select.fin{appearance:none;background-image:linear-gradient(45deg,transparent 50
               <table class="tbl tbl-sm">
                 <thead><tr><th>事项</th><th class="num">件数</th><th>最早提交</th><th>时限</th><th>操作</th></tr></thead>
                 <tbody>
-                  <tr><td>待核稿</td><td class="num">2</td><td>2026-12-17 09:20</td><td>1 个工作日</td><td><span class="drilllink" data-go="v-05">去处理</span></td></tr>
+                  <tr><td>待核稿</td><td class="num">2</td><td>2026-12-17 09:20</td><td>1 个工作日</td><td><span class="drilllink" data-go="v-07">去处理</span></td></tr>
                   <tr><td>待会签</td><td class="num">1</td><td>2026-12-16 14:00</td><td>2 个工作日</td><td><span class="drilllink" data-go="v-06">去处理</span></td></tr>
                   <tr><td>待签发</td><td class="num">4</td><td>2026-12-08 16:40</td><td>2 个工作日</td><td><span class="drilllink" data-later="签发">去处理</span></td></tr>
                   <tr><td>待用印衔接</td><td class="num tx-off">0</td><td class="dash">—</td><td>1 个工作日</td><td><span class="tx-off">无待办</span></td></tr>
@@ -761,7 +787,7 @@ select.fin{appearance:none;background-image:linear-gradient(45deg,transparent 50
                 <div class="sc-grid">
                   <div class="sc" data-go="v-02"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><path d="M2 3.5h12M2 8h12M2 12.5h8"/></svg><span>发文台账</span></div>
                   <div class="sc" data-go="v-03"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V6z"/><path d="M9 2v4h4"/><path d="M8 9v3M6.5 10.5h3"/></svg><span>拟稿</span></div>
-                  <div class="sc" data-go="v-05"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h10M3 10h6"/><path d="M9.5 12l2 2 3-3.5" transform="translate(-1 -1)"/></svg><span>核稿</span></div>
+                  <div class="sc" data-go="v-07"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h10M3 10h6"/><path d="M9.5 12l2 2 3-3.5" transform="translate(-1 -1)"/></svg><span>核稿</span></div>
                   <div class="sc" data-later="签发"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 11.5l7-7 3 3-7 7H2.5z"/><path d="M9 4.5l2.5-2.5 3 3-2.5 2.5"/></svg><span>签发</span></div>
                   <div class="sc" data-later="发文登记"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><path d="M3 2.5h10v11H3z"/><path d="M5.5 5.5h5M5.5 8h5M5.5 10.5h3"/></svg><span>发文登记</span></div>
                   <div class="sc" data-later="分发送达"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2L7 9"/><path d="M14 2l-4 12-3-5-5-3z"/></svg><span>分发送达</span></div>
@@ -2028,6 +2054,1063 @@ select.fin{appearance:none;background-image:linear-gradient(45deg,transparent 50
           </div>
         </div>
       </section>
+      <!-- ================= 视图 07 签发 ================= -->
+      <section class="view" id="v-07">
+
+        <div class="kpis k4">
+          <div class="kpi">
+            <div class="kpi-lb">待签发</div>
+            <div class="kpi-v">4 <span class="kpi-sub">件</span></div>
+            <div class="kpi-sub">秘密级 0 件 · 会签齐备 4 件</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">今日超期</div>
+            <div class="kpi-v danger">1 <span class="kpi-sub">件</span></div>
+            <div class="kpi-sub">维海函〔2026〕130 号 · 超 3 天</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">本月已签发</div>
+            <div class="kpi-v">26 <span class="kpi-sub">件</span></div>
+            <div class="kpi-sub">12-01 至 12-18 · 日均 1.5 件</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">平均签发时长</div>
+            <div class="kpi-v brass">2.6 <span class="kpi-sub">天</span></div>
+            <div class="kpi-sub">时限 2 天 · 超 0.6 天</div>
+          </div>
+        </div>
+
+        <div class="split340">
+          <div class="card">
+            <div class="card-hd"><span class="card-ti">待签发清单</span><span class="card-tl">6 件</span></div>
+            <div class="card-bd tight">
+              <table class="tbl tbl-sm wrap">
+                <thead><tr><th>文件 · 拟稿 · 会签完成</th><th class="num" style="width:66px">剩余</th></tr></thead>
+                <tbody id="sign-list">
+                  <tr data-sign="1">
+                    <td>
+                      <div class="fx" style="gap:4px;margin-bottom:3px"><span class="badge off">维海函〔2026〕130 号</span><span class="badge brass">函</span></div>
+                      <div style="font-size:var(--fs-body);color:var(--c-text);line-height:1.4">关于某物流园项目结算核减的说明函</div>
+                      <div class="hintline mt1">陈静 · 商务发展部 · 会签 12-08 · 提交 12-08</div>
+                    </td>
+                    <td class="num"><span class="badge js-days" data-due="2026-12-15">超期 3 天</span><div class="tx-aux mt1">超期</div></td>
+                  </tr>
+                  <tr class="sel" data-sign="2">
+                    <td>
+                      <div class="fx" style="gap:4px;margin-bottom:3px"><span class="badge">待编号</span><span class="badge brass">通知</span><span class="badge">内部</span></div>
+                      <div style="font-size:var(--fs-body);color:var(--c-text);line-height:1.4">关于办公楼消防设施整改的通知</div>
+                      <div class="hintline mt1">郑洁 · 办公室 · 会签 12-17 16:20</div>
+                    </td>
+                    <td class="num"><span class="badge js-days" data-due="2026-12-19">剩 1 天</span><div class="tx-aux mt1">待签发</div></td>
+                  </tr>
+                  <tr data-sign="3">
+                    <td>
+                      <div class="fx" style="gap:4px;margin-bottom:3px"><span class="badge">待编号</span><span class="badge">报告</span><span class="badge">内部</span></div>
+                      <div style="font-size:var(--fs-body);color:var(--c-text);line-height:1.4">关于 2026 年度档案工作情况的报告</div>
+                      <div class="hintline mt1">孙倩 · 办公室 · 会签 12-16 · 提交 12-17</div>
+                    </td>
+                    <td class="num"><span class="badge js-days" data-due="2026-12-19">剩 1 天</span><div class="tx-aux mt1">待签发</div></td>
+                  </tr>
+                  <tr data-sign="4">
+                    <td>
+                      <div class="fx" style="gap:4px;margin-bottom:3px"><span class="badge">待编号</span><span class="badge brass">函</span><span class="badge todo">加急</span></div>
+                      <div style="font-size:var(--fs-body);color:var(--c-text);line-height:1.4">关于某置业公司审查费结算的复函</div>
+                      <div class="hintline mt1">陈静 · 商务发展部 · 会签 12-16 · 提交 12-17</div>
+                    </td>
+                    <td class="num"><span class="badge js-days" data-due="2026-12-18">今日到期</span><div class="tx-aux mt1">待签发</div></td>
+                  </tr>
+                  <tr data-sign="5">
+                    <td>
+                      <div class="fx" style="gap:4px;margin-bottom:3px"><span class="badge">待编号</span><span class="badge">意见</span><span class="badge">内部</span></div>
+                      <div style="font-size:var(--fs-body);color:var(--c-text);line-height:1.4">关于 2027 年度技术标准编制的意见</div>
+                      <div class="hintline mt1">周敏 · 技术管理部 · 会签 12-15 · 提交 12-16</div>
+                    </td>
+                    <td class="num"><span class="badge js-days" data-due="2026-12-19">剩 1 天</span><div class="tx-aux mt1">待签发</div></td>
+                  </tr>
+                  <tr data-sign="6">
+                    <td>
+                      <div class="fx" style="gap:4px;margin-bottom:3px"><span class="badge">待编号</span><span class="badge">制度</span><span class="badge off">暂缓</span></div>
+                      <div style="font-size:var(--fs-body);color:var(--c-text);line-height:1.4">关于办公用品领用流程修订的制度</div>
+                      <div class="hintline mt1">吴敏 · 人事行政部 · 会签 12-14 · 提交 12-15</div>
+                    </td>
+                    <td class="num"><span class="badge off">—</span><div class="tx-aux mt1">暂缓</div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card-ft"><span>按剩余时限升序</span><span>会签齐备方可签发</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd"><span class="card-ti">签发台<small>待编号 · 第 4 环节</small></span><span class="card-tl">签发人 杨乾维 · 总经理</span></div>
+            <div class="card-bd">
+
+              <div class="routebar" id="rb-sign">
+                <div class="rb-node done" data-st="拟稿" data-time="2026-12-17 09:20" data-cost="1.0" data-limit="3" data-owner="郑洁">
+                  <span class="rb-dot"></span><span class="rb-lb">拟稿</span><span class="rb-tm">1.0 天</span>
+                </div>
+                <div class="rb-node done" data-st="核稿" data-time="2026-12-17 15:40" data-cost="0.6" data-limit="1" data-owner="赵敏">
+                  <span class="rb-dot"></span><span class="rb-lb">核稿</span><span class="rb-tm">0.6 天</span>
+                </div>
+                <div class="rb-node done" data-st="会签" data-time="2026-12-17 16:20" data-cost="0.3" data-limit="2" data-owner="技术管理部 等 4 部门">
+                  <span class="rb-dot"></span><span class="rb-lb">会签</span><span class="rb-tm">0.3 天</span>
+                </div>
+                <div class="rb-node cur" data-st="签发" data-time="进行中 · 12-18 09:05 起" data-cost="1.4" data-limit="2" data-owner="杨乾维">
+                  <span class="rb-dot"></span><span class="rb-lb">签发</span><span class="rb-tm">1.4 天</span>
+                </div>
+                <div class="rb-node todo" data-st="编号" data-time="未开始（签发成功后分配）" data-cost="—" data-limit="—" data-owner="办公室">
+                  <span class="rb-dot"></span><span class="rb-lb">编号</span><span class="rb-tm">—</span>
+                </div>
+                <div class="rb-node todo" data-st="用印" data-time="未开始" data-cost="—" data-limit="1" data-owner="办公室">
+                  <span class="rb-dot"></span><span class="rb-lb">用印</span><span class="rb-tm">—</span>
+                </div>
+              </div>
+              <div class="rb-detail" id="rb-sign-detail"><span>点击环节节点查看完成时间、耗时与时限</span></div>
+
+              <div class="noticeno mt3">
+                <span class="nn-no">维海发〔2026〕第 105 号</span>
+                <span class="nn-meta">综合类 · 流水 3 位 · 拟占用</span>
+                <span class="nn-flag"><span class="dot off"></span><span>待占用（签发后分配）</span></span>
+              </div>
+
+              <div class="dochead mt2">
+                <div class="dh-top">
+                  <span class="dh-org">四川维海科技有限公司</span>
+                  <span class="docmeta">
+                    <span class="badge">发文字号 待编号</span>
+                    <span class="badge">密级 内部</span>
+                    <span class="badge todo">紧急 普通</span>
+                  </span>
+                </div>
+                <div class="dh-ti">关于办公楼消防设施整改的通知</div>
+                <div class="dh-grid">
+                  <div class="dh-row"><span class="dh-k">主送</span><span class="dh-v">各部门（6 个）</span></div>
+                  <div class="dh-row"><span class="dh-k">抄送</span><span class="dh-v">无</span></div>
+                  <div class="dh-row"><span class="dh-k">拟稿</span><span class="dh-v">郑洁 · 办公室 · 2026-12-17</span></div>
+                  <div class="dh-row"><span class="dh-k">会签</span><span class="dh-v">技术管理部 等 4 部门 · 通过 4/4</span></div>
+                </div>
+              </div>
+
+              <div class="fx-between mt3" style="margin-bottom:6px">
+                <span class="tx-aux">正文摘要 · 前 200 字</span>
+                <span id="sg-lock"></span>
+              </div>
+              <div class="docbody">
+                <div id="sg-body" style="padding:10px 14px;font-size:var(--fs-body);line-height:1.8;color:var(--c-text2);max-height:120px;overflow:hidden">为落实《施工图审查作业指导书》（维海发〔2026〕85 号）要求，公司自 2026 年 12 月起对办公楼消防设施开展全面整改。本次整改范围为 1 至 6 层办公区、档案室、机房及地下车库，重点包括火灾自动报警系统联动测试、消火栓与喷淋管网压力检测、疏散指示与应急照明更换、防火门闭门器维修、配电室气体灭火装置年检五项内容。整改由办公室牵头，技术管理部配合出具竣工图，财务管理部保障专项费用，各部门指定一名联络人对接现场作业。</div>
+                <div class="wordcount"><span>摘要 <b>196</b> 字</span><span>正文 <b>1 264</b> 字 · 3 页</span><span>版本 V3</span></div>
+              </div>
+
+              <div class="doctail mt2">
+                <div class="dt-row"><span class="dt-k">附件</span><span class="dt-v">2 项 · 清单/分工表</span></div>
+                <div class="dt-row"><span class="dt-k">会签结论</span><span class="dt-v">通过 · 4/4 已签</span></div>
+                <div class="dt-row"><span class="dt-k">核稿结论</span><span class="dt-v">通过 · 第 3 轮</span></div>
+                <div class="dt-row"><span class="dt-k">密级标识</span><span class="dt-v">页脚「内部资料」</span></div>
+              </div>
+
+              <div class="mt3" style="margin-bottom:2px"><span class="tx-aux">签发权限校验</span></div>
+              <div class="compliancerow ok"><span class="cr-ic">✓</span><span>签发人是否具备该文种签发权</span><span class="cr-note">总经理 · 通知</span><span class="cr-res">通过</span></div>
+              <div class="compliancerow ok"><span class="cr-ic">✓</span><span>密级是否在签发人权限内</span><span class="cr-note">内部级 · 总经理不限</span><span class="cr-res">通过</span></div>
+              <div class="compliancerow ok"><span class="cr-ic">✓</span><span>会签是否齐全</span><span class="cr-note">技术管理部 等 4 部门</span><span class="cr-res">4/4</span></div>
+              <div class="compliancerow ok"><span class="cr-ic">✓</span><span>核稿是否通过</span><span class="cr-note">赵敏 · 第 3 轮</span><span class="cr-res">通过</span></div>
+              <div class="compliancerow pending"><span class="cr-ic">·</span><span>编号是否已预留</span><span class="cr-note">未编号 · 签发成功后分配</span><span class="cr-res">待分配</span></div>
+
+              <div class="fgrid mt3">
+                <div class="field">
+                  <div class="flb"><span>签发人</span><span class="cnt">登录身份</span></div>
+                  <div class="fld-read">杨乾维</div>
+                </div>
+                <div class="field">
+                  <div class="flb"><span>职务</span><span class="cnt">权限来源</span></div>
+                  <div class="fld-read">总经理</div>
+                </div>
+                <div class="field" style="grid-column:span 2">
+                  <div class="flb"><span>签发意见<i class="req">*</i></span><span class="cnt"><span id="sg-cnt">0</span> / 200</span></div>
+                  <input class="fin" id="sg-opinion" type="text" maxlength="200" placeholder="同意签发 · 请注明执行要求">
+                </div>
+                <div class="field">
+                  <div class="flb"><span>签发类型</span><span class="cnt">决定后续路径</span></div>
+                  <select class="fin" id="sg-type">
+                    <option selected>同意签发</option>
+                    <option>修改后签发</option>
+                    <option>暂缓</option>
+                    <option>退回重拟</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <div class="flb"><span>签发日期</span><span class="cnt">取系统日期</span></div>
+                  <div class="fld-read">2026-12-18</div>
+                </div>
+                <div class="field" style="grid-column:span 2">
+                  <div class="flb"><span>是否需要联合签发</span><span class="cnt">如需须增加签发人</span></div>
+                  <div class="fx" style="gap:18px;height:32px">
+                    <label class="fx" style="gap:5px;font-size:var(--fs-aux);color:var(--c-text2)"><input type="radio" name="sg-union" value="0" checked> 否</label>
+                    <label class="fx" style="gap:5px;font-size:var(--fs-aux);color:var(--c-text2)"><input type="radio" name="sg-union" value="1"> 是 · 增列签发人</label>
+                  </div>
+                </div>
+              </div>
+
+              <div class="actbar">
+                <span class="left" id="sg-tip">签发 2 个工作日内完成 · 签发后正文永久锁定</span>
+                <button class="btn btn-pri" type="button" id="sg-ok">同意签发</button>
+                <button class="btn" type="button" id="sg-mod">修改后签发</button>
+                <button class="btn" type="button" id="sg-hold">暂缓</button>
+                <button class="btn" type="button" id="sg-back">退回重拟</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="layout mt3">
+          <div class="stack">
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">签发记录</span><span class="card-tl">3 条</span></div>
+              <div class="card-bd tight">
+                <table class="tbl tbl-sm tb-x wrap">
+                  <thead><tr><th style="width:36px">顺序</th><th style="width:56px">签发人</th><th style="width:56px">职务</th><th>意见摘要</th><th style="width:80px">签发时间</th><th style="width:62px">结果</th></tr></thead>
+                  <tbody id="sg-log">
+                    <tr><td>1</td><td>郑洁</td><td>印发员</td><td>会签 4/4 通过 · 提交签发</td><td>12-18 09:05</td><td><span class="badge">已提交</span></td></tr>
+                    <tr id="sg-log-2"><td>2</td><td>杨乾维</td><td>总经理</td><td id="sg-log-op">—</td><td id="sg-log-tm">—</td><td id="sg-log-rs"><span class="badge warn">待签发</span></td></tr>
+                    <tr id="sg-log-3"><td>3</td><td>郑洁</td><td>印发员</td><td id="sg-log-op3">—</td><td id="sg-log-tm3">—</td><td id="sg-log-rs3"><span class="badge off">未开始</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">签发后动作</span><span class="card-tl">签发成功即触发</span></div>
+              <div class="card-bd" style="padding:6px 14px 8px">
+                <div class="fbrow"><span class="fbk">正文锁定</span><span class="fbv" id="sg-a1">待锁定</span></div>
+                <div class="fbrow"><span class="fbk">分配发文字号</span><span class="fbv" id="sg-a2">待分配</span></div>
+                <div class="fbrow"><span class="fbk">推送用印</span><span class="fbv" id="sg-a3">待推送</span></div>
+                <div class="fbrow"><span class="fbk">通知印发员</span><span class="fbv" id="sg-a4">待通知</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">签发规则</span><span class="card-tl">只读</span></div>
+              <div class="card-bd" style="padding:8px 14px 10px">
+                <div class="vlist">
+                  <div class="vrow ok"><span class="ic">✓</span><span>签发 2 个工作日内完成</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>秘密级与决定类须总经理签发</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>签发后正文永久锁定</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>修改须走更正流程</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>签发即占用编号号位</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="note">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v.5M8 7.5V11"/></svg>
+              <span>暂缓与退回均不影响编号，编号在签发成功后才正式分配。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 08 编号登记 ================= -->
+      <section class="view" id="v-08">
+
+        <div class="kpis k4">
+          <div class="kpi">
+            <div class="kpi-lb">本年已编号</div>
+            <div class="kpi-v">274 <span class="kpi-sub">个</span></div>
+            <div class="kpi-sub">维海发 104 · 维海函 128 · 维海办 42</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">本年作废号</div>
+            <div class="kpi-v brass">4 <span class="kpi-sub">个</span></div>
+            <div class="kpi-sub">保留号位 · 不复用</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">待编号</div>
+            <div class="kpi-v brass">1 <span class="kpi-sub">件</span></div>
+            <div class="kpi-sub">维海发〔2026〕105 号 · 12-18 签发</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">号段异常</div>
+            <div class="kpi-v ok">0 <span class="kpi-sub">个</span></div>
+            <div class="kpi-sub">重号 0 · 跳号 0</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd"><span class="card-ti">编号分配<small>分配即占用 · 不可回退</small></span><span class="card-tl">办公室 · 郑洁</span></div>
+          <div class="card-bd">
+
+            <div class="noticeno">
+              <span class="nn-no">维海发〔2026〕第 105 号</span>
+              <span class="nn-meta">序列 维海发 · 年度 2026 · 下一可用流水 105</span>
+              <span class="nn-flag"><span class="dot ok"></span><span id="nb-flag">无冲突（可分配）</span></span>
+            </div>
+
+            <div class="fgrid mt3">
+              <div class="field" style="grid-column:span 2">
+                <div class="flb"><span>当前待编号文件</span><span class="cnt">1 件</span></div>
+                <div class="fld-read">关于办公楼消防设施整改的通知 · 签发 2026-12-18 09:05 · 签发人 杨乾维</div>
+              </div>
+              <div class="field">
+                <div class="flb"><span>序列</span></div>
+                <select class="fin" id="nb-seq">
+                  <option value="发" selected>维海发（综合）</option>
+                  <option value="函">维海函（函件）</option>
+                  <option value="办">维海办（办公室）</option>
+                </select>
+              </div>
+              <div class="field">
+                <div class="flb"><span>年度</span></div>
+                <div class="fld-read">2026</div>
+              </div>
+              <div class="field">
+                <div class="flb"><span>下一个可用流水</span><span class="cnt">该序列已用至 104</span></div>
+                <div class="fld-read" id="nb-next">105</div>
+              </div>
+              <div class="field">
+                <div class="flb"><span>拟分配</span><span class="cnt" id="nb-cnt">第 105 号</span></div>
+                <input class="fin num" id="nb-no" type="text" value="105" maxlength="3">
+              </div>
+              <div class="field">
+                <div class="flb"><span>分配方式</span></div>
+                <div class="fx" style="gap:16px;height:32px">
+                  <label class="fx" style="gap:6px;align-items:center;font-size:var(--fs-aux);color:var(--c-text2);line-height:20px"><input type="radio" name="nb-mode" value="auto" checked> 自动</label>
+                  <label class="fx" style="gap:6px;align-items:center;font-size:var(--fs-aux);color:var(--c-text2);line-height:20px"><input type="radio" name="nb-mode" value="manual"> 手动指定</label>
+                </div>
+              </div>
+              <div class="field">
+                <div class="flb"><span>占用校验</span><span class="cnt">实时比对号段</span></div>
+                <div class="fld-read"><span class="badge ok" id="nb-check">无冲突</span></div>
+              </div>
+            </div>
+
+            <table class="tbl tbl-sm tb-x mt3">
+              <thead><tr><th>序列</th><th style="width:110px">前缀</th><th class="num" style="width:82px">本年已用</th><th class="num" style="width:82px">当前流水</th><th class="num" style="width:80px">作废号数</th><th class="num" style="width:92px">下一可用号</th><th style="width:78px">状态</th></tr></thead>
+              <tbody>
+                <tr><td>维海发（综合）</td><td>维海发〔2026〕</td><td class="num">104</td><td class="num">104</td><td class="num">2</td><td class="num">105</td><td><span class="badge ok">正常</span></td></tr>
+                <tr><td>维海函（函件）</td><td>维海函〔2026〕</td><td class="num">128</td><td class="num">128</td><td class="num">1</td><td class="num">129</td><td><span class="badge ok">正常</span></td></tr>
+                <tr><td>维海办（办公室）</td><td>维海办〔2026〕</td><td class="num">42</td><td class="num">42</td><td class="num">1</td><td class="num">43</td><td><span class="badge ok">正常</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="layout mt3">
+          <div class="stack">
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">发文登记<small>登记要素逐项校验</small></span><span class="card-tl">待登记 · 1 件</span></div>
+              <div class="card-bd tight">
+                <table class="tbl tbl-sm tb-x wrap">
+                  <thead><tr><th style="width:86px">要素</th><th>值</th><th style="width:92px">来源</th><th style="width:58px">是否必填</th><th style="width:96px">校验</th></tr></thead>
+                  <tbody>
+                    <tr><td>发文字号</td><td class="tx-brass" style="font-weight:600">维海发〔2026〕105 号</td><td>系统分配</td><td>是</td><td><span class="badge ok">格式合规</span></td></tr>
+                    <tr><td>成文日期</td><td>2026-12-18</td><td>系统取签发日</td><td>是</td><td>—</td></tr>
+                    <tr><td>标题</td><td>关于办公楼消防设施整改的通知</td><td>拟稿</td><td>是</td><td><span class="badge ok">三要素完整</span></td></tr>
+                    <tr><td>密级</td><td>内部</td><td>拟稿</td><td>是</td><td><span class="badge ok">已标注</span></td></tr>
+                    <tr><td>紧急程度</td><td>普通</td><td>拟稿</td><td>是</td><td><span class="badge ok">已标注</span></td></tr>
+                    <tr><td>主送单位</td><td>各部门（6 个）</td><td>拟稿</td><td>是</td><td><span class="badge ok">至少 1 个</span></td></tr>
+                    <tr><td>抄送单位</td><td>无</td><td>拟稿</td><td>否</td><td>—</td></tr>
+                    <tr><td>印发机关</td><td>办公室</td><td>模板</td><td>是</td><td>—</td></tr>
+                    <tr><td>印发日期</td><td>待印发</td><td>系统</td><td>是</td><td>—</td></tr>
+                    <tr><td>印发份数</td><td>12</td><td>印制环节</td><td>是</td><td>—</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="actbar" style="padding:10px 14px 12px">
+                <span class="left" id="nb-tip">确认编号即占用号位，作废保留不复用</span>
+                <button class="btn btn-pri" type="button" id="nb-confirm">确认编号</button>
+                <button class="btn" type="button" id="nb-manual">手动指定号</button>
+                <button class="btn" type="button" id="nb-print">打印发文登记簿</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">编号规则</span><span class="card-tl">只读</span></div>
+              <div class="card-bd" style="padding:8px 14px 10px">
+                <div class="vlist">
+                  <div class="vrow ok"><span class="ic">✓</span><span>编号在签发成功后分配</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>一号一件，不得一号多件</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>作废号保留不复用</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>年度切换时流水从 001 重置</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>手动指定号须总经理批准并留痕</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>编号与台账、分发清单必须一致</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="note">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v.5M8 7.5V11"/></svg>
+              <span>编号分配为事务操作，并发时以数据库行锁保证不重号。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="two-col mt3">
+          <div class="card">
+            <div class="card-hd"><span class="card-ti">号段校验</span><span class="card-tl">4 项</span></div>
+            <div class="card-bd tight">
+              <table class="tbl tbl-sm tb-x wrap">
+                <thead><tr><th style="width:88px">校验项</th><th style="width:58px">结果</th><th>明细</th><th style="width:66px">处理</th></tr></thead>
+                <tbody>
+                  <tr><td>重号</td><td><span class="badge ok">0</span></td><td>三序列流水无重复占用</td><td>—</td></tr>
+                  <tr><td>跳号</td><td><span class="badge ok">0</span></td><td>104 个流水连续，无空洞</td><td>—</td></tr>
+                  <tr><td>作废号保留</td><td><span class="badge brass">4</span></td><td>83 / 56 / 97 / 42 号保留不复用</td><td>保留</td></tr>
+                  <tr><td>跨年重置</td><td><span class="badge ok">正常</span></td><td>2027 年起流水从 001 重置</td><td>—</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd"><span class="card-ti">作废号登记</span><span class="card-tl">4 个</span></div>
+            <div class="card-bd tight">
+              <table class="tbl tbl-sm tb-x wrap">
+                <thead><tr><th style="width:118px">文号</th><th style="width:62px">作废日期</th><th>作废原因</th><th style="width:42px">作废人</th><th style="width:56px">公告</th><th style="width:56px">状态</th></tr></thead>
+                <tbody>
+                  <tr><td>维海办〔2026〕42 号</td><td>12-02</td><td>内容有误，作废重发 42-1</td><td>郑洁</td><td>已公告</td><td><span class="badge off">已作废</span></td></tr>
+                  <tr><td>维海发〔2026〕83 号</td><td>11-14</td><td>主送错误，重新签发</td><td>郑洁</td><td>已公告</td><td><span class="badge off">已作废</span></td></tr>
+                  <tr><td>维海函〔2026〕97 号</td><td>09-26</td><td>对方名称变更，重发</td><td>陈静</td><td>已公告</td><td><span class="badge off">已作废</span></td></tr>
+                  <tr><td>维海发〔2026〕56 号</td><td>07-08</td><td>数据口径调整，撤回重拟</td><td>郑洁</td><td>未公告</td><td><span class="badge warn">待公告</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 09 用印衔接 ================= -->
+      <section class="view" id="v-09">
+
+        <div class="kpis k4">
+          <div class="kpi">
+            <div class="kpi-lb">待用印</div>
+            <div class="kpi-v">1 <span class="kpi-sub">件</span></div>
+            <div class="kpi-sub">维海发〔2026〕88 号 · YY-2026-0092</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">本月用印</div>
+            <div class="kpi-v">24 <span class="kpi-sub">件</span></div>
+            <div class="kpi-sub">12-01 至 12-18 · 份数 186</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">用印异常</div>
+            <div class="kpi-v ok">0 <span class="kpi-sub">件</span></div>
+            <div class="kpi-sub">本年 2 件 · 均已处理</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">平均用印时长</div>
+            <div class="kpi-v">0.6 <span class="kpi-sub">天</span></div>
+            <div class="kpi-sub">时限 1 天 · 留存 0.4 天</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd"><span class="card-ti">用印衔接<small>只登记需求与结果 · 单号引用用印管理</small></span><span class="card-tl">6 件</span></div>
+          <div class="card-bd tight">
+            <table class="tbl tbl-sm tb-x wrap">
+              <thead><tr><th style="width:120px">发文字号</th><th>标题</th><th style="width:44px">密级</th><th style="width:84px">印章类型</th><th class="num" style="width:44px">份数</th><th style="width:128px">盖章位置</th><th style="width:98px">用印单号</th><th style="width:64px">用印状态</th><th style="width:58px">用印日</th><th style="width:46px">领取人</th></tr></thead>
+              <tbody>
+                <tr><td>维海发〔2026〕86 号</td><td>关于加强施工图精细化审图质量管理的通知</td><td>内部</td><td>公司公章</td><td class="num">12</td><td>正文末落款处 + 骑缝章</td><td>YY-2026-0084</td><td><span class="badge ok">已用印</span></td><td>12-10</td><td>郑洁</td></tr>
+                <tr class="sel"><td>维海发〔2026〕88 号</td><td>关于 2027 年度经营目标与预算的决定</td><td>秘密</td><td>公司公章</td><td class="num">8</td><td>正文末落款处</td><td>YY-2026-0092</td><td><span class="badge brass">待用印</span></td><td>—</td><td>—</td></tr>
+                <tr><td>维海函〔2026〕128 号</td><td>关于某建设集团施工图审查意见的复函</td><td>内部</td><td>合同专用章</td><td class="num">1</td><td>正文末落款处</td><td>YY-2026-0086</td><td><span class="badge ok">已用印</span></td><td>12-09</td><td>陈静</td></tr>
+                <tr><td>维海发〔2026〕85 号</td><td>施工图审查作业指导书（2026 修订）</td><td>内部</td><td>公司公章</td><td class="num">6</td><td>正文末落款处 + 骑缝章</td><td>YY-2026-0080</td><td><span class="badge ok">已用印</span></td><td>11-28</td><td>郑洁</td></tr>
+                <tr><td>维海办〔2026〕42 号</td><td>关于调整办公用品领用流程的通知</td><td>公开</td><td>办公室章</td><td class="num">6</td><td>正文末落款处</td><td>YY-2026-0078</td><td><span class="badge ok">已用印</span></td><td>11-20</td><td>郑洁</td></tr>
+                <tr><td>维海函〔2026〕126 号</td><td>关于某置业公司审查费结算的复函</td><td>内部</td><td>合同专用章</td><td class="num">1</td><td>正文末落款处</td><td>YY-2026-0076</td><td><span class="badge ok">已用印</span></td><td>12-05</td><td>陈静</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-ft"><span>选中维海发〔2026〕88 号 · 秘密级</span><span>份数合计 34 · 已用印 26 份</span></div>
+        </div>
+
+        <div class="layout mt3">
+          <div class="stack">
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">用印需求登记<small>维海发〔2026〕88 号</small></span><span class="card-tl">申请人 郑洁</span></div>
+              <div class="card-bd">
+                <div class="sealref">
+                  <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linejoin="round"><path d="M3 2.5h10v11H3z"/><path d="M5.5 6h5M5.5 9h3"/></svg>
+                  <span class="sr-no">YY-2026-0092</span>
+                  <span class="sr-src">来源 用印管理</span>
+                  <span class="sr-st"><span class="badge brass">待用印</span></span>
+                </div>
+                <div class="fgrid mt2">
+                  <div class="field">
+                    <div class="flb"><span>印章类型</span></div>
+                    <div class="fld-read">公司公章</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>盖章份数</span><span class="cnt">印制 8 份</span></div>
+                    <input class="fin num" id="sl-copies" type="text" value="8" maxlength="3">
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>是否骑缝章</span></div>
+                    <div class="fld-read">是</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>盖章位置</span></div>
+                    <div class="fld-read">正文末落款处</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>是否含附件盖章</span></div>
+                    <div class="fld-read">否</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>用印申请人</span></div>
+                    <div class="fld-read">郑洁 · 办公室</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>申请日期</span></div>
+                    <div class="fld-read">2026-12-17</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>用印单号</span><span class="cnt">提交后回填</span></div>
+                    <div class="fld-read" id="sl-no">YY-2026-0092</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>用印完成日</span><span class="cnt">回填后只读</span></div>
+                    <div class="fld-read" id="sl-done">—</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>用印状态</span></div>
+                    <select class="fin" id="sl-st">
+                      <option selected>待用印</option>
+                      <option>已用印</option>
+                      <option>部分用印</option>
+                      <option>已退回</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">用印状态回填</span><span class="card-tl">来源 用印管理 · 单向只读</span></div>
+              <div class="card-bd">
+                <div class="fgrid">
+                  <div class="field">
+                    <div class="flb"><span>用印单号</span></div>
+                    <div class="fld-read">YY-2026-0092</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>回填时间</span></div>
+                    <div class="fld-read">2026-12-18 10:12</div>
+                  </div>
+                  <div class="field" style="grid-column:span 2">
+                    <div class="flb"><span>差异说明</span><span class="cnt">部分用印/已退回时必填</span></div>
+                    <input class="fin" id="sl-diff" type="text" maxlength="80" placeholder="无差异">
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>回填人</span></div>
+                    <div class="fld-read">郑洁 · 印发员</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>回填范围</span></div>
+                    <div class="fld-read">单号 + 状态 + 完成日</div>
+                  </div>
+                </div>
+                <div class="actbar" style="padding-top:12px">
+                  <span class="left" id="sl-tip">无可用印单号不得进入印制</span>
+                  <button class="btn btn-pri" type="button" id="sl-submit">提交用印申请</button>
+                  <button class="btn" type="button" id="sl-result">登记用印结果</button>
+                  <button class="btn" type="button" id="sl-err">登记异常</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">衔接规则</span><span class="card-tl">只读</span></div>
+              <div class="card-bd" style="padding:8px 14px 10px">
+                <div class="vlist">
+                  <div class="vrow ok"><span class="ic">✓</span><span>用印申请在用印管理完成</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>本模块只登记需求与结果</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>无可用印单号不得进入印制</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>用印份数不得超过印制份数</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>用印异常须登记并说明处理</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>秘密级文件用印须双人在场</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="note">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v.5M8 7.5V11"/></svg>
+              <span>本模块不展示印章图形，不实现盖章动作，只保证「哪份文件、盖几份、盖完没有」三者可查。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt3">
+          <div class="card-hd"><span class="card-ti">用印异常</span><span class="card-tl">2 条 · 均已处理</span></div>
+          <div class="card-bd tight">
+            <table class="tbl tbl-sm tb-x wrap">
+              <thead><tr><th style="width:120px">文号</th><th style="width:88px">异常类型</th><th style="width:88px">处理方式</th><th>说明</th><th style="width:52px">处理人</th><th style="width:62px">状态</th></tr></thead>
+              <tbody>
+                <tr><td>维海发〔2026〕86 号</td><td>缺章</td><td>补用印</td><td>第 7 至 9 份漏盖骑缝章，当日补盖</td><td>郑洁</td><td><span class="badge ok">已处理</span></td></tr>
+                <tr><td>维海函〔2026〕126 号</td><td>份数不符</td><td>补用印</td><td>需用印 1 份，实际送印 2 份，多出 1 份销毁</td><td>陈静</td><td><span class="badge ok">已处理</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 10 印制装订 ================= -->
+      <section class="view" id="v-10">
+
+        <div class="kpis k4">
+          <div class="kpi">
+            <div class="kpi-lb">待印制</div>
+            <div class="kpi-v">1 <span class="kpi-sub">件</span></div>
+            <div class="kpi-sub">维海发〔2026〕88 号 · 秘密级</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">本月印制</div>
+            <div class="kpi-v">24 <span class="kpi-sub">件</span></div>
+            <div class="kpi-sub">12-01 至 12-18 · 纸电双版 6 件</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">印制份数合计</div>
+            <div class="kpi-v">286 <span class="kpi-sub">份</span></div>
+            <div class="kpi-sub">本年累计 · 正本 286 / 副本 0</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">印制差错</div>
+            <div class="kpi-v ok">0 <span class="kpi-sub">份</span></div>
+            <div class="kpi-sub">本年 2 件 · 均已补印</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd"><span class="card-ti">印制任务<small>份数与标识核对 · 不做版式调整</small></span><span class="card-tl">6 件</span></div>
+          <div class="card-bd tight">
+            <table class="tbl tbl-sm tb-x wrap">
+              <thead><tr><th style="width:120px">发文字号</th><th>标题</th><th style="width:44px">密级</th><th class="num" style="width:76px">需求/正/副</th><th style="width:76px">纸质·电子</th><th style="width:58px">装订</th><th style="width:42px">纸型</th><th style="width:120px">密级标识要求</th><th style="width:62px">计划完成</th><th style="width:46px">印制人</th><th style="width:62px">状态</th></tr></thead>
+              <tbody>
+                <tr><td>维海发〔2026〕86 号</td><td>关于加强施工图精细化审图质量管理的通知</td><td>内部</td><td class="num">12 / 12 / 0</td><td>纸质 + 电子</td><td>骑马订</td><td>A4</td><td>页脚标「内部资料」</td><td>12-10</td><td>郑洁</td><td><span class="badge ok">已完成</span></td></tr>
+                <tr class="sel"><td>维海发〔2026〕88 号</td><td>关于 2027 年度经营目标与预算的决定</td><td>秘密</td><td class="num">8 / 8 / 0</td><td>纸质</td><td>胶装</td><td>A4</td><td>封面标密级与编号</td><td>12-18</td><td>郑洁</td><td><span class="badge brass">待印制</span></td></tr>
+                <tr><td>维海函〔2026〕128 号</td><td>关于某建设集团施工图审查意见的复函</td><td>内部</td><td class="num">1 / 1 / 0</td><td>纸质 + 电子</td><td>不装订</td><td>A4</td><td>页脚标「内部资料」</td><td>12-09</td><td>郑洁</td><td><span class="badge ok">已完成</span></td></tr>
+                <tr><td>维海发〔2026〕85 号</td><td>施工图审查作业指导书（2026 修订）</td><td>内部</td><td class="num">6 / 6 / 0</td><td>纸质 + 电子</td><td>胶装</td><td>A4</td><td>页脚标「内部资料」</td><td>11-28</td><td>郑洁</td><td><span class="badge ok">已完成</span></td></tr>
+                <tr><td>维海办〔2026〕42 号</td><td>关于调整办公用品领用流程的通知</td><td>公开</td><td class="num">6 / 6 / 0</td><td>纸质</td><td>骑马订</td><td>A4</td><td>无需标识</td><td>11-20</td><td>郑洁</td><td><span class="badge off">已作废</span></td></tr>
+                <tr><td>维海函〔2026〕126 号</td><td>关于某置业公司审查费结算的复函</td><td>内部</td><td class="num">1 / 1 / 0</td><td>纸质 + 电子</td><td>不装订</td><td>A4</td><td>页脚标「内部资料」</td><td>12-05</td><td>郑洁</td><td><span class="badge ok">已完成</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-ft"><span>选中维海发〔2026〕88 号 · 秘密级 · 内部打印</span><span>份数合计 34 · 已完成 26</span></div>
+        </div>
+
+        <div class="layout mt3">
+          <div class="stack">
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">印制登记<small>维海发〔2026〕88 号</small></span><span class="card-tl">印制人 郑洁</span></div>
+              <div class="card-bd">
+                <div class="fgrid">
+                  <div class="field">
+                    <div class="flb"><span>实际印制份数</span><span class="cnt">用印 8 份</span></div>
+                    <input class="fin num" id="pr-copies" type="text" value="8" maxlength="3">
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>印制完成日</span></div>
+                    <div class="fld-read">2026-12-18</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>印制方式</span></div>
+                    <div class="fld-read">内部打印</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>是否含附件</span><span class="cnt">附件 2 项</span></div>
+                    <div class="fld-read">是</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>份数核对</span><span class="cnt" id="pr-chk-cnt">印制 8 / 需求 8</span></div>
+                    <div class="fld-read"><span class="badge ok" id="pr-chk">8 / 8</span></div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>密级标识已加</span></div>
+                    <div class="fld-read">是 · 封面 + 页脚</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>编号已印</span><span class="cnt">维海发〔2026〕88 号</span></div>
+                    <div class="fld-read">是</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>样张留存</span><span class="cnt">随卷归档</span></div>
+                    <div class="fld-read">是 · 留存 1 份</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">印制校验</span><span class="card-tl">6 项 · 全通过方可分发</span></div>
+              <div class="card-bd" style="padding:6px 14px 8px">
+                <div class="compliancerow ok"><span class="cr-ic">✓</span><span>份数是否与用印份数一致</span><span class="cr-note">8 / 8</span><span class="cr-res">通过</span></div>
+                <div class="compliancerow ok"><span class="cr-ic">✓</span><span>密级标识是否齐全</span><span class="cr-note">封面 · 页脚</span><span class="cr-res">通过</span></div>
+                <div class="compliancerow ok"><span class="cr-ic">✓</span><span>编号是否与登记一致</span><span class="cr-note">88 号 · 登记簿第 88 行</span><span class="cr-res">通过</span></div>
+                <div class="compliancerow ok"><span class="cr-ic">✓</span><span>附件是否装订在内</span><span class="cr-note">2 项 · 骑缝齐</span><span class="cr-res">通过</span></div>
+                <div class="compliancerow ok"><span class="cr-ic">✓</span><span>电子版是否与纸质一致</span><span class="cr-note">校验值比对一致</span><span class="cr-res">通过</span></div>
+                <div class="compliancerow ok"><span class="cr-ic">✓</span><span>秘密级是否双人核对</span><span class="cr-note">郑洁 · 孙倩</span><span class="cr-res">通过</span></div>
+                <div class="actbar" style="padding-top:12px">
+                  <span class="left" id="pr-tip">印制完成方可分发</span>
+                  <button class="btn btn-pri" type="button" id="pr-ok">确认印制完成</button>
+                  <button class="btn" type="button" id="pr-err">登记差错</button>
+                  <button class="btn" type="button" id="pr-list">打印分发清单</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">印制规则</span><span class="card-tl">只读</span></div>
+              <div class="card-bd" style="padding:8px 14px 10px">
+                <div class="vlist">
+                  <div class="vrow ok"><span class="ic">✓</span><span>印制份数不少于分发对象数</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>秘密级不得外送印制</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>样张须留存 1 份随卷归档</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>电子版与纸质须一致</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>印制差错须登记并追溯</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>印制完成方可分发</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="note">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v.5M8 7.5V11"/></svg>
+              <span>印制只核对份数与标识，不涉及排版；版式在模板完成，本模块不做版式调整。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt3">
+          <div class="card-hd"><span class="card-ti">印制差错</span><span class="card-tl">2 条 · 均已处理</span></div>
+          <div class="card-bd tight">
+            <table class="tbl tbl-sm tb-x wrap">
+              <thead><tr><th style="width:120px">文号</th><th style="width:88px">差错类型</th><th style="width:74px">处理</th><th>说明</th><th style="width:52px">处理人</th><th style="width:62px">状态</th></tr></thead>
+              <tbody>
+                <tr><td>维海发〔2026〕85 号</td><td>缺附件</td><td>补印</td><td>第 3 至 6 份漏装附件 2，当日补印并换发</td><td>郑洁</td><td><span class="badge ok">已处理</span></td></tr>
+                <tr><td>维海函〔2026〕126 号</td><td>错页</td><td>重印</td><td>第 2 页与第 3 页顺序颠倒，整份重印</td><td>郑洁</td><td><span class="badge ok">已处理</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 11 分发送达 ================= -->
+      <section class="view" id="v-11">
+
+        <div class="kpis k4">
+          <div class="kpi">
+            <div class="kpi-lb">待分发</div>
+            <div class="kpi-v">1 <span class="kpi-sub">件</span></div>
+            <div class="kpi-sub">维海发〔2026〕88 号 · 8 份</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">本年分发</div>
+            <div class="kpi-v">274 <span class="kpi-sub">件</span></div>
+            <div class="kpi-sub">分发对象 1 862 个 · 内部 1 704</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">外部送达</div>
+            <div class="kpi-v">86 <span class="kpi-sub">件</span></div>
+            <div class="kpi-sub">快递 62 · 邮件 18 · 专人 6</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">未送达</div>
+            <div class="kpi-v brass">1 <span class="kpi-sub">件</span></div>
+            <div class="kpi-sub">某物流园公司 · 邮件 · 应达 12-19</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-hd"><span class="card-ti">分发清单<small>维海发〔2026〕86 号 · 12 份 / 10 个对象</small></span><span class="card-tl">只登记方式、单号、结果</span></div>
+          <div class="card-bd tight">
+            <table class="dispatchlist">
+              <thead><tr><th style="width:34px">序号</th><th style="width:120px">分发对象</th><th style="width:64px">类型</th><th class="num" style="width:38px">份数</th><th style="width:62px">送达方式</th><th style="width:108px">接收人 · 电话</th><th style="width:104px">地址</th><th style="width:90px">邮寄单号</th><th style="width:58px">发出</th><th style="width:58px">应达</th><th style="width:62px">状态</th></tr></thead>
+              <tbody id="dp-list">
+                <tr><td>1</td><td>技术管理部</td><td>内部部门</td><td class="num">1</td><td>内部签收</td><td>周敏 · ****6601</td><td>—</td><td>—</td><td>12-10</td><td>12-11</td><td><span class="badge ok">已签收</span></td></tr>
+                <tr><td>2</td><td>结构设计一所</td><td>内部部门</td><td class="num">1</td><td>内部签收</td><td>李强 · ****6602</td><td>—</td><td>—</td><td>12-10</td><td>12-11</td><td><span class="badge ok">已签收</span></td></tr>
+                <tr><td>3</td><td>结构设计二所</td><td>内部部门</td><td class="num">1</td><td>内部签收</td><td>王强 · ****6603</td><td>—</td><td>—</td><td>12-10</td><td>12-11</td><td><span class="badge ok">已签收</span></td></tr>
+                <tr><td>4</td><td>商务发展部</td><td>内部部门</td><td class="num">1</td><td>内部签收</td><td>陈静 · ****6604</td><td>—</td><td>—</td><td>12-10</td><td>12-11</td><td><span class="badge ok">已签收</span></td></tr>
+                <tr><td>5</td><td>财务管理部</td><td>内部部门</td><td class="num">1</td><td>内部签收</td><td>王敏 · ****6605</td><td>—</td><td>—</td><td>12-10</td><td>12-11</td><td><span class="badge warn">待签收</span></td></tr>
+                <tr><td>6</td><td>办公室</td><td>内部部门</td><td class="num">3</td><td>内部签收</td><td>郑洁 · ****6600</td><td>—</td><td>—</td><td>12-10</td><td>12-10</td><td><span class="badge ok">已签收</span></td></tr>
+                <tr><td>7</td><td>某建设集团</td><td>外部单位</td><td class="num">1</td><td>快递</td><td>张经理 · ****8821</td><td>成都市高新区</td><td>SF****8621</td><td>12-09</td><td>12-12</td><td><span class="badge ok">已签收</span></td></tr>
+                <tr><td>8</td><td>某置业公司</td><td>外部单位</td><td class="num">1</td><td>快递</td><td>李经理 · ****7702</td><td>成都市天府新区</td><td>SF****8622</td><td>12-09</td><td>12-12</td><td><span class="badge ok">已签收</span></td></tr>
+                <tr><td>9</td><td>某物流园公司</td><td>外部单位</td><td class="num">1</td><td>邮件</td><td>王经理 · ****3692</td><td>****@****.com</td><td>—</td><td>12-18</td><td>12-19</td><td><span class="badge brass">待送达</span></td></tr>
+                <tr><td>10</td><td>档案管理</td><td>内部部门</td><td class="num">1</td><td>内部签收</td><td>孙倩 · ****6606</td><td>—</td><td>—</td><td>12-10</td><td>12-11</td><td><span class="badge ok">已签收</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card-ft"><span id="dp-sum">份数合计 12 · 对象 10 · 已送达 9</span><span>秘密级只显示份数与对象</span></div>
+        </div>
+
+        <div class="layout mt3">
+          <div class="stack">
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">分发设置<small>维海发〔2026〕86 号</small></span><span class="card-tl">内部级</span></div>
+              <div class="card-bd">
+                <div class="fgrid">
+                  <div class="field">
+                    <div class="flb"><span>分发范围</span></div>
+                    <div class="fld-read">指定部门 6 个</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>是否需要签收</span></div>
+                    <div class="fld-read">是 · 全部对象</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>是否需查阅确认</span><span class="cnt">制度类必选</span></div>
+                    <div class="fld-read">是</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>分发份数</span><span class="cnt">印制 12 份</span></div>
+                    <div class="fld-read" id="dp-copies">12</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>电子分发</span></div>
+                    <div class="fld-read">是 · 站内查阅</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>密级限制</span></div>
+                    <div class="fld-read">内部级 · 不得转发外部</div>
+                  </div>
+                </div>
+                <div class="actbar" style="padding-top:12px">
+                  <span class="left" id="dp-tip">分发对象 10 · 印制 12 份 · 余 2 份留存</span>
+                  <button class="btn btn-pri" type="button" id="dp-ok">确认分发</button>
+                  <button class="btn" type="button" id="dp-add">补充分发对象</button>
+                  <button class="btn" type="button" id="dp-again">重新送达</button>
+                  <button class="btn" type="button" id="dp-export">导出分发清单</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">电子送达</span><span class="card-tl">站内查阅 · 6 件</span></div>
+              <div class="card-bd">
+                <div class="fgrid">
+                  <div class="field">
+                    <div class="flb"><span>送达渠道</span></div>
+                    <div class="fld-read">站内查阅</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>送达时间</span></div>
+                    <div class="fld-read">2026-12-10 09:12</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>是否已读</span></div>
+                    <div class="fld-read">已读 5 / 6</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>阅读时长</span></div>
+                    <div class="fld-read">均值 3 分 12 秒</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>是否需确认</span></div>
+                    <div class="fld-read">是 · 已确认 4 / 6</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>未确认对象</span></div>
+                    <div class="fld-read">财务管理部 · 档案管理</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">送达规则</span><span class="card-tl">只读</span></div>
+              <div class="card-bd" style="padding:8px 14px 10px">
+                <div class="vlist">
+                  <div class="vrow ok"><span class="ic">✓</span><span>内部分发 1 个工作日内签收</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>外部送达 3 个工作日内</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>快递须登记单号</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>邮件须登记发送时间与收件地址</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>逾期未达自动提醒</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>秘密级不得使用普通邮件送达</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="note">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v.5M8 7.5V11"/></svg>
+              <span>本模块只登记送达事实与凭证号，不实现快递下单与邮件发送功能。</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt3">
+          <div class="card-hd"><span class="card-ti">送达跟踪</span><span class="card-tl">5 件</span></div>
+          <div class="card-bd tight">
+            <table class="tbl tbl-sm tb-x wrap">
+              <thead><tr><th style="width:120px">文号</th><th class="num" style="width:66px">对象数</th><th class="num" style="width:56px">已送达</th><th class="num" style="width:56px">未送达</th><th class="num" style="width:70px">逾期未达</th><th>最近动作</th><th style="width:66px">状态</th></tr></thead>
+              <tbody>
+                <tr><td>维海发〔2026〕86 号</td><td class="num">10</td><td class="num">9</td><td class="num">1</td><td class="num">0</td><td>12-18 邮件发出 · 某物流园公司</td><td><span class="badge brass">在途</span></td></tr>
+                <tr><td>维海函〔2026〕128 号</td><td class="num">1</td><td class="num">1</td><td class="num">0</td><td class="num">0</td><td>12-12 快递签收 · 张经理</td><td><span class="badge ok">已送达</span></td></tr>
+                <tr><td>维海发〔2026〕85 号</td><td class="num">6</td><td class="num">6</td><td class="num">0</td><td class="num">0</td><td>11-29 内部签收 · 全部完成</td><td><span class="badge ok">已送达</span></td></tr>
+                <tr><td>维海函〔2026〕124 号</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td class="num">8</td><td>11-26 快递发出 · 未回执</td><td><span class="badge danger">逾期</span></td></tr>
+                <tr><td>维海办〔2026〕42-1 号</td><td class="num">6</td><td class="num">6</td><td class="num">0</td><td class="num">0</td><td>12-03 内部签收 · 全部完成</td><td><span class="badge ok">已送达</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 12 签收回执 ================= -->
+      <section class="view" id="v-12">
+
+        <div class="kpis k4">
+          <div class="kpi">
+            <div class="kpi-lb">内部应签</div>
+            <div class="kpi-v">286 <span class="kpi-sub">次</span></div>
+            <div class="kpi-sub">274 件 · 平均 1.04 次/件</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">内部已签</div>
+            <div class="kpi-v ok"><span id="ak-signed">282</span> <span class="kpi-sub">次</span></div>
+            <div class="kpi-sub">齐全率 <span id="ak-rate-in">98.6%</span> · 未签 4 次</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">外部回执</div>
+            <div class="kpi-v ok"><span id="ak-outn">83</span> <span class="kpi-sub">份</span></div>
+            <div class="kpi-sub">齐全率 <span id="ak-rate-out">96.5%</span> · 应回 86 份</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-lb">未回执</div>
+            <div class="kpi-v brass"><span id="ak-miss">3</span> <span class="kpi-sub">件</span></div>
+            <div class="kpi-sub">最长逾期 8 天 · 催办 3 次</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="tabs" id="ak-tabs">
+            <button class="tab active" type="button" data-tab="in">内部签收 · 10</button>
+            <button class="tab" type="button" data-tab="out">外部回执 · 8</button>
+            <button class="tab" type="button" data-tab="urge">未回执催办 · 3</button>
+          </div>
+
+          <div class="card-bd tight akpane" data-pane="in">
+            <table class="acklist">
+              <thead><tr><th style="width:34px">序号</th><th style="width:120px">发文字号</th><th>标题</th><th style="width:104px">签收部门</th><th style="width:52px">签收人</th><th class="num" style="width:52px">份数</th><th style="width:84px">签收时间</th><th style="width:74px">签收方式</th><th style="width:62px">状态</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>维海发〔2026〕86 号</td><td>关于加强施工图精细化审图质量管理的通知</td><td>技术管理部</td><td>周敏</td><td class="num">1</td><td>12-10 14:20</td><td>系统勾选</td><td><span class="badge ok">已签</span></td></tr>
+                <tr><td>2</td><td>维海发〔2026〕86 号</td><td>关于加强施工图精细化审图质量管理的通知</td><td>结构设计一所</td><td>李强</td><td class="num">1</td><td>12-10 15:05</td><td>纸质签字</td><td><span class="badge ok">已签</span></td></tr>
+                <tr><td>3</td><td>维海发〔2026〕86 号</td><td>关于加强施工图精细化审图质量管理的通知</td><td>结构设计二所</td><td>王强</td><td class="num">1</td><td>12-11 09:40</td><td>系统勾选</td><td><span class="badge ok">已签</span></td></tr>
+                <tr><td>4</td><td>维海发〔2026〕86 号</td><td>关于加强施工图精细化审图质量管理的通知</td><td>商务发展部</td><td>陈静</td><td class="num">1</td><td>12-11 10:12</td><td>系统勾选</td><td><span class="badge ok">已签</span></td></tr>
+                <tr><td>5</td><td>维海发〔2026〕86 号</td><td>关于加强施工图精细化审图质量管理的通知</td><td>财务管理部</td><td>王敏</td><td class="num">1</td><td>—</td><td>—</td><td><span class="badge brass">未签</span></td></tr>
+                <tr><td>6</td><td>维海发〔2026〕86 号</td><td>关于加强施工图精细化审图质量管理的通知</td><td>办公室</td><td>郑洁</td><td class="num">3</td><td>12-10 11:30</td><td>纸质签字</td><td><span class="badge ok">已签</span></td></tr>
+                <tr><td>7</td><td>维海发〔2026〕85 号</td><td>施工图审查作业指导书（2026 修订）</td><td>档案管理</td><td>孙倩</td><td class="num">1</td><td>11-29 09:10</td><td>系统勾选</td><td><span class="badge ok">已签</span></td></tr>
+                <tr><td>8</td><td>维海发〔2026〕85 号</td><td>施工图审查作业指导书（2026 修订）</td><td>商务发展部</td><td>陈静</td><td class="num">1</td><td>—</td><td>—</td><td><span class="badge brass">未签</span></td></tr>
+                <tr><td>9</td><td>维海函〔2026〕128 号</td><td>关于某建设集团施工图审查意见的复函</td><td>商务发展部</td><td>陈静</td><td class="num">1</td><td>12-09 16:22</td><td>系统勾选</td><td><span class="badge ok">已签</span></td></tr>
+                <tr><td>10</td><td>维海办〔2026〕41 号</td><td>关于 2027 年度办公用品预算编报的通知</td><td>财务管理部</td><td>王敏</td><td class="num">1</td><td>—</td><td>—</td><td><span class="badge brass">未签</span></td></tr>
+              </tbody>
+            </table>
+            <div class="actbar" style="padding:10px 14px 12px">
+              <span class="left" id="ak-tip">内部分发次日未签自动提醒</span>
+              <button class="btn btn-pri" type="button" id="ak-sign">登记签收</button>
+              <button class="btn" type="button" id="ak-urge">发起催办</button>
+              <button class="btn" type="button" id="ak-exp1">导出回执台账</button>
+            </div>
+          </div>
+
+          <div class="card-bd tight akpane" data-pane="out" style="display:none">
+            <table class="acklist">
+              <thead><tr><th style="width:34px">序号</th><th style="width:120px">发文字号</th><th style="width:112px">收件单位</th><th style="width:58px">送达方式</th><th style="width:66px">送达日期</th><th style="width:94px">回执编号</th><th style="width:52px">签收人</th><th style="width:66px">签收日期</th><th>回执形式</th><th style="width:54px">齐全</th><th style="width:58px">状态</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>维海函〔2026〕128 号</td><td>某建设集团</td><td>快递</td><td>12-12</td><td>SF****8621</td><td>张经理</td><td>12-12</td><td>快递签收单 HH-2026-0086</td><td><span class="badge ok">齐全</span></td><td><span class="badge ok">已回执</span></td></tr>
+                <tr><td>2</td><td>维海函〔2026〕126 号</td><td>某置业公司</td><td>邮件</td><td>12-08</td><td>—</td><td>李经理</td><td>12-08</td><td>邮件回执 HH-2026-0084</td><td><span class="badge ok">齐全</span></td><td><span class="badge ok">已回执</span></td></tr>
+                <tr><td>3</td><td>维海函〔2026〕127 号</td><td>某设计院</td><td>专人</td><td>12-05</td><td>—</td><td>赵工</td><td>12-05</td><td>签收单扫描件 HH-2026-0085</td><td><span class="badge ok">齐全</span></td><td><span class="badge ok">已回执</span></td></tr>
+                <tr><td>4</td><td>维海函〔2026〕125 号</td><td>某建设单位</td><td>快递</td><td>12-02</td><td>SF****8452</td><td>刘经理</td><td>12-03</td><td>快递签收单 HH-2026-0083</td><td><span class="badge ok">齐全</span></td><td><span class="badge ok">已回执</span></td></tr>
+                <tr><td>5</td><td>维海函〔2026〕123 号</td><td>某咨询公司</td><td>邮件</td><td>11-28</td><td>—</td><td>周经理</td><td>11-28</td><td>邮件回执 HH-2026-0081</td><td><span class="badge ok">齐全</span></td><td><span class="badge ok">已回执</span></td></tr>
+                <tr><td>6</td><td>维海函〔2026〕124 号</td><td>某物流园公司</td><td>快递</td><td>11-26</td><td>SF****8426</td><td>—</td><td>—</td><td>未回 HH-2026-0082</td><td><span class="badge danger">缺</span></td><td><span class="badge brass">未回执</span></td></tr>
+                <tr><td>7</td><td>维海函〔2026〕122 号</td><td>某装饰公司</td><td>快递</td><td>11-20</td><td>SF****8390</td><td>—</td><td>—</td><td>未回 HH-2026-0080</td><td><span class="badge danger">缺</span></td><td><span class="badge brass">未回执</span></td></tr>
+                <tr><td>8</td><td>维海函〔2026〕121 号</td><td>某地产公司</td><td>专人</td><td>11-18</td><td>—</td><td>—</td><td>—</td><td>未回 HH-2026-0079</td><td><span class="badge danger">缺</span></td><td><span class="badge brass">未回执</span></td></tr>
+              </tbody>
+            </table>
+            <div class="actbar" style="padding:10px 14px 12px">
+              <span class="left" id="ak-tip2">快递签收单视为有效回执</span>
+              <button class="btn btn-pri" type="button" id="ak-ack">登记回执</button>
+              <button class="btn" type="button" id="ak-exp2">导出回执台账</button>
+            </div>
+          </div>
+
+          <div class="card-bd tight akpane" data-pane="urge" style="display:none">
+            <table class="tbl tbl-sm tb-x wrap">
+              <thead><tr><th style="width:120px">文号</th><th style="width:122px">收件单位</th><th style="width:70px">送达日期</th><th class="num" style="width:70px">逾期天数</th><th class="num" style="width:64px">催办次数</th><th style="width:76px">最近催办日</th><th style="width:64px">状态</th></tr></thead>
+              <tbody>
+                <tr><td>维海函〔2026〕124 号</td><td>某物流园公司</td><td>11-26</td><td class="num"><span class="badge danger">8</span></td><td class="num">3</td><td>12-17</td><td><span class="badge danger">超 7 天</span></td></tr>
+                <tr><td>维海函〔2026〕122 号</td><td>某装饰公司</td><td>11-20</td><td class="num">4</td><td class="num">2</td><td>12-18</td><td><span class="badge warn">催办中</span></td></tr>
+                <tr><td>维海函〔2026〕121 号</td><td>某地产公司</td><td>11-18</td><td class="num">2</td><td class="num">1</td><td>12-18</td><td><span class="badge warn">催办中</span></td></tr>
+              </tbody>
+            </table>
+            <div style="padding:10px 14px 12px">
+              <div class="urgecard">
+                <div class="uc-hd"><span class="uc-obj">维海函〔2026〕124 号 · 某物流园公司</span><span class="badge danger">超 7 天</span></div>
+                <div class="uc-grid">
+                  <div>送达 11-26<b>快递 SF****8426</b></div>
+                  <div>逾期<b>8 天</b></div>
+                  <div class="lv">催办<b>3 次 · 最近 12-17</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="layout mt3">
+          <div class="stack">
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">回执归档<small>HH-2026-0086</small></span><span class="card-tl">随卷归档</span></div>
+              <div class="card-bd">
+                <div class="fgrid">
+                  <div class="field">
+                    <div class="flb"><span>回执编号</span></div>
+                    <div class="fld-read">HH-2026-0086</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>回执页数</span></div>
+                    <div class="fld-read">1 页</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>是否原件</span></div>
+                    <div class="fld-read">是</div>
+                  </div>
+                  <div class="field">
+                    <div class="flb"><span>是否随卷归档</span></div>
+                    <div class="fld-read">是 · 已归</div>
+                  </div>
+                  <div class="field" style="grid-column:span 2">
+                    <div class="flb"><span>归档档号</span><span class="cnt">引用档案管理 · 只读</span></div>
+                    <div class="fld-read">DA-2026-FW-0128</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">回执齐全率</span><span class="card-tl">内部 + 外部</span></div>
+              <div class="card-bd" style="padding:6px 14px 8px">
+                <div class="fbrow"><span class="fbk">内部签收</span><span class="fbv ok" id="ak-row-in">282 / 286</span></div>
+                <div class="fbrow"><span class="fbk">外部回执</span><span class="fbv ok" id="ak-row-out">83 / 86</span></div>
+                <div class="fbrow"><span class="fbk">未回执件数</span><span class="fbv brass" id="ak-row-miss">3</span></div>
+                <div class="fbrow"><span class="fbk">齐全率</span><span class="fbv ok" id="ak-row-rate">98.1%</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="card">
+              <div class="card-hd"><span class="card-ti">回执规则</span><span class="card-tl">只读</span></div>
+              <div class="card-bd" style="padding:8px 14px 10px">
+                <div class="vlist">
+                  <div class="vrow ok"><span class="ic">✓</span><span>内部分发次日未签自动提醒</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>外部送达 7 日未回执自动催办</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>快递签收单视为有效回执</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>邮件回执须含送达时间</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>回执原件随卷归档</span></div>
+                  <div class="vrow ok"><span class="ic">✓</span><span>无回执不认定为已送达</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="note">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v.5M8 7.5V11"/></svg>
+              <span>回执齐全率是发文闭环的核心指标，未回执文件须列入月度通报。</span>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   </div>
 </div>
@@ -2588,6 +3671,449 @@ function initCountersign(){
 /* ==================================================================
    启动
    ================================================================== */
+/* ==================================================================
+   第 2 批：签发 / 编号登记 / 用印衔接 / 印制装订 / 分发送达 / 签收回执
+   注：仅使用第 1 批共享层的令牌、组件类与工具函数，不新增类名、不改令牌
+   ================================================================== */
+function s2E(id){ return document.getElementById(id); }
+function s2Int(v){
+  var s = String(v === undefined || v === null ? '' : v).replace(/[^0-9]/g, '');
+  if(s === '') return null;
+  var n = parseInt(s, 10);
+  return isNaN(n) ? null : n;
+}
+function s2Pad3(n){ return String(n).length >= 3 ? String(n) : ('000' + n).slice(-3); }
+function s2Fbv(id, txt, cls){
+  var el = s2E(id);
+  if(!el) return;
+  el.textContent = txt;
+  el.className = 'fbv' + (cls ? ' ' + cls : '');
+}
+
+/* ---------- 视图 07 签发 ---------- */
+var SG_DONE = false;
+
+function s2Days(){
+  document.querySelectorAll('#v-07 .js-days[data-due]').forEach(function(el){
+    var d = daysLeft(el.dataset.due);
+    if(d === 0){ el.textContent = '今日到期'; }
+    else if(d < 0){ el.textContent = '超期 ' + fmtNum(Math.abs(d)) + ' 天'; }
+    else { el.textContent = '剩 ' + fmtNum(d) + ' 天'; }
+    el.classList.toggle('warn', d > 0 && d <= 1);
+    el.classList.toggle('danger', d <= 0);
+  });
+}
+
+function sgApply(opinion){
+  SG_DONE = true;
+
+  /* 正文冻结：置灰 + 只读 + 锁定标识 */
+  var body = s2E('sg-body');
+  if(body){
+    body.style.filter = 'grayscale(1)';
+    body.style.color = '#9CA3AF';
+    body.style.background = '#F5F2EC';
+    body.style.userSelect = 'none';
+    body.style.pointerEvents = 'none';
+    body.setAttribute('aria-readonly', 'true');
+    body.setAttribute('contenteditable', 'false');
+  }
+  var lk = s2E('sg-lock');
+  if(lk) lk.innerHTML = '<span class="badge off">正文已锁定 · 只读</span>';
+
+  /* 签发后动作 */
+  s2Fbv('sg-a1', '已锁', 'ok');
+  s2Fbv('sg-a2', '号位 105 已占用 · 待登记', 'brass');
+  s2Fbv('sg-a3', '已提交 · 单号待回填', 'brass');
+  s2Fbv('sg-a4', '已通知 郑洁', 'ok');
+
+  /* 号位占用 */
+  var fl = document.querySelector('#v-07 .noticeno .nn-flag');
+  if(fl) fl.innerHTML = '<span class="dot ok"></span><span>已占用 · 第 105 号</span>';
+  var nm = document.querySelector('#v-07 .noticeno .nn-meta');
+  if(nm) nm.textContent = '综合类 · 流水 3 位 · 已占用';
+
+  /* 权限校验：编号项转通过 */
+  var pr = document.querySelector('#v-07 .compliancerow.pending');
+  if(pr){
+    pr.classList.remove('pending');
+    pr.classList.add('ok');
+    var ic = pr.querySelector('.cr-ic'); if(ic) ic.textContent = '✓';
+    var nt = pr.querySelector('.cr-note'); if(nt) nt.textContent = '已预留 105 号';
+    var rs = pr.querySelector('.cr-res'); if(rs) rs.textContent = '通过';
+  }
+
+  /* 环节条 */
+  var nodes = document.querySelectorAll('#rb-sign .rb-node');
+  if(nodes.length >= 5){ nodes[3].className = 'rb-node done'; nodes[4].className = 'rb-node cur'; }
+
+  /* 签发记录 */
+  var op2 = s2E('sg-log-op'), tm2 = s2E('sg-log-tm'), rs2 = s2E('sg-log-rs');
+  if(op2) op2.textContent = opinion;
+  if(tm2) tm2.textContent = '12-18 10:20';
+  if(rs2) rs2.innerHTML = '<span class="badge ok">已签发</span>';
+  var op3 = s2E('sg-log-op3'), tm3 = s2E('sg-log-tm3'), rs3 = s2E('sg-log-rs3');
+  if(op3) op3.textContent = '签发完成 · 待分配号位';
+  if(tm3) tm3.textContent = '—';
+  if(rs3) rs3.innerHTML = '<span class="badge warn">待登记编号</span>';
+
+  ['sg-ok', 'sg-mod', 'sg-hold', 'sg-back'].forEach(function(id){
+    var b = s2E(id);
+    if(b) b.disabled = true;
+  });
+  var tip = s2E('sg-tip');
+  if(tip) tip.textContent = '已签发 · 正文永久锁定 · 改动只能走更正流程';
+
+  toast('签发完成 · 正文已锁定，发文字号已占用 105 号');
+}
+
+function initSign(){
+  var op = s2E('sg-opinion'), cnt = s2E('sg-cnt');
+  if(op && cnt){
+    op.addEventListener('input', function(){ cnt.textContent = String(op.value.length); });
+  }
+
+  var ok = s2E('sg-ok');
+  if(ok) ok.addEventListener('click', function(){
+    if(SG_DONE) return;
+    var v = op ? String(op.value || '').trim() : '';
+    if(!v){ toast('签发意见必填（限 200 字）'); if(op) op.focus(); return; }
+    if(v.length > 200){ toast('签发意见不得超过 200 字'); return; }
+    sgApply(v);
+  });
+
+  var mod = s2E('sg-mod');
+  if(mod) mod.addEventListener('click', function(){
+    if(SG_DONE) return;
+    var v = op ? String(op.value || '').trim() : '';
+    if(!v){ toast('修改后签发须填写修改意见并退回核稿'); if(op) op.focus(); return; }
+    toast('已退回核稿 · 修改意见已记录，正文不改');
+  });
+
+  var hold = s2E('sg-hold');
+  if(hold) hold.addEventListener('click', function(){
+    if(SG_DONE) return;
+    toast('已暂缓 · 号位未占用，编号不受影响');
+  });
+
+  var back = s2E('sg-back');
+  if(back) back.addEventListener('click', function(){
+    if(SG_DONE) return;
+    toast('已退回重拟 · 须重新核稿与会签');
+  });
+
+  var ty = s2E('sg-type');
+  if(ty) ty.addEventListener('change', function(){
+    var tip = s2E('sg-tip');
+    var map = {
+      '同意签发': '签发 2 个工作日内完成 · 签发后正文永久锁定',
+      '修改后签发': '须填写修改意见并退回核稿 · 正文不改',
+      '暂缓': '须填写原因 · 不影响编号',
+      '退回重拟': '退回拟稿 · 须重新核稿与会签'
+    };
+    if(tip) tip.textContent = map[ty.value] || '签发 2 个工作日内完成';
+  });
+
+  s2Days();
+}
+
+/* ---------- 视图 08 编号登记 ---------- */
+var NB_USED = {
+  '发': { max: 104, vd: [83, 56], next: 105 },
+  '函': { max: 128, vd: [97],     next: 129 },
+  '办': { max: 42,  vd: [42],     next: 43  }
+};
+var NB_DONE = false;
+
+function nbSeq(){
+  var el = s2E('nb-seq');
+  return el ? el.value : '发';
+}
+
+function nbCheck(){
+  var noEl = s2E('nb-no'), chk = s2E('nb-check'), cnt = s2E('nb-cnt'),
+      flag = s2E('nb-flag'), conf = s2E('nb-confirm'), next = s2E('nb-next');
+  if(!noEl) return false;
+
+  var rec = NB_USED[nbSeq()] || NB_USED['发'];
+  var n = s2Int(noEl.value);
+  var ok = true, msg = '无冲突';
+
+  if(next) next.textContent = s2Pad3(rec.next);
+
+  if(n === null || n < 1 || n > 999){ ok = false; msg = '号值无效（001–999）'; }
+  else if(rec.vd.indexOf(n) >= 0){ ok = false; msg = '第 ' + s2Pad3(n) + ' 号已作废保留，不可复用'; }
+  else if(n <= rec.max){ ok = false; msg = '与第 ' + s2Pad3(n) + ' 号重号'; }
+
+  if(chk){ chk.textContent = ok ? '无冲突' : msg; chk.className = 'badge ' + (ok ? 'ok' : 'danger'); }
+  if(flag) flag.textContent = ok ? '无冲突（可分配）' : msg;
+  if(cnt) cnt.textContent = '第 ' + (n === null ? '—' : s2Pad3(n)) + ' 号';
+  if(conf) conf.disabled = !ok || NB_DONE;
+  return ok;
+}
+
+function initNumBook(){
+  var noEl = s2E('nb-no');
+  if(!noEl) return;
+  noEl.addEventListener('input', nbCheck);
+
+  var seqEl = s2E('nb-seq');
+  if(seqEl) seqEl.addEventListener('change', function(){
+    var rec = NB_USED[seqEl.value] || NB_USED['发'];
+    noEl.value = s2Pad3(rec.next);
+    nbCheck();
+  });
+
+  document.querySelectorAll('input[name="nb-mode"]').forEach(function(r){
+    r.addEventListener('change', function(){
+      if(r.value === 'manual' && r.checked){
+        noEl.focus();
+        noEl.select();
+        toast('手动指定号须总经理批准并留痕');
+      }
+    });
+  });
+
+  var conf = s2E('nb-confirm');
+  if(conf) conf.addEventListener('click', function(){
+    if(NB_DONE) return;
+    if(!nbCheck()){ toast('占用校验未通过，不可分配'); return; }
+    NB_DONE = true;
+    conf.disabled = true;
+    noEl.readOnly = true;
+    var flag = s2E('nb-flag');
+    if(flag) flag.textContent = '已占用 · 已登记';
+    var nm = document.querySelector('#v-08 .noticeno .nn-meta');
+    if(nm) nm.textContent = '序列 维海发 · 年度 2026 · 已占用 105';
+    var tip = s2E('nb-tip');
+    if(tip) tip.textContent = '已占用 维海发〔2026〕105 号 · 不可回退';
+    toast('编号已占用 · 维海发〔2026〕105 号 · 不可回退');
+  });
+
+  var man = s2E('nb-manual');
+  if(man) man.addEventListener('click', function(){
+    if(NB_DONE){ toast('编号已占用，不可回退'); return; }
+    noEl.readOnly = false;
+    noEl.focus();
+    noEl.select();
+    toast('手动指定号须填写理由并经总经理批准');
+  });
+
+  var pr = s2E('nb-print');
+  if(pr) pr.addEventListener('click', function(){
+    toast('发文登记簿已生成 · 274 条编号 · 4 个作废号');
+  });
+
+  nbCheck();
+}
+
+/* ---------- 视图 09 用印衔接 ---------- */
+function initSealRef(){
+  var sub = s2E('sl-submit');
+  if(sub) sub.addEventListener('click', function(){
+    toast('已提交用印需求 · 单号由用印管理回填 YY-2026-0092');
+  });
+
+  var res = s2E('sl-result');
+  if(res) res.addEventListener('click', function(){
+    var sl = s2Int((s2E('sl-copies') || {}).value);
+    var pr = s2Int((s2E('pr-copies') || {}).value);
+    if(pr === null) pr = 8;
+    if(sl !== null && sl > pr){
+      toast('用印份数 ' + sl + ' 份超过印制份数 ' + pr + ' 份，已拦截');
+      return;
+    }
+    var st = s2E('sl-st');
+    if(st) st.value = '已用印';
+    var done = s2E('sl-done');
+    if(done) done.textContent = '2026-12-18';
+    var b = document.querySelector('#v-09 tr.sel td:nth-child(8) .badge');
+    if(b){ b.className = 'badge ok'; b.textContent = '已用印'; }
+    var cells = document.querySelectorAll('#v-09 tr.sel td');
+    if(cells.length >= 10){ cells[8].textContent = '12-18'; cells[9].textContent = '郑洁'; }
+    var tip = s2E('sl-tip');
+    if(tip) tip.textContent = '已用印 8 份 · 可进入印制';
+    toast('用印结果已回填 · 已用印 8 份');
+  });
+
+  var err = s2E('sl-err');
+  if(err) err.addEventListener('click', function(){
+    toast('用印异常须登记类型与处理方式（补用印/重新印制/作废）');
+  });
+}
+
+/* ---------- 视图 10 印制装订 ---------- */
+function prSync(){
+  var c = s2E('pr-copies');
+  if(!c) return;
+  var n = s2Int(c.value);
+  var need = 8;
+  var chk = s2E('pr-chk'), cnt = s2E('pr-chk-cnt');
+  if(chk){
+    chk.textContent = (n === null ? '—' : n) + ' / ' + need;
+    chk.className = 'badge ' + (n === need ? 'ok' : 'danger');
+  }
+  if(cnt) cnt.textContent = '印制 ' + (n === null ? '—' : n) + ' / 需求 ' + need;
+  return n === need;
+}
+
+function initPrintJob(){
+  var c = s2E('pr-copies');
+  if(!c) return;
+  c.addEventListener('input', prSync);
+  prSync();
+
+  var ok = s2E('pr-ok');
+  if(ok) ok.addEventListener('click', function(){
+    if(!prSync()){ toast('份数与用印份数不一致，禁止确认完成'); return; }
+    var b = document.querySelector('#v-10 tr.sel td:nth-child(11) .badge');
+    if(b){ b.className = 'badge ok'; b.textContent = '已完成'; }
+    var tip = s2E('pr-tip');
+    if(tip) tip.textContent = '印制完成 · 已生成分发清单';
+    toast('印制完成 · 8 份 · 样张 1 份已留存');
+  });
+
+  var err = s2E('pr-err');
+  if(err) err.addEventListener('click', function(){
+    toast('印制差错须登记类型（少印/错页/缺附件/标识缺失）与处理');
+  });
+
+  var list = s2E('pr-list');
+  if(list) list.addEventListener('click', function(){
+    toast('分发清单已生成 · 8 份 / 8 个对象');
+  });
+}
+
+/* ---------- 视图 11 分发送达 ---------- */
+function initDispatch(){
+  var ok = s2E('dp-ok');
+  if(ok) ok.addEventListener('click', function(){
+    var sl = s2Int((s2E('sl-copies') || {}).value);
+    var pr = s2Int((s2E('pr-copies') || {}).value);
+    if(sl !== null && pr !== null && sl > pr){
+      toast('用印份数 ' + sl + ' 份 > 印制份数 ' + pr + ' 份，已拦截分发');
+      return;
+    }
+    var objs = document.querySelectorAll('#dp-list tr').length;
+    var cp = s2Int((s2E('dp-copies') || {}).textContent);
+    var sum = s2E('dp-sum');
+    if(sum) sum.textContent = '份数合计 ' + (cp === null ? '—' : cp) + ' · 对象 ' + objs;
+    if(cp !== null && objs !== cp){
+      toast('分发对象 ' + objs + ' 个与份数 ' + cp + ' 不一致 · 差额留存待分配');
+      return;
+    }
+    toast('分发已登记 · 送达状态待签收或回执回传后更新');
+  });
+
+  var add = s2E('dp-add');
+  if(add) add.addEventListener('click', function(){
+    toast('补充分发对象须选择部门或单位并核定份数');
+  });
+
+  var again = s2E('dp-again');
+  if(again) again.addEventListener('click', function(){
+    toast('重新送达须填写原因，原送达记录保留');
+  });
+
+  var exp = s2E('dp-export');
+  if(exp) exp.addEventListener('click', function(){
+    toast('分发清单已导出 · 10 行 · 12 份');
+  });
+}
+
+/* ---------- 视图 12 签收回执 ---------- */
+function initAckSheet(){
+  var tabs = document.querySelectorAll('#ak-tabs .tab');
+  if(tabs.length){
+    tabs.forEach(function(t){
+      t.addEventListener('click', function(){
+        tabs.forEach(function(x){ x.classList.remove('active'); });
+        t.classList.add('active');
+        document.querySelectorAll('#v-12 .akpane').forEach(function(p){
+          p.style.display = (p.dataset.pane === t.dataset.tab) ? '' : 'none';
+        });
+      });
+    });
+  }
+
+  var IN_SIGNED = 282, IN_TOTAL = 286, OUT_ACK = 83, OUT_TOTAL = 86;
+
+  function rate(a, b){ return (a / b * 100).toFixed(1) + '%'; }
+
+  function render(){
+    var s = s2E('ak-signed'); if(s) s.textContent = String(IN_SIGNED);
+    var ri = s2E('ak-rate-in'); if(ri) ri.textContent = rate(IN_SIGNED, IN_TOTAL);
+    var a = s2E('ak-outn'); if(a) a.textContent = String(OUT_ACK);
+    var ro = s2E('ak-rate-out'); if(ro) ro.textContent = rate(OUT_ACK, OUT_TOTAL);
+    var m = s2E('ak-miss'); if(m) m.textContent = String(OUT_TOTAL - OUT_ACK);
+    var r1 = s2E('ak-row-in'); if(r1) r1.textContent = IN_SIGNED + ' / ' + IN_TOTAL;
+    var r2 = s2E('ak-row-out'); if(r2) r2.textContent = OUT_ACK + ' / ' + OUT_TOTAL;
+    var r3 = s2E('ak-row-miss'); if(r3) r3.textContent = String(OUT_TOTAL - OUT_ACK);
+    var r4 = s2E('ak-row-rate');
+    if(r4) r4.textContent = rate(IN_SIGNED + OUT_ACK, IN_TOTAL + OUT_TOTAL);
+  }
+
+  render();
+
+  var sign = s2E('ak-sign');
+  if(sign) sign.addEventListener('click', function(){
+    if(IN_SIGNED >= IN_TOTAL){ toast('内部签收已全部完成'); return; }
+    IN_SIGNED += 1;
+    var rows = document.querySelectorAll('#v-12 .akpane[data-pane="in"] tbody tr');
+    for(var i = 0; i < rows.length; i++){
+      var b = rows[i].querySelector('td:nth-child(9) .badge.brass');
+      if(b){
+        b.className = 'badge ok';
+        b.textContent = '已签';
+        var tds = rows[i].querySelectorAll('td');
+        if(tds.length >= 8){ tds[5].textContent = '12-18'; tds[6].textContent = '12-18 10:24'; tds[7].textContent = '系统勾选'; }
+        break;
+      }
+    }
+    render();
+    toast('签收已登记 · 内部齐全率更新为 ' + rate(IN_SIGNED, IN_TOTAL));
+  });
+
+  var ack = s2E('ak-ack');
+  if(ack) ack.addEventListener('click', function(){
+    if(OUT_ACK >= OUT_TOTAL){ toast('外部回执已全部齐全'); return; }
+    OUT_ACK += 1;
+    var rows = document.querySelectorAll('#v-12 .akpane[data-pane="out"] tbody tr');
+    for(var i = 0; i < rows.length; i++){
+      var b = rows[i].querySelector('td:nth-child(11) .badge.brass');
+      if(b){
+        b.className = 'badge ok';
+        b.textContent = '已回执';
+        var full = rows[i].querySelector('td:nth-child(10) .badge.danger');
+        if(full){ full.className = 'badge ok'; full.textContent = '齐全'; }
+        var tds = rows[i].querySelectorAll('td');
+        if(tds.length >= 10){ tds[6].textContent = '王经理'; tds[7].textContent = '12-18'; }
+        break;
+      }
+    }
+    render();
+    toast('回执已登记 · 回执齐全率更新为 ' + rate(OUT_ACK, OUT_TOTAL));
+  });
+
+  var urge = s2E('ak-urge');
+  if(urge) urge.addEventListener('click', function(){
+    var cell = document.querySelector('#v-12 .akpane[data-pane="urge"] tbody tr td:nth-child(5)');
+    if(cell){
+      var n = s2Int(cell.textContent);
+      cell.textContent = String((n === null ? 0 : n) + 1);
+    }
+    toast('催办已发起 · 记录计入催办次数');
+  });
+
+  ['ak-exp1', 'ak-exp2'].forEach(function(id){
+    var b = s2E(id);
+    if(b) b.addEventListener('click', function(){
+      toast('回执台账已导出 · 含内部签收与外部回执');
+    });
+  });
+}
+
+
 (function init(){
   document.querySelectorAll('.nav-item').forEach(n=>{
     n.addEventListener('click', ()=>go(n.dataset.view));
@@ -2679,6 +4205,7 @@ function initCountersign(){
   initTemplates();
   initReview();
   initCountersign();
+  initSign(); initNumBook(); initSealRef(); initPrintJob(); initDispatch(); initAckSheet();
   applyLedger();
 
   const h = (location.hash || '').replace('#','');
