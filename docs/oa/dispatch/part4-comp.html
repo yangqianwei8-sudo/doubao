@@ -1,0 +1,2606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1280">
+<title>维海智能化信息平台 · 发文管理</title>
+<!--
+  维海智能化信息平台 · 发文管理 · 第 4 批（合规与异常 · v-19~v-24）
+  单文件：内嵌 CSS + 原生 JS，无外部依赖 / 无 CDN / 无图表库 / 无图片 / 无网络请求。
+  本文件不含 :root、组件层与工具层的重定义，全部引用第 1 批（part1-base.html）的共享三层；
+  index.html 为 24 屏累计合并版，三层只出现一次。本批只追加 data-group="comp" 6 项导航。
+  样式层仅新增 .diffbox / .dpara / .dside 一组展示件（版本段落对照），不改任何既有规则。
+
+  【假设清单（代码级约定，供 Cursor 落地对齐）】
+  1. 更正件编号生成 nextCorrectNo(origNo)
+     入参形如「维海办〔2026〕42 号」，正则 ^(.+?〔\d{4}〕)(\d+) 号$ 取前缀与流水；
+     首次更正 → 前缀 + 流水 + '-1 号'；再次更正 → '-2 号'，序号取该原号已有更正件的 max(n)+1；
+     原号不复用、不重号；更正件与原文件在 doc_correct 双向挂接（orig_doc_id / corr_doc_id）；
+     更正件密级 ≥ 原密级，低于原级一律拒绝出件。
+  2. 校验规则的可配置数据结构（规则类型 + 字段 + 正则 + 级别）
+     { code, name, target: 'elem'|'body'|'attach', type: 'regex'|'date'|'ref'|'count'|'custom',
+       field, expr, level: 'block'|'warn', msg, fixHint, enabled, version, effective_at }
+     示例：文号 elem regex field=doc_no expr=^[\u4e00-\u9fa5]{2,8}〔\d{4}〕\d{3}号$ level=block
+           成文日期 elem date field=written_date expr=eq(sign_date) level=block
+           附件说明 elem ref field=attach_cnt expr=count(body.mention('附件')) == attach_cnt level=block
+           正文最少字数 elem count field=body_len expr=gte(200) level=warn
+     判定在提交核稿 / 提交签发 / 印发前三个时点各跑一次；block 不过 → 提交按钮置灰且接口 422 拒绝。
+  3. 密级可见性判定的拦截点（接口层，不允许仅前端隐藏）
+     requireScope(docId, userId, action) 在四个入口执行：
+       GET  /doc/{id}/body      —— 秘密级返回 {locked:true}，不返回正文与命中片段
+       GET  /doc/{id}/attach    —— 秘密级 403，附件不可下载（内部级可下载、不可转发）
+       POST /doc/{id}/forward   —— 内部级与秘密级一律 403
+       GET  /doc/search         —— 秘密级只回 doc_no/title/level/pub_date 四个字段
+     越权一律 403 + 写 doc_access_log（人、时、屏、动作、拦截原因），前端隐藏按钮只作体验补充。
+  4. 版本 diff 的段落级算法
+     取两版本段落数组，按「段序 + 段首 12 字哈希」对齐；同序同哈希而正文不同 → 修改；
+     旧有新无 → 删除；新有旧无 → 新增；其余 → 同。统计以段落计数，
+     页面「差异段落 / 新增 / 删除 / 修改」由同一函数输出，高亮数必须等于计数。
+     变更片段以 <em> 标出（浅铜底 + 下划线），不整段重写。
+  5. 数据契约（与第 1、2、3 批一致，一个数字不改）
+     本年登记 286 / 已印发 274 / 在办 12；督办 18 项（已完成 14 · 在办 2 · 逾期 2）；
+     应答复收文 8（已答复 6 · 处理中 1 · 超期 1）；查阅确认 186 / 162（87.1%）/ 24（超期 6）；
+     本批新增：作废 4 件（作废率 1.4%·已公告 3·撤回中 1）、更正 2 件（待出 1）、
+     密级 公开 186 / 内部 86 / 秘密 14、校验 12 项（本月 286 次·不合规 6 次·已修复 6 次）、
+     版本 V1~V4（912 字·锁定）、异常 6 项（退回重拟 2·逾期未签发 1·编号占用 2·未送达 1）。
+  6. 边界（一律不在本模块）
+     收文登记 / 拟办 / 传阅、项目任务分解 / 甘特图 / 工时填报、即时通讯 / 评论 / @提醒、
+     印章图形 / 红头样张 / 公文影印图、秘密级正文与命中片段、物理删除任何文件与记录。
+-->
+
+
+<style>
+/* ==================================================================
+   ① 令牌层 —— 唯一 :root，色值与前序模块同值，后四批只引用不改名
+   ================================================================== */
+:root{
+  --c-shell:#EDE9E0; --c-page:#F5F2EC; --c-card:#FFFFFF; --c-card2:#FAF8F4;
+  --c-text:#22272B; --c-text2:#3D444A; --c-text3:#8A8A82; --c-disabled:#9CA3AF;
+  --c-brass:#B08A5A; --c-brass-d:#8B6A3F; --c-border:#E3DDD1; --c-divide:#EDE9E0; --c-thead:#FAF8F4;
+  --c-ok:#5B7C63; --c-warn:#B08A5A; --c-todo:#3D444A; --c-danger:#A34A3A; --c-off:#9CA3AF;
+  --r-sm:4px; --r-md:6px; --sd-1:0 1px 2px rgba(34,39,43,.06);
+  --fs-title:16px; --fs-group:14px; --fs-body:13px; --fs-th:13px; --fs-aux:12px; --lh:1.6;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px;
+  --h-top:56px; --w-side:240px; --w-rail:320px; --row-h:40px;
+  --font:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+
+/* ==================================================================
+   ② 组件层 —— 基础 / 外壳 / 卡片 / 表格 / 标签 / 表单 / 公文专用件
+   ================================================================== */
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden}
+body{
+  font-family:var(--font);font-size:var(--fs-body);line-height:var(--lh);
+  color:var(--c-text);background:var(--c-page);
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
+}
+button{font-family:var(--font)}
+a{color:inherit;text-decoration:none}
+
+/* --- 外壳 --- */
+.app{display:flex;height:100vh;min-width:1280px;overflow:hidden;background:var(--c-shell)}
+.side{
+  width:var(--w-side);flex:0 0 var(--w-side);background:var(--c-page);
+  border-right:1px solid var(--c-border);display:flex;flex-direction:column;height:100%;
+}
+.side-hd{height:var(--h-top);flex:0 0 var(--h-top);display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--c-border)}
+.side-hd svg{flex:0 0 16px}
+.brand-tx{font-size:var(--fs-body);font-weight:600;color:var(--c-text);letter-spacing:.01em;white-space:nowrap}
+.nav-wrap{flex:1;overflow-y:auto;padding:var(--sp-2) 0 var(--sp-4)}
+.nav-grp{font-size:var(--fs-aux);color:var(--c-text3);letter-spacing:.08em;padding:var(--sp-3) var(--sp-4) var(--sp-1)}
+.nav-item{
+  display:flex;align-items:center;gap:8px;height:38px;padding:0 16px;
+  border-left:3px solid transparent;color:var(--c-text2);cursor:pointer;
+  font-size:var(--fs-body);white-space:nowrap;transition:background .12s linear;
+}
+.nav-item svg{flex:0 0 16px;stroke:var(--c-text2)}
+.nav-item:hover{background:var(--c-card2)}
+.nav-item.active{border-left-color:var(--c-brass);background:var(--c-card2);color:var(--c-text);font-weight:600}
+.nav-item.active svg{stroke:var(--c-text)}
+.nav-ft{border-top:1px solid var(--c-border);padding:var(--sp-3) var(--sp-4);font-size:var(--fs-aux);color:var(--c-text3);display:flex;justify-content:space-between;gap:8px}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
+.topbar{
+  height:var(--h-top);flex:0 0 var(--h-top);background:var(--c-card);
+  border-bottom:1px solid var(--c-border);display:flex;align-items:center;
+  justify-content:space-between;gap:var(--sp-4);padding:0 var(--sp-5);
+}
+.tb-left{display:flex;align-items:center;gap:var(--sp-3);min-width:0}
+.tb-title{font-size:var(--fs-title);font-weight:600;letter-spacing:.01em;white-space:nowrap}
+.tb-tag{font-size:var(--fs-aux);color:var(--c-brass-d);background:var(--c-card2);border:1px solid var(--c-border);border-radius:var(--r-sm);padding:1px 6px;white-space:nowrap}
+.tb-right{display:flex;align-items:center;gap:var(--sp-3)}
+.search{position:relative;width:300px}
+.search svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);stroke:var(--c-text3)}
+.search input{
+  width:100%;height:32px;border:1px solid var(--c-border);border-radius:var(--r-sm);
+  background:var(--c-card2);padding:0 10px 0 30px;font-size:var(--fs-body);
+  color:var(--c-text);font-family:var(--font);
+}
+.search input::placeholder{color:var(--c-text3)}
+.search input:focus{outline:none;border-color:var(--c-brass);background:var(--c-card);box-shadow:0 0 0 2px rgba(176,138,90,.12)}
+.seg{display:flex;border:1px solid var(--c-border);border-radius:var(--r-sm);overflow:hidden;background:var(--c-card)}
+.seg-btn{
+  height:30px;padding:0 12px;border:0;border-right:1px solid var(--c-border);
+  background:var(--c-card);color:var(--c-text2);font-size:var(--fs-aux);cursor:pointer;
+}
+.seg-btn:last-child{border-right:0}
+.seg-btn.active{background:var(--c-card2);color:var(--c-brass-d);font-weight:600}
+.warn-badge{
+  display:flex;align-items:center;gap:6px;height:30px;padding:0 10px;
+  border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card2);
+  font-size:var(--fs-aux);color:var(--c-text2);cursor:pointer;white-space:nowrap;
+}
+.warn-badge svg{stroke:var(--c-brass-d)}
+.wnum{color:var(--c-danger);font-weight:600;font-size:var(--fs-body)}
+.user{display:flex;align-items:center;gap:8px;padding-left:var(--sp-3);border-left:1px solid var(--c-divide);white-space:nowrap}
+.avatar{
+  width:26px;height:26px;border-radius:50%;background:var(--c-card2);border:1px solid var(--c-border);
+  color:var(--c-brass-d);font-size:var(--fs-aux);display:flex;align-items:center;justify-content:center;
+}
+.user-nm{font-size:var(--fs-body);color:var(--c-text)}
+.user-role{font-size:var(--fs-aux);color:var(--c-text3)}
+
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:var(--sp-4) var(--sp-5) var(--sp-6);scroll-behavior:smooth}
+.view{display:none}
+.view.active{display:block}
+
+/* --- 栅格 / 卡片 --- */
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:var(--sp-3);margin-bottom:var(--sp-3)}
+.kpis.k5{grid-template-columns:repeat(5,1fr)}
+.kpis.k4{grid-template-columns:repeat(4,1fr)}
+.kpi{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-1);padding:10px 14px;min-width:0}
+.kpi-lb{font-size:var(--fs-aux);color:var(--c-text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-v{font-size:22px;font-weight:600;line-height:1.35;margin-top:2px;white-space:nowrap;letter-spacing:-.01em}
+.kpi-v.sm{font-size:19px}
+.kpi-sub{font-size:var(--fs-aux);color:var(--c-text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-sub.wrap{white-space:normal;line-height:1.35}
+.kpi-v.danger{color:var(--c-danger)}
+.kpi-v.brass{color:var(--c-brass-d)}
+.kpi-v.ok{color:var(--c-ok)}
+.kpi-v.off{color:var(--c-off)}
+.grid{display:grid;gap:var(--sp-3)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:1fr 1fr}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) var(--w-rail);gap:var(--sp-3);align-items:start}
+.stack{display:grid;gap:var(--sp-3);min-width:0}
+.rail{display:grid;gap:var(--sp-3);min-width:0}
+.split340{display:grid;grid-template-columns:340px minmax(0,1fr);gap:var(--sp-3);align-items:start}
+.split320{display:grid;grid-template-columns:320px minmax(0,1fr);gap:var(--sp-3);align-items:start}
+.mt3{margin-top:var(--sp-3)}
+
+.card{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-1);min-width:0}
+.card-hd{height:40px;display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);padding:0 14px;border-bottom:1px solid var(--c-divide)}
+.card-ti{font-size:var(--fs-body);font-weight:600;color:var(--c-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-ti small{font-weight:400;color:var(--c-text3);font-size:var(--fs-aux);margin-left:6px}
+.card-tl{font-size:var(--fs-aux);color:var(--c-text3);white-space:nowrap}
+.card-bd{padding:12px 14px}
+.card-bd.tight{padding:0}
+.card-ft{border-top:1px solid var(--c-divide);padding:8px 14px;display:flex;justify-content:space-between;align-items:center;font-size:var(--fs-aux);color:var(--c-text3)}
+
+/* --- 表格 --- */
+.tbl-wrap{overflow-x:auto;overflow-y:hidden}
+.tbl-wrap::-webkit-scrollbar{height:8px}
+.tbl-wrap::-webkit-scrollbar-thumb{background:var(--c-border);border-radius:4px}
+.tbl{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tbl thead th{
+  background:var(--c-thead);color:var(--c-text2);font-size:var(--fs-th);font-weight:600;
+  text-align:left;height:36px;padding:0 10px;border-bottom:1px solid var(--c-border);white-space:nowrap;
+}
+.tbl tbody td{height:var(--row-h);padding:0 10px;border-bottom:1px solid var(--c-divide);font-size:var(--fs-body);color:var(--c-text2);white-space:nowrap}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover td{background:var(--c-card2)}
+.tbl .num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl .c{text-align:center}
+.tbl .dash{color:var(--c-disabled)}
+.tbl tfoot td{height:38px;padding:0 10px;background:var(--c-thead);border-top:1px solid var(--c-border);font-size:var(--fs-body);color:var(--c-text);font-weight:600}
+.tbl-sm thead th{height:32px;font-size:var(--fs-aux)}
+.tbl-sm tbody td{height:34px;font-size:var(--fs-aux)}
+.tbl.wrap tbody td{white-space:normal;height:auto;padding:7px 10px;line-height:1.45;vertical-align:top}
+.tbl.tb-x thead th,.tbl.tb-x tbody td,.tbl.tb-x tfoot td{padding-left:8px;padding-right:8px}
+.tbl.sticky th:first-child,.tbl.sticky td:first-child{position:sticky;left:0;z-index:2;background:var(--c-card);box-shadow:1px 0 0 var(--c-divide)}
+.tbl.sticky thead th:first-child{background:var(--c-thead)}
+.tbl.sticky tbody tr:hover td:first-child{background:var(--c-card2)}
+
+/* --- 标签 / 徽标 --- */
+.badge{
+  display:inline-block;height:20px;line-height:18px;padding:0 6px;border-radius:var(--r-sm);vertical-align:middle;
+  font-size:var(--fs-aux);border:1px solid var(--c-border);background:var(--c-card2);color:var(--c-text2);white-space:nowrap;
+}
+.badge.ok{border-color:#CBD8CE;background:#F3F6F3;color:var(--c-ok)}
+.badge.warn{border-color:#E3C9A6;background:#FBF6EE;color:var(--c-brass-d)}
+.badge.danger{border-color:#E0BCB4;background:#FBF3F1;color:var(--c-danger)}
+.badge.todo{border-color:var(--c-border);background:var(--c-card2);color:var(--c-text2)}
+.badge.off{border-color:var(--c-border);background:var(--c-card);color:var(--c-off)}
+.badge.brass{border-color:var(--c-brass);background:#FBF6EE;color:var(--c-brass-d)}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.dot.ok{background:var(--c-ok)} .dot.warn{background:var(--c-warn)} .dot.danger{background:var(--c-danger)} .dot.todo{background:var(--c-todo)} .dot.off{background:var(--c-off)}
+
+/* --- 进度条 --- */
+.bar{height:6px;background:var(--c-divide);border-radius:3px;overflow:hidden;min-width:36px}
+.bar>i{display:block;height:100%;background:var(--c-brass);border-radius:3px}
+.bar>i.ok{background:var(--c-ok)}
+.bar>i.danger{background:var(--c-danger)}
+.bar>i.off{background:var(--c-off)}
+.barrow{display:grid;grid-template-columns:72px minmax(0,1fr) 34px;align-items:center;gap:8px;height:26px;font-size:var(--fs-aux)}
+.barrow .bl{color:var(--c-text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.barrow .bv{text-align:right;font-weight:600;color:var(--c-text);font-variant-numeric:tabular-nums}
+.drow{display:grid;grid-template-columns:62px minmax(36px,1fr) 34px 42px 52px;align-items:center;gap:6px;height:26px;font-size:var(--fs-aux)}
+.drow .dl{color:var(--c-text2);white-space:nowrap}
+.drow .dc{text-align:right;font-weight:600;color:var(--c-text)}
+.drow .dp{text-align:right;color:var(--c-text3)}
+.drow.sum{border-top:1px solid var(--c-divide);font-weight:600}
+
+/* --- 时间轴 --- */
+.tl{list-style:none;margin:0;padding:0}
+.tl li{position:relative;padding:0 0 10px 16px;border-left:1px solid var(--c-divide);margin-left:4px}
+.tl li:last-child{border-left-color:transparent;padding-bottom:0}
+.tl li::before{content:"";position:absolute;left:-3px;top:5px;width:5px;height:5px;border-radius:50%;background:var(--c-brass)}
+.tl li.danger::before{background:var(--c-danger)}
+.tl li.off::before{background:var(--c-off)}
+.tl .tl-h{font-size:var(--fs-aux);color:var(--c-text3);font-variant-numeric:tabular-nums}
+.tl .tl-b{font-size:var(--fs-body);color:var(--c-text2)}
+.tl .tl-b b{color:var(--c-text);font-weight:600}
+.tl .tl-o{color:var(--c-text3);font-size:var(--fs-aux);margin-left:6px}
+
+/* --- 按钮 --- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:32px;padding:0 14px;border-radius:var(--r-sm);border:1px solid var(--c-border);
+  background:var(--c-card);color:var(--c-text2);font-size:var(--fs-body);cursor:pointer;white-space:nowrap;
+}
+.btn svg{stroke:var(--c-text2)}
+.btn:hover{border-color:var(--c-brass);color:var(--c-brass-d)}
+.btn:hover svg{stroke:var(--c-brass-d)}
+.btn-pri{background:var(--c-brass);border-color:var(--c-brass);color:#fff;font-weight:600}
+.btn-pri svg{stroke:#fff}
+.btn-pri:hover{background:var(--c-brass-d);border-color:var(--c-brass-d);color:#fff}
+.btn-ghost{background:transparent}
+.btn-sm{height:26px;padding:0 10px;font-size:var(--fs-aux)}
+.btn-danger{color:var(--c-danger);border-color:#E0BCB4;background:var(--c-card)}
+.btn-danger:hover{color:var(--c-danger);border-color:var(--c-danger);background:#FBF3F1}
+.btn[disabled]{background:var(--c-card2);border-color:var(--c-border);color:var(--c-disabled);cursor:not-allowed}
+.btn[disabled] svg{stroke:var(--c-disabled)}
+.btn-pri[disabled]{background:var(--c-card2);border-color:var(--c-border);color:var(--c-disabled)}
+.actbar{display:flex;align-items:center;justify-content:flex-end;gap:var(--sp-2);padding:var(--sp-3) 0 0}
+.actbar .left{margin-right:auto;font-size:var(--fs-aux);color:var(--c-text3)}
+
+/* --- 表单 --- */
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.fgrid.c1{grid-template-columns:1fr}
+.fgrid.c3{grid-template-columns:repeat(3,1fr)}
+.field{min-width:0}
+.flb{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:var(--fs-aux);color:var(--c-text3);margin-bottom:4px}
+.flb .req{color:var(--c-danger);margin-left:2px}
+.flb .cnt{font-variant-numeric:tabular-nums}
+.fin{
+  width:100%;height:32px;border:1px solid var(--c-border);border-radius:var(--r-sm);
+  background:var(--c-card);padding:0 10px;font-size:var(--fs-body);color:var(--c-text);
+  font-family:var(--font);font-variant-numeric:tabular-nums;
+}
+.fin:focus{outline:none;border-color:var(--c-brass);box-shadow:0 0 0 2px rgba(176,138,90,.12)}
+.fin[readonly],.fin:disabled{background:var(--c-card2);color:var(--c-text2)}
+.fin[readonly]:focus,.fin:disabled:focus{border-color:var(--c-border);box-shadow:none}
+textarea.fin{height:auto;min-height:58px;padding:6px 10px;line-height:1.6;resize:vertical}
+select.fin{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--c-text3) 50%),linear-gradient(135deg,var(--c-text3) 50%,transparent 50%);background-position:calc(100% - 14px) 14px,calc(100% - 9px) 14px;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:26px}
+.fin.num{text-align:right}
+.fhint{font-size:var(--fs-aux);color:var(--c-text3);margin-top:3px}
+.fld-read{min-height:32px;display:flex;align-items:center;padding:5px 10px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card2);font-size:var(--fs-body);line-height:1.5;color:var(--c-text2);white-space:normal;word-break:break-word}
+.chk{display:flex;flex-wrap:wrap;gap:6px 14px}
+.chk label{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-body);color:var(--c-text2);cursor:pointer;white-space:nowrap}
+.chk input{accent-color:var(--c-brass);width:13px;height:13px}
+.radios{display:flex;gap:14px;flex-wrap:wrap}
+.radios label{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-body);color:var(--c-text2);cursor:pointer;white-space:nowrap}
+.radios input{accent-color:var(--c-brass);width:13px;height:13px}
+.vlist{display:grid;gap:4px}
+.vrow{display:flex;align-items:center;gap:6px;font-size:var(--fs-aux);color:var(--c-text2)}
+.vrow .ic{width:14px;height:14px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px;line-height:1;border:1px solid}
+.vrow.ok .ic{border-color:#CBD8CE;background:#F3F6F3;color:var(--c-ok)}
+.vrow.no .ic{border-color:#E0BCB4;background:#FBF3F1;color:var(--c-danger)}
+.vrow.no{color:var(--c-danger)}
+.sec-ti{display:flex;align-items:center;gap:6px;font-size:var(--fs-body);font-weight:600;color:var(--c-text);margin-bottom:var(--sp-2)}
+.sec-ti::before{content:"";width:2px;height:12px;background:var(--c-brass);display:inline-block}
+.sec-ti .tail{margin-left:auto;font-weight:400;font-size:var(--fs-aux);color:var(--c-text3)}
+
+/* --- 页签 --- */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--c-divide);padding:0 14px}
+.tab{height:36px;padding:0 12px;border:0;background:transparent;color:var(--c-text2);font-size:var(--fs-body);cursor:pointer;border-bottom:2px solid transparent}
+.tab.active{color:var(--c-text);font-weight:600;border-bottom-color:var(--c-brass)}
+
+/* --- 钩子：发文环节条 .routebar（8 段） --- */
+.routebar{display:flex;align-items:flex-start;padding:2px 0 0}
+.rb-node{flex:1;position:relative;text-align:center;padding-top:12px;cursor:pointer;min-width:0}
+.rb-node:not(:last-child)::after{content:"";position:absolute;top:16px;left:calc(50% + 7px);right:calc(-50% + 7px);height:1px;background:var(--c-border)}
+.rb-node.done:not(:last-child)::after{background:var(--c-brass)}
+.rb-dot{display:block;width:9px;height:9px;border-radius:50%;border:1px solid var(--c-border);background:var(--c-card);margin:0 auto;position:relative;z-index:1}
+.rb-node.done .rb-dot{background:var(--c-brass);border-color:var(--c-brass)}
+.rb-node.cur .rb-dot{background:var(--c-brass-d);border-color:var(--c-brass-d);box-shadow:0 0 0 3px rgba(176,138,90,.18)}
+.rb-node.todo .rb-dot{background:var(--c-card);border-color:var(--c-border)}
+.rb-lb{display:block;font-size:var(--fs-aux);color:var(--c-text3);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb-node.done .rb-lb{color:var(--c-text2)}
+.rb-node.cur .rb-lb{color:var(--c-text);font-weight:600}
+.rb-node.sel .rb-lb{color:var(--c-brass-d);font-weight:600}
+.rb-tm{display:block;font-size:11px;line-height:1.3;color:var(--c-brass-d);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rb-node.todo .rb-tm{color:var(--c-off)}
+.rb-detail{margin-top:8px;border:1px solid var(--c-divide);background:var(--c-card2);border-radius:var(--r-sm);padding:6px 10px;font-size:var(--fs-aux);color:var(--c-text3);display:flex;gap:16px;flex-wrap:wrap;min-height:30px;align-items:center}
+.rb-detail b{color:var(--c-text);font-weight:600;font-variant-numeric:tabular-nums}
+
+/* --- 钩子：公文要素头 .dochead / 三联徽标 .docmeta --- */
+.dochead{border:1px solid var(--c-border);border-radius:var(--r-md);background:var(--c-card2);padding:0 14px 10px}
+.dh-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0 8px;border-bottom:1px solid var(--c-border)}
+.dh-org{font-size:15px;font-weight:600;color:var(--c-brass-d);letter-spacing:.10em;white-space:nowrap}
+.dh-ti{font-size:15px;font-weight:600;color:var(--c-text);line-height:1.5;padding:9px 0 7px;letter-spacing:.01em}
+.dh-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+.dh-row{display:flex;align-items:center;gap:8px;height:26px;font-size:var(--fs-aux);min-width:0;border-bottom:1px dashed var(--c-divide)}
+.dh-k{flex:0 0 66px;color:var(--c-text3);white-space:nowrap}
+.dh-v{color:var(--c-text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.docmeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+
+/* --- 钩子：正文区 .docbody（纯文本段落 + 序号 + 字数） --- */
+.docbody{border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);overflow:hidden}
+.docbody-edit{
+  min-height:392px;max-height:392px;overflow-y:auto;padding:12px 14px;
+  font-size:var(--fs-body);line-height:1.8;color:var(--c-text2);counter-reset:para;outline:none;
+}
+.docbody-edit p{margin:0 0 4px;padding-left:26px;position:relative;counter-increment:para}
+.docbody-edit p::before{content:counter(para) "、";position:absolute;left:0;top:0;color:var(--c-text3);font-size:var(--fs-aux);line-height:1.95}
+.docbody-edit p.on{background:#FBF6EE;box-shadow:inset 2px 0 0 var(--c-brass)}
+.docbody-edit:focus{border-color:var(--c-brass)}
+.wordcount{border-top:1px solid var(--c-divide);background:var(--c-card2);padding:6px 14px;display:flex;gap:16px;font-size:var(--fs-aux);color:var(--c-text3)}
+.wordcount b{color:var(--c-text);font-weight:600}
+
+/* --- 钩子：公文尾 .doctail --- */
+.doctail{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card2);padding:4px 12px}
+.dt-row{display:flex;align-items:center;justify-content:space-between;gap:10px;height:28px;font-size:var(--fs-aux);border-bottom:1px dashed var(--c-divide)}
+.doctail>.dt-row:nth-last-child(-n+2){border-bottom:0}
+.dt-k{color:var(--c-text3);white-space:nowrap}
+.dt-v{color:var(--c-text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* --- 钩子：签发区 .signbox --- */
+.signbox{border:1px solid var(--c-border);border-left:3px solid var(--c-brass);border-radius:0 var(--r-sm) var(--r-sm) 0;background:var(--c-card2);padding:8px 12px}
+.sb-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sb-op{font-size:var(--fs-body);font-weight:600;color:var(--c-text)}
+.sb-meta{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;font-size:var(--fs-aux);color:var(--c-text3);margin-top:6px}
+.sb-meta b{color:var(--c-text2);font-weight:600}
+.sb-opinion{font-size:var(--fs-body);color:var(--c-text2);line-height:1.6;margin-top:6px;padding-top:6px;border-top:1px dashed var(--c-border)}
+
+/* --- 钩子：编号牌 .noticeno --- */
+.noticeno{display:flex;align-items:center;gap:12px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:7px 12px}
+.nn-no{flex:1;min-width:0;font-size:15px;font-weight:600;color:var(--c-text);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nn-meta{font-size:var(--fs-aux);color:var(--c-text3);white-space:nowrap}
+.nn-flag{display:inline-flex;align-items:center;gap:5px;font-size:var(--fs-aux);color:var(--c-text2);white-space:nowrap}
+.nn-flag .dot{margin-right:0}
+
+/* --- 钩子：分发清单 .dispatchlist / 签收回执 .acklist --- */
+.dispatchlist,.acklist{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.dispatchlist thead th,.acklist thead th{background:var(--c-thead);color:var(--c-text2);font-size:var(--fs-aux);font-weight:600;text-align:left;height:30px;padding:0 8px;border-bottom:1px solid var(--c-border);white-space:nowrap}
+.dispatchlist tbody td,.acklist tbody td{height:32px;padding:0 8px;border-bottom:1px solid var(--c-divide);font-size:var(--fs-aux);color:var(--c-text2);white-space:nowrap}
+.dispatchlist tbody tr:last-child td,.acklist tbody tr:last-child td{border-bottom:0}
+.dispatchlist .num,.acklist .num{text-align:right}
+
+/* --- 钩子：合规校验行 .compliancerow --- */
+.compliancerow{display:grid;grid-template-columns:18px minmax(0,1fr) 76px;gap:8px;align-items:center;height:28px;border-bottom:1px dashed var(--c-divide);font-size:var(--fs-aux);color:var(--c-text2)}
+.compliancerow:last-child{border-bottom:0}
+.cr-ic{width:15px;height:15px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;line-height:1;border:1px solid var(--c-border)}
+.compliancerow.ok .cr-ic{border-color:#CBD8CE;background:#F3F6F3;color:var(--c-ok)}
+.compliancerow.no .cr-ic{border-color:#E0BCB4;background:#FBF3F1;color:var(--c-danger)}
+.compliancerow.pending .cr-ic{border-color:var(--c-border);background:var(--c-card);color:var(--c-off)}
+.compliancerow.no{color:var(--c-danger)}
+.compliancerow .cr-note{color:var(--c-text3);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.compliancerow.no .cr-note{color:var(--c-danger)}
+.cr-res{justify-self:end;font-size:11px;color:var(--c-text3);white-space:nowrap}
+.compliancerow.ok .cr-res{color:var(--c-ok)}
+.compliancerow.no .cr-res{color:var(--c-danger)}
+
+/* --- 钩子：催办卡 .urgecard --- */
+.urgecard{border:1px solid #E0BCB4;border-radius:var(--r-sm);background:#FBF3F1;padding:7px 10px}
+.uc-hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.uc-obj{font-size:var(--fs-body);font-weight:600;color:var(--c-text)}
+.uc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 10px;margin-top:4px;font-size:var(--fs-aux);color:var(--c-text3)}
+.uc-grid b{display:block;color:var(--c-danger);font-weight:600;font-variant-numeric:tabular-nums}
+.uc-grid .lv b{color:var(--c-brass-d)}
+
+/* --- 钩子：用印单引用牌 .sealref（只显示单号与状态，不显示印章） --- */
+.sealref{display:flex;align-items:center;gap:8px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card2);padding:6px 10px;font-size:var(--fs-aux);color:var(--c-text2)}
+.sealref svg{flex:0 0 14px;stroke:var(--c-brass-d)}
+.sr-no{font-weight:600;color:var(--c-text);white-space:nowrap}
+.sr-src{color:var(--c-text3);white-space:nowrap}
+.sr-st{margin-left:auto}
+
+/* --- 字段块 / 快捷入口 / 提示条 / 轻链接 --- */
+.fbrow{display:flex;align-items:center;justify-content:space-between;gap:10px;height:30px;border-bottom:1px dashed var(--c-divide);font-size:var(--fs-body)}
+.fbrow:last-child{border-bottom:0}
+.fbk{color:var(--c-text3);font-size:var(--fs-aux);white-space:nowrap}
+.fbv{color:var(--c-text);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fbv.danger{color:var(--c-danger)} .fbv.brass{color:var(--c-brass-d)} .fbv.ok{color:var(--c-ok)}
+.sc-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+.sc{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card2);font-size:var(--fs-aux);color:var(--c-text2);cursor:pointer;white-space:nowrap;overflow:hidden}
+.sc svg{flex:0 0 16px;stroke:var(--c-brass-d)}
+.sc:hover{border-color:var(--c-brass);color:var(--c-brass-d);background:var(--c-card)}
+.note{display:flex;gap:6px;padding:8px 10px;border:1px solid var(--c-border);border-left:3px solid var(--c-brass);border-radius:0 var(--r-sm) var(--r-sm) 0;background:var(--c-card2);font-size:var(--fs-aux);color:var(--c-text2);line-height:1.55}
+.note svg{flex:0 0 14px;margin-top:2px;stroke:var(--c-brass-d)}
+.drilllink{color:var(--c-brass-d);font-size:var(--fs-aux);cursor:pointer;border-bottom:1px solid rgba(139,106,63,.45);white-space:nowrap}
+.drilllink:hover{color:var(--c-brass)}
+.src-ref{font-size:var(--fs-aux);color:var(--c-text3);white-space:nowrap}
+.src-ref b{font-weight:600;color:var(--c-text2)}
+
+/* --- 近 6 月柱 + 折线 --- */
+.mchart{display:block}
+.mplot{position:relative;height:132px}
+.mline{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+.mcols{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:flex-end;gap:8px}
+.mcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.m-num{font-size:11px;line-height:1.1;color:var(--c-text3);margin-bottom:2px;font-variant-numeric:tabular-nums}
+.m-bar{width:26px;background:var(--c-brass);border-radius:2px 2px 0 0;opacity:.9}
+.mcol.peak .m-bar{background:var(--c-brass-d)}
+.mcol.peak .m-num{color:var(--c-brass-d);font-weight:600}
+.mlabels{display:flex;gap:8px;margin-top:5px}
+.mlabels span{flex:1;text-align:center;font-size:var(--fs-aux);color:var(--c-text3)}
+.legend{display:flex;gap:12px;font-size:var(--fs-aux);color:var(--c-text3);align-items:center}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.legend i.line{height:2px;border-radius:0;width:12px;vertical-align:2px}
+
+/* --- 模板卡 .volbox --- */
+.volgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-3)}
+.volbox{border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:8px 10px;cursor:pointer;min-width:0}
+.volbox:hover{border-color:var(--c-brass)}
+.volbox.on{border-color:var(--c-brass);background:#FBF6EE}
+.vb-hd{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.vb-nm{font-size:var(--fs-body);font-weight:600;color:var(--c-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vb-meta{display:flex;gap:10px;font-size:var(--fs-aux);color:var(--c-text3);margin-top:5px;white-space:nowrap;flex-wrap:wrap}
+.vb-meta b{color:var(--c-text2);font-weight:600;font-variant-numeric:tabular-nums}
+
+/* --- 选择片 .chip --- */
+.chipset{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 8px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);font-size:var(--fs-aux);color:var(--c-text2);cursor:pointer;white-space:nowrap}
+.chip:hover{border-color:var(--c-brass);color:var(--c-brass-d)}
+.chip.on{border-color:var(--c-brass);background:#FBF6EE;color:var(--c-brass-d);font-weight:600}
+.chip .x{color:var(--c-text3);font-size:11px}
+.chip .x:hover{color:var(--c-danger)}
+.chips-line{font-size:var(--fs-aux);color:var(--c-text3);margin-bottom:4px}
+
+/* --- 轻提示 / 空态 / 分页 --- */
+.toast{
+  position:fixed;left:50%;bottom:36px;transform:translateX(-50%) translateY(8px);
+  background:var(--c-text);color:#fff;font-size:var(--fs-body);padding:8px 16px;border-radius:var(--r-sm);
+  opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease;z-index:99;box-shadow:var(--sd-1);
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.empty{color:var(--c-text3);font-size:var(--fs-aux);text-align:center;padding:18px 0}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 14px;border-top:1px solid var(--c-divide);font-size:var(--fs-aux);color:var(--c-text3)}
+.pager .pg{display:flex;gap:6px;align-items:center}
+.pg-b{height:24px;min-width:24px;padding:0 6px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);color:var(--c-text2);font-size:var(--fs-aux);cursor:pointer}
+.pg-b.on{border-color:var(--c-brass);color:var(--c-brass-d);font-weight:600}
+
+/* --- 本批专用：段落结构 / 文件摘要 / 检查项 --- */
+.paranav{border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card2);padding:6px}
+.paranav .pn-ti{font-size:11px;color:var(--c-text3);letter-spacing:.06em;padding:2px 4px 4px}
+.pn-i{display:block;font-size:var(--fs-aux);color:var(--c-text2);padding:4px 6px;border-radius:var(--r-sm);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pn-i:hover{background:var(--c-card);color:var(--c-brass-d)}
+.pn-i.on{background:var(--c-card);color:var(--c-brass-d);font-weight:600;box-shadow:inset 2px 0 0 var(--c-brass)}
+.excerpt{border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);padding:8px 12px;font-size:var(--fs-body);color:var(--c-text2);line-height:1.75}
+.excerpt .mask{color:var(--c-text3);letter-spacing:.18em}
+.chkrow{display:grid;grid-template-columns:16px minmax(0,1fr) 58px minmax(0,180px);gap:8px;align-items:center;height:32px;border-bottom:1px dashed var(--c-divide);font-size:var(--fs-aux);color:var(--c-text2)}
+.chkrow:last-child{border-bottom:0}
+.chkrow .ck{width:14px;height:14px;border:1px solid var(--c-border);border-radius:2px;background:var(--c-card);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;line-height:1;color:transparent}
+.chkrow.pass .ck{border-color:var(--c-ok);background:#F3F6F3;color:var(--c-ok)}
+.chkrow.fail .ck{border-color:var(--c-danger);background:#FBF3F1;color:var(--c-danger)}
+.chkrow .cq{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chkrow .cn{font-size:11px;color:var(--c-text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chkrow.fail .cn{color:var(--c-danger)}
+.chkrow .cr{justify-self:end}
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--sp-3)}
+.three-col{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-3)}
+.mini-note{font-size:11px;color:var(--c-text3);line-height:1.5}
+.prow{display:grid;grid-template-columns:74px minmax(0,1fr) 30px 54px;align-items:center;gap:8px;height:26px;font-size:var(--fs-aux)}
+.prow .pl{color:var(--c-text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prow .pc{text-align:right;font-weight:600;color:var(--c-text);font-variant-numeric:tabular-nums}
+.prow .pf{text-align:right;font-size:11px;color:var(--c-text3);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+/* --- 通用工具类（本批与后四批共用，不新增令牌） --- */
+.fx{display:flex;align-items:center;gap:8px;min-width:0}
+.fx-between{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.fx-end{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.mt1{margin-top:4px}.mt2{margin-top:8px}.mt3{margin-top:12px}
+.tx-danger{color:var(--c-danger)}.tx-brass{color:var(--c-brass-d)}.tx-ok{color:var(--c-ok)}.tx-off{color:var(--c-off)}
+.tx-aux{font-size:var(--fs-aux);color:var(--c-text3)}
+.hintline{font-size:11px;color:var(--c-text3);line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w100{width:100%}
+.nw{white-space:nowrap}
+.lawref{display:inline-flex;align-items:baseline;gap:4px;padding:1px 6px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card2);font-size:var(--fs-aux);color:var(--c-text3);white-space:nowrap}
+.lawref b{color:var(--c-text2);font-weight:600}
+.tbl tbody tr.sel td{background:#FBF6EE}
+.tbl tbody tr.sel td:first-child{box-shadow:inset 2px 0 0 var(--c-brass)}
+
+/* --- 批三追加（仅新增，不改既有规则）：剩余 / 逾期时限牌 .timelimit --- */
+.timelimit{
+  display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 6px;border-radius:var(--r-sm);
+  border:1px solid var(--c-border);background:var(--c-card2);color:var(--c-text2);
+  font-size:var(--fs-aux);font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.timelimit.warn{border-color:#E3C9A6;background:#FBF6EE;color:var(--c-brass-d)}
+.timelimit.danger{border-color:#E0BCB4;background:#FBF3F1;color:var(--c-danger)}
+.timelimit.ok{border-color:#CBD8CE;background:#F3F6F3;color:var(--c-ok)}
+.timelimit.off{border-color:var(--c-border);background:var(--c-card);color:var(--c-off)}
+
+/* ==================================================================
+   批四新增展示件（唯一 style 内追加，不改既有规则）
+   .diffbox / .dpara / .dside —— 版本对比的段落级对照件
+   ================================================================== */
+.diffbox{border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);overflow:hidden}
+.diffhd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--c-thead);border-bottom:1px solid var(--c-border)}
+.diffhd span{height:30px;display:flex;align-items:center;padding:0 12px;font-size:var(--fs-aux);color:var(--c-text2);font-weight:600;border-right:1px solid var(--c-divide);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.diffhd span:last-child{border-right:0}
+.dpara{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.dside{position:relative;padding:7px 46px 7px 12px;font-size:var(--fs-body);line-height:1.65;color:var(--c-text2);border-bottom:1px dashed var(--c-divide);border-right:1px solid var(--c-divide);min-width:0;word-break:break-word}
+.dpara:last-child .dside{border-bottom:0}
+.dside:last-child{border-right:0}
+.dside.mod{background:#FBF6EE;box-shadow:inset 2px 0 0 var(--c-brass)}
+.dside.add{background:#F3F6F3;box-shadow:inset 2px 0 0 var(--c-ok)}
+.dside.del{background:#FBF3F1;box-shadow:inset 2px 0 0 var(--c-danger);color:var(--c-text3)}
+.dmark{position:absolute;right:8px;top:6px;font-size:11px;line-height:1.7;color:var(--c-text3);white-space:nowrap}
+.dside.mod .dmark{color:var(--c-brass-d);font-weight:600}
+.dside.add .dmark{color:var(--c-ok);font-weight:600}
+.dside.del .dmark{color:var(--c-danger);font-weight:600}
+.dside em{font-style:normal;background:rgba(176,138,90,.16);border-bottom:1px solid var(--c-brass);padding:0 1px}
+.diffsum{display:flex;align-items:center;gap:14px;border-top:1px solid var(--c-border);background:var(--c-card2);padding:6px 12px;font-size:var(--fs-aux);color:var(--c-text3)}
+.diffsum b{color:var(--c-text);font-weight:600;font-variant-numeric:tabular-nums}
+</style>
+</head><body>
+<div class="app">  <aside class="side">
+    <div class="side-hd">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#8B6A3F" stroke-width="1.5" stroke-linejoin="round"><path d="M2 13.5V6.2L8 2l6 4.2v7.3"/><path d="M6 13.5V9h4v4.5"/></svg>
+      <span class="brand-tx">维海 · 智能化信息平台</span>
+    </div>    <nav class="nav-wrap" id="nav">
+      <div class="nav-group" data-group="base">
+        <div class="nav-grp">起草与审核</div>
+        <div class="nav-item" data-link="part1-base.html#v-01">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="2" width="5" height="5"/><rect x="9" y="2" width="5" height="5"/><rect x="2" y="9" width="5" height="5"/><rect x="9" y="9" width="5" height="5"/></svg>
+          <span>发文工作台</span>
+        </div>
+        <div class="nav-item" data-link="part1-base.html#v-02">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><path d="M2 3.5h12M2 8h12M2 12.5h8"/></svg>
+          <span>发文台账</span>
+        </div>
+        <div class="nav-item" data-link="part1-base.html#v-03">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1V6z"/><path d="M9 2v4h4"/><path d="M8 9v3M6.5 10.5h3"/></svg>
+          <span>拟稿</span>
+        </div>
+        <div class="nav-item" data-link="part1-base.html#v-04">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h7l3 3v8H3z"/><path d="M5.5 6.5h5M5.5 9h5M5.5 11.5h3"/></svg>
+          <span>文种与模板</span>
+        </div>
+        <div class="nav-item" data-link="part1-base.html#v-05">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h9v10h-9z"/><path d="M11.5 6h2v8.5h-9"/><path d="M5 6.5l1.4 1.4 2.2-2.4"/></svg>
+          <span>核稿</span>
+        </div>
+        <div class="nav-item" data-link="part1-base.html#v-06">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="5.5" r="2.2"/><circle cx="11" cy="6.5" r="1.8"/><path d="M1.8 13c0-2 1.6-3.4 3.7-3.4s3.7 1.4 3.7 3.4"/><path d="M9.4 13c0-1.6 1-2.6 2.4-2.6 1.4 0 2.4 1 2.4 2.6"/></svg>
+          <span>会签</span>
+        </div>
+      </div>
+      <div class="nav-group" data-group="sign">
+        <div class="nav-grp">签发与印发</div>
+        <div class="nav-item" data-link="part2-sign.html#v-07">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12.5c1.5-3 3-4.5 4.5-4.5s1.5 2 3 2 2.2-1.2 3.5-2.5"/><path d="M2.5 4.5h6"/></svg>
+          <span>签发</span>
+        </div>
+        <div class="nav-item" data-link="part2-sign.html#v-08">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><path d="M2 4.5h3M2 8h3M2 11.5h3"/><path d="M7 2.5h7v3.5H7zM7 9h7v3.5H7z"/></svg>
+          <span>编号登记</span>
+        </div>
+        <div class="nav-item" data-link="part2-sign.html#v-09">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2l5 2v4c0 3-2 4.8-5 6-3-1.2-5-3-5-6V4z"/><path d="M6 8l1.5 1.5L10.5 6.5"/></svg>
+          <span>用印衔接</span>
+        </div>
+        <div class="nav-item" data-link="part2-sign.html#v-10">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6V2.5h8V6"/><path d="M2.5 6h11v4h-2.5"/><path d="M5 10h6v3.5H5z"/></svg>
+          <span>印制装订</span>
+        </div>
+        <div class="nav-item" data-link="part2-sign.html#v-11">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M8 5.5v5M5.5 8h5"/></svg>
+          <span>分发送达</span>
+        </div>
+        <div class="nav-item" data-link="part2-sign.html#v-12">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5h7l3 3v8H3z"/><path d="M6 8.5l1.4 1.4 2.6-2.6"/></svg>
+          <span>签收回执</span>
+        </div>
+      </div>
+      <div class="nav-group" data-group="track">
+        <div class="nav-grp">督办与查阅</div>
+        <div class="nav-item" data-link="part3-track.html#v-13">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h11"/><path d="M4 3.5v9h8v-9"/><path d="M6 7l1.5 1.5L10.5 5.5"/></svg>
+          <span>督办任务</span>
+        </div>
+        <div class="nav-item" data-link="part3-track.html#v-14">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 3.5h9v7h-9z"/><path d="M6 13h6.5v-6"/><path d="M4.5 6.5h5M4.5 8.5h3"/></svg>
+          <span>执行反馈</span>
+        </div>
+        <div class="nav-item" data-link="part3-track.html#v-15">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5a3.5 3.5 0 0 0-3.5 3.5v3l-1 2h9l-1-2v-3A3.5 3.5 0 0 0 8 2.5z"/><path d="M6.6 12.5a1.4 1.4 0 0 0 2.8 0"/><path d="M12.5 3.5l1.5-1.5M13 6h2"/></svg>
+          <span>催办升级</span>
+        </div>
+        <div class="nav-item" data-link="part3-track.html#v-16">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 9.5a2.8 2.8 0 0 0 4 0l2-2a2.8 2.8 0 0 0-4-4l-1 1"/><path d="M9.5 6.5a2.8 2.8 0 0 0-4 0l-2 2a2.8 2.8 0 0 0 4 4l1-1"/></svg>
+          <span>收文关联</span>
+        </div>
+        <div class="nav-item" data-link="part3-track.html#v-17">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.8 8S4 4 8 4s6.2 4 6.2 4-2.2 4-6.2 4S1.8 8 1.8 8z"/><circle cx="8" cy="8" r="1.8"/></svg>
+          <span>查阅确认</span>
+        </div>
+        <div class="nav-item" data-link="part3-track.html#v-18">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+          <span>检索中心</span>
+        </div>
+      </div>
+      <div class="nav-group" data-group="comp">
+        <div class="nav-grp">合规与异常</div>
+        <div class="nav-item active" data-view="v-19">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M4 12L12 4"/></svg>
+          <span>作废撤销</span>
+        </div>
+        <div class="nav-item" data-view="v-20">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13l.8-2.8 6.4-6.4 2 2-6.4 6.4z"/><path d="M9.4 4.6l2 2"/></svg>
+          <span>更正补充</span>
+        </div>
+        <div class="nav-item" data-view="v-21">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="10" height="6.5" rx="1"/><path d="M5.5 7V5.2a2.5 2.5 0 0 1 5 0V7"/></svg>
+          <span>密级与范围</span>
+        </div>
+        <div class="nav-item" data-view="v-22">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2.5" width="11" height="11" rx="1"/><path d="M5 8.2l2 2 4-4.4"/></svg>
+          <span>合规校验</span>
+        </div>
+        <div class="nav-item" data-view="v-23">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><circle cx="4" cy="4" r="1.6"/><circle cx="4" cy="12" r="1.6"/><circle cx="12" cy="8" r="1.6"/><path d="M5.6 4.4c3.4 0 2.2 3.6 4.8 3.6M5.6 11.6c3.4 0 2.2-3.6 4.8-3.6"/></svg>
+          <span>版本修订</span>
+        </div>
+        <div class="nav-item" data-view="v-24">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.6l5.7 9.8H2.3z"/><path d="M8 6.4v2.7M8 10.7v.4"/></svg>
+          <span>异常处理</span>
+        </div>
+      </div>
+    </nav>
+    <div class="nav-ft"><span>发文管理</span><span>批四 · 24/30 屏</span></div>  </aside>
+  <div class="main"><header class="topbar">
+      <div class="tb-left">
+        <span class="tb-title">发文管理</span>
+        <span class="tb-tag">公文的唯一出口</span>
+      </div>
+      <div class="tb-right">
+        <div class="search">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+          <input id="gsearch" type="text" placeholder="搜索发文字号、标题、主送单位、拟稿人" aria-label="全局搜索">
+        </div>
+        <div class="seg" id="period">
+          <button class="seg-btn active" data-period="year">本年</button>
+          <button class="seg-btn" data-period="quarter">本季</button>
+          <button class="seg-btn" data-period="month">本月</button>
+        </div>
+        <div class="warn-badge" id="warnbadge" data-go="v-24">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><path d="M8 2.5a4 4 0 0 0-4 4v3l-1 2h10l-1-2v-3a4 4 0 0 0-4-4z"/><path d="M6.6 13a1.5 1.5 0 0 0 2.8 0"/></svg>
+          <span>待处理</span><span class="wnum">2</span><span>项</span>
+        </div>
+        <div class="user">
+          <span class="avatar">杨</span>
+          <span class="user-nm">杨乾维</span>
+          <span class="user-role">总经理</span>
+        </div>
+      </div>
+    </header>
+    <div class="content" id="content">                <!-- ================= 视图 19 作废撤销 ================= -->
+        <section class="view active" id="v-19">
+
+          <div class="kpis k4">
+            <div class="kpi">
+              <div class="kpi-lb">本年作废</div>
+              <div class="kpi-v"><span id="cx-total">4</span> <span class="kpi-sub">件</span></div>
+              <div class="kpi-sub">占发文 286 件 · 编号保留不复用</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lb">撤回中</div>
+              <div class="kpi-v brass"><span id="cx-back">1</span> <span class="kpi-sub">件</span></div>
+              <div class="kpi-sub">未公告 · 可撤销作废</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lb">已公告作废</div>
+              <div class="kpi-v"><span id="cx-pub">3</span> <span class="kpi-sub">件</span></div>
+              <div class="kpi-sub">站内公告 2 · 对外函告 1</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lb">作废率</div>
+              <div class="kpi-v"><span id="cx-rate">1.4</span> <span class="kpi-sub">%</span></div>
+              <div class="kpi-sub">4 / 286 · 计入发文总数</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">
+              <span class="card-ti">作废申请<small>5 件 · 已作废 4 · 撤回中 1</small></span>
+              <span class="card-tl">只改状态 · 不删数据</span>
+            </div>
+            <div class="tbl-wrap">
+              <table class="tbl tbl-sm tb-x wrap" id="cx-tb">
+                <thead>
+                  <tr>
+                    <th style="width:34px">序号</th>
+                    <th style="width:142px">发文字号</th>
+                    <th>标题</th>
+                    <th style="width:88px">印发日期</th>
+                    <th class="num" style="width:50px">已分发</th>
+                    <th class="num" style="width:46px">已签收</th>
+                    <th style="width:128px">作废原因</th>
+                    <th style="width:46px">申请人</th>
+                    <th style="width:102px">审批单号</th>
+                    <th style="width:68px">状态</th>
+                    <th style="width:46px">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="sel" data-cx="0" data-state="已作废" data-pub="是">
+                    <td>1</td>
+                    <td>维海办〔2026〕42 号</td>
+                    <td>关于调整档案借阅审批权限的通知</td>
+                    <td>2026-11-26</td>
+                    <td class="num">6</td>
+                    <td class="num">6</td>
+                    <td>内容与现行制度冲突，已出更正件</td>
+                    <td>郑洁</td>
+                    <td>SP-2026-0126</td>
+                    <td><span class="badge danger">已作废</span></td>
+                    <td><span class="drilllink" data-cx-detail="维海办〔2026〕42 号">详情</span></td>
+                  </tr>
+                  <tr data-cx="1" data-state="已作废" data-pub="是">
+                    <td>2</td>
+                    <td>维海函〔2026〕120 号</td>
+                    <td>关于某项目报价的函</td>
+                    <td>2026-10-18</td>
+                    <td class="num">1</td>
+                    <td class="num">1</td>
+                    <td>报价口径有误，已重新发函</td>
+                    <td>陈静</td>
+                    <td>SP-2026-0108</td>
+                    <td><span class="badge danger">已作废</span></td>
+                    <td><span class="drilllink" data-cx-detail="维海函〔2026〕120 号">详情</span></td>
+                  </tr>
+                  <tr data-cx="2" data-state="撤回中" data-pub="否">
+                    <td>3</td>
+                    <td>维海发〔2026〕80 号</td>
+                    <td>关于临时调整考勤的通知</td>
+                    <td>2026-09-26</td>
+                    <td class="num">6</td>
+                    <td class="num">5</td>
+                    <td>事项取消</td>
+                    <td>吴敏</td>
+                    <td>SP-2026-0098</td>
+                    <td><span class="badge brass">撤回中</span></td>
+                    <td><span class="drilllink" data-cx-detail="维海发〔2026〕80 号">详情</span></td>
+                  </tr>
+                  <tr data-cx="3" data-state="已作废" data-pub="是">
+                    <td>4</td>
+                    <td>维海发〔2026〕72 号</td>
+                    <td>关于开展年度评优的通知</td>
+                    <td>2026-08-14</td>
+                    <td class="num">6</td>
+                    <td class="num">6</td>
+                    <td>政策变化，并入 2027 年度方案</td>
+                    <td>吴敏</td>
+                    <td>SP-2026-0081</td>
+                    <td><span class="badge danger">已作废</span></td>
+                    <td><span class="drilllink" data-cx-detail="维海发〔2026〕72 号">详情</span></td>
+                  </tr>
+                  <tr data-cx="4" data-state="已作废" data-pub="否">
+                    <td>5</td>
+                    <td>维海办〔2026〕31 号</td>
+                    <td>关于启用新版收文登记簿的通知</td>
+                    <td>2026-06-20</td>
+                    <td class="num">7</td>
+                    <td class="num">7</td>
+                    <td>口径有误，回收后重新编号印发</td>
+                    <td>郑洁</td>
+                    <td>SP-2026-0064</td>
+                    <td><span class="badge danger">已作废</span></td>
+                    <td><span class="drilllink" data-cx-detail="维海办〔2026〕31 号">详情</span></td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td colspan="7">本年作废 4 件 · 撤回中 1 件 · 已公告 3 件</td>
+                    <td colspan="4">作废率 1.4% · 纸质回收 45 份</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="layout mt3">
+            <div class="stack">
+
+              <div class="card">
+                <div class="card-hd">
+                  <span class="card-ti">作废处理<small id="cx-cur">维海办〔2026〕42 号</small></span>
+                  <span class="card-tl">编号保留 · 正文留存</span>
+                </div>
+                <div class="card-bd">
+                  <div class="sec-ti">作废信息<span class="tail">申请单 SP-2026-0126</span></div>
+                  <div class="fgrid c3">
+                    <div class="field">
+                      <div class="flb"><span>作废原因<i class="req">*</i></span></div>
+                      <select class="fin" id="cx-reason">
+                        <option selected>内容错误</option>
+                        <option>政策变化</option>
+                        <option>事项取消</option>
+                        <option>口径有误</option>
+                        <option>其他</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <div class="flb"><span>是否已印发</span></div>
+                      <div class="fld-read">是 · 2026-11-26 印发 6 份</div>
+                    </div>
+                    <div class="field">
+                      <div class="flb"><span>是否需要回收纸质件</span></div>
+                      <div class="fld-read">是 · 已印发件一律回收</div>
+                    </div>
+                    <div class="field" style="grid-column:span 3">
+                      <div class="flb"><span>作废依据</span><span class="cnt">限 200 字</span></div>
+                      <textarea class="fin" id="cx-basis" rows="2">该通知第 2 条规定档案借阅由部门负责人审批，与 2026-11-20 印发的《档案管理办法》第 14 条（分管领导审批）冲突，按后法优于前法执行，原件作废并出更正件。</textarea>
+                    </div>
+                    <div class="field">
+                      <div class="flb"><span>已分发对象 / 已签收</span></div>
+                      <div class="fld-read">6 个 · 6 个（签收率 100%）</div>
+                    </div>
+                    <div class="field">
+                      <div class="flb"><span>回收份数 / 回收完成</span></div>
+                      <div class="fld-read">12 份 · 10 份 · <span class="tx-brass">未回收 2 份</span></div>
+                    </div>
+                    <div class="field">
+                      <div class="flb"><span>是否出更正件</span></div>
+                      <div class="fld-read">是 · 维海办〔2026〕42-1 号（已印发）</div>
+                    </div>
+                    <div class="field">
+                      <div class="flb"><span>是否公告</span></div>
+                      <div class="fld-read" id="cx-pubtx">是 · 2026-11-28 站内公告</div>
+                    </div>
+                    <div class="field">
+                      <div class="flb"><span>台账标注</span></div>
+                      <div class="fld-read" id="cx-ledger">已作废 <span class="badge danger">红标</span></div>
+                    </div>
+                    <div class="field">
+                      <div class="flb"><span>检索结果标注</span></div>
+                      <div class="fld-read" id="cx-search">已作废 · 可检索不可引用</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd">
+                  <span class="card-ti">回收登记<small>6 个分发对象 · 12 份</small></span>
+                  <span class="card-tl">纸质件必须收回</span>
+                </div>
+                <div class="tbl-wrap">
+                  <table class="tbl tbl-sm tb-x" id="cx-rec-tb">
+                    <thead>
+                      <tr>
+                        <th style="width:34px">序号</th>
+                        <th>分发对象</th>
+                        <th class="num" style="width:44px">份数</th>
+                        <th style="width:88px">回收方式</th>
+                        <th style="width:84px">回收日期</th>
+                        <th style="width:52px">回收人</th>
+                        <th style="width:64px">回收状态</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>1</td><td>总经理办公室</td><td class="num">2</td><td>上门回收</td><td>2026-11-27</td><td>郑洁</td><td><span class="badge ok">已回收</span></td></tr>
+                      <tr><td>2</td><td>技术管理部</td><td class="num">2</td><td>上门回收</td><td>2026-11-27</td><td>郑洁</td><td><span class="badge ok">已回收</span></td></tr>
+                      <tr><td>3</td><td>结构一所</td><td class="num">2</td><td>上门回收</td><td>2026-11-28</td><td>王强</td><td><span class="badge ok">已回收</span></td></tr>
+                      <tr><td>4</td><td>结构二所</td><td class="num">2</td><td>邮寄退回</td><td>2026-11-28</td><td>郑洁</td><td><span class="badge ok">已回收</span></td></tr>
+                      <tr><td>5</td><td>质量管理部</td><td class="num">2</td><td>声明作废</td><td>2026-11-28</td><td>孙倩</td><td><span class="badge ok">已回收</span></td></tr>
+                      <tr><td>6</td><td>财务管理部</td><td class="num">2</td><td class="dash">—</td><td class="dash">—</td><td class="dash">—</td><td><span class="badge warn">未回收</span></td></tr>
+                    </tbody>
+                    <tfoot>
+                      <tr><td colspan="2">已回收 5 个 · 未回收 1 个</td><td class="num">12</td><td colspan="4">回收完成 10 份 · 回收率 83.3%</td></tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+
+              <div class="two-col">
+                <div class="card">
+                  <div class="card-hd"><span class="card-ti">作废公告</span><span class="card-tl">已公告 3 件</span></div>
+                  <div class="card-bd">
+                    <div class="fgrid">
+                      <div class="field">
+                        <div class="flb"><span>公告方式</span></div>
+                        <select class="fin" id="cx-pubway">
+                          <option selected>站内公告</option>
+                          <option>部门通知</option>
+                          <option>对外函告</option>
+                        </select>
+                      </div>
+                      <div class="field">
+                        <div class="flb"><span>公告日期</span></div>
+                        <input class="fin" id="cx-pubdate" value="2026-11-28" readonly>
+                      </div>
+                      <div class="field" style="grid-column:span 2">
+                        <div class="flb"><span>公告内容摘要</span><span class="cnt">限 100 字</span></div>
+                        <textarea class="fin" id="cx-pubtxt" rows="3" style="min-height:78px">42 号自 2026-11-28 起作废，借阅审批权限按 42-1 号执行，纸质件以收回件为准。</textarea>
+                      </div>
+                      <div class="field">
+                        <div class="flb"><span>知悉确认</span></div>
+                        <div class="fld-read">82 / 86 人 · 确认率 95.3%</div>
+                      </div>
+                      <div class="field">
+                        <div class="flb"><span>状态</span></div>
+                        <div class="fld-read" id="cx-pubst">已公告</div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-hd"><span class="card-ti">作废影响</span><span class="card-tl">只改状态</span></div>
+                  <div class="card-bd" style="padding:4px 14px 8px">
+                    <div class="fbrow"><span class="fbk">编号处理</span><span class="fbv">保留号位，不复用</span></div>
+                    <div class="fbrow"><span class="fbk">台账标注</span><span class="fbv danger">已作废</span></div>
+                    <div class="fbrow"><span class="fbk">检索结果标注</span><span class="fbv">已作废 · 命中可见</span></div>
+                    <div class="fbrow"><span class="fbk">归档处理</span><span class="fbv">作废件单独保管并标注</span></div>
+                    <div class="fbrow"><span class="fbk">统计口径</span><span class="fbv">计入发文总数，单列作废</span></div>
+                    <div class="fbrow"><span class="fbk">关联督办任务</span><span class="fbv brass">3 项须单独关闭</span></div>
+                    <div class="fbrow"><span class="fbk">已分发记录 / 回执</span><span class="fbv">全部保留，不作删除</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="actbar">
+                <span class="left">状态变更留痕 · 无删除入口</span>
+                <button class="btn btn-pri" type="button" id="cx-submit">提交作废申请</button>
+                <button class="btn" type="button" id="cx-regrec">登记回收</button>
+                <button class="btn" type="button" id="cx-regpub">登记公告</button>
+                <button class="btn" type="button" id="cx-undo" disabled>撤销作废</button>
+              </div>
+
+            </div>
+
+            <div class="rail">
+              <div class="card">
+                <div class="card-hd"><span class="card-ti">作废规则</span><span class="card-tl">只读</span></div>
+                <div class="card-bd" style="padding:8px 14px 10px">
+                  <div class="vlist">
+                    <div class="vrow ok"><span class="ic">✓</span><span>作废须审批，审批单号留档</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>已印发件须回收纸质件并登记</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>作废号保留，不复用、不重号</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>作废须公告，公告后方对外失效</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>作废记录永久保留</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>作废不影响已产生的督办任务（须单独关闭）</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="note">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v.5M8 7.5V11"/></svg>
+                <span>作废是状态变更，不是删除；作废文件在检索中仍可查到，但明确标注已作废。</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 视图 20 更正补充 ================= -->
+        <section class="view" id="v-20">
+
+          <div class="kpis k4">
+            <div class="kpi">
+              <div class="kpi-lb">本年更正</div>
+              <div class="kpi-v"><span id="co-total">2</span> <span class="kpi-sub">件</span></div>
+              <div class="kpi-sub">原件不动 · 只出 -1 / -2 号</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lb">待出更正</div>
+              <div class="kpi-v brass"><span id="co-wait">1</span> <span class="kpi-sub">件</span></div>
+              <div class="kpi-sub">已批待印发</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lb">已通知单位</div>
+              <div class="kpi-v ok"><span id="co-noti">5</span> <span class="kpi-sub">个</span></div>
+              <div class="kpi-sub">函告 3 · 邮件 1 · 电话 1</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lb">未通知</div>
+              <div class="kpi-v danger"><span id="co-unnoti">1</span> <span class="kpi-sub">个</span></div>
+              <div class="kpi-sub">财务管理部 · 待函告</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">
+              <span class="card-ti">更正单<small>4 条 · 原件与更正件双向关联</small></span>
+              <span class="card-tl">更正件另立版本线</span>
+            </div>
+            <div class="tbl-wrap">
+              <table class="tbl tbl-sm tb-x wrap" id="co-tb">
+                <thead>
+                  <tr>
+                    <th style="width:34px">序号</th>
+                    <th style="width:142px">原发文字号</th>
+                    <th>原文件标题</th>
+                    <th style="width:72px">更正类型</th>
+                    <th>更正事项</th>
+                    <th style="width:146px">更正件文号</th>
+                    <th style="width:100px">审批单号</th>
+                    <th style="width:86px">出具日期</th>
+                    <th style="width:70px">状态</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="sel" data-co="0">
+                    <td>1</td>
+                    <td>维海办〔2026〕42 号</td>
+                    <td>关于调整档案借阅审批权限的通知</td>
+                    <td>内容更正</td>
+                    <td>借阅审批权限由部门负责人调整为分管领导</td>
+                    <td>维海办〔2026〕42-1 号<span class="badge danger" style="margin-left:4px">原件作废</span></td>
+                    <td>SP-2026-0128</td>
+                    <td>2026-11-28</td>
+                    <td><span class="badge ok">已印发</span></td>
+                  </tr>
+                  <tr data-co="1">
+                    <td>2</td>
+                    <td>维海发〔2026〕78 号</td>
+                    <td>关于审查周期要求的通知</td>
+                    <td>补充说明</td>
+                    <td>补充特急项目周期计算方式</td>
+                    <td>维海发〔2026〕78-1 号</td>
+                    <td>SP-2026-0112</td>
+                    <td>2026-10-12</td>
+                    <td><span class="badge ok">已印发</span></td>
+                  </tr>
+                  <tr data-co="2">
+                    <td>3</td>
+                    <td>维海发〔2026〕88 号</td>
+                    <td>关于 2027 年度部门预算编制要求的通知</td>
+                    <td>要素更正</td>
+                    <td>主送单位漏列财务管理部，补列后重新印发</td>
+                    <td>维海发〔2026〕88-1 号<span class="badge todo" style="margin-left:4px">待印发</span></td>
+                    <td>SP-2026-0141</td>
+                    <td class="dash">—</td>
+                    <td><span class="badge brass">待更正</span></td>
+                  </tr>
+                  <tr data-co="3">
+                    <td>4</td>
+                    <td>维海发〔2025〕118 号</td>
+                    <td>关于年度考核办法的通知</td>
+                    <td>内容更正</td>
+                    <td>考核周期表述由半年改为季度</td>
+                    <td>维海发〔2025〕118-1 号</td>
+                    <td>SP-2025-0091</td>
+                    <td>2025-12-09</td>
+                    <td><span class="badge ok">已印发</span></td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr><td colspan="6">本年更正 2 件 · 待出更正 1 件 · 历史 1 件</td><td colspan="3">通知 5 个 · 未通知 1 个</td></tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="card mt3">
+            <div class="card-hd">
+              <span class="card-ti">更正内容<small>维海办〔2026〕42 号 · 二、审批权限 第 2 款</small></span>
+              <span class="card-tl">原件只读 · 更正后另存</span>
+            </div>
+            <div class="card-bd">
+              <div class="two-col">
+                <div class="card" style="box-shadow:none">
+                  <div class="card-hd" style="height:32px"><span class="card-ti">原文件条款<small>只读 · 定位 二、审批权限 第 2 款</small></span><span class="card-tl">V1 定稿</span></div>
+                  <div class="card-bd" style="padding:10px 14px">
+                    <div class="excerpt" style="background:var(--c-card2)">2. 档案借阅由<b>部门负责人</b>审批；跨部门借阅由<b>部门负责人</b>会签后报办公室备案；涉密档案按保密管理规定另行审批，借阅期限不超过 5 个工作日。</div>
+                    <div class="hintline mt2">第 2 款 · 42 字 · 原文不改写</div>
+                  </div>
+                </div>
+                <div class="card" style="box-shadow:none">
+                  <div class="card-hd" style="height:32px"><span class="card-ti">更正后条款<small>可编辑 · 写入 42-1 号</small></span><span class="card-tl">更正件 V1</span></div>
+                  <div class="card-bd" style="padding:10px 14px">
+                    <textarea class="fin" id="co-text" rows="4">2. 档案借阅由分管领导审批；跨部门借阅由分管领导会签后报办公室备案；涉密档案按保密管理规定另行审批，借阅期限不超过 5 个工作日。</textarea>
+                    <div class="hintline mt2" id="co-cnt">已改 2 处 · 与原件差异 1 段</div>
+                  </div>
+                </div>
+              </div>
+              <div class="fgrid c3 mt3">
+                <div class="field" style="grid-column:span 2">
+                  <div class="flb"><span>更正说明</span><span class="cnt">限 200 字</span></div>
+                  <textarea class="fin" id="co-note" rows="3" style="min-height:78px">因《档案管理办法》（2026-11-20）第 14 条将借阅审批权限上收至分管领导，本通知第 2 款同步调整，其余条款不变。</textarea>
+                </div>
+                <div class="field">
+                  <div class="flb"><span>涉及条款数 / 影响已执行事项</span></div>
+                  <div class="fld-read">1 款 · 影响已执行：是（11-26 至 11-28 已批 4 件借阅）</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="layout mt3">
+            <div class="stack">
+
+              <div class="card">
+                <div class="card-hd">
+                  <span class="card-ti">更正件要素<small>维海办〔2026〕42-1 号</small></span>
+                  <span class="card-tl">须重新用印与分发</span>
+                </div>
+                <div class="card-bd">
+                  <div class="fgrid c3">
+                    <div class="field">
+                      <div class="flb"><span>更正件文号</span></div>
+                      <div class="fld-read" id="co-no">维海办〔2026〕42-1 号 · 原号加 -1</div>
+                    </div>
+                    <div class="field">
+                      <div class="flb"><span>更正件标题</span></div>
+                      <div class="fld-read">关于调整档案借阅审批权限的通知（更正）</div>
+                    </div>
+                    <div class="field">
+                      <div class="flb"><span>密级</span></div>
+                      <select class="fin" id="co-level">
+                        <option selected>内部</option>
+                        <option>秘密</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <div class="flb"><span>紧急程度</span></div>
+                      <select class="fin" id="co-urg">
+                        <option selected>加急</option>
+                        <option>平件</option>
+                        <option>特急</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <div class="flb"><span>是否重新用印</span></div>
+                      <div class="fld-read">是 · 原件印章不沿用</div>
+                    </div>
+                    <div class="field">
+                      <div class="flb"><span>是否替换原文件分发</span></div>
+                      <div class="fld-read">否 · 原件保留并标注</div>
+                    </div>
+                    <div class="field" style="grid-column:span 3">
+                      <div class="flb"><span>关联关系</span></div>
+                      <div class="fld-read" id="co-rel">原件 维海办〔2026〕42 号 ↔ 更正件 维海办〔2026〕42-1 号 · 双向可查</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd">
+                  <span class="card-ti">已收文单位通知<small>6 个 · 已通知 5 · 未通知 1</small></span>
+                  <span class="card-tl">只登记通知事实</span>
+                </div>
+                <div class="tbl-wrap">
+                  <table class="tbl tbl-sm tb-x" id="co-noti-tb">
+                    <thead>
+                      <tr>
+                        <th style="width:34px">序号</th>
+                        <th>单位 / 部门</th>
+                        <th style="width:82px">原签收日期</th>
+                        <th style="width:84px">通知方式</th>
+                        <th style="width:82px">通知日期</th>
+                        <th style="width:66px">确认状态</th>
+                        <th style="width:52px">经办人</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>1</td><td>总经理办公室</td><td>2026-11-26</td><td>书面通知</td><td>2026-11-28</td><td><span class="badge ok">已确认</span></td><td>郑洁</td></tr>
+                      <tr><td>2</td><td>技术管理部</td><td>2026-11-26</td><td>函告</td><td>2026-11-28</td><td><span class="badge ok">已确认</span></td><td>郑洁</td></tr>
+                      <tr><td>3</td><td>结构一所</td><td>2026-11-26</td><td>函告</td><td>2026-11-28</td><td><span class="badge ok">已确认</span></td><td>郑洁</td></tr>
+                      <tr><td>4</td><td>结构二所</td><td>2026-11-26</td><td>邮件</td><td>2026-11-29</td><td><span class="badge ok">已确认</span></td><td>郑洁</td></tr>
+                      <tr><td>5</td><td>质量管理部</td><td>2026-11-27</td><td>电话</td><td>2026-11-29</td><td><span class="badge ok">已确认</span></td><td>孙倩</td></tr>
+                      <tr><td>6</td><td>财务管理部</td><td>2026-11-27</td><td class="dash">—</td><td class="dash">—</td><td><span class="badge danger">未通知</span></td><td class="dash">—</td></tr>
+                    </tbody>
+                    <tfoot>
+                      <tr><td colspan="4">已通知 5 个 · 未通知 1 个</td><td colspan="3">通知率 83.3% · 缺 1 个不得结案</td></tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+
+              <div class="actbar">
+                <span class="left">更正件另立版本线 · 原件进历史</span>
+                <button class="btn btn-pri" type="button" id="co-gen">生成更正件</button>
+                <button class="btn" type="button" id="co-appr">提交审批</button>
+                <button class="btn" type="button" id="co-regnoti">登记通知</button>
+                <button class="btn" type="button" id="co-export">导出更正台账</button>
+              </div>
+
+            </div>
+
+            <div class="rail">
+              <div class="card">
+                <div class="card-hd"><span class="card-ti">更正规则</span><span class="card-tl">只读</span></div>
+                <div class="card-bd" style="padding:8px 14px 10px">
+                  <div class="vlist">
+                    <div class="vrow ok"><span class="ic">✓</span><span>更正件编号为原号加 -1、-2</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>原文件不修改、不删除</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>更正件密级不得低于原文件</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>更正须通知全部已收文单位</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>更正件须重新用印与分发</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>更正记录与原文件互相关联</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="note">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v.5M8 7.5V11"/></svg>
+                <span>更正不是修改，原件的错误必须留在历史里，这样责任链才清楚。</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 视图 21 密级与范围 ================= -->
+        <section class="view" id="v-21">
+
+          <div class="kpis k4">
+            <div class="kpi">
+              <div class="kpi-lb">秘密级文件</div>
+              <div class="kpi-v danger"><span id="sc-sec">14</span> <span class="kpi-sub">件</span></div>
+              <div class="kpi-sub">仅标题与摘要 · 不显示正文</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lb">内部级文件</div>
+              <div class="kpi-v"><span id="sc-int">86</span> <span class="kpi-sub">件</span></div>
+              <div class="kpi-sub">全员可见 · 不得转发</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lb">越权访问拦截</div>
+              <div class="kpi-v brass"><span id="sc-block">3</span> <span class="kpi-sub">次</span></div>
+              <div class="kpi-sub">本月 · 全部留痕</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lb">密级变更</div>
+              <div class="kpi-v"><span id="sc-chg">2</span> <span class="kpi-sub">次</span></div>
+              <div class="kpi-sub">升密 2 · 降密 0（须总经理批）</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">
+              <span class="card-ti">密级定义与可见范围<small>三档 · 当前 286 件</small></span>
+              <span class="card-tl">判定在接口层</span>
+            </div>
+            <div class="tbl-wrap">
+              <table class="tbl tbl-sm tb-x wrap">
+                <thead>
+                  <tr>
+                    <th style="width:56px">密级</th>
+                    <th style="width:132px">定义要点</th>
+                    <th style="width:150px">可见角色</th>
+                    <th>可查阅内容</th>
+                    <th class="c" style="width:52px">可下载</th>
+                    <th class="c" style="width:52px">可否转发</th>
+                    <th style="width:76px">变更审批人</th>
+                    <th class="num" style="width:60px">当前件数</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="badge todo">公开</span></td>
+                    <td>可对外发布</td>
+                    <td>全员 + 外部</td>
+                    <td>全文、附件、分发记录</td>
+                    <td class="c">是</td>
+                    <td class="c">是</td>
+                    <td>部门负责人</td>
+                    <td class="num">186</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge brass">内部</span></td>
+                    <td>仅公司内部使用</td>
+                    <td>全员</td>
+                    <td>全文、附件（不含外部链接）</td>
+                    <td class="c">是</td>
+                    <td class="c">否</td>
+                    <td>分管领导</td>
+                    <td class="num">86</td>
+                  </tr>
+                  <tr>
+                    <td><span class="badge danger">秘密</span></td>
+                    <td>限知悉范围内人员</td>
+                    <td>指定人员（按文件配置）</td>
+                    <td id="sc-sec-read">仅标题与摘要 · 正文不落地</td>
+                    <td class="c">否</td>
+                    <td class="c">否</td>
+                    <td>总经理</td>
+                    <td class="num">14</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="layout mt3">
+            <div class="stack">
+
+              <div class="card">
+                <div class="card-hd">
+                  <span class="card-ti">知悉范围配置<small id="sc-cur">维海发〔2026〕88 号 · 秘密级</small></span>
+                  <span class="card-tl">合计 36 人</span>
+                </div>
+                <div class="tbl-wrap">
+                  <table class="tbl tbl-sm tb-x" id="sc-scope-tb">
+                    <thead>
+                      <tr>
+                        <th style="width:34px">序号</th>
+                        <th style="width:70px">范围类型</th>
+                        <th>对象</th>
+                        <th class="num" style="width:48px">人数</th>
+                        <th style="width:88px">需审批查阅</th>
+                        <th style="width:82px">生效日</th>
+                        <th style="width:56px">状态</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>1</td><td>部门</td><td>总经理办公室</td><td class="num">3</td><td>否</td><td>2026-12-16</td><td><span class="badge ok">生效</span></td></tr>
+                      <tr><td>2</td><td>部门</td><td>财务管理部</td><td class="num">6</td><td>否</td><td>2026-12-16</td><td><span class="badge ok">生效</span></td></tr>
+                      <tr><td>3</td><td>指定人员</td><td>杨乾维、王敏、赵敏</td><td class="num">3</td><td>否</td><td>2026-12-16</td><td><span class="badge ok">生效</span></td></tr>
+                      <tr><td>4</td><td>部门</td><td>技术管理部</td><td class="num">24</td><td><span class="tx-brass">是</span></td><td>2026-12-16</td><td><span class="badge ok">生效</span></td></tr>
+                    </tbody>
+                    <tfoot>
+                      <tr><td colspan="3">覆盖 3 个部门 + 3 名指定人员</td><td class="num">36</td><td colspan="3">其中 24 人需二次审批</td></tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd">
+                  <span class="card-ti">访问控制校验<small>用户 王强 · 结构一所 · 12-18 10:42</small></span>
+                  <span class="card-tl" id="sc-gate">判定 通过</span>
+                </div>
+                <div class="card-bd" style="padding:6px 14px 8px">
+                  <div class="compliancerow ok">
+                    <span class="cr-ic">✓</span>
+                    <span>用户是否在知悉范围<span class="cr-note">· 结构一所 24 人 · 需二次审批后查阅</span></span>
+                    <span class="cr-res">在范围</span>
+                  </div>
+                  <div class="compliancerow pending">
+                    <span class="cr-ic">·</span>
+                    <span>是否需二次审批<span class="cr-note">· 部门负责人 李强 已审批 · 12-18 10:44</span></span>
+                    <span class="cr-res">已审批</span>
+                  </div>
+                  <div class="compliancerow ok">
+                    <span class="cr-ic">✓</span>
+                    <span>是否在有效期内<span class="cr-note">· 生效 2026-12-16 · 有效期至 2027-12-15</span></span>
+                    <span class="cr-res">有效</span>
+                  </div>
+                  <div class="compliancerow ok">
+                    <span class="cr-ic">✓</span>
+                    <span>是否超出下载权限<span class="cr-note">· 秘密级不可下载、不可转发、不可截屏</span></span>
+                    <span class="cr-res">未超权</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd"><span class="card-ti">越权访问记录<small>3 次 · 全部拦截</small></span><span class="card-tl">人 · 时 · 屏 · 动作 留痕</span></div>
+                <div class="tbl-wrap">
+                  <table class="tbl tbl-sm tb-x">
+                    <thead>
+                      <tr><th style="width:78px">时间</th><th style="width:48px">用户</th><th style="width:74px">部门</th><th style="width:88px">文件</th><th style="width:88px">访问类型</th><th>拦截原因</th><th style="width:62px">处理</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>12-17 15:02</td><td>刘洋</td><td>结构一所</td><td>88 号</td><td>打开正文</td><td>不在知悉范围</td><td><span class="badge danger">已拦截</span></td></tr>
+                      <tr><td>12-16 09:31</td><td>张涛</td><td>结构二所</td><td>90 号</td><td>下载附件</td><td>秘密级禁止下载</td><td><span class="badge danger">已拦截</span></td></tr>
+                      <tr><td>12-12 17:48</td><td>陈静</td><td>商务发展部</td><td>88 号</td><td>转发链接</td><td>秘密级禁止转发</td><td><span class="badge danger">已拦截</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd"><span class="card-ti">密级变更<small>2 次 · 升密 2 · 降密 0</small></span><span class="card-tl">降密须总经理批准</span></div>
+                <div class="tbl-wrap">
+                  <table class="tbl tbl-sm tb-x wrap">
+                    <thead>
+                      <tr><th style="width:132px">文号</th><th style="width:112px">密级变更</th><th>变更原因</th><th style="width:54px">审批人</th><th style="width:84px">变更日期</th><th style="width:64px">已通知</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>维海发〔2026〕88 号</td><td>内部 → <span class="tx-danger">秘密</span></td><td>含 2027 年度预算口径与人力成本</td><td>杨乾维</td><td>2026-12-16</td><td><span class="badge ok">是</span></td></tr>
+                      <tr><td>维海发〔2026〕90 号</td><td>内部 → <span class="tx-danger">秘密</span></td><td>含客户名单与报价策略</td><td>杨乾维</td><td>2026-12-11</td><td><span class="badge ok">是</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="actbar">
+                <span class="left">密级与范围改动即时生效 · 全部留痕</span>
+                <button class="btn btn-pri" type="button" id="sc-save">保存配置</button>
+                <button class="btn" type="button" id="sc-chgbtn">申请密级变更</button>
+                <button class="btn" type="button" id="sc-export">导出知悉范围</button>
+              </div>
+
+            </div>
+
+            <div class="rail">
+              <div class="card">
+                <div class="card-hd"><span class="card-ti">密级规则</span><span class="card-tl">只读</span></div>
+                <div class="card-bd" style="padding:8px 14px 10px">
+                  <div class="vlist">
+                    <div class="vrow ok"><span class="ic">✓</span><span>密级只能升，不能随意降</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>降密须总经理批准并留审批单</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>秘密级不显示正文</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>知悉范围变更即时生效</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>秘密级查阅留痕（人、时、屏）</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>秘密级不得下载与转发</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>密级随归档一并移交</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="note">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v.5M8 7.5V11"/></svg>
+                <span>密级是硬围栏，权限判断在接口层做，不能只靠前端隐藏按钮。</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 视图 22 合规校验 ================= -->
+        <section class="view" id="v-22">
+
+          <div class="kpis k4">
+            <div class="kpi">
+              <div class="kpi-lb">校验项</div>
+              <div class="kpi-v"><span id="ck-rules">12</span> <span class="kpi-sub">项</span></div>
+              <div class="kpi-sub">阻断 8 · 警告 4</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lb">本月校验</div>
+              <div class="kpi-v"><span id="ck-runs">286</span> <span class="kpi-sub">次</span></div>
+              <div class="kpi-sub">核稿 96 · 签发 92 · 印发前 98</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lb">不合规</div>
+              <div class="kpi-v brass"><span id="ck-fail">6</span> <span class="kpi-sub">次</span></div>
+              <div class="kpi-sub">阻断 4 · 警告 2 · 已定位</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lb">已修复</div>
+              <div class="kpi-v ok"><span id="ck-fixed">6</span> <span class="kpi-sub">次</span></div>
+              <div class="kpi-sub">修复率 100% · 平均 0.6 天</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">
+              <span class="card-ti">校验规则<small>可配置 · 规则类型 + 字段 + 正则 + 级别</small></span>
+              <span class="card-tl">阻断不通过不得进入下一环节</span>
+            </div>
+            <div class="tbl-wrap">
+              <table class="tbl tbl-sm tb-x wrap" id="ck-rule-tb">
+                <thead>
+                  <tr>
+                    <th style="width:34px">序号</th>
+                    <th style="width:118px">校验项</th>
+                    <th style="width:46px">对象</th>
+                    <th>规则说明（结构化字段）</th>
+                    <th style="width:52px">级别</th>
+                    <th style="width:196px">不通过示例</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>1</td><td>发文字号格式</td><td>要素</td><td>机关代字 + 〔年份〕 + 第 N 号；年份 4 位、流水 3 位、括号用六角括号</td><td><span class="badge danger">阻断</span></td><td>维海发（2026）86（圆括号、流水 2 位）</td></tr>
+                  <tr><td>2</td><td>标题三要素</td><td>要素</td><td>发文机关 + 事由 + 文种，缺一不可；事由以「关于」起</td><td><span class="badge danger">阻断</span></td><td>关于加强质量管理的通知（缺发文机关）</td></tr>
+                  <tr><td>3</td><td>主送单位</td><td>要素</td><td>至少 1 个；外部单位须全称，多个用顿号分隔</td><td><span class="badge danger">阻断</span></td><td>主送为空</td></tr>
+                  <tr><td>4</td><td>密级标注</td><td>要素</td><td>必须选择；秘密级须同时填知悉范围与定密依据</td><td><span class="badge danger">阻断</span></td><td>密级空白</td></tr>
+                  <tr><td>5</td><td>紧急程度标注</td><td>要素</td><td>必须选择，且与签发时限匹配</td><td><span class="badge warn">警告</span></td><td>紧急程度空白</td></tr>
+                  <tr><td>6</td><td>成文日期</td><td>要素</td><td>等于签发日期，不得早于签发日</td><td><span class="badge danger">阻断</span></td><td>成文日期早于签发日 2 天</td></tr>
+                  <tr><td>7</td><td>附件说明</td><td>要素</td><td>正文出现「附件」字样时，附件清单不得为空且份数一致</td><td><span class="badge danger">阻断</span></td><td>正文提及附件 3 份，清单为空</td></tr>
+                  <tr><td>8</td><td>抄送格式</td><td>要素</td><td>多个抄送用顿号分隔，末尾不加标点，不超过 8 个</td><td><span class="badge warn">警告</span></td><td>用逗号分隔</td></tr>
+                  <tr><td>9</td><td>印发机关与日期</td><td>要素</td><td>印发机关与印发日期均须填写，印发日不早于成文日</td><td><span class="badge danger">阻断</span></td><td>印发机关空白</td></tr>
+                  <tr><td>10</td><td>正文最少字数</td><td>要素</td><td>正文不少于 200 字（函、批复除外）</td><td><span class="badge warn">警告</span></td><td>正文 86 字</td></tr>
+                  <tr><td>11</td><td>敏感信息</td><td>正文</td><td>不得含完整身份证号、银行账号、手机号（可用掩码）</td><td><span class="badge danger">阻断</span></td><td>正文含 18 位身份证号</td></tr>
+                  <tr><td>12</td><td>涉外部单位会签</td><td>要素</td><td>主送含外部单位时，会签须全部完成</td><td><span class="badge danger">阻断</span></td><td>外部单位会签未完成即送签发</td></tr>
+                </tbody>
+                <tfoot>
+                  <tr><td colspan="3">12 项 · 阻断 8 · 警告 4</td><td colspan="3">规则由系统管理员配置，改动须留版本与生效日</td></tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="card" mt3>
+                <div class="card-hd">
+                  <span class="card-ti">校验执行记录<small>10 次 · 未通过 2</small></span>
+                  <span class="card-tl">三个时点自动执行</span>
+                </div>
+                <div class="tbl-wrap">
+                  <table class="tbl tbl-sm tb-x" id="ck-run-tb">
+                    <thead>
+                      <tr>
+                        <th style="width:78px">时间</th>
+                        <th style="width:126px">文号</th>
+                        <th style="width:78px">校验阶段</th>
+                        <th class="num" style="width:56px">不通过</th>
+                        <th class="num" style="width:48px">阻断</th>
+                        <th class="num" style="width:48px">警告</th>
+                        <th>处理结果</th>
+                        <th style="width:50px">处理人</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>12-18 09:14</td><td>维海发〔2026〕90 号</td><td>提交核稿</td><td class="num">1</td><td class="num tx-danger">1</td><td class="num">0</td><td><span class="badge warn">未通过 · 已定位正文第 2 段</span></td><td>郑洁</td></tr>
+                      <tr><td>12-18 08:52</td><td>维海函〔2026〕130 号</td><td>提交签发</td><td class="num">2</td><td class="num tx-danger">1</td><td class="num">1</td><td><span class="badge warn">未通过 · 已修正后重校</span></td><td>陈静</td></tr>
+                      <tr><td>12-17 16:40</td><td>维海发〔2026〕88 号</td><td>印发前</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td><span class="badge ok">通过</span></td><td>郑洁</td></tr>
+                      <tr><td>12-17 11:05</td><td>维海发〔2026〕88 号</td><td>提交签发</td><td class="num">1</td><td class="num">0</td><td class="num">1</td><td><span class="badge ok">通过（警告已忽略）</span></td><td>郑洁</td></tr>
+                      <tr><td>12-16 15:22</td><td>维海办〔2026〕43 号</td><td>提交核稿</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td><span class="badge ok">通过</span></td><td>吴敏</td></tr>
+                      <tr><td>12-16 10:08</td><td>维海发〔2026〕87 号</td><td>印发前</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td><span class="badge ok">通过</span></td><td>郑洁</td></tr>
+                      <tr><td>12-15 17:31</td><td>维海发〔2026〕87 号</td><td>提交核稿</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td><span class="badge ok">通过</span></td><td>周敏</td></tr>
+                      <tr><td>12-15 09:46</td><td>维海函〔2026〕129 号</td><td>提交签发</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td><span class="badge ok">通过</span></td><td>陈静</td></tr>
+                      <tr><td>12-12 14:19</td><td>维海发〔2026〕86 号</td><td>印发前</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td><span class="badge ok">通过</span></td><td>郑洁</td></tr>
+                      <tr><td>12-12 09:03</td><td>维海发〔2026〕86 号</td><td>提交核稿</td><td class="num">0</td><td class="num">0</td><td class="num">0</td><td><span class="badge ok">通过</span></td><td>周敏</td></tr>
+                    </tbody>
+                    <tfoot>
+                      <tr><td colspan="3">本月 286 次 · 展示 10 次</td><td class="num">6</td><td class="num">4</td><td class="num">2</td><td colspan="2">通过率 97.9%</td></tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+
+<div class="card" mt3>
+                <div class="card-hd">
+                  <span class="card-ti">不合规明细<small>6 条 · 可定位可修复</small></span>
+                  <span class="card-tl">点「去修复」定位到字段或段落</span>
+                </div>
+                <div class="tbl-wrap">
+                  <table class="tbl tbl-sm tb-x wrap" id="ck-item-tb">
+                    <thead>
+                      <tr>
+                        <th style="width:148px">文号</th>
+                        <th style="width:92px">校验项</th>
+                        <th>问题描述</th>
+                        <th style="width:86px">定位</th>
+                        <th>修复建议</th>
+                        <th style="width:60px">状态</th>
+                        <th style="width:66px">操作</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr data-ck="0"><td>维海发〔2026〕90 号</td><td>敏感信息</td><td>正文第 2 段含 18 位身份证号 1 处</td><td><span class="lawref">正文<b>第 2 段</b></span></td><td style="word-break:break-all">改为掩码 510***********1234</td><td><span class="badge ok">已修复</span></td><td><span class="drilllink" data-ck-fix="0">去修复</span></td></tr>
+                      <tr data-ck="1"><td>维海函〔2026〕130 号</td><td>主送单位</td><td>主送为空，仅有抄送</td><td><span class="lawref">要素<b>主送</b></span></td><td>补主送：某建设集团</td><td><span class="badge ok">已修复</span></td><td><span class="drilllink" data-ck-fix="1">去修复</span></td></tr>
+                      <tr data-ck="2"><td>维海函〔2026〕130 号</td><td>附件说明</td><td>正文提及附件 2 份，清单为空</td><td><span class="lawref">要素<b>附件</b></span></td><td>补清单：审查意见表、复核记录</td><td><span class="badge ok">已修复</span></td><td><span class="drilllink" data-ck-fix="2">去修复</span></td></tr>
+                      <tr data-ck="3"><td>维海发〔2026〕88 号</td><td>抄送格式</td><td>抄送用逗号分隔，末尾加句号</td><td><span class="lawref">要素<b>抄送</b></span></td><td>改顿号分隔，去末尾标点</td><td><span class="badge ok">已修复</span></td><td><span class="drilllink" data-ck-fix="3">去修复</span></td></tr>
+                      <tr data-ck="4"><td>维海办〔2026〕43 号</td><td>发文字号格式</td><td>使用圆括号（2026），流水 2 位</td><td><span class="lawref">要素<b>文号</b></span></td><td>改 〔2026〕 并补足 3 位流水</td><td><span class="badge ok">已修复</span></td><td><span class="drilllink" data-ck-fix="4">去修复</span></td></tr>
+                      <tr data-ck="5"><td>维海发〔2026〕87 号</td><td>正文最少字数</td><td>正文 86 字，低于 200 字下限</td><td><span class="lawref">正文<b>全文</b></span></td><td>补充适用范围与执行口径</td><td><span class="badge ok">已修复</span></td><td><span class="drilllink" data-ck-fix="5">去修复</span></td></tr>
+                    </tbody>
+                    <tfoot>
+                      <tr><td colspan="5">6 条全部修复 · 复验通过 6</td><td colspan="2">修复率 100%</td></tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+
+<div class="layout mt3">
+            <div class="stack">
+<div class="card">
+            <div class="card-hd">
+              <span class="card-ti">校验统计<small>按校验项 · 本月 286 次</small></span>
+              <span class="card-tl">不通过率最高 3 项标铜</span>
+            </div>
+            <div class="tbl-wrap">
+              <table class="tbl tbl-sm tb-x" id="ck-stat-tb">
+                <thead>
+                  <tr>
+                    <th style="width:34px">序号</th>
+                    <th style="width:130px">校验项</th>
+                    <th class="num" style="width:64px">校验次数</th>
+                    <th class="num" style="width:70px">不通过</th>
+                    <th class="num" style="width:70px">不通过率</th>
+                    <th>分布</th>
+                    <th style="width:70px">级别</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td>1</td><td>发文字号格式</td><td class="num">286</td><td class="num">2</td><td class="num">0.7%</td><td><div class="bar"><i style="width:7%"></i></div></td><td><span class="badge danger">阻断</span></td></tr>
+                  <tr><td>2</td><td>标题三要素</td><td class="num">286</td><td class="num">1</td><td class="num">0.3%</td><td><div class="bar"><i style="width:3%"></i></div></td><td><span class="badge danger">阻断</span></td></tr>
+                  <tr data-ck-top="1"><td>3</td><td>主送单位</td><td class="num">286</td><td class="num">4</td><td class="num">1.4%</td><td><div class="bar"><i class="danger" style="width:14%"></i></div></td><td><span class="badge danger">阻断</span></td></tr>
+                  <tr><td>4</td><td>密级标注</td><td class="num">286</td><td class="num">1</td><td class="num">0.3%</td><td><div class="bar"><i style="width:3%"></i></div></td><td><span class="badge danger">阻断</span></td></tr>
+                  <tr><td>5</td><td>紧急程度标注</td><td class="num">286</td><td class="num">2</td><td class="num">0.7%</td><td><div class="bar"><i style="width:7%"></i></div></td><td><span class="badge warn">警告</span></td></tr>
+                  <tr><td>6</td><td>成文日期</td><td class="num">286</td><td class="num">1</td><td class="num">0.3%</td><td><div class="bar"><i style="width:3%"></i></div></td><td><span class="badge danger">阻断</span></td></tr>
+                  <tr data-ck-top="2"><td>7</td><td>附件说明</td><td class="num">286</td><td class="num">4</td><td class="num">1.4%</td><td><div class="bar"><i class="danger" style="width:14%"></i></div></td><td><span class="badge danger">阻断</span></td></tr>
+                  <tr><td>8</td><td>抄送格式</td><td class="num">286</td><td class="num">3</td><td class="num">1.0%</td><td><div class="bar"><i style="width:10%"></i></div></td><td><span class="badge warn">警告</span></td></tr>
+                  <tr><td>9</td><td>印发机关与日期</td><td class="num">286</td><td class="num">1</td><td class="num">0.3%</td><td><div class="bar"><i style="width:3%"></i></div></td><td><span class="badge danger">阻断</span></td></tr>
+                  <tr data-ck-top="3"><td>10</td><td>正文最少字数</td><td class="num">286</td><td class="num">3</td><td class="num">1.0%</td><td><div class="bar"><i class="danger" style="width:10%"></i></div></td><td><span class="badge warn">警告</span></td></tr>
+                  <tr><td>11</td><td>敏感信息</td><td class="num">286</td><td class="num">1</td><td class="num">0.3%</td><td><div class="bar"><i style="width:3%"></i></div></td><td><span class="badge danger">阻断</span></td></tr>
+                  <tr><td>12</td><td>涉外部单位会签</td><td class="num">286</td><td class="num">1</td><td class="num">0.3%</td><td><div class="bar"><i style="width:3%"></i></div></td><td><span class="badge danger">阻断</span></td></tr>
+                </tbody>
+                <tfoot>
+                  <tr><td colspan="2">12 项 · 合计不通过 24 次</td><td class="num">3432</td><td class="num">24</td><td class="num">0.7%</td><td colspan="2">最高 3 项：主送单位 / 附件说明 / 正文最少字数</td></tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+            </div>
+            <div class="rail">
+              <div class="card">
+                <div class="card-hd"><span class="card-ti">校验规则</span><span class="card-tl">只读</span></div>
+                <div class="card-bd" style="padding:8px 14px 10px">
+                  <div class="vlist">
+                    <div class="vrow ok"><span class="ic">✓</span><span>阻断项不通过不得进入下一环节</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>警告项可忽略，须填理由并留痕</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>校验在提交核稿、提交签发、印发前三次执行</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>校验规则可由系统管理员配置</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>敏感信息校验覆盖正文与附件说明</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="note">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v.5M8 7.5V11"/></svg>
+                <span>合规校验只判格式与要素，不判内容观点；内容判断仍在核稿与签发环节。</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="actbar">
+                <span class="left" id="ck-hint">阻断 0 项 · 可提交签发</span>
+                <input class="fin" id="ck-why" placeholder="忽略警告须填理由" style="width:168px;height:28px">
+                <button class="btn btn-pri" type="button" id="ck-rerun">重新校验</button>
+                <button class="btn" type="button" id="ck-ignore">忽略警告</button>
+                <button class="btn" type="button" id="ck-export">导出校验报告</button>
+                <button class="btn" type="button" id="ck-submit">提交签发</button>
+              </div>
+        </section>
+
+        <!-- ================= 视图 23 版本修订 ================= -->
+        <section class="view" id="v-23">
+
+          <div class="kpis k4">
+            <div class="kpi">
+              <div class="kpi-lb">当前版本</div>
+              <div class="kpi-v"><span id="vr-cur">V4</span> <span class="kpi-sub">锁定</span></div>
+              <div class="kpi-sub">签发定稿 · 2026-12-10 11:05</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lb">修订次数</div>
+              <div class="kpi-v"><span id="vr-cnt">3</span> <span class="kpi-sub">次</span></div>
+              <div class="kpi-sub">V1 → V4 · 版本只增不删</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lb">涉及正文修订</div>
+              <div class="kpi-v"><span id="vr-body">2</span> <span class="kpi-sub">次</span></div>
+              <div class="kpi-sub">V2 核稿 · V3 会签</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lb">要素修订</div>
+              <div class="kpi-v brass"><span id="vr-elem">1</span> <span class="kpi-sub">次</span></div>
+              <div class="kpi-sub">V2 密级 / 主送 / 紧急程度</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">
+              <span class="card-ti">版本列表<small>维海发〔2026〕86 号 · 4 个版本</small></span>
+              <span class="card-tl">签发后永久锁定</span>
+            </div>
+            <div class="tbl-wrap">
+              <table class="tbl tbl-sm tb-x" id="vr-tb">
+                <thead>
+                  <tr>
+                    <th style="width:44px">版本</th>
+                    <th style="width:110px">生成时间</th>
+                    <th style="width:96px">生成原因</th>
+                    <th style="width:52px">修改人</th>
+                    <th class="num" style="width:58px">正文字数</th>
+                    <th style="width:150px">要素变更数</th>
+                    <th style="width:62px">状态</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-vr="V1"><td>V1</td><td>2026-12-04 09:20</td><td>初稿</td><td>周敏</td><td class="num">862</td><td class="dash">0</td><td><span class="badge off">历史</span></td></tr>
+                  <tr data-vr="V2"><td>V2</td><td>2026-12-05 14:10</td><td>核稿修改</td><td>赵敏</td><td class="num">886</td><td>2（密级、主送）</td><td><span class="badge off">历史</span></td></tr>
+                  <tr data-vr="V3"><td>V3</td><td>2026-12-08 16:40</td><td>会签修改</td><td>周敏</td><td class="num">912</td><td>1（增加条款）</td><td><span class="badge off">历史</span></td></tr>
+                  <tr class="sel" data-vr="V4"><td>V4</td><td>2026-12-10 11:05</td><td>签发定稿</td><td>杨乾维</td><td class="num">912</td><td class="dash">0</td><td><span class="badge brass">当前</span></td></tr>
+                </tbody>
+                <tfoot>
+                  <tr><td colspan="4">4 个版本 · 修订 3 次</td><td class="num">912</td><td colspan="2">锁定 1 · 历史 3</td></tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="layout mt3">
+            <div class="stack">
+
+              <div class="card">
+                <div class="card-hd">
+                  <span class="card-ti">双栏对比<small>逐段对照 · 段落为最小单位</small></span>
+                  <span class="fx">
+                    <select class="fin" id="vr-a" style="width:82px;height:26px">
+                      <option selected>V3</option><option>V4</option>
+                    </select>
+                    <span class="tx-aux">对</span>
+                    <select class="fin" id="vr-b" style="width:82px;height:26px">
+                      <option>V3</option><option selected>V4</option>
+                    </select>
+                  </span>
+                </div>
+                <div class="card-bd" style="padding:10px 14px">
+                  <div class="diffbox">
+                    <div class="diffhd">
+                      <span id="vr-ha">V3 · 2026-12-08 16:40 · 会签修改 · 912 字</span>
+                      <span id="vr-hb">V4 · 2026-12-10 11:05 · 签发定稿 · 912 字</span>
+                    </div>
+                    <div class="diffbody" id="vr-diff">
+                      <div class="dpara">
+                        <div class="dside"><span class="dmark">同</span>一、总体要求。各所提交的施工图审查成果，须落实精细化审图要求，做到审查意见可追溯、校审责任可定位、质量问题可闭环，审查周期与质量指标纳入部门月度考核。</div>
+                        <div class="dside">一、总体要求。各所提交的施工图审查成果，须落实精细化审图要求，做到审查意见可追溯、校审责任可定位、质量问题可闭环，审查周期与质量指标纳入部门月度考核。</div>
+                      </div>
+                      <div class="dpara">
+                        <div class="dside"><span class="dmark">同</span>二、适用范围。本通知适用于公司承接的房屋建筑、市政基础设施施工图审查项目，含联合体承接项目中由本公司承担审查的部分。</div>
+                        <div class="dside">二、适用范围。本通知适用于公司承接的房屋建筑、市政基础设施施工图审查项目，含联合体承接项目中由本公司承担审查的部分。</div>
+                      </div>
+                      <div class="dpara">
+                        <div class="dside mod"><span class="dmark">修改</span>三、校审记录要求。各专业校审记录由<em>校对人一人签署</em>，签署后随审查成果一并归档；未签署的校审记录不计入质量考核。</div>
+                        <div class="dside mod"><span class="dmark">修改</span>三、校审记录要求。各专业校审记录由<em>校对人、审核人双人签署</em>，签署后随审查成果一并归档；未双签的校审记录不计入质量考核。</div>
+                      </div>
+                      <div class="dpara">
+                        <div class="dside mod"><span class="dmark">修改</span>四、审查要点。技术管理部<em>每季度</em>更新审查要点清单并下发各所，各所按清单开展自查，自查结果于季后 10 个工作日内报送。</div>
+                        <div class="dside mod"><span class="dmark">修改</span>四、审查要点。技术管理部<em>每半年</em>更新审查要点清单并下发各所，更新后 5 个工作日内报分管领导备案；各所按清单开展自查，自查结果于季后 10 个工作日内报送。</div>
+                      </div>
+                      <div class="dpara">
+                        <div class="dside"><span class="dmark">同</span>五、抽查与考核。质量管理部每月抽查不少于 3 个项目，抽查结果纳入部门质量考核；连续两次抽查不合格的，由分管领导约谈部门负责人。</div>
+                        <div class="dside">五、抽查与考核。质量管理部每月抽查不少于 3 个项目，抽查结果纳入部门质量考核；连续两次抽查不合格的，由分管领导约谈部门负责人。</div>
+                      </div>
+                      <div class="dpara">
+                        <div class="dside"><span class="dmark">同</span>六、执行时间。本通知自印发之日起执行，由技术管理部负责解释。</div>
+                        <div class="dside">六、执行时间。本通知自印发之日起执行，由技术管理部负责解释。</div>
+                      </div>
+                    </div>
+                    <div class="diffsum">
+                      <span>差异段落 <b id="vr-dn">2</b></span>
+                      <span>新增 <b id="vr-add">0</b></span>
+                      <span>删除 <b id="vr-del">0</b></span>
+                      <span>修改 <b id="vr-mod">2</b></span>
+                      <span style="margin-left:auto" id="vr-base">对比基准 V3 → V4</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd">
+                  <span class="card-ti">要素变更<small>5 个关键字段 · V1 → V4</small></span>
+                  <span class="card-tl">不含正文修改</span>
+                </div>
+                <div class="tbl-wrap">
+                  <table class="tbl tbl-sm tb-x wrap">
+                    <thead>
+                      <tr>
+                        <th style="width:82px">字段</th>
+                        <th>V1 值</th>
+                        <th>V2 值</th>
+                        <th>V3 值</th>
+                        <th>V4 值</th>
+                        <th style="width:48px">变更人</th>
+                        <th style="width:92px">变更时间</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>密级</td><td>内部</td><td><span class="tx-brass">秘密</span></td><td>秘密</td><td>秘密</td><td>赵敏</td><td>12-05 14:10</td></tr>
+                      <tr><td>主送</td><td>各所</td><td><span class="tx-brass">各所、各部门</span></td><td>各所、各部门</td><td>各所、各部门</td><td>赵敏</td><td>12-05 14:10</td></tr>
+                      <tr><td>紧急程度</td><td>平件</td><td><span class="tx-brass">加急</span></td><td>加急</td><td>加急</td><td>赵敏</td><td>12-05 14:10</td></tr>
+                      <tr><td>印发份数</td><td>24</td><td>24</td><td><span class="tx-brass">36</span></td><td>36</td><td>周敏</td><td>12-08 16:40</td></tr>
+                      <tr><td>附件数</td><td>2</td><td>2</td><td><span class="tx-brass">3</span></td><td>3</td><td>周敏</td><td>12-08 16:40</td></tr>
+                    </tbody>
+                    <tfoot>
+                      <tr><td colspan="5">变更 5 处 · V2 三处（要素）· V3 两处（要素）</td><td colspan="2">V1 → V4</td></tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd">
+                  <span class="card-ti">版本锁定<small>V4 · 签发定稿</small></span>
+                  <span class="card-tl">任何人不可解锁</span>
+                </div>
+                <div class="card-bd" style="padding:4px 14px 8px">
+                  <div class="fbrow"><span class="fbk">锁定状态</span><span class="fbv ok">V4 已锁定（签发后自动）</span></div>
+                  <div class="fbrow"><span class="fbk">是否允许基于 V4 创建新版本</span><span class="fbv">否 · 须走更正件（-1 号另立版本线）</span></div>
+                  <div class="fbrow"><span class="fbk">锁定时间 / 锁定人</span><span class="fbv">2026-12-10 11:05 · 杨乾维</span></div>
+                  <div class="fbrow"><span class="fbk">解锁权限</span><span class="fbv danger">无 · 任何人不可解锁</span></div>
+                  <div class="fbrow"><span class="fbk">版本与卷宗</span><span class="fbv">4 个版本随卷归档 · 永久保留</span></div>
+                </div>
+              </div>
+
+              <div class="actbar">
+                <span class="left">对比只读 · 不产生新版本</span>
+                <button class="btn btn-pri" type="button" id="vr-cmp">对比版本</button>
+                <button class="btn" type="button" id="vr-exp">导出对比结果</button>
+                <button class="btn" type="button" id="vr-full">查看完整版本</button>
+              </div>
+
+            </div>
+
+            <div class="rail">
+              <div class="card">
+                <div class="card-hd"><span class="card-ti">版本规则</span><span class="card-tl">只读</span></div>
+                <div class="card-bd" style="padding:8px 14px 10px">
+                  <div class="vlist">
+                    <div class="vrow ok"><span class="ic">✓</span><span>每次提交环节自动生成新版本</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>版本只增不删、内容不可改写</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>签发定稿后永久锁定</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>更正件另立版本线，不覆盖原件版本</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>对比以段落为最小单位</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>版本记录随卷归档</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="note">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v.5M8 7.5V11"/></svg>
+                <span>版本对比是审计依据，正文被谁改过、改了什么，必须能还原。</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ================= 视图 24 异常处理 ================= -->
+        <section class="view" id="v-24">
+
+          <div class="kpis k5">
+            <div class="kpi">
+              <div class="kpi-lb">异常总数</div>
+              <div class="kpi-v"><span id="ex-total">6</span> <span class="kpi-sub">项</span></div>
+              <div class="kpi-sub">待处理 3 · 处理中 1 · 已处理 2</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lb">退回重拟</div>
+              <div class="kpi-v"><span id="ex-back">2</span> <span class="kpi-sub">项</span></div>
+              <div class="kpi-sub">最长停留 3 天</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lb">逾期未签发</div>
+              <div class="kpi-v danger"><span id="ex-sign">1</span> <span class="kpi-sub">项</span></div>
+              <div class="kpi-sub">超时限 5 个工作日</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lb">编号占用未印发</div>
+              <div class="kpi-v brass"><span id="ex-num">2</span> <span class="kpi-sub">项</span></div>
+              <div class="kpi-sub">超 5 日须总经理确认</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-lb">已印发未送达</div>
+              <div class="kpi-v brass"><span id="ex-send">1</span> <span class="kpi-sub">项</span></div>
+              <div class="kpi-sub">快递发出 21 天无回执</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">
+              <span class="card-ti">异常清单<small>6 项 · 只推流程不改内容</small></span>
+              <span class="card-tl">每周通报</span>
+            </div>
+            <div class="tbl-wrap">
+              <table class="tbl tbl-sm tb-x wrap" id="ex-tb">
+                <thead>
+                  <tr>
+                    <th style="width:34px">序号</th>
+                    <th style="width:104px">异常类型</th>
+                    <th style="width:150px">文号 / 标题</th>
+                    <th style="width:58px">环节</th>
+                    <th>异常描述</th>
+                    <th style="width:56px">停留</th>
+                    <th style="width:48px">责任人</th>
+                    <th>建议处理</th>
+                    <th style="width:64px">状态</th>
+                    <th style="width:56px">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-ex="0"><td>1</td><td>退回重拟</td><td>维海函〔2026〕130 号</td><td>拟稿</td><td>核稿退回 2 次，未重新提交</td><td><span class="timelimit warn">3 天</span></td><td>陈静</td><td>修改后重新提交</td><td><span class="badge brass">待处理</span></td><td><span class="drilllink" data-ex-do="0">处理</span></td></tr>
+                  <tr class="sel" data-ex="1"><td>2</td><td>逾期未签发</td><td>维海函〔2026〕130 号</td><td>签发</td><td>提交签发后 5 个工作日未签发</td><td><span class="timelimit danger">5 天</span></td><td>杨乾维</td><td>签发或退回</td><td><span class="badge danger">待处理</span></td><td><span class="drilllink" data-ex-do="1">处理</span></td></tr>
+                  <tr data-ex="2"><td>3</td><td>编号占用未印发</td><td>维海发〔2026〕88 号</td><td>印发</td><td>编号已分配 2 天未印发</td><td><span class="timelimit warn">2 天</span></td><td>郑洁</td><td>完成印制分发</td><td><span class="badge brass">处理中</span></td><td><span class="drilllink" data-ex-do="2">处理</span></td></tr>
+                  <tr data-ex="3"><td>4</td><td>已印发未送达</td><td>维海函〔2026〕124 号</td><td>送达</td><td>快递已发出 21 天无回执</td><td><span class="timelimit danger">21 天</span></td><td>郑洁</td><td>联系收件方</td><td><span class="badge brass">处理中</span></td><td><span class="drilllink" data-ex-do="3">处理</span></td></tr>
+                  <tr data-ex="4"><td>5</td><td>编号占用未印发</td><td>维海发〔2026〕89 号</td><td>印发</td><td>编号已分配 4 天未印发</td><td><span class="timelimit warn">4 天</span></td><td>郑洁</td><td>确认是否作废编号</td><td><span class="badge brass">待处理</span></td><td><span class="drilllink" data-ex-do="4">处理</span></td></tr>
+                  <tr data-ex="5"><td>6</td><td>退回重拟</td><td>维海办〔2026〕43 号</td><td>核稿</td><td>核稿退回 1 次，未重新提交</td><td><span class="timelimit warn">2 天</span></td><td>吴敏</td><td>修改后重新提交</td><td><span class="badge ok">已处理</span></td><td><span class="drilllink" data-ex-do="5">查看</span></td></tr>
+                </tbody>
+                <tfoot>
+                  <tr><td colspan="4">6 项 · 待处理 3 · 处理中 1</td><td colspan="4">已处理 2 · 处理率 33.3%</td><td colspan="2">平均停留 4.5 天</td></tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+          <div class="layout mt3">
+            <div class="stack">
+
+              <div class="card">
+                <div class="card-hd">
+                  <span class="card-ti">异常处理<small id="ex-cur">逾期未签发 · 维海函〔2026〕130 号</small></span>
+                  <span class="card-tl">处理不改文件内容</span>
+                </div>
+                <div class="card-bd">
+                  <div class="fgrid c3">
+                    <div class="field" style="grid-column:span 3">
+                      <div class="flb"><span>异常说明</span></div>
+                      <div class="fld-read" id="ex-desc">该文件 12-11 完成核稿并提交签发，至 12-18 已 5 个工作日未签发、未退回；来文单位要求 12-20 前书面答复，逾期将导致收文超期。</div>
+                    </div>
+                    <div class="field">
+                      <div class="flb"><span>处理动作</span></div>
+                      <select class="fin" id="ex-act">
+                        <option selected>催办</option>
+                        <option>退回重拟</option>
+                        <option>转他人签发</option>
+                        <option>作废编号</option>
+                      </select>
+                    </div>
+                    <div class="field">
+                      <div class="flb"><span>处理人</span></div>
+                      <div class="fld-read">郑洁（办公室）</div>
+                    </div>
+                    <div class="field">
+                      <div class="flb"><span>处理日期 / 是否需上报</span></div>
+                      <div class="fld-read">2026-12-18 · 上报（是）</div>
+                    </div>
+                    <div class="field" style="grid-column:span 3">
+                      <div class="flb"><span>处理意见</span><span class="cnt">限 200 字</span></div>
+                      <textarea class="fin" id="ex-note" rows="2">已电话催办签发人，并同步收文承办部门；若 12-19 12:00 前仍未签发，按逾期升级报分管领导并列入月度通报。</textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd">
+                  <span class="card-ti">异常规则<small>6 类 · 触发条件与升级路径</small></span>
+                  <span class="card-tl">系统管理员可配</span>
+                </div>
+                <div class="tbl-wrap">
+                  <table class="tbl tbl-sm tb-x wrap">
+                    <thead>
+                      <tr><th style="width:112px">异常类型</th><th>触发条件</th><th style="width:180px">升级路径</th></tr>
+                    </thead>
+                    <tbody>
+                      <tr><td>编号占用未印发</td><td>签发后 2 个工作日未印发</td><td>催办 → 超 5 日报总经理确认是否作废</td></tr>
+                      <tr><td>逾期未签发</td><td>提交签发后超时限 2 个工作日</td><td>催办 → 报分管领导 → 月度通报</td></tr>
+                      <tr><td>退回未重提</td><td>退回后 3 个工作日未重新提交</td><td>提醒起草人 → 抄送部门负责人</td></tr>
+                      <tr><td>已印发未送达</td><td>送达时限 + 7 天仍无回执</td><td>联系收件方 → 补发或改邮寄</td></tr>
+                      <tr><td>会签超时</td><td>会签发起后 2 个工作日未签</td><td>提醒会签人 → 报核稿人改期</td></tr>
+                      <tr><td>督办逾期</td><td>督办任务到期未反馈</td><td>按催办分级 3 / 7 / 15 / 30 天</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd"><span class="card-ti">按月统计<small>近 6 个月 · 合计 21 项</small></span><span class="card-tl">已处理 / 处理率 / 平均时长</span></div>
+                <div class="tbl-wrap">
+                  <table class="tbl tbl-sm tb-x" id="ex-month-tb">
+                    <thead><tr><th style="width:70px">月份</th><th class="num" style="width:66px">异常数</th><th class="num" style="width:70px">已处理</th><th class="num" style="width:70px">处理率</th><th class="num" style="width:92px">平均处理时长</th><th>分布</th></tr></thead>
+                    <tbody>
+                      <tr><td>12 月</td><td class="num">6</td><td class="num">2</td><td class="num">33.3%</td><td class="num">4.5 天</td><td><div class="bar"><i style="width:33%"></i></div></td></tr>
+                      <tr><td>11 月</td><td class="num">5</td><td class="num">5</td><td class="num">100%</td><td class="num">2.8 天</td><td><div class="bar"><i class="ok" style="width:100%"></i></div></td></tr>
+                      <tr><td>10 月</td><td class="num">4</td><td class="num">4</td><td class="num">100%</td><td class="num">1.9 天</td><td><div class="bar"><i class="ok" style="width:80%"></i></div></td></tr>
+                      <tr><td>9 月</td><td class="num">3</td><td class="num">3</td><td class="num">100%</td><td class="num">3.1 天</td><td><div class="bar"><i class="ok" style="width:60%"></i></div></td></tr>
+                      <tr><td>8 月</td><td class="num">2</td><td class="num">2</td><td class="num">100%</td><td class="num">2.2 天</td><td><div class="bar"><i class="ok" style="width:40%"></i></div></td></tr>
+                      <tr><td>7 月</td><td class="num">1</td><td class="num">1</td><td class="num">100%</td><td class="num">1.5 天</td><td><div class="bar"><i class="ok" style="width:20%"></i></div></td></tr>
+                    </tbody>
+                    <tfoot><tr><td>合计</td><td class="num">21</td><td class="num">17</td><td class="num">81.0%</td><td class="num">2.7 天</td><td>处理率随处理动作实时递减分子</td></tr></tfoot>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-hd"><span class="card-ti">按类型<small>本月 6 项</small></span><span class="card-tl">在办异常占比 · 已处理不计入</span></div>
+                <div class="tbl-wrap">
+                  <table class="tbl tbl-sm tb-x">
+                    <thead><tr><th>异常类型</th><th class="num" style="width:64px">数量</th><th class="num" style="width:70px">占比</th><th style="width:240px">分布</th><th style="width:96px">升级对象</th></tr></thead>
+                    <tbody>
+                      <tr><td>退回重拟</td><td class="num">2</td><td class="num">33.3%</td><td><div class="bar"><i style="width:66%"></i></div></td><td>部门负责人</td></tr>
+                      <tr><td>编号占用未印发</td><td class="num">2</td><td class="num">33.3%</td><td><div class="bar"><i style="width:66%"></i></div></td><td>总经理</td></tr>
+                      <tr><td>逾期未签发</td><td class="num">1</td><td class="num">16.7%</td><td><div class="bar"><i class="danger" style="width:33%"></i></div></td><td>分管领导</td></tr>
+                      <tr><td>已印发未送达</td><td class="num">1</td><td class="num">16.7%</td><td><div class="bar"><i style="width:33%"></i></div></td><td>办公室</td></tr>
+                      <tr><td>会签超时</td><td class="num">0</td><td class="num">0%</td><td><div class="bar"><i class="off" style="width:0%"></i></div></td><td>核稿人</td></tr>
+                      <tr><td>督办逾期</td><td class="num">0</td><td class="num">0%</td><td><div class="bar"><i class="off" style="width:0%"></i></div></td><td>督办人</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+              <div class="actbar">
+                <span class="left" id="ex-hint">待处理 3 项 · 逾期未签发须 1 个工作日内处理</span>
+                <button class="btn btn-pri" type="button" id="ex-do">处理异常</button>
+                <button class="btn" type="button" id="ex-urge">批量催办</button>
+                <button class="btn" type="button" id="ex-export">导出异常清单</button>
+              </div>
+
+            </div>
+
+            <div class="rail">
+              <div class="card">
+                <div class="card-hd"><span class="card-ti">异常规则</span><span class="card-tl">只读</span></div>
+                <div class="card-bd" style="padding:8px 14px 10px">
+                  <div class="vlist">
+                    <div class="vrow ok"><span class="ic">✓</span><span>异常不自动关闭，须人工处理</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>编号占用未印发超 5 日须总经理确认是否作废</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>异常处理须填意见</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>异常清单每周通报</span></div>
+                    <div class="vrow ok"><span class="ic">✓</span><span>处理记录留痕，不可删除</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="note">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke-width="1.5" stroke-linecap="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v.5M8 7.5V11"/></svg>
+                <span>异常处理不改文件内容，只推动流程往前走；确实无法推进的须作废并说明。</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>/* ==================================================================
+   ③ 工具层 —— 共享区（后四批只引用，不重定义、不改名）
+   ================================================================== */
+const DAY = 86400000;
+
+function toDate(v){
+  if(v instanceof Date) return new Date(v.getFullYear(),v.getMonth(),v.getDate());
+  const s = String(v||'').trim().slice(0,10).replace(/[./]/g,'-');
+  const p = s.split('-').map(Number);
+  return new Date(p[0]||1970,(p[1]||1)-1,p[2]||1);
+}
+/* 金额：千分位 + 两位小数 + ￥前缀 */
+function fmtMoney(v){
+  const n = Number(v)||0, neg = n < 0;
+  const s = Math.abs(n).toFixed(2).split('.');
+  s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  return (neg?'-':'') + '￥' + s[0] + '.' + s[1];
+}
+/* 数量：千分位整数 */
+function fmtNum(v){
+  const n = Math.round(Number(v)||0);
+  return String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+}
+/* 日期：YYYY-MM-DD */
+function fmtDate(v){
+  const d = toDate(v);
+  const p = n => (n<10?'0':'')+n;
+  return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());
+}
+/* 日期差：a - b，单位天 */
+function dateDiff(a,b){
+  return Math.round((toDate(a)-toDate(b))/DAY);
+}
+/* 状态 → 徽标样式名，与 .badge 变体同名 */
+function statusClass(s){
+  const map = {
+    '已印发':'ok','已送达':'ok','已分发':'ok','已督办':'ok','已签':'ok','同意':'ok','待汇总':'ok',
+    '在办':'brass','已签发':'brass','已签发待印发':'brass','会签中':'brass',
+    '待签发':'warn','会签超时':'warn','有意见':'warn','超时':'warn','部分采纳':'warn',
+    '待会签':'todo','待核稿':'todo','草稿':'off','已归档':'off','停用':'off',
+    '作废':'danger','未通过':'danger','不同意':'danger'
+  };
+  return map[String(s||'').trim()] || '';
+}
+/* 按下标求和 */
+function sumBy(arr,key){
+  return (arr||[]).reduce((s,o)=> s + (Number(typeof key==='function'? key(o) : o[key])||0), 0);
+}
+/* 距期限天数：≤0 记逾期（红），≤3 记临近（铜） */
+function daysLeft(due){
+  return dateDiff(due, TODAY);
+}
+
+/* 演示基准日：2026-12-18（接入后以服务端下发时间替换） */
+const TODAY = (function(){ const d = toDate('2026-12-18'); d.setHours(0,0,0,0); return d; })();
+
+/* ==================================================================
+   外壳：视图切换 / 轻提示 / 徽标底色
+   ================================================================== */
+function go(id){
+  const v = document.getElementById(id);
+  if(!v) return;
+  document.querySelectorAll('.view').forEach(x=>x.classList.toggle('active', x.id===id));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.view===id));
+  const c = document.getElementById('content');
+  if(c) c.scrollTop = 0;
+  if(location.hash !== '#'+id){
+    try{ history.replaceState(null,'','#'+id); }catch(err){ location.hash = id; }
+  }
+}
+
+let toastTimer = null;
+function toast(msg){
+  const el = document.getElementById('toast');
+  if(!el) return;
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 2000);
+}
+
+/* ==================================================================
+   视图 01 / 05 / 06：环节条（点击查看完成时间与耗时）
+   ================================================================== */
+function initRoutebars(){
+  document.querySelectorAll('.routebar').forEach(bar=>{
+    const detail = bar.parentElement.querySelector('.rb-detail');
+    bar.querySelectorAll('.rb-node').forEach(node=>{
+      node.addEventListener('click', ()=>{
+        bar.querySelectorAll('.rb-node').forEach(n=>n.classList.remove('sel'));
+        node.classList.add('sel');
+        if(!detail) return;
+        const st = node.dataset.st, tm = node.dataset.time || '—',
+              cost = node.dataset.cost || '—', limit = node.dataset.limit || '—',
+              owner = node.dataset.owner || '—';
+        detail.innerHTML = '<span>' + st + ' · <b>' + tm + '</b></span>' +
+          '<span>耗时 <b>' + cost + (cost==='—'?'':' 天') + '</b></span>' +
+          '<span>时限 <b>' + limit + (limit==='—'?'':' 个工作日') + '</b></span>' +
+          '<span>经办 <b>' + owner + '</b></span>';
+      });
+    });
+  });
+}
+
+/* ==================================================================
+   第 4 批：作废撤销 / 更正补充 / 密级与范围 / 合规校验 / 版本修订 / 异常处理
+   注：只用第 1 批共享层的令牌、组件类与工具函数；本批仅新增 .diffbox 一个展示件
+   ================================================================== */
+function t4E(id){ return document.getElementById(id); }
+function t4Set(id, txt){ var el = t4E(id); if(el) el.textContent = txt; }
+function t4Bdg(el, cls, txt){ if(el){ el.className = 'badge ' + cls; el.textContent = txt; } }
+function t4Rows(tb){ return document.querySelectorAll(tb + ' tbody tr'); }
+
+/* ---------- 视图 19 作废撤销：状态变更 + 台账/检索同步标红 ---------- */
+var CX = { total: 4, back: 1, pub: 3, all: 286, sel: 0 };
+
+function cxSync(){
+  t4Set('cx-total', String(CX.total));
+  t4Set('cx-back', String(CX.back));
+  t4Set('cx-pub', String(CX.pub));
+  t4Set('cx-rate', (CX.total / CX.all * 100).toFixed(1));
+  var u = t4E('cx-undo');
+  var row = t4Rows('#cx-tb')[CX.sel];
+  if(u && row) u.disabled = String(row.dataset.pub) !== '否';
+}
+
+function cxSelect(i){
+  var rows = t4Rows('#cx-tb');
+  for(var k = 0; k < rows.length; k++) rows[k].classList.toggle('sel', k === i);
+  CX.sel = i;
+  var row = rows[i];
+  if(row){
+    t4Set('cx-cur', row.cells[1].textContent.trim());
+    var st = String(row.dataset.state), pb = String(row.dataset.pub);
+    t4Set('cx-pubtx', pb === '是' ? '是 · 已公告' : '否 · 未公告');
+    t4Set('cx-pubst', pb === '是' ? '已公告' : '未公告');
+    var lg = t4E('cx-ledger');
+    if(lg) lg.innerHTML = st === '已作废' ? '已作废 <span class="badge danger">红标</span>' : '未作废 · 号位保留';
+    var se = t4E('cx-search');
+    if(se) se.textContent = st === '已作废' ? '已作废 · 可检索不可引用' : '在办 · 正常显示';
+  }
+  cxSync();
+}
+
+function initCancel(){
+  cxSelect(0);
+
+  t4Rows('#cx-tb').forEach(function(tr, i){
+    tr.addEventListener('click', function(e){
+      if(e.target.closest('[data-cx-detail]')) { cxSelect(i); toast('详情 · ' + tr.cells[1].textContent.trim() + ' · 正文与分发记录保留'); return; }
+      cxSelect(i);
+    });
+  });
+
+  var submit = t4E('cx-submit');
+  if(submit) submit.addEventListener('click', function(){
+    var row = t4Rows('#cx-tb')[CX.sel];
+    if(!row) return;
+    if(row.dataset.state === '已作废'){ toast('该文件已作废 · 无需重复申请'); return; }
+    row.dataset.state = '已作废';
+    t4Bdg(row.cells[9].querySelector('.badge'), 'danger', '已作废');
+    CX.total++; if(CX.back > 0) CX.back--;
+    cxSelect(CX.sel);
+    toast('作废已生效 · 编号保留 · 台账与检索同步标注已作废');
+  });
+
+  var rec = t4E('cx-regrec');
+  if(rec) rec.addEventListener('click', function(){
+    var rows = t4Rows('#cx-rec-tb');
+    var last = rows[rows.length - 1];
+    if(last && last.cells[3].textContent.trim() === '—'){
+      last.cells[3].textContent = '上门回收';
+      last.cells[4].textContent = '2026-12-18';
+      last.cells[5].textContent = '郑洁';
+      t4Bdg(last.cells[6].querySelector('.badge'), 'ok', '已回收');
+      toast('回收已登记 · 12 份全部收回，回收率 100%');
+    } else { toast('回收已全部登记完成'); }
+  });
+
+  var pub = t4E('cx-regpub');
+  if(pub) pub.addEventListener('click', function(){
+    var row = t4Rows('#cx-tb')[CX.sel];
+    if(!row) return;
+    if(row.dataset.pub === '是'){ toast('该文件已公告'); return; }
+    row.dataset.pub = '是';
+    CX.pub++;
+    t4Set('cx-pubtx', '是 · 2026-12-18 站内公告');
+    t4Set('cx-pubst', '已公告');
+    cxSync();
+    toast('公告已登记 · 公告后撤销作废不可用');
+  });
+
+  var undo = t4E('cx-undo');
+  if(undo) undo.addEventListener('click', function(){
+    var row = t4Rows('#cx-tb')[CX.sel];
+    if(!row) return;
+    if(row.dataset.pub === '是'){ toast('已公告件不可撤销'); return; }
+    var st = row.dataset.state;
+    row.dataset.state = '已撤回';
+    t4Bdg(row.cells[9].querySelector('.badge'), 'off', '已撤回');
+    if(st === '已作废' && CX.total > 0) CX.total--;
+    if(st === '撤回中' && CX.back > 0) CX.back--;
+    cxSelect(CX.sel);
+    toast('已撤销作废 · 文件恢复在办，编号、正文、分发记录未动');
+  });
+}
+
+/* ---------- 视图 20 更正补充：-1 号出件 + 双向关联 ---------- */
+var CO = { total: 2, wait: 1, noti: 5, unnoti: 1, sel: 0 };
+
+function coSync(){
+  t4Set('co-total', String(CO.total));
+  t4Set('co-wait', String(CO.wait));
+  t4Set('co-noti', String(CO.noti));
+  t4Set('co-unnoti', String(CO.unnoti));
+}
+
+function initCorrect(){
+  t4Rows('#co-tb').forEach(function(tr, i){
+    tr.addEventListener('click', function(){
+      t4Rows('#co-tb').forEach(function(x){ x.classList.remove('sel'); });
+      tr.classList.add('sel');
+      CO.sel = i;
+      toast('已选更正单 · ' + tr.cells[1].textContent.trim());
+    });
+  });
+
+  var gen = t4E('co-gen');
+  if(gen) gen.addEventListener('click', function(){
+    var row = t4Rows('#co-tb')[CO.sel];
+    if(!row) return;
+    var orig = row.cells[1].textContent.trim();
+    var st = row.cells[8].textContent.trim();
+    if(st === '已印发'){ toast('更正件已印发 · 不得重复出具，如需再改出 -2 号'); return; }
+    t4Bdg(row.cells[8].querySelector('.badge'), 'brass', '已出更正件');
+    if(CO.wait > 0) CO.wait--;
+    CO.total++;
+    t4Set('co-no', '维海发〔2026〕88-1 号 · 原号加 -1');
+    var rel = t4E('co-rel');
+    if(rel) rel.textContent = '原件 ' + orig + ' ↔ 更正件 维海发〔2026〕88-1 号 · 双向可查（原件标注已出更正件，正文不改）';
+    coSync();
+    toast('更正件已生成 · ' + '维海发〔2026〕88-1 号 · 原文件保留并标注');
+  });
+
+  var noti = t4E('co-regnoti');
+  if(noti) noti.addEventListener('click', function(){
+    var rows = t4Rows('#co-noti-tb');
+    var last = rows[rows.length - 1];
+    if(last && last.cells[3].textContent.trim() === '—'){
+      last.cells[3].textContent = '函告';
+      last.cells[4].textContent = '2026-12-18';
+      t4Bdg(last.cells[5].querySelector('.badge'), 'ok', '已确认');
+      last.cells[6].textContent = '郑洁';
+      CO.noti = 6; CO.unnoti = 0; coSync();
+      toast('通知已登记 · 6 个已收文单位全部通知到位');
+    } else { toast('已收文单位已全部通知'); }
+  });
+
+  var tx = t4E('co-text');
+  if(tx) tx.addEventListener('input', function(){
+    var n = (tx.value.match(/分管领导/g) || []).length;
+    t4Set('co-cnt', '已改 ' + n + ' 处 · 与原件差异 1 段');
+  });
+
+  var appr = t4E('co-appr');
+  if(appr) appr.addEventListener('click', function(){ toast('已提交审批 · 审批单号 SP-2026-0141'); });
+  var exp = t4E('co-export');
+  if(exp) exp.addEventListener('click', function(){ toast('更正台账已导出 · 4 条'); });
+}
+
+/* ---------- 视图 21 密级与范围：变更后范围即时刷新 ---------- */
+var SC = { sec: 14, int: 86, block: 3, chg: 2, demoted: false };
+
+function scSync(){
+  t4Set('sc-sec', String(SC.sec));
+  t4Set('sc-int', String(SC.int));
+  t4Set('sc-block', String(SC.block));
+  t4Set('sc-chg', String(SC.chg));
+}
+
+function initSecurity(){
+  scSync();
+
+  var chg = t4E('sc-chgbtn');
+  if(chg) chg.addEventListener('click', function(){
+    if(SC.demoted){ toast('该文件密级已变更 · 变更须重新审批'); return; }
+    SC.demoted = true;
+    SC.sec--; SC.int++; SC.chg++;
+    scSync();
+
+    var tb = document.querySelector('#sc-scope-tb tbody');
+    if(tb) tb.innerHTML = '<tr><td>1</td><td>全员</td><td>全体员工</td><td class="num">86</td><td>否</td><td>2026-12-18</td><td><span class="badge ok">生效</span></td></tr>';
+    var tf = document.querySelectorAll('#sc-scope-tb tfoot td');
+    if(tf.length >= 4){
+      tf[0].textContent = '降密后范围由 3 部门 + 3 人扩展为全员';
+      tf[1].textContent = '86';
+      tf[2].textContent = '降密生效 · 不再需要二次审批';
+    }
+
+    var def = document.querySelectorAll('#v-21 .tbl tbody tr');
+    if(def.length >= 3){
+      def[1].cells[7].textContent = String(SC.int);
+      def[2].cells[7].textContent = String(SC.sec);
+    }
+
+    var g = t4E('sc-gate');
+    if(g) g.textContent = '判定 通过（内部级）';
+
+    var rows = document.querySelectorAll('#v-21 .compliancerow');
+    if(rows.length >= 4){
+      rows[1].className = 'compliancerow ok';
+      rows[1].querySelector('.cr-ic').textContent = '✓';
+      rows[1].querySelector('.cr-note').textContent = '· 降密至内部级 · 无需二次审批';
+      rows[1].querySelector('.cr-res').textContent = '无需审批';
+      rows[3].querySelector('.cr-note').textContent = '· 内部级可下载，仍禁止外部转发';
+      rows[3].querySelector('.cr-res').textContent = '可下载';
+    }
+    t4Set('sc-cur', '维海发〔2026〕88 号 · 内部级（降密生效）');
+    toast('密级已变更 · 秘密 → 内部 · 审批 杨乾维 · 范围即时刷新为 86 人');
+  });
+
+  var save = t4E('sc-save');
+  if(save) save.addEventListener('click', function(){ toast('知悉范围配置已保存 · 即时生效'); });
+  var exp = t4E('sc-export');
+  if(exp) exp.addEventListener('click', function(){ toast('知悉范围已导出 · 36 人'); });
+}
+
+/* ---------- 视图 22 合规校验：不通过置灰提交并定位 ---------- */
+var CK = { block: 0 };
+
+function ckSync(){
+  var b = t4E('ck-submit');
+  if(b) b.disabled = CK.block > 0;
+  var h = t4E('ck-hint');
+  if(h){
+    h.innerHTML = CK.block > 0
+      ? '<span class="tx-danger">阻断 1 项 · 提交已置灰 · 已定位 成文日期（要素字段）</span>'
+      : '阻断 0 项 · 可提交签发';
+  }
+}
+
+function ckMark(on){
+  var ref = document.querySelector('#ck-item-tb tbody tr td:nth-child(4) .lawref');
+  if(!ref) return;
+  ref.style.borderColor = on ? 'var(--c-danger)' : 'var(--c-border)';
+  ref.style.background = on ? '#FBF3F1' : 'var(--c-card2)';
+  ref.style.color = on ? 'var(--c-danger)' : 'var(--c-text3)';
+  var cell = ref.closest('td');
+  if(cell) cell.style.background = on ? '#FBF3F1' : '';
+}
+
+function initCheck(){
+  ckSync();
+
+  var rerun = t4E('ck-rerun');
+  if(rerun) rerun.addEventListener('click', function(){
+    CK.block = 1;
+    ckSync();
+    ckMark(true);
+    toast('重新校验 12 项 · 阻断 1 项（成文日期早于签发日）· 提交已置灰');
+  });
+
+  document.querySelectorAll('#ck-item-tb [data-ck-fix]').forEach(function(el){
+    el.addEventListener('click', function(){
+      var tr = el.closest('tr');
+      t4Bdg(tr.cells[5].querySelector('.badge'), 'ok', '已修复');
+      CK.block = 0;
+      ckSync();
+      ckMark(false);
+      toast('已按建议修复 · 复验通过 · 阻断 0 项，可提交签发');
+    });
+  });
+
+  var ignore = t4E('ck-ignore');
+  if(ignore) ignore.addEventListener('click', function(){
+    var why = (t4E('ck-why') || {}).value || '';
+    if(!why.trim()){ toast('忽略警告须填写理由'); return; }
+    toast('已忽略 1 项警告 · 理由与操作人已留痕');
+  });
+
+  var submit = t4E('ck-submit');
+  if(submit) submit.addEventListener('click', function(){
+    if(CK.block > 0){ toast('存在阻断项 · 不得提交签发'); return; }
+    toast('校验通过 · 已提交签发');
+  });
+
+  var exp = t4E('ck-export');
+  if(exp) exp.addEventListener('click', function(){ toast('校验报告已导出 · 286 次 · 12 项'); });
+}
+
+/* ---------- 视图 23 版本修订：差异段落数与高亮一致 ---------- */
+var VD = {
+  V3: { t: '2026-12-08 16:40', r: '会签修改', w: 912 },
+  V4: { t: '2026-12-10 11:05', r: '签发定稿', w: 912 }
+};
+
+function vrCount(){
+  var ps = document.querySelectorAll('#vr-diff .dpara');
+  var mod = 0, add = 0, del = 0;
+  for(var i = 0; i < ps.length; i++){
+    if(ps[i].querySelector('.dside.mod')) mod++;
+    else if(ps[i].querySelector('.dside.add')) add++;
+    else if(ps[i].querySelector('.dside.del')) del++;
+  }
+  t4Set('vr-dn', String(mod + add + del));
+  t4Set('vr-add', String(add));
+  t4Set('vr-del', String(del));
+  t4Set('vr-mod', String(mod));
+  return mod + add + del;
+}
+
+function vrHead(){
+  var a = ((t4E('vr-a') || {}).value) || 'V3';
+  var b = ((t4E('vr-b') || {}).value) || 'V4';
+  var ha = t4E('vr-ha'), hb = t4E('vr-hb');
+  if(ha && VD[a]) ha.textContent = a + ' · ' + VD[a].t + ' · ' + VD[a].r + ' · ' + VD[a].w + ' 字';
+  if(hb && VD[b]) hb.textContent = b + ' · ' + VD[b].t + ' · ' + VD[b].r + ' · ' + VD[b].w + ' 字';
+  var base = t4E('vr-base');
+  if(base) base.textContent = '对比基准 ' + a + ' → ' + b;
+}
+
+function initVersion(){
+  vrCount();
+  vrHead();
+
+  var a = t4E('vr-a'), b = t4E('vr-b');
+  if(a) a.addEventListener('change', function(){
+    if(a.value === b.value){ b.value = (a.value === 'V3') ? 'V4' : 'V3'; }
+    vrHead();
+    toast('对比基准 ' + a.value + ' → ' + b.value + ' · 差异段落 ' + vrCount() + ' 段');
+  });
+  if(b) b.addEventListener('change', function(){
+    if(a.value === b.value){ a.value = (b.value === 'V4') ? 'V3' : 'V4'; }
+    vrHead();
+    toast('对比基准 ' + a.value + ' → ' + b.value + ' · 差异段落 ' + vrCount() + ' 段');
+  });
+
+  var cmp = t4E('vr-cmp');
+  if(cmp) cmp.addEventListener('click', function(){
+    var n = vrCount();
+    toast('差异段落 ' + n + ' 段 · 高亮 ' + n + ' 段 · 新增 0 / 删除 0');
+  });
+  var exp = t4E('vr-exp');
+  if(exp) exp.addEventListener('click', function(){ toast('对比结果已导出 · 4 版本 · 2 段差异'); });
+  var full = t4E('vr-full');
+  if(full) full.addEventListener('click', function(){ toast('已打开完整版本 · 4 页'); });
+}
+
+/* ---------- 视图 24 异常处理：处理后计数同步递减 ---------- */
+var EX = { total: 6, back: 2, sign: 1, num: 2, send: 1, pend: 3, doing: 1, done: 2, sel: 1 };
+var EX_TYPE = ['back', 'sign', 'num', 'send', 'num', 'back'];
+
+function exSync(){
+  t4Set('ex-total', String(EX.total));
+  t4Set('ex-back', String(EX.back));
+  t4Set('ex-sign', String(EX.sign));
+  t4Set('ex-num', String(EX.num));
+  t4Set('ex-send', String(EX.send));
+  var h = t4E('ex-hint');
+  if(h) h.textContent = '待处理 ' + EX.pend + ' 项 · 处理中 ' + EX.doing + ' 项 · 已处理 ' + EX.done + ' 项';
+}
+
+function exSelect(i){
+  var rows = t4Rows('#ex-tb');
+  for(var k = 0; k < rows.length; k++) rows[k].classList.toggle('sel', k === i);
+  EX.sel = i;
+  var row = rows[i];
+  if(row){
+    t4Set('ex-cur', row.cells[1].textContent.trim() + ' · ' + row.cells[2].textContent.trim());
+    var d = t4E('ex-desc');
+    if(d) d.textContent = row.cells[1].textContent.trim() + '：' + row.cells[4].textContent.trim() + '；已停留 ' + row.cells[5].textContent.trim() + '，责任人 ' + row.cells[6].textContent.trim() + '。';
+  }
+}
+
+function initException(){
+  exSync();
+
+  t4Rows('#ex-tb').forEach(function(tr, i){
+    tr.addEventListener('click', function(){ exSelect(i); });
+  });
+  document.querySelectorAll('#ex-tb [data-ex-do]').forEach(function(el){
+    el.addEventListener('click', function(e){ e.stopPropagation(); exSelect(Number(el.dataset.exDo)); });
+  });
+  exSelect(EX.sel);
+
+  var done = t4E('ex-do');
+  if(done) done.addEventListener('click', function(){
+    var row = t4Rows('#ex-tb')[EX.sel];
+    if(!row) return;
+    var st = row.cells[8].textContent.trim();
+    if(st === '已处理'){ toast('该异常已处理完毕'); return; }
+    var note = (t4E('ex-note') || {}).value || '';
+    if(!note.trim()){ toast('异常处理须填写处理意见'); return; }
+
+    var wasPend = st === '待处理';
+    if(wasPend && EX.pend > 0) EX.pend--;
+    else if(EX.doing > 0) EX.doing--;
+    EX.done++;
+    if(EX.total > 0) EX.total--;
+
+    var key = EX_TYPE[EX.sel];
+    if(key && EX[key] > 0) EX[key]--;
+
+    t4Bdg(row.cells[8].querySelector('.badge'), 'ok', '已处理');
+    var act = row.cells[9].querySelector('.drilllink');
+    if(act) act.textContent = '查看';
+    exSync();
+
+    var MONTH_TOTAL = 6;
+    var led = document.querySelector('#ex-month-tb tbody tr');
+    if(led){
+      led.cells[2].textContent = String(EX.done);
+      led.cells[3].textContent = (EX.done / MONTH_TOTAL * 100).toFixed(1) + '%';
+    }
+    var mf = document.querySelectorAll('#ex-month-tb tfoot td');
+    if(mf.length >= 4){
+      mf[1].textContent = String(EX.done + 15);
+      mf[2].textContent = ((EX.done + 15) / 21 * 100).toFixed(1) + '%';
+    }
+    var tf = document.querySelectorAll('#ex-tb tfoot td');
+    if(tf.length >= 8){
+      tf[1].textContent = '待处理 ' + EX.pend + ' · 处理中 ' + EX.doing;
+      tf[3].textContent = '已处理 ' + EX.done + ' · 处理率 ' + (EX.done / 6 * 100).toFixed(1) + '%';
+    }
+    toast('异常已处理 · 总数 ' + EX.total + ' 项 · 待处理 ' + EX.pend + ' 项');
+  });
+
+  var urge = t4E('ex-urge');
+  if(urge) urge.addEventListener('click', function(){ toast('批量催办已发出 · 待处理 ' + EX.pend + ' 项'); });
+  var exp = t4E('ex-export');
+  if(exp) exp.addEventListener('click', function(){ toast('异常清单已导出 · ' + EX.total + ' 项'); });
+}
+
+/* ==================================================================
+   批四初始化：外壳绑定 + 六屏交互
+   ================================================================== */
+(function init4(){
+  document.querySelectorAll('.nav-item[data-view]').forEach(function(n){
+    n.addEventListener('click', function(){ go(n.dataset.view); });
+  });
+  document.querySelectorAll('.nav-item[data-link]').forEach(function(n){
+    n.addEventListener('click', function(){ location.href = n.dataset.link; });
+  });
+  document.querySelectorAll('#period .seg-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      document.querySelectorAll('#period .seg-btn').forEach(function(x){ x.classList.remove('active'); });
+      b.classList.add('active');
+    });
+  });
+  document.addEventListener('click', function(e){
+    var g = e.target.closest('[data-go]');
+    if(g){ go(g.dataset.go); }
+  });
+
+  initCancel();
+  initCorrect();
+  initSecurity();
+  initCheck();
+  initVersion();
+  initException();
+
+  var h = (location.hash || '').replace('#', '');
+  if(h && document.getElementById(h)) go(h);
+})();
+</script>
+</body>
+</html>
