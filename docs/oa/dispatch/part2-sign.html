@@ -5,30 +5,43 @@
 <meta name="viewport" content="width=1280">
 <title>维海智能化信息平台 · 发文管理</title>
 <!--
-  维海智能化信息平台 · 发文管理 · 第 1 批（起草与审核，6 屏）
+  维海智能化信息平台 · 发文管理 · 第 2 批（签发与印发 · v-07~v-12）
   单文件：内嵌 CSS + 原生 JS，无外部依赖 / 无 CDN / 无图表库 / 无图片 / 无网络请求。
+  本文件不含 :root、组件层与工具层，全部引用第 1 批（part1-base.html）的共享三层；
+  index.html 为 12 屏累计合并版，三层只出现一次。本批只追加 data-group="sign" 6 项导航。
 
   【假设清单（代码级约定，供 Cursor 落地对齐）】
-  1. 文种 → 编号序列映射（唯一口径，前后端共用）
-     函                      → 维海函〔YYYY〕第 NNN 号（函件类，本年已用 128）
-     通知 / 决定 / 报告 / 请示 / 制度 → 维海发〔YYYY〕第 NN 号（综合类，本年已用 88）
-     批复 / 意见 / 公告        → 维海办〔YYYY〕第 NN 号（办公室类，本年已用 42）
-     流水 3 位，年度重置；编号一经分配不得回退、不得复用，作废号保留占位
-  2. 环节时限口径（工作日）：拟稿 3 / 核稿 1 / 会签 2 / 签发 2 / 用印 1 / 印发 1 /
-     外部送达 3 / 内部签收 1。daysLeft ≤3 铜、≤0 红。
-  3. 权限点（本批界面可见范围）
-     dispatch.ledger.view 台账查看；dispatch.doc.create 拟稿；dispatch.doc.submit 提交核稿；
-     dispatch.review 核稿（含修改要素、退回）；dispatch.countersign 会签（含签回、意见登记）；
-     dispatch.countersign.urge 催办；dispatch.template.config 文种与模板配置；
-     dispatch.issue.sign 签发（本批只作只读引用，批二实现）。
-     当前登录：郑洁（印发员）——持有 view / doc.create / doc.submit；签发人为杨乾维。
-  4. 数据契约：本年登记发文 286 件；已印发 274；在办 12（拟稿 3 / 待核稿 2 / 待会签 2 /
-     待签发 4 / 已签发待印发 1）；已印发中作废 4 / 更正 2。文种 9 类合计 286；
-     密级 公开 186 / 内部 86 / 秘密 14；紧急 特急 12 / 加急 42 / 普通 232。
-  5. 边界：收文、会议纪要、合同、用印申请、档案著录、公告发布、邮件、即时通讯均不在本模块；
-     用印只引用用印单号（用印管理 · YY-2026-0086），归档只生成移交单并回填档号（档案管理）。
-     正文以纯文本段落登记（text，禁存 HTML），不提供任何富文本工具栏；秘密级不展示正文预览。
+  1. 签发权限矩阵（doc_sign_right(post_code, doc_type, security_level, allow)）
+     公开 / 内部 + 函 / 通知 / 报告 / 批复 / 意见 / 公告 → 部门负责人及以上可签发
+     决定 / 请示 / 制度（年度目标、机构、预算、制度类）→ 仅总经理
+     秘密级（任意文种）→ 仅总经理，且用印与核对须双人在场
+     联合签发 → 需全部签发人具备该文种权限，按 doc_sign.seq 串行签署，末位签署生效
+  2. 编号锁（防并发重号）
+     单事务内：SELECT seq_no FROM doc_number WHERE serial=? AND year=?
+                ORDER BY seq_no DESC LIMIT 1 FOR UPDATE → max+1 → INSERT → COMMIT
+     兜底：UNIQUE(serial, year, seq_no) + UNIQUE(doc_no)，冲突回滚并重取
+     作废：UPDATE doc_number SET void_flag=1, void_reason=?, void_at=?（不删行、号位保留、不复用、不跳号）
+     年度切换：year 变化即流水自 001 起，跨年不续号；手动指定号须 manual_flag=1 + 总经理批准留痕
+  3. 回执有效性判定（doc_ack.valid_flag）
+     内部分发：签收人 + 签收时间 + 签收份数三者齐 → valid=1（系统勾选与纸质签字同效）
+     外部送达：快递签收单（单号 + 签收人 + 签收日期）/ 邮件回执（含送达时间与收件地址）/
+               签收单扫描件（有文件编号）三者之一 → valid=1
+     仅有邮寄单号无签收人 → valid=0，状态停留"已发出 · 未送达"
+     逾期：外部 >7 天自动催办、>14 天进月度通报；valid_flag=0 禁止置"已送达"
+  4. 用印单号回填契约（单向只读）
+     POST /dispatch/seal-refs {doc_id, seal_type, seal_copies, cross_seal, seal_pos, attach_seal}
+       → 用印管理建单并返回 {seal_no}
+     PATCH /dispatch/seal-refs/{id} {seal_no, seal_status, seal_done_date, backfill_by}
+     本模块不写用印管理任何业务字段，不实现申请 / 审批 / 盖章；seal_copies ≤ doc_print.act_copies
+  5. 编号口径（与第 1 批 286 件自洽）
+     本年登记 286 = 已印发 274（已占号位）+ 在办 12（未编号）
+     号位占用 274 = 维海发 104 + 维海函 128 + 维海办 42（含作废保留 4：维海办 42 / 维海发 83 /
+     维海函 97 / 维海发 56）；待编号 1 件 = 维海发〔2026〕第 105 号
+  6. 数据契约、环节时限、密级与边界与第 1 批一致（见 README §6 / §7）
+     边界：收文登记、档案著录、用印申请与审批、快递下单、邮件客户端、短信发送、印章图形、
+     红头样张、公文扫描件一律不在本模块
 -->
+
 <style>
 /* ==================================================================
    ① 令牌层 —— 唯一 :root，色值与前序模块同值，后四批只引用不改名
@@ -2220,8 +2233,12 @@ function initAckSheet(){
   });
 
   initRoutebars();
-  initSign();
-  initNumBook();
+  /* 分册导航：base 组 6 项为跨分册链接（index.html 中合并为页内 data-view，不触发此分支） */
+  document.querySelectorAll('.nav-item[data-link]').forEach(function(n){
+    n.addEventListener('click', function(){ location.href = n.dataset.link; });
+  });
+
+  initSign();  initNumBook();
   initSealRef();
   initPrintJob();
   initDispatch();
