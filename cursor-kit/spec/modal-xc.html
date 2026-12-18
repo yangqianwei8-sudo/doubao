@@ -1,0 +1,131 @@
+<div class="sheet" id="xcMask" hidden>
+  <div class="sheet-hd">
+    <div class="sh-title"><b>新建零星采购单<span class="mini" id="xcHdNo" style="margin-left:8px">XC-2026-0039</span></b><em>免询价 · 免合同 · 免订单 · 单笔上限 ￥5,000 · 部门负责人一级审批</em></div>
+    <div class="sh-act">
+      <span class="derr" id="xcErr"></span>
+      <button class="btn" data-xc-close>返回</button>
+      <button class="btn" id="xcDraft">保存草稿</button>
+      <button class="btn pri" id="xcSubmit">提交审批</button>
+    </div>
+  </div>
+  <div class="sheet-bd">
+    <div class="sheet-main">
+      <section class="card">
+        <div class="card-hd"><span>申请信息</span><span class="mini">用途写清买什么、给谁用、多少量</span></div>
+        <div class="card-bd">
+          <div class="fields f4">
+            <div class="fld"><label>单号</label><div class="ro" id="xcNo">XC-2026-0039</div></div>
+            <div class="fld"><label>申请日期</label><input type="date" id="xcDate" value="2026-12-12"></div>
+            <div class="fld"><label>申请人<i class="req">*</i></label><input type="text" id="xcPerson" value="王敏"></div>
+            <div class="fld"><label>申请部门<i class="req">*</i></label>
+              <select id="xcDept">
+                <option>行政管理部</option><option>建筑设计一所</option><option>结构设计二所</option>
+                <option>机电设计所</option><option>总经理办公室</option><option>人力资源管理部</option>
+              </select>
+            </div>
+            <div class="fld" style="grid-column:span 2"><label>用途说明<i class="req">*</i></label><input type="text" id="xcUse" value="打印耗材补充（A3 相纸 2 包）" placeholder="≥6 字，例：客户来访茶歇 / 投标文件装订"></div>
+            <div class="fld"><label>品类</label>
+              <select id="xcCat"><option>办公耗材</option><option>办公用品</option><option>外委打印</option><option>零星租赁</option><option>招待用品</option><option>市场物料</option><option>图书资料</option><option>其他</option></select>
+            </div>
+            <div class="fld"><label>预算科目</label>
+              <select id="xcSubj"><option>办公费</option><option>设计外包费</option><option>业务招待费</option><option>项目直接费</option><option>投标费</option><option>招聘费</option></select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>供应商与交付</span><span class="mini">允许未准入供应商，但须书面说明理由</span></div>
+        <div class="card-bd">
+          <div class="fields f4">
+            <div class="fld"><label>供应商<i class="req">*</i></label>
+              <select id="xcSup">
+                <option>成都文印耗材有限公司（框架准入）</option>
+                <option>京东自营（电商平台）</option>
+                <option>成都快印图文有限公司（未准入）</option>
+                <option>伊藤洋华堂（未准入）</option>
+                <option>恒达机电工程有限公司（准入）</option>
+                <option>其他 · 手工录入</option>
+              </select>
+            </div>
+            <div class="fld"><label>准入状态</label><div class="ro" id="xcSupTag"><span class="badge ok">框架准入</span></div></div>
+            <div class="fld"><label>联系方式</label><input type="text" id="xcTel" value="028-8612 3345 · 李经理"></div>
+            <div class="fld"><label>收货方式</label>
+              <select id="xcRecv"><option>直送申请部门 · 不入库</option><option>入库 · 一号库 C-4</option><option>现场服务 · 不产生实物</option></select>
+            </div>
+            <div class="fld"><label>预计交付</label><input type="date" id="xcDue" value="2026-12-15"></div>
+            <div class="fld"><label>支付方式</label>
+              <select id="xcPay"><option>对公转账</option><option>员工垫付报销</option><option>备用金</option></select>
+            </div>
+            <div class="fld"><label>票据类型</label>
+              <select id="xcInv"><option>增值税专用发票</option><option>增值税普通发票</option><option>收据 · 无票</option></select>
+            </div>
+            <div class="fld"><label>结算方式</label><div class="ro">并入 2026-12 归集单（HJ-2026-12）</div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>采购明细</span><span class="mini" id="xcItemCnt">2 行 · 合计 ￥1,905</span><button class="lk" id="xcAddItem">＋ 添加明细</button></div>
+        <div class="card-bd flush">
+          <div class="tblwrap">
+            <table class="tbl dense xc-item" style="table-layout:fixed">
+              <thead><tr><th style="width:26px">#</th><th style="width:260px">品名</th><th>规格</th><th class="num" style="width:62px">数量</th><th style="width:52px">单位</th><th class="num" style="width:84px">单价</th><th class="num" style="width:92px">金额</th><th style="width:28px"></th></tr></thead>
+              <tbody id="xcBody"></tbody>
+              <tfoot><tr><td colspan="6" style="text-align:right">合计</td><td class="num b" id="xcFootAmt">￥1,905</td><td></td></tr></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>票据与凭证</span><span class="mini" id="xcDocCnt">2 / 5 项</span></div>
+        <div class="card-bd">
+          <div class="gr-docs" id="xcDocs">
+            <label class="pick"><input type="checkbox" data-xc-doc="发票" checked><span>发票</span></label>
+            <label class="pick"><input type="checkbox" data-xc-doc="收据" checked><span>收据</span></label>
+            <label class="pick"><input type="checkbox" data-xc-doc="小票"><span>小票</span></label>
+            <label class="pick"><input type="checkbox" data-xc-doc="支付凭证"><span>支付凭证</span></label>
+            <label class="pick"><input type="checkbox" data-xc-doc="比价截图"><span>比价截图</span></label>
+          </div>
+          <div class="fld" style="margin-top:14px"><label>申请说明<span class="mini">（未准入供应商必填，≥10 字）</span></label><textarea id="xcMemo" rows="2" placeholder="例：客户临时加印效果图，指定快印店，价格与上批一致"></textarea></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="sheet-side">
+      <section class="card">
+        <div class="card-hd"><span>金额与额度</span><span class="mini" id="xcCapTag">单笔上限 ￥5,000</span></div>
+        <div class="card-bd">
+          <div class="kv2">
+            <div class="big"><span>本单合计</span><b id="xcTotal" style="font-size:19px">￥1,905</b></div>
+            <div><span>距单笔上限</span><b id="xcCapLeft">￥3,095</b></div>
+            <div><span>科目预算余额</span><b id="xcBal">￥21,400</b></div>
+            <div><span>本月同供应商累计</span><b id="xcSupMonth">￥10,245 / 20,000</b></div>
+            <div><span>占本月零星</span><b id="xcMonthPct">29.1%</b></div>
+          </div>
+          <div class="hint" id="xcCap" hidden style="color:#C0392B">超出单笔上限，本单不能按零星采购提交，须转普通采购（询价 / 比价）。</div>
+          <button class="btn sm" id="xcConvert" hidden style="margin-top:10px;width:100%">转普通采购（去询价）</button>
+          <div class="cap">拆单规避按违规处理：同供应商月累计、同用途 30 天频次由系统自动比对，人工不可覆盖。</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>审批路径</span><span class="mini">无总经理加签</span></div>
+        <div class="card-bd">
+          <div class="tl compact">
+            <div class="tl-it cur"><i class="tl-dot"></i><div><div class="tl-t">部门负责人审批</div><div class="tl-m">≤ ￥5,000 一级通过，当日完成</div></div></div>
+            <div class="tl-it"><i class="tl-dot"></i><div><div class="tl-t">财务复核</div><div class="tl-m">科目余额 / 票据 / 垫付凭证</div></div></div>
+            <div class="tl-it"><i class="tl-dot"></i><div><div class="tl-t">进入月度归集</div><div class="tl-m">HJ-2026-12 · 每月 25 日截单</div></div></div>
+            <div class="tl-it"><i class="tl-dot"></i><div><div class="tl-t">归集付款</div><div class="tl-m">次月 5 日前，按供应商合并</div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>提交校验</span><span class="mini" id="xcChkCnt">7 / 7</span></div>
+        <div class="card-bd"><div class="chklist" id="xcChkList"></div></div>
+      </section>
+    </div>
+  </div>
+</div>

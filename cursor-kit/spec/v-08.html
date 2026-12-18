@@ -1,0 +1,186 @@
+<section class="view" id="v-08" data-name="询价比价与定标">
+  <div class="view-head">
+    <div class="vh-l">
+      <div class="vh-title">询价比价与定标</div>
+      <div class="vh-meta"><span>在办询价 3 单</span><span class="sep">·</span><span>比价要求 ≥3 家有效报价</span><span class="sep">·</span><span>定标 ≥￥50,000 需总经理审批</span></div>
+    </div>
+    <div class="vh-r">
+      <div class="seg" data-role="doctype"><button class="on" data-type="goods">货物类</button><button data-type="svc">服务类</button></div>
+      <button class="btn pri" id="rfOpen">新建询价单</button>
+    </div>
+  </div>
+
+  <div class="kpis c4">
+    <div class="kpi"><div class="k-l">在办询价</div><div class="k-v" id="rfKpiOpen">3 <small>单</small></div><div class="k-s">评审中 1 · 待定标 1 · 未发起 1</div></div>
+    <div class="kpi"><div class="k-l">当前单有效报价</div><div class="k-v" id="rfKpiQuote">3 <small>家</small></div><div class="k-s" id="rfKpiQuoteS">XJ-2026-0021 · 已满足 ≥3 家</div></div>
+    <div class="kpi"><div class="k-l">待定标</div><div class="k-v" id="rfKpiBid">1 <small>单</small></div><div class="k-s">超报价截止 2 天</div></div>
+    <div class="kpi"><div class="k-l">比价节约</div><div class="k-v" id="rfKpiSave">￥14,500</div><div class="k-s" id="rfKpiSaveS">相对预算 96,000 · 让价 15.1%</div></div>
+  </div>
+
+  <div class="tabgroup" data-scope="rfq">
+    <div class="tabs">
+      <button class="tab active" data-tab="list">询价单<span class="cnt">3</span></button>
+      <button class="tab" data-tab="quote">报价登记<span class="cnt" id="rfTabQuote">3</span></button>
+      <button class="tab" data-tab="bid">比价与定标</button>
+    </div>
+
+    <div class="pane active" data-pane="list">
+      <div class="card">
+        <div class="card-hd">询价单台账<div class="hd-r">2026 年 · 3 单 · 合计预算 ￥216,000</div></div>
+        <div class="tblwrap">
+          <table class="tbl" id="rfTable">
+            <thead><tr><th style="width:112px">询价单号</th><th style="width:76px">类型</th><th>采购内容</th><th class="money" style="width:100px">预算金额</th><th class="num" style="width:62px">邀请</th><th class="num" style="width:62px">已报</th><th style="width:132px">报价截止</th><th style="width:88px">状态</th><th style="width:112px">操作</th></tr></thead>
+            <tbody id="rfBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:14px">
+        <div class="card-hd">询价流程与规则<span class="mini">全流程 4 步，比价通过才能定标</span></div>
+        <div class="card-bd">
+          <div class="flow4">
+            <div class="fl-it on"><b>1</b><div><div class="fl-t">建单邀请</div><div class="fl-m">选需求来源、明细与 ≥3 家在用供应商</div></div></div>
+            <div class="fl-it"><b>2</b><div><div class="fl-t">密封报价</div><div class="fl-m">截止后统一开启，未报不得进入比价</div></div></div>
+            <div class="fl-it"><b>3</b><div><div class="fl-t">比价评分</div><div class="fl-m">综合评分法：价格 / 交付 / 商务 / 保障 / 服务</div></div></div>
+            <div class="fl-it"><b>4</b><div><div class="fl-t">定标审批</div><div class="fl-m">≥￥50,000 加签总经理，通过后转合同</div></div></div>
+          </div>
+        </div>
+      </div>
+          <div class="card" style="margin-top:14px">
+        <div class="card-hd">比价成效<span class="mini">2026 年累计 · 12 单已完成</span></div>
+        <div class="card-bd">
+          <div class="eff3">
+            <div><div class="eff-l">询价完成</div><div class="eff-v">12 <small>单</small></div><div class="eff-m">平均邀请 3.6 家 · 有效报价 3.2 家</div></div>
+            <div><div class="eff-l">平均降价幅度</div><div class="eff-v">8.6 <small>%</small></div><div class="eff-m">按预算金额加权，货物 7.9% · 服务 9.6%</div></div>
+            <div><div class="eff-l">累计节约</div><div class="eff-v">￥126,000</div><div class="eff-m">已定标 12 单 · 相对预算合计</div></div>
+          </div>
+        </div>
+      </div>
+</div>
+
+
+
+    <div class="pane" data-pane="quote">
+      <div class="dual">
+        <div class="card">
+          <div class="card-hd">报价登记<div class="hd-r" id="qtHead">XJ-2026-0021 · 已报价 3 家</div></div>
+          <div class="card-bd" style="padding-bottom:4px">
+            <div class="fields f4">
+              <div class="fld"><label>采购内容</label><div class="ro" id="qtTitle">审图软件年度授权 · 50 节点</div></div>
+              <div class="fld"><label>预算金额</label><div class="ro" id="qtBudget">￥96,000</div></div>
+              <div class="fld"><label>报价截止</label><div class="ro" id="qtDue">2026-11-26 18:00</div></div>
+              <div class="fld"><label>评审方式</label><div class="ro" id="qtMode">综合评分</div></div>
+            </div>
+          </div>
+          <div class="tblwrap" style="margin-top:6px">
+            <table class="tbl qt-tbl" id="qtTable">
+              <thead><tr>
+                <th style="width:32px">#</th>
+                <th>供应商</th>
+                <th class="money" style="width:104px">单价</th>
+                <th class="money" style="width:112px">总价</th>
+                <th class="money" style="width:88px">交期 / 响应</th>
+                <th>付款条件</th>
+                <th class="money" style="width:96px" id="qtGuardHead">质保期</th>
+                <th class="num" style="width:72px">案例数</th>
+                <th style="width:44px"></th>
+              </tr></thead>
+              <tbody id="qtBody"></tbody>
+            </table>
+          </div>
+          <div class="pager"><span id="qtFoot">有效报价 3 家 · 价差 12.9% · 满足 ≥3 家比价要求</span><span class="mini">单价 / 交期 / 质保 / 案例可直接改，评分实时重算</span></div>
+        </div>
+
+        <aside class="aside">
+          <div class="card">
+            <div class="card-hd">邀请与回执<div class="hd-r" id="qtInviteCnt">3 / 3 已报</div></div>
+            <div class="card-bd"><div class="inv" id="qtInvite"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-hd">报价规则</div>
+            <div class="card-bd">
+              <div class="kvline"><span>有效报价下限</span><b>3 家</b></div>
+              <div class="kvline"><span>当前有效</span><b id="qtCnt">3 家</b></div>
+              <div class="kvline"><span>价差（最高 / 最低）</span><b id="qtSpread">12.9%</b></div>
+              <div class="kvline"><span>最低价</span><b id="qtLow">￥81,500</b></div>
+              <div class="note" style="margin-top:10px"><span class="nk">规则</span>截止后开启密封报价；报价一经登记不可撤回，只能追加补正说明；少于 3 家有效报价不得进入定标。</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="bid">
+      <div class="dual">
+        <div class="card">
+          <div class="card-hd">比价矩阵<div class="hd-r" id="bdHead">XJ-2026-0021 · 综合评分法</div></div>
+          <div class="card-bd" style="padding-bottom:2px">
+            <div class="wt" id="bdWeights">
+              <span class="wt-l">权重</span>
+              <label>价格<input type="number" id="wPrice" value="50" min="0" max="100"></label>
+              <label>交付<input type="number" id="wDeliver" value="15" min="0" max="100"></label>
+              <label>商务<input type="number" id="wBiz" value="10" min="0" max="100"></label>
+              <label>保障<input type="number" id="wGuard" value="10" min="0" max="100"></label>
+              <label>服务<input type="number" id="wServe" value="15" min="0" max="100"></label>
+              <em id="wSum">合计 100 / 100</em>
+              <button class="lk" id="wReset">恢复默认</button>
+            </div>
+          </div>
+          <div class="tblwrap">
+            <table class="tbl matrix" id="bdTable">
+              <thead><tr>
+                <th>供应商</th>
+                <th class="money" style="width:104px">报价</th>
+                <th class="num" style="width:72px">价格分</th>
+                <th class="num" style="width:72px">交付分</th>
+                <th class="num" style="width:72px">商务分</th>
+                <th class="num" style="width:72px">保障分</th>
+                <th class="num" style="width:72px">服务分</th>
+                <th class="num" style="width:88px">综合得分</th>
+                <th class="ctr" style="width:56px">排名</th>
+              </tr></thead>
+              <tbody id="bdBody"></tbody>
+            </table>
+          </div>
+          <div class="matnote" id="bdNote">价差 12.9%，满足 3 家比价要求 · 推荐依据：综合得分最高且报价最低。</div>
+        </div>
+        <div class="card" style="grid-column:1;grid-row:2">
+          <div class="card-hd">评分口径与定标规则<span class="mini">权重可调，得分与排名实时重算</span></div>
+          <div class="card-bd">
+            <div class="score5">
+              <div class="sc-it"><b>价格分</b><span>最低价 ÷ 本家报价 × 价格权重（默认 50）</span></div>
+              <div class="sc-it"><b>交付分</b><span>最短交期 ÷ 本家交期 × 交付权重（默认 15）；服务类按 SLA 响应小时</span></div>
+              <div class="sc-it"><b>商务分</b><span>月结 100 / 预付 30% 80 / 预付 50% 60，× 商务权重（默认 10）</span></div>
+              <div class="sc-it"><b>保障分</b><span>货物按质保月数 ÷ 24、服务按团队人数 ÷ 6（封顶 1）× 保障权重</span></div>
+              <div class="sc-it"><b>服务分</b><span>本家案例数 ÷ 最高案例数 × 服务权重（默认 15）</span></div>
+            </div>
+            <div class="divider"></div>
+            <div class="rules2">
+              <div><span class="nk">定标</span>有效报价 ≥3 家且已过报价截止方可定标；定标金额不得高于中标家报价，理由 ≥15 字。</div>
+              <div><span class="nk">审批</span>单笔 ≥￥50,000 加签总经理；定标生成 <b>SP-2026-00xx</b>，审批通过后转采购合同（v-09）。</div>
+              <div><span class="nk">变更</span>已定标单不可重复定标，需走「定标变更」重新审批；改报价或改权重只影响未定标单的推荐结果。</div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="aside" style="grid-column:2;grid-row:1 / span 2">
+          <div class="card">
+            <div class="card-hd">定标<div class="hd-r" id="bdSpNo">SP-2026-0052</div></div>
+            <div class="card-bd">
+              <div class="fld"><label>中标供应商</label><select id="bdWin"></select></div>
+              <div class="fld" style="margin-top:12px"><label>定标金额</label><input type="text" id="bdAmt" value="￥81,500"></div>
+              <div class="fld" style="margin-top:12px"><label>定标理由</label><textarea id="bdWhy" rows="3">综合得分最高，报价最低，交付周期满足使用部门要求。</textarea></div>
+              <div class="fld" style="margin-top:12px"><label>是否需上会</label>
+                <div class="inline" style="height:34px"><span class="sw on" id="bdMeet"></span><span class="mini" id="bdMeetNote">≥￥50,000 需总经理审批</span></div>
+              </div>
+              <div class="fld" style="margin-top:12px"><label>审批人</label><div class="ro">杨乾维 · 总经理</div></div>
+              <div class="chklist" id="bdChk" style="margin-top:14px"></div>
+              <button class="btn pri" id="bdSubmit" style="width:100%;justify-content:center;margin-top:12px">提交定标</button>
+              <div class="note" style="margin:10px 0 0"><span class="nk">下一步</span>生成采购合同（v-09）</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</section>

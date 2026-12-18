@@ -1,0 +1,264 @@
+<section class="view" id="v-22" data-name="零星采购">
+  <div class="view-head">
+    <div class="vh-l">
+      <div class="vh-title">零星采购<span class="badge run">免合同 · 单笔 ≤ ￥5,000</span></div>
+      <div class="vh-meta"><span id="xcMeta">本月 8 单 · ￥6,548 · 占采购额 2.6%</span><span class="sep">·</span><span>免询价 / 免合同 / 免订单</span><span class="sep">·</span><span id="xcWarnMeta">拆单预警 2 条</span></div>
+    </div>
+    <div class="vh-r">
+      <button class="btn">导出台账</button>
+      <button class="btn pri" id="xcOpen">新建零星采购单</button>
+    </div>
+  </div>
+
+  <div class="kpis c4">
+    <div class="kpi"><div class="k-l">本月零星</div><div class="k-v"><span id="xcKpiCnt">8</span> <small>单</small></div><div class="k-s">合计 <span id="xcKpiAmt">￥6,548</span> · 占采购额 2.6%</div></div>
+    <div class="kpi"><div class="k-l">待部门审批</div><div class="k-v red" id="xcKpiApp">1 <small>单</small></div><div class="k-s">金额 ￥1,860 · 一级审批</div></div>
+    <div class="kpi"><div class="k-l">待归集</div><div class="k-v" id="xcKpiPool">4 <small>单</small></div><div class="k-s">￥2,248 · 归集日 2026-12-25</div></div>
+    <div class="kpi"><div class="k-l">拆单预警</div><div class="k-v red">2 <small>条</small></div><div class="k-s">月累计超阈值 1 · 频次超限 1</div></div>
+  </div>
+
+  <div class="tabgroup">
+    <div class="tabs">
+      <button class="tab active" data-tab="t1">零星采购台账<span class="cnt" id="xcTabCnt">8</span></button>
+      <button class="tab" data-tab="t2">月度归集<span class="cnt" id="xcTabPool">4</span></button>
+      <button class="tab" data-tab="t3">拆单监控<span class="cnt">2</span></button>
+    </div>
+
+    <div class="pane active" data-pane="t1">
+      <div class="withside s320">
+        <div class="card">
+          <div class="card-hd">零星采购台账<span class="hd-r">不占用合同号 / 订单号，直接走审批与归集</span></div>
+          <div class="card-bd flush">
+            <div class="tblwrap">
+              <table class="tbl dense" id="xcTable" style="table-layout:fixed">
+                <thead><tr>
+                  <th style="width:96px">单号 / 申请日</th>
+                  <th style="width:96px">申请部门</th>
+                  <th>用途</th>
+                  <th style="width:66px">品类</th>
+                  <th style="width:98px">供应商</th>
+                  <th class="money" style="width:66px">金额</th>
+                  <th style="width:76px">预算科目</th>
+                  <th style="width:90px">支付 / 票据</th>
+                  <th style="width:70px">状态</th>
+                  <th style="width:44px">操作</th>
+                </tr></thead>
+                <tbody id="xcListBody">
+                  <tr>
+                    <td class="num">XC-2026-0038<div class="mini">2026-12-12</div></td>
+                    <td>行政管理部</td><td>打印耗材补充（A3 相纸 2 包）</td>
+                    <td>办公耗材</td><td>成都文印耗材</td>
+                    <td class="money b">￥1,860</td><td>办公费</td>
+                    <td>对公转账<div class="mini">专票</div></td>
+                    <td><span class="badge wait">审批中</span></td><td><button class="lk" data-xc-view="XC-2026-0038">查看</button></td>
+                  </tr>
+                  <tr>
+                    <td class="num">XC-2026-0037<div class="mini">2026-12-11</div></td>
+                    <td>建筑设计一所</td><td>效果图外委打印 12 张 A1</td>
+                    <td>外委打印</td><td>成都快印图文<div class="mini">未准入</div></td>
+                    <td class="money b">￥960</td><td>设计外包费</td>
+                    <td>员工垫付<div class="mini">普票</div></td>
+                    <td><span class="badge run">待归集</span></td><td><button class="lk" data-xc-view="XC-2026-0037">查看</button></td>
+                  </tr>
+                  <tr>
+                    <td class="num">XC-2026-0036<div class="mini">2026-12-10</div></td>
+                    <td>结构设计二所</td><td>会议白板笔 / 便签补充</td>
+                    <td>办公用品</td><td>京东自营</td>
+                    <td class="money b">￥268</td><td>办公费</td>
+                    <td>员工垫付<div class="mini">普票</div></td>
+                    <td><span class="badge run">待归集</span></td><td><button class="lk" data-xc-view="XC-2026-0036">查看</button></td>
+                  </tr>
+                  <tr>
+                    <td class="num">XC-2026-0035<div class="mini">2026-12-09</div></td>
+                    <td>总经理办公室</td><td>客户来访茶歇</td>
+                    <td>招待用品</td><td>伊藤洋华堂</td>
+                    <td class="money b">￥420</td><td>业务招待费</td>
+                    <td>备用金<div class="mini">普票</div></td>
+                    <td><span class="badge run">待归集</span></td><td><button class="lk" data-xc-view="XC-2026-0035">查看</button></td>
+                  </tr>
+                  <tr>
+                    <td class="num">XC-2026-0034<div class="mini">2026-12-08</div></td>
+                    <td>机电设计所</td><td>现场踏勘租用测距仪 2 天</td>
+                    <td>零星租赁</td><td>恒达机电</td>
+                    <td class="money b">￥600</td><td>项目直接费</td>
+                    <td>对公转账<div class="mini">专票</div></td>
+                    <td><span class="badge run">待归集</span></td><td><button class="lk" data-xc-view="XC-2026-0034">查看</button></td>
+                  </tr>
+                  <tr>
+                    <td class="num">XC-2026-0033<div class="mini">2026-12-05</div></td>
+                    <td>行政管理部</td><td>打印机硒鼓 ×2</td>
+                    <td>办公耗材</td><td>成都文印耗材</td>
+                    <td class="money b">￥1,120</td><td>办公费</td>
+                    <td>对公转账<div class="mini">专票</div></td>
+                    <td><span class="badge ok">已归集</span></td><td><button class="lk" data-xc-view="XC-2026-0033">查看</button></td>
+                  </tr>
+                  <tr>
+                    <td class="num">XC-2026-0032<div class="mini">2026-12-04</div></td>
+                    <td>建筑设计二所</td><td>投标文件装订 3 套</td>
+                    <td>外委打印</td><td>成都快印图文<div class="mini">未准入</div></td>
+                    <td class="money b">￥540</td><td>投标费</td>
+                    <td>员工垫付<div class="mini">普票</div></td>
+                    <td><span class="badge ok">已归集</span></td><td><button class="lk" data-xc-view="XC-2026-0032">查看</button></td>
+                  </tr>
+                  <tr>
+                    <td class="num">XC-2026-0031<div class="mini">2026-12-03</div></td>
+                    <td>人力资源管理部</td><td>招聘会展位物料</td>
+                    <td>市场物料</td><td>成都广告制作</td>
+                    <td class="money b">￥780</td><td>招聘费</td>
+                    <td>备用金<div class="mini">普票</div></td>
+                    <td><span class="badge ok">已归集</span></td><td><button class="lk" data-xc-view="XC-2026-0031">查看</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="pager"><span id="xcPager">共 8 张零星采购单 · 待归集 4 张 · 本月合计 ￥6,548</span><div class="pg"><button>1</button></div></div>
+          </div>
+        </div>
+
+        <div class="aside">
+          <div class="card">
+            <div class="card-hd">门槛与规则<span class="hd-r">配置中心可改</span></div>
+            <div class="card-bd">
+              <div class="kvline"><span>单笔上限</span><b>￥5,000</b></div>
+              <div class="kvline"><span>月度同供应商累计</span><b>￥20,000</b></div>
+              <div class="kvline"><span>同用途 30 天频次</span><b>3 次</b></div>
+              <div class="kvline"><span>审批层级</span><b>部门负责人一级</b></div>
+              <div class="kvline"><span>结算方式</span><b>月度归集 → 次月 5 日付款</b></div>
+              <div class="note" style="margin-top:8px"><span class="nk">红线</span><span>超上限或触发拆单预警不批，须转普通采购（询价 / 比价）；拆单规避按违规处理。</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd">零星占比<span class="hd-r">含零星口径</span></div>
+            <div class="card-bd">
+              <div class="hbar"><span class="hb-l">本月</span><div class="bar grey"><i style="width:3%"></i></div><span class="hb-v">2.6%</span></div>
+              <div class="hbar"><span class="hb-l">年度</span><div class="bar grey"><i style="width:10%"></i></div><span class="hb-v">10.4%</span></div>
+              <div class="divider"></div>
+              <div class="kvline"><span>年度零星金额</span><b>￥86,420</b></div>
+              <div class="kvline"><span>单数 / 均单金额</span><b>96 单 · ￥900</b></div>
+              <div class="kvline"><span>其中外委打印</span><b class="red">￥36,300 · 42%</b></div>
+              <div class="cap">占比 &gt;5% 说明框架协议未覆盖该品类；外委打印已连续 3 个月超出，建议并入年度框架下单。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="t2">
+      <div class="withside s320">
+        <div class="card">
+          <div class="card-hd">月度归集单<span class="hd-r">财务只认归集单，不认单张零星单</span></div>
+          <div class="card-bd flush">
+            <div class="tblwrap">
+              <table class="tbl dense" style="min-width:820px;table-layout:fixed">
+                <thead><tr>
+                  <th style="width:104px">归集单号</th>
+                  <th style="width:80px">期间</th>
+                  <th class="num" style="width:52px">单数</th>
+                  <th class="money" style="width:84px">金额</th>
+                  <th class="num" style="width:58px">供应商</th>
+                  <th style="width:82px">状态</th>
+                  <th style="width:112px">付款单号</th>
+                  <th style="width:60px">操作</th>
+                </tr></thead>
+                <tbody id="xcPoolBody">
+                  <tr>
+                    <td>HJ-2026-12</td><td>2026-12</td>
+                    <td class="num" id="xcPoolCnt">4</td><td class="money b" id="xcPoolAmt">￥2,248</td>
+                    <td class="num">4 家</td><td><span class="badge wait">待生成</span></td><td>—</td>
+                    <td><button class="lk" id="xcPoolMake">生成</button></td>
+                  </tr>
+                  <tr>
+                    <td>HJ-2026-11</td><td>2026-11</td><td class="num">11</td><td class="money b">￥15,680</td>
+                    <td class="num">7 家</td><td><span class="badge ok">已付款</span></td><td>GJ-2026-1108</td>
+                    <td><button class="lk">查看</button></td>
+                  </tr>
+                  <tr>
+                    <td>HJ-2026-10</td><td>2026-10</td><td class="num">9</td><td class="money b">￥12,940</td>
+                    <td class="num">6 家</td><td><span class="badge ok">已付款</span></td><td>GJ-2026-1015</td>
+                    <td><button class="lk">查看</button></td>
+                  </tr>
+                </tbody>
+                <tfoot><tr><td>合计</td><td>—</td><td class="num">24</td><td class="money">￥30,868</td><td class="num">17 家</td><td colspan="3" class="mini" style="font-weight:400">待生成 1 张 · 已付款 2 张</td></tr></tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="aside">
+          <div class="card">
+            <div class="card-hd">归集与付款口径</div>
+            <div class="card-bd">
+              <div class="kvline"><span>截单日</span><b>每月 25 日</b></div>
+              <div class="kvline"><span>付款日</span><b>次月 5 日前</b></div>
+              <div class="kvline"><span>合并规则</span><b>按供应商合并一张付款单</b></div>
+              <div class="kvline"><span>生成条件</span><b>单据全部审批通过且票据齐全</b></div>
+              <div class="note" style="margin-top:8px"><span class="nk">锁定</span><span>归集单生成后，所含零星单锁定不可改；需更正先作废归集单。</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hd">本月支付方式<span class="hd-r">8 单</span></div>
+            <div class="card-bd">
+              <div class="hbar"><span class="hb-l">员工垫付</span><div class="bar"><i style="width:23%"></i></div><span class="hb-v">3 单</span></div>
+              <div class="hbar"><span class="hb-l">备用金</span><div class="bar"><i style="width:18%"></i></div><span class="hb-v">2 单</span></div>
+              <div class="hbar"><span class="hb-l">对公转账</span><div class="bar green"><i style="width:59%"></i></div><span class="hb-v">3 单</span></div>
+              <div class="divider"></div>
+              <div class="kvline"><span>垫付待报销</span><b class="accent">￥1,768</b></div>
+              <div class="kvline"><span>缺票单据</span><b class="red">1 单</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane" data-pane="t3">
+      <div class="card">
+        <div class="card-hd">拆单监控<span class="hd-r">同供应商月累计 / 同用途 30 天频次</span></div>
+        <div class="card-bd flush">
+          <div class="tblwrap">
+            <table class="tbl dense" style="min-width:980px;table-layout:fixed">
+              <thead><tr>
+                <th style="width:226px">预警对象</th>
+                <th style="width:132px">触发规则</th>
+                <th style="width:150px">累计（单数 · 金额）</th>
+                <th class="num" style="width:88px">阈值</th>
+                <th class="num" style="width:80px">超出</th>
+                <th>处理建议</th>
+                <th style="width:96px">操作</th>
+              </tr></thead>
+              <tbody>
+                <tr>
+                  <td>成都快印图文有限公司<div class="mini">外委打印 · 未准入供应商</div></td>
+                  <td>月度同供应商累计</td>
+                  <td class="num">4 单 · ￥21,600</td>
+                  <td class="num">￥20,000</td>
+                  <td class="num red b">￥1,600</td>
+                  <td class="mini" style="font-weight:400">同品类月支出已超框架外上限，建议签年度框架或转询价</td>
+                  <td><button class="lk" data-xc-conv>转普通采购</button></td>
+                </tr>
+                <tr>
+                  <td>行政管理部 · 办公耗材<div class="mini">打印耗材 / 硒鼓 / 纸张</div></td>
+                  <td>同用途 30 天频次</td>
+                  <td class="num">4 次 · ￥3,240</td>
+                  <td class="num">3 次</td>
+                  <td class="num red b">+1 次</td>
+                  <td class="mini" style="font-weight:400">属框架协议已覆盖品类，应走 FA-2026-0007 批次下单</td>
+                  <td><button class="lk">合并下单</button></td>
+                </tr>
+                <tr>
+                  <td>建筑设计一所 · 外委打印<div class="mini">效果图 / 标书装订</div></td>
+                  <td>频次观察项</td>
+                  <td class="num">3 次 · ￥2,040</td>
+                  <td class="num">3 次</td>
+                  <td class="num">0</td>
+                  <td class="mini" style="font-weight:400">连续 3 个月触及阈值，纳入年度框架统筹</td>
+                  <td><button class="lk mut">标记观察</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="matnote">识别口径：同一供应商自然月累计 ≥ ￥20,000、或同一部门同一品类 30 天内 ≥ 3 单即预警；预警单据不得直接审批通过，须转普通采购或并入框架批次，忽略须总经理书面说明。</div>
+    </div>
+  </div>
+</section>

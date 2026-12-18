@@ -1,0 +1,81 @@
+<section class="view" id="v-19" data-name="操作日志">
+  <div class="view-head">
+    <div class="vh-l">
+      <div class="vh-title">操作日志<span class="badge wait">只读</span></div>
+      <div class="vh-meta"><span>保留 36 个月</span><span class="sep">·</span><span>记录范围 2026-11-01 至 2026-11-28</span></div>
+    </div>
+    <div class="vh-r">
+      <button class="btn">导出日志</button>
+    </div>
+  </div>
+
+  <div class="kpis c3">
+    <div class="kpi"><div class="k-l">今日操作</div><div class="k-v">74 <small>条</small></div><div class="k-s">涉及 6 名操作人</div></div>
+    <div class="kpi"><div class="k-l">状态变更</div><div class="k-v">28 <small>条</small></div><div class="k-s">审批 / 结算 / 付款流转</div></div>
+    <div class="kpi"><div class="k-l">导出</div><div class="k-v">1 <small>次</small></div><div class="k-s">导出 48 条采购台账记录</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-bd">
+      <div class="filters">
+        <div class="fld wide"><label>时间范围</label><div class="ro">2026-11-01 至 2026-11-28</div></div>
+        <div class="fld"><label>操作人</label><select><option>全部</option><option>王敏</option><option>赵敏</option><option>周敏</option></select></div>
+        <div class="fld w120"><label>类型</label><select><option>全部</option><option>货物类</option><option>服务类</option></select></div>
+        <div class="fld"><label>操作类型</label><select><option>全部</option><option>付款申请</option><option>导出</option></select></div>
+        <div class="fld wide"><label>对象单号</label><input type="text" placeholder="如 FK-2026-0421"></div>
+        <div class="fld w120"><label>结果</label><select><option>全部</option><option>成功</option><option>失败</option></select></div>
+        <div class="fld" style="width:auto"><label>&nbsp;</label><div class="inline"><button class="btn pri">查询</button><button class="btn">重置</button></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd">操作记录<span class="hd-r">近 7 天 · 10 条</span></div>
+    <div class="card-bd flush">
+      <div class="tblwrap">
+        <table class="tbl dense">
+          <thead><tr>
+            <th style="width:138px">时间</th>
+            <th style="width:60px">操作人</th>
+            <th style="width:86px">部门</th>
+            <th style="width:80px">操作类型</th>
+            <th style="width:106px">对象</th>
+            <th style="width:210px">变更摘要</th>
+            <th style="width:100px">IP</th>
+            <th style="width:56px">结果</th>
+          </tr></thead>
+          <tbody>
+            <tr><td>2026-11-28 09:12:04</td><td>王敏</td><td>行政管理部</td><td>付款申请</td><td>FK-2026-0421</td><td class="w">提交付款审批，金额 ￥8,500</td><td>10.18.6.42</td><td><span class="green">成功</span></td></tr>
+            <tr><td>2026-11-28 09:05:31</td><td>王敏</td><td>行政管理部</td><td>结算匹配</td><td>JS-2026-0009</td><td class="w">四方匹配通过，实结 ￥8,500</td><td>10.18.6.42</td><td><span class="green">成功</span></td></tr>
+            <tr><td>2026-11-28 08:58:12</td><td>赵敏</td><td>行政管理部</td><td>考核</td><td>KH-2026-0009</td><td class="w">提交第 3 季考核，扣款 ￥500</td><td>10.18.6.45</td><td><span class="green">成功</span></td></tr>
+            <tr><td>2026-11-28 08:41:50</td><td>王敏</td><td>行政管理部</td><td>服务确认</td><td>QR-2026-0012</td><td class="w">提交服务确认，结论通过</td><td>10.18.6.42</td><td><span class="green">成功</span></td></tr>
+            <tr><td>2026-11-28 08:30:06</td><td>周敏</td><td>技术管理部</td><td>验收</td><td>AC-2026-0044</td><td class="w">判定不合格，转退货 TH-2026-0012</td><td>10.18.6.51</td><td><span class="green">成功</span></td></tr>
+            <tr><td>2026-11-27 17:26:33</td><td>王敏</td><td>行政管理部</td><td class="accent">导出</td><td>采购台账</td><td class="w">导出 48 条记录（xlsx）</td><td>10.18.6.42</td><td><span class="green">成功</span></td></tr>
+            <tr><td>2026-11-27 16:12:09</td><td>赵敏</td><td>行政管理部</td><td>合同签署</td><td>PC-2026-0042</td><td class="w">合同签署完成，金额 ￥81,500</td><td>10.18.6.45</td><td><span class="green">成功</span></td></tr>
+            <tr><td>2026-11-27 15:40:22</td><td>李强</td><td>设计一所</td><td>需求提交</td><td>PR-2026-0091</td><td class="w">提交货物类需求，金额 ￥55,200</td><td>10.18.7.19</td><td><span class="green">成功</span></td></tr>
+            <tr><td>2026-11-27 14:08:47</td><td>陈立</td><td>行政管理部</td><td>派工</td><td>DS-2026-0052</td><td class="w">派工未下发：服务商接口超时</td><td>10.18.6.60</td><td><span class="red">失败</span></td></tr>
+            <tr><td>2026-11-27 11:22:15</td><td>刘伟</td><td>行政管理部</td><td class="accent">导出</td><td>操作日志</td><td class="w">导出 74 条记录（csv）</td><td>10.18.6.33</td><td><span class="green">成功</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pager"><span>共 74 条 · 失败 1 条</span><div class="pg"><button class="on">1</button><button>2</button><button>3</button><button>8</button></div></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="card-hd">导出记录<span class="hd-r">近 30 天 · 3 条</span></div>
+    <div class="card-bd flush">
+      <div class="tblwrap">
+        <table class="tbl dense">
+          <thead><tr><th style="width:138px">导出时间</th><th style="width:60px">导出人</th><th style="width:150px">导出内容</th><th class="num" style="width:60px">条数</th><th style="width:60px">格式</th><th>文件</th></tr></thead>
+          <tbody>
+            <tr><td>2026-11-28 10:02:11</td><td>赵敏</td><td>采购分析 · 品类汇总</td><td class="num">48</td><td>xlsx</td><td class="w">采购分析-2026-11.xlsx</td></tr>
+            <tr><td>2026-11-27 17:26:33</td><td>王敏</td><td>采购台账</td><td class="num">48</td><td>xlsx</td><td class="w">采购台账-2026-11-27.xlsx</td></tr>
+            <tr><td>2026-11-27 11:22:15</td><td>刘伟</td><td>操作日志</td><td class="num">74</td><td>csv</td><td class="w">操作日志-2026-11-27.csv</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="matnote">操作日志只读保留，不可编辑与删除。</div>
+  </div>
+</section>

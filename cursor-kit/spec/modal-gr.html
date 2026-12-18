@@ -1,0 +1,104 @@
+<div class="sheet" id="grMask" hidden>
+  <div class="sheet-hd">
+    <div class="sh-title"><b>登记到货<span class="mini" id="grHdNo" style="margin-left:8px">GR-2026-0043</span></b><em id="grHdMeta">PO-2026-0125 · 精工设备服务部 · 约定到货 2026-11-18 · 逾期 24 天</em></div>
+    <div class="sh-act">
+      <span class="derr" id="grErr"></span>
+      <button class="btn" data-gr-close>返回</button>
+      <button class="btn" id="grDraft">保存草稿</button>
+      <button class="btn pri" id="grSubmit">提交到货</button>
+    </div>
+  </div>
+  <div class="sheet-bd">
+    <div class="sheet-main">
+      <section class="card">
+        <div class="card-hd"><span>到货基本信息</span><span class="mini">逾期到货需在备注说明原因</span></div>
+        <div class="card-bd">
+          <div class="fields f4">
+            <div class="fld"><label>到货单号</label><div class="ro" id="grNo">GR-2026-0043</div></div>
+            <div class="fld"><label>关联订单<i class="req">*</i></label><select id="grOrder"></select></div>
+            <div class="fld"><label>供应商</label><div class="ro" id="grSup">精工设备服务部</div></div>
+            <div class="fld"><label>采购内容</label><div class="ro" id="grTitle">绘图仪维修配件</div></div>
+            <div class="fld"><label>约定到货</label><div class="ro" id="grDue">2026-11-18</div></div>
+            <div class="fld"><label>实际到货<i class="req">*</i></label><input type="date" id="grDate" value="2026-12-12"></div>
+            <div class="fld"><label>到货批次</label><select id="grBatch"><option>首次到货</option><option>第 2 批</option><option>第 3 批</option><option>尾批</option></select></div>
+            <div class="fld"><label>承运与运单</label><input type="text" id="grLogi" value="顺丰速运 · SF7482910365"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>到货明细</span><span class="mini" id="grItemCnt">2 行 · 本次 3 件</span><button class="lk" id="grAddItem">＋ 添加明细</button></div>
+        <div class="card-bd flush">
+          <div class="tblwrap">
+            <table class="tbl dense gr-item">
+              <thead><tr><th style="width:26px">#</th><th>品名</th><th style="width:132px">规格</th><th style="width:70px" class="num">订单数量</th><th style="width:62px" class="num">已到货</th><th style="width:80px" class="num">本次到货</th><th style="width:52px">单位</th><th style="width:84px" class="num">单价</th><th style="width:86px">行质检</th><th style="width:28px"></th></tr></thead>
+              <tbody id="grBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>随货单据与验收</span><span class="mini" id="grDocCnt">3 / 4 项</span></div>
+        <div class="card-bd">
+          <div class="gr-docs" id="grDocs">
+            <label class="pick"><input type="checkbox" data-gr-doc="送货单" checked><span>送货单</span></label>
+            <label class="pick"><input type="checkbox" data-gr-doc="装箱单" checked><span>装箱单</span></label>
+            <label class="pick"><input type="checkbox" data-gr-doc="合格证" checked><span>合格证</span></label>
+            <label class="pick"><input type="checkbox" data-gr-doc="发票"><span>发票</span></label>
+          </div>
+          <div class="fields f3" style="margin-top:14px">
+            <div class="fld"><label>验收结论</label><div class="ro" id="grResultRo"><span class="badge run">部分合格</span></div></div>
+            <div class="fld"><label>不合格处理<i class="req">*</i></label><select id="grDeal"><option>换货</option><option>退货</option><option>让步接收</option></select></div>
+            <div class="fld"><label>质检人</label><div class="ro">王敏 · 行政管理部</div></div>
+          </div>
+          <div class="fld" style="margin-top:12px"><label>验收意见<i class="req">*</i></label><textarea id="grMemo" rows="2" placeholder="≥10 字，说明不合格现象与处理要求"></textarea></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>本订单历史到货</span><span class="mini" id="grHistCnt">该订单尚无历史到货</span></div>
+        <div class="card-bd flush">
+          <div class="tblwrap">
+            <table class="tbl dense" style="table-layout:fixed">
+              <thead><tr><th style="width:76px">批次</th><th style="width:104px">到货日期</th><th class="num" style="width:62px">到货</th><th class="num" style="width:62px">合格</th><th class="num" style="width:76px">不合格</th><th style="width:88px">处理</th><th>入库单</th></tr></thead>
+              <tbody id="grHist"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="sheet-side">
+      <section class="card">
+        <div class="card-hd"><span>到货汇总</span><span class="mini" id="grRate">到货率 100%</span></div>
+        <div class="card-bd">
+          <div class="kvline"><span>订单数量</span><b id="grSumQty">3</b></div>
+          <div class="kvline"><span>本次到货</span><b id="grSumArr">3</b></div>
+          <div class="kvline"><span>其中合格</span><b id="grSumGood" class="green">2</b></div>
+          <div class="kvline"><span>其中不合格</span><b id="grSumBad" class="red">1</b></div>
+          <div class="divider"></div>
+          <div class="kvline"><span>本次金额</span><b id="grSumAmt">￥6,900</b></div>
+          <div class="kvline"><span>订单剩余可到</span><b id="grLeft">0</b></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>入库安排</span><span class="mini" id="grStoreTag">生成入库单</span></div>
+        <div class="card-bd">
+          <div class="kvline"><span>入库单号</span><b id="grRk">RK-2026-0094</b></div>
+          <div class="fld" style="margin-top:10px"><label>存放地点<i class="req">*</i></label><select id="grStore"><option>一号库 C-4</option><option>一号库 B-1</option><option>一号库 B-2</option><option>二号库 A-3</option><option>不入库 · 直发现场</option></select></div>
+          <div class="kvline" style="margin-top:10px"><span>入库数量</span><b id="grStoreQty">2</b></div>
+          <label class="inline" style="gap:8px;font-size:12px;margin-top:10px"><input type="checkbox" id="grAsset">需登记固定资产（工作台 / 设备类）</label>
+          <div class="hint" style="margin-top:10px">不合格行不生成入库记录；换货由供应商上门取件后重新登记。</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>提交校验</span><span class="mini" id="grChkCnt">6 / 7</span></div>
+        <div class="card-bd"><div class="chklist" id="grChkList"></div></div>
+      </section>
+    </div>
+  </div>
+</div>
+<div class="pl-toast" id="grToast"></div>

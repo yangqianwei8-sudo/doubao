@@ -1,0 +1,102 @@
+<div class="sheet" id="rfMask" hidden>
+  <div class="sheet-hd">
+    <div class="sh-title"><b>新建询价单<span class="mini" id="rfHdNo" style="margin-left:8px">XJ-2026-0024</span></b><em id="rfHdMeta">货物类 · 预算 ￥0 · 邀请 0 家 · 报价截止 2026-12-19 18:00</em></div>
+    <div class="sh-act">
+      <span class="derr" id="rfErr"></span>
+      <button class="btn" data-rf-close>返回</button>
+      <button class="btn" id="rfDraft">保存草稿</button>
+      <button class="btn pri" id="rfSubmit">发起询价</button>
+    </div>
+  </div>
+  <div class="sheet-bd">
+    <div class="sheet-main">
+      <section class="card">
+        <div class="card-hd"><span>询价基本信息</span><span class="mini">密封报价，截止后统一开启</span></div>
+        <div class="card-bd">
+          <div class="fields f4">
+            <div class="fld"><label>询价单号</label><div class="ro" id="rfNo">XJ-2026-0024</div></div>
+            <div class="fld"><label>采购类型<i class="req">*</i></label><select id="rfType"><option value="goods">货物类</option><option value="svc">服务类</option></select></div>
+            <div class="fld" style="grid-column:span 2"><label>采购内容<i class="req">*</i></label><input type="text" id="rfTitle" placeholder="如：大幅面工程复印纸 A0 · 20 箱..."></div>
+            <div class="fld"><label>需求来源</label><select id="rfDemand"><option>DEM-2026-11（11 月汇总）</option><option>DEM-2026-10（10 月汇总）</option><option>手工发起</option></select></div>
+            <div class="fld"><label>预算科目</label><select id="rfCat"><option selected>设备购置费</option><option>办公耗材</option><option>软件与信息服务</option><option>维保服务</option><option>办公家具</option><option>车辆与差旅</option><option>框架协议额度</option></select></div>
+            <div class="fld"><label>预算金额<i class="req">*</i></label><input type="text" id="rfBudget" placeholder="￥"></div>
+            <div class="fld"><label>报价截止<i class="req">*</i></label><input type="datetime-local" id="rfDue" value="2026-12-19T18:00"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>询价明细</span><span class="mini" id="rfItemCnt">1 行</span><button class="lk" id="rfAddItem">＋ 添加明细</button></div>
+        <div class="card-bd flush">
+          <div class="tblwrap">
+            <table class="tbl dense rf-item">
+              <thead><tr><th style="width:28px">#</th><th>品名 / 服务项</th><th style="width:196px">规格型号</th><th style="width:74px">数量</th><th style="width:62px">单位</th><th style="width:150px">备注</th><th style="width:30px"></th></tr></thead>
+              <tbody id="rfItemBody">
+                <tr><td class="num">1</td><td><input type="text" data-rf-name="0" placeholder="品名"></td><td><input type="text" data-rf-spec="0" placeholder="规格型号"></td><td><input type="text" data-rf-qty="0" placeholder="0"></td><td><input type="text" data-rf-unit="0" value="箱"></td><td><input type="text" data-rf-note="0" placeholder="选填"></td><td><button class="lk" data-rf-del="0">×</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>邀请供应商</span><span class="mini" id="rfSupCnt">已选 0 家（比价需 ≥3 家）</span></div>
+        <div class="card-bd"><div class="picklist" id="rfSupList"></div></div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>询价说明与附件</span><span class="mini">随询价单一并发送给受邀供应商</span></div>
+        <div class="card-bd">
+          <div class="fld"><label>报价与供货要求</label><textarea id="rfNote" rows="3">报价须含 13% 增值税专用发票、送货上门；合同签订后 15 个工作日内到货；质保 24 个月；验收合格后 30 天付款。</textarea></div>
+          <div class="uplist" id="rfFiles">
+            <div class="up"><span class="up-t">采购需求单 DEM-2026-11.pdf</span><span class="up-m">386 KB · 王敏 上传</span><button class="lk" data-rf-fdel>移除</button></div>
+            <div class="up"><span class="up-t">技术规格书 · 大幅面复印纸.docx</span><span class="up-m">128 KB · 王敏 上传</span><button class="lk" data-rf-fdel>移除</button></div>
+            <div class="up"><span class="up-t">历史成交价参考 2024-2026.xlsx</span><span class="up-m">64 KB · 系统引用</span><button class="lk" data-rf-fdel>移除</button></div>
+          </div>
+          <div class="upadd">拖拽文件到此处，或 <button class="lk" id="rfFileAdd">选择文件</button> 上传（单个 ≤20 MB）</div>
+        </div>
+      </section>
+    </div>
+
+    <div class="sheet-side">
+      <section class="card">
+        <div class="card-hd"><span>评审设置</span><span class="mini" id="rfModeTag">综合评分法</span></div>
+        <div class="card-bd">
+          <div class="fld"><label>评审方式</label><select id="rfMode"><option>综合评分</option><option>最低价</option></select></div>
+          <div class="wt" style="margin-top:12px" id="rfWeights">
+            <label>价格<input type="number" id="rwPrice" value="50" min="0" max="100"></label>
+            <label>交付<input type="number" id="rwDeliver" value="15" min="0" max="100"></label>
+            <label>商务<input type="number" id="rwBiz" value="10" min="0" max="100"></label>
+            <label>保障<input type="number" id="rwGuard" value="10" min="0" max="100"></label>
+            <label>服务<input type="number" id="rwServe" value="15" min="0" max="100"></label>
+          </div>
+          <div class="kvline" style="margin-top:10px"><span>权重合计</span><b id="rfWSum">100</b></div>
+          <div class="divider"></div>
+          <div class="kvline"><span>密封报价</span><b>开启</b></div>
+          <div class="kvline"><span>报价有效期</span><b>90 天</b></div>
+          <div class="kvline"><span>评标人</span><b>王敏 · 采购执行</b></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>预算与历史参考</span><span class="mini">辅助定价</span></div>
+        <div class="card-bd">
+          <div class="kvline"><span>科目 2026 余额</span><b>￥412,600</b></div>
+          <div class="kvline"><span>科目已执行</span><b>￥587,400 / ￥1,000,000</b></div>
+          <div class="bar" style="margin-top:8px"><i style="width:58.7%"></i></div>
+          <div class="divider"></div>
+          <div class="kvline"><span>同类历史中标价</span><b>￥43,800 - ￥51,200</b></div>
+          <div class="kvline"><span>上期成交</span><b>￥46,500（2026-06）</b></div>
+          <div class="kvline"><span>建议预算区间</span><b>￥44,000 - ￥48,000</b></div>
+          <div class="hint" style="margin-top:10px">预算低于建议区间下限 10% 时提示「预算偏低」，仍可发起但需在说明中注明原因。</div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>提交校验</span><span class="mini" id="rfChkCnt">0 / 6</span></div>
+        <div class="card-bd"><div class="chklist" id="rfChkList"></div></div>
+      </section>
+    </div>
+  </div>
+</div>
+<div class="pl-toast" id="rfToast"></div>

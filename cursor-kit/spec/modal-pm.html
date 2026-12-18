@@ -1,0 +1,112 @@
+<div class="sheet" id="pmMask" hidden>
+  <div class="sheet-hd">
+    <button class="btn ghost" data-pm-close>← 返回付款</button>
+    <div class="sh-title">
+      <b>新建付款申请</b>
+      <span class="mini">草稿 <em id="pmNo">FK-2026-0424</em> · 提交后进入付款审批，审批通过再走付款执行登记与供应商对账</span>
+    </div>
+    <div class="sh-act">
+      <span class="derr" id="pmErr"></span>
+      <span class="badge">草稿</span>
+      <button class="btn" id="pmSave">保存草稿</button>
+      <button class="btn pri" id="pmSubmit">提交付款审批</button>
+    </div>
+  </div>
+  <div class="sheet-bd">
+    <div class="sheet-main">
+
+      <section class="card">
+        <div class="card-hd"><span>付款基本信息</span><span class="mini">付款须由到货验收 / 考核通过 / 批次验收触发，不得无依据付款</span></div>
+        <div class="card-bd">
+          <div class="fields f3">
+            <div class="fld"><label>付款单号</label><div class="ro" id="pmNo2">FK-2026-0424</div></div>
+            <div class="fld"><label>付款类型</label><div class="ro" id="pmTypeText">服务类</div></div>
+            <div class="fld"><label>账期<i class="req">*</i></label><select id="pmTerm"><option value="30">30 天</option><option value="45">45 天</option><option value="60">60 天</option><option value="0">现付</option></select></div>
+            <div class="fld" style="grid-column:span 2"><label>关联合同<i class="req">*</i></label><select id="pmCt"></select></div>
+            <div class="fld"><label>供应商</label><div class="ro" id="pmSup">—</div></div>
+            <div class="fld"><label>付款期次<i class="req">*</i></label><select id="pmPeriod"></select></div>
+            <div class="fld"><label>触发条件</label><div class="ro" id="pmTrigger">—</div></div>
+            <div class="fld"><label>计划付款日<i class="req">*</i></label><input id="pmDate" type="date" value="2027-01-10"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>付款依据</span><span class="mini">货物走三单匹配、服务走结算单、框架走批次验收</span></div>
+        <div class="card-bd">
+          <div class="fields f3">
+            <div class="fld"><label>依据单据</label><select id="pmBasis"><option>服务结算单</option><option>到货验收单</option><option>批次验收单</option></select></div>
+            <div class="fld"><label>依据单号</label><div class="ro" id="pmSrcNo">—</div></div>
+            <div class="fld"><label>匹配结论</label><div class="ro" id="pmMatch">—</div></div>
+            <div class="fld"><label>发票号<i class="req">*</i></label><input id="pmInvNo" type="text" placeholder="FP-2026-####"></div>
+            <div class="fld"><label>发票金额<i class="req">*</i></label><input id="pmInvAmt" type="text" value="0"></div>
+            <div class="fld"><label>应结金额</label><div class="ro b" id="pmDue">￥0</div></div>
+          </div>
+          <div class="svc-check" style="margin-top:12px;max-width:520px">
+            <div class="sc-h" id="pmScH">服务类结算与扣款</div>
+            <div class="kvline"><span>本应结金额</span><b id="pmScDue">￥0</b></div>
+            <div class="kvline"><span id="pmScDedLb">考核扣款</span><b class="red" id="pmScDed">－￥0</b></div>
+            <div class="kvline"><span>可申请上限</span><b id="pmScMax">￥0</b></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>收款与付款账户</span><span class="mini">供应商账户与我方账户均为脱敏尾号，真实账号不在原型输出</span></div>
+        <div class="card-bd">
+          <div class="fields f2">
+            <div class="fld"><label>收款单位</label><div class="ro" id="pmPayee">—</div></div>
+            <div class="fld"><label>收款开户行</label><div class="ro" id="pmBank">—</div></div>
+            <div class="fld"><label>收款账号</label><div class="ro" id="pmAcct">—</div></div>
+            <div class="fld"><label>付款方式<i class="req">*</i></label><select id="pmMethod"><option>银行转账</option><option>承兑汇票</option><option>现金</option></select></div>
+            <div class="fld"><label>我方付款账户<i class="req">*</i></label><select id="pmFrom"><option>基本户 ****8821</option><option>票据户 ****6612</option></select></div>
+            <div class="fld"><label>本次申请金额<i class="req">*</i></label><input id="pmApply" type="text" value="0"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>付款说明与附件</span><span class="mini">附件至少含结算单 / 验收单与发票</span></div>
+        <div class="card-bd">
+          <div class="fld"><label>付款说明<i class="req">*</i></label><textarea id="pmMemo" rows="3" placeholder="说明本期付款依据、扣款情况与特殊约定（不少于 10 字）"></textarea></div>
+          <div class="files" style="margin-top:10px" id="pmFiles"></div>
+          <div class="upload" style="margin-top:10px;padding:10px">上传 结算单 / 验收单 / 发票 <b>PDF · JPG · ≤10MB</b></div>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="sheet-side">
+      <section class="card">
+        <div class="card-hd"><span>金额汇总</span><span class="hd-r" id="pmTypeTag"><span class="type svc">服务类</span></span></div>
+        <div class="card-bd">
+          <div class="kvline"><span>应结金额</span><b id="pmSumDue">￥0</b></div>
+          <div class="kvline"><span>考核扣款</span><b class="red" id="pmSumDed">－￥0</b></div>
+          <div class="kvline"><span>本次申请</span><b id="pmSumApply">￥0</b></div>
+          <div class="divider"></div>
+          <div class="cap"><span>大写</span><em id="pmCap">零元整</em></div>
+          <div class="kvline" style="margin-top:8px"><span>占合同金额</span><b id="pmRatio">0%</b></div>
+          <div class="kvline"><span>发票差额</span><b id="pmInvDiff">￥0</b></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>审批流</span><span class="mini">3 节点</span></div>
+        <div class="card-bd">
+          <div class="tl">
+            <div class="tl-it cur"><i class="tl-dot"></i><div><div class="tl-t">经办申请 · 王敏</div><div class="tl-m">行政管理部 · 当前节点</div></div></div>
+            <div class="tl-it"><i class="tl-dot"></i><div><div class="tl-t">采购主管复核</div><div class="tl-m">核对依据单据与发票一致性</div></div></div>
+            <div class="tl-it"><i class="tl-dot"></i><div><div class="tl-t">财务付款审批</div><div class="tl-m">≥￥50,000 加签总经理</div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>提交校验</span><span class="mini" id="pmChkCnt">0/7</span></div>
+        <div class="card-bd">
+          <div class="chklist" id="pmChkList"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>

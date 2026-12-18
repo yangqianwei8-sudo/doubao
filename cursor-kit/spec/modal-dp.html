@@ -1,0 +1,110 @@
+<div class="sheet" id="dpMask" hidden>
+  <div class="sheet-hd">
+    <button class="btn ghost" data-dp-close>← 返回派工</button>
+    <div class="sh-title">
+      <b>新建服务派工单</b>
+      <span class="mini">草稿 <em id="dpNo">DS-2026-0053</em> · 提交后 服务商接单 → 到场打卡，SLA 计时以「要求到场」为起点</span>
+    </div>
+    <div class="sh-act">
+      <span class="derr" id="dpErr"></span>
+      <span class="badge">草稿</span>
+      <button class="btn" id="dpSave">保存草稿</button>
+      <button class="btn pri" id="dpSubmit">提交派工</button>
+    </div>
+  </div>
+  <div class="sheet-bd">
+    <div class="sheet-main">
+
+      <section class="card">
+        <div class="card-hd"><span>派工基本信息</span><span class="mini">仅「执行中」且在服务期内的服务订单可派工</span></div>
+        <div class="card-bd">
+          <div class="fields f3">
+            <div class="fld" style="grid-column:span 2"><label>关联服务订单<i class="req">*</i></label><select id="dpOrder"></select></div>
+            <div class="fld"><label>服务类型<i class="req">*</i></label><select id="dpType"><option>预防性保养</option><option selected>故障处理</option><option>紧急到场</option><option>整改复检</option></select></div>
+            <div class="fld"><label>供应商</label><div class="ro" id="dpSup">—</div></div>
+            <div class="fld"><label>合同编号</label><div class="ro" id="dpCt">—</div></div>
+            <div class="fld"><label>服务期</label><div class="ro" id="dpPeriod">—</div></div>
+            <div class="fld"><label>派工时间</label><input id="dpTime" type="datetime-local" value="2026-12-10T09:00"></div>
+            <div class="fld"><label>要求到场<i class="req">*</i></label><input id="dpDue" type="datetime-local" value="2026-12-10T13:00"></div>
+            <div class="fld"><label>服务进度</label><div class="ro" id="dpDone">—</div></div>
+            <div class="fld"><label>工程师<i class="req">*</i></label><select id="dpEngineer"></select></div>
+            <div class="fld"><label>现场地址<i class="req">*</i></label><input id="dpAddr" type="text" value="成都市高新区天府大道北段 1700 号 3F 出图室"></div>
+            <div class="fld"><label>现场联系人<i class="req">*</i></label><input id="dpRecv" type="text" value="王敏"></div>
+            <div class="fld"><label>联系电话<i class="req">*</i></label><input id="dpPhone" type="text" value="138****6621"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>作业项清单</span><span class="mini">合同内作业项不单独计价，作为到场验收依据</span><button class="lk" id="dpAddItem">＋ 添加作业项</button></div>
+        <table class="tbl dense" id="dpItems">
+          <thead><tr><th style="width:38px">#</th><th>作业项</th><th style="width:240px">标准要求</th><th style="width:52px">操作</th></tr></thead>
+          <tbody id="dpItemsBody"></tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>备件与材料</span><span class="mini">超出合同包干的部分计入本次追加，走变更或下期结算</span><button class="lk" id="dpPartAdd">＋ 添加备件</button></div>
+        <table class="tbl dense" id="dpParts">
+          <thead><tr><th style="width:38px">#</th><th>名称 / 规格</th><th style="width:66px">数量</th><th style="width:100px">单价</th><th style="width:100px" class="money">金额</th><th style="width:52px">操作</th></tr></thead>
+          <tbody id="dpPartBody"></tbody>
+          <tfoot><tr><td colspan="4" class="money">备件材料合计</td><td class="money" id="dpPartSum">￥0</td><td></td></tr></tfoot>
+        </table>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>到场与作业要求</span><span class="mini">未完成安全交底的派工不得放行进场</span></div>
+        <div class="card-bd">
+          <div class="fld"><label>作业内容 / 故障描述<i class="req">*</i></label><textarea id="dpContent" rows="3" placeholder="如：进纸辊卡纸，需更换组件并复测走纸精度（不少于 10 字）"></textarea></div>
+          <div class="fields f3" style="margin-top:12px">
+            <div class="fld"><label>可作业窗口</label><select id="dpWindow"><option>工作日 09:00–18:00</option><option>工作日 18:00–22:00（加班）</option><option>周末 09:00–18:00</option><option>不限（紧急）</option></select></div>
+            <div class="fld"><label>进场证件</label><select id="dpPass"><option>工牌 + 身份证</option><option>工牌 + 身份证 + 健康证</option><option>工牌 + 身份证 + 特种作业证</option></select></div>
+            <div class="fld"><label>验收方式</label><select id="dpAccept"><option>服务确认单 + 现场签认</option><option>服务确认单 + 复测记录</option><option>服务确认单 + 第三方检测</option></select></div>
+          </div>
+          <div class="divider"></div>
+          <div class="mini" style="margin-bottom:8px">安全交底（点击勾选，未勾选项拦截提交）</div>
+          <div class="chklist" id="dpSafe">
+            <div class="ck" data-safe="1"><i>!</i><span>用电安全：断电挂牌、验电后作业</span></div>
+            <div class="ck" data-safe="1"><i>!</i><span>高处作业：2m 以上系安全带、设监护人</span></div>
+            <div class="ck" data-safe="1"><i>!</i><span>消防：动火需审批、灭火器就位</span></div>
+            <div class="ck" data-safe="1"><i>!</i><span>现场保护：地面铺垫、成品遮盖、作业后清场</span></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <aside class="sheet-side">
+      <section class="card">
+        <div class="card-hd"><span>费用与结算</span><span class="mini">服务类</span></div>
+        <div class="card-bd">
+          <div class="kvline"><span>合同内单次金额</span><b id="dpContractAmt">—</b></div>
+          <div class="kvline"><span>备件与材料</span><b id="dpPartAmt">￥0</b></div>
+          <div class="kvline"><span>加急费</span><b id="dpUrgentAmt">￥0</b></div>
+          <div class="divider"></div>
+          <div class="kvline"><span>本次追加合计</span><b class="money" id="dpExtra">￥0</b></div>
+          <div class="cap" id="dpCap">零元整</div>
+          <div class="divider"></div>
+          <div class="kvline"><span>SLA 承诺</span><b id="dpSla">响应 ≤4h · 到场 ≤24h</b></div>
+          <div class="kvline"><span>超时扣款</span><b class="red" id="dpPenalty">超 1h 扣 ￥200（上限 ￥2,000）</b></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>审批流</span><span class="mini">3 节点</span></div>
+        <div class="card-bd">
+          <div class="tl">
+            <div class="tl-it done"><span class="tl-dot"></span><div><div class="tl-t">调度派工 · 王敏</div><div class="tl-m">行政管理部 · 当前节点</div></div></div>
+            <div class="tl-it cur"><span class="tl-dot"></span><div><div class="tl-t">服务商接单</div><div class="tl-m">工程师确认到场时间 · 超时自动升级</div></div></div>
+            <div class="tl-it"><span class="tl-dot"></span><div><div class="tl-t">到场打卡</div><div class="tl-m">SLA 计时开始 · 服务确认单留痕</div></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-hd"><span>提交校验</span><span class="hd-r" id="dpChkCnt">0/7</span></div>
+        <div class="card-bd"><div class="chklist" id="dpChkList"></div></div>
+      </section>
+    </aside>
+  </div>
+</div>
