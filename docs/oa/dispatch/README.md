@@ -1,4 +1,4 @@
-# 发文管理 · 第 2 批 签发与印发（12 / 30 屏）
+# 发文管理 · 第 3 批 督办与查阅（18 / 30 屏）
 
 四川维海科技有限公司 · 维海智能化信息平台 · 发文管理模块
 
@@ -12,7 +12,14 @@
 
 另加一条：**用印只做衔接，不在本模块办理用印申请**（`.sealref` 只显示用印单号与状态）。
 
-本模块**只做发文**：不出现收文登记、会议纪要编辑、合同起草审批、用印申请流程、档案著录上架、公告发布、快递下单、邮件客户端、短信发送、印章图形。
+第 3 批核心不变式：**文件发出去，不等于事情办成了**。四个硬动作：
+
+1. **督办从正文里抽出来**——文件里要求谁在什么时间前做什么，必须落成任务（文号 + 条款号 + 内容 + 责任人 + 期限），不靠人记。
+2. **执行反馈要有佐证**——不能只填「已完成」，佐证材料数低于下限不得通过审核。
+3. **催办要分级**——逾期 3 天到责任人、7 天到部门负责人、15 天到分管领导、30 天提请总经理约谈；催办 2 次未响应即升级。
+4. **答复类文件必须挂收文**——一件事从接收到答复形成闭环；制度类文件必须查阅确认，谁看过、谁没看可查。
+
+本模块**只做发文**：不出现收文登记、会议纪要编辑、合同起草审批、用印申请流程、档案著录上架、公告发布、快递下单、邮件客户端、短信发送、印章图形；督办不承接项目任务分解、甘特图、工时填报，也不做即时通讯、评论、@提醒。
 
 ## 1. 目录与入口
 
@@ -20,13 +27,16 @@
 docs/oa/dispatch/
 ├── part1-base.html   第 1 批 6 屏（v-01~v-06，data-group="base"）
 ├── part2-sign.html   第 2 批 6 屏（v-07~v-12，data-group="sign"，仅追加，不改批一）
-├── index.html        累计合并入口（v-01~v-12，导航两组共 12 项，共用一套共享层）
+├── part3-track.html  第 3 批 6 屏（v-13~v-18，data-group="track"，仅追加，不改批一二）
+├── index.html        累计合并入口（v-01~v-18，导航三组共 18 项，共用一套共享层）
 └── README.md         本文件（用途 · 屏清单 · 批次进度 · 落地卡 · 共享清单 · 数据契约 · 硬约束）
 ```
 
-- 在线入口：`https://yangqianwei8-sudo.github.io/doubao/oa/dispatch/`（`index.html`，12 屏同一外壳内切换）
-- 分册入口：`part1-base.html`（v-01~v-06）/ `part2-sign.html`（v-07~v-12），均为页内 `data-view` 切换，无跨文件跳转
-- 外壳：顶栏 56px（模块名 / 全局搜索 / 期间 本年·本季·本月 / 待签发徽标 4 / 用户 杨乾维 总经理）+ 左导航 240px（`data-group="base"` 6 项 + `data-group="sign"` 6 项；`track` / `comp` / `close` 三组本批不渲染、不留空标题）+ 内容区自身滚动
+- 在线入口：`https://yangqianwei8-sudo.github.io/doubao/oa/dispatch/`（`index.html`，18 屏同一外壳内切换）
+- 分册入口：`part1-base.html`（v-01~v-06）/ `part2-sign.html`（v-07~v-12）/ `part3-track.html`（v-13~v-18），均为页内 `data-view` 切换
+- 外壳：顶栏 56px（模块名 / 全局搜索 / 期间 本年·本季·本月 / 待办徽标 / 用户 杨乾维 总经理）+ 左导航 240px（`data-group="base"` 6 项 + `data-group="sign"` 6 项 + `data-group="track"` 6 项；`comp` / `close` 两组本批不渲染、不留空标题）+ 内容区自身滚动
+- 分册侧栏跨册跳转：base / sign 两组用 `data-link="partN-xxx.html#v-0X"`，track 组用 `data-view="v-13..v-18"`；`index.html` 内 18 项全部为 `data-view`
+- 顶栏徽标：`index.html` 保持「待签发 4 件 → `#v-05`」，`part3-track.html` 为「待督办 3 项 → `#v-13`」
 - 外壳 `min-width:1280px`，内容区滚动，无整页横向滚动；超宽表格在 `.tbl-wrap` 内横向滚动
 - 演示基准日 `TODAY = 2026-12-18`（`const TODAY`，接入后改服务端时间），`daysLeft` 全部据此确定性渲染
 
@@ -46,14 +56,20 @@ docs/oa/dispatch/
 | 10 | 印制装订 | `#v-10` | sign | 4 指标（待印制 1 / 本月 24 / 份数合计 286 / 差错 0）+ 印制任务 6 行 + 印制登记 + 印制校验 6 条 + 印制差错 2 行 + 右栏印制规则 | 秘密级不得外送印制 | `#v-10` |
 | 11 | 分发送达 | `#v-11` | sign | 4 指标（待分发 1 / 本年 274 / 外部送达 86 / 未送达 1）+ 分发清单 10 行（对象 10 / 份数 12）+ 分发设置 + 电子送达 + 送达跟踪 5 行 + 右栏送达规则 | 密级限制 · 单号仅登记 | `#v-11` |
 | 12 | 签收回执 | `#v-12` | sign | 4 指标（应签 286 / 已签 282 · 98.6% / 回执 83 · 96.5% / 未回执 3）+ 页签 3（内部签收 10 行 / 外部回执 8 行 / 未回执催办 3 行）+ 回执归档 + 齐全率 4 行 + 右栏回执规则 | HH-2026-0086 · DA-2026-FW-0128 | `#v-12` |
+| 13 | 督办任务 | `#v-13` | track | 5 指标（18 / 14 · 77.8% / 2 / 2 逾期 / 8.6 天）+ 督办任务表 12 行（文号·条款任务·责任部门·责任人·完成日·剩余·优先级·状态·反馈次数）+ 任务生成（文号 + 条款号 + 抽取内容 + 部门 + 责任人 + 完成日 + 是否需佐证）+ 状态分布 4 行与按部门 5 行 + 右栏督办规则 | 维海发〔2026〕86 号 三、责任分工 第 2 条 | `#v-13` |
+| 14 | 执行反馈 | `#v-14` | track | 4 指标（待审核 2 / 本月 12 / 佐证不全 1 / 退回 1）+ 待反馈任务 6 行（340px）+ 反馈登记（任务只读 · 完成情况 · 完成说明 300 字 · 佐证 3 项 · 是否流程变更）+ 反馈审核 + 反馈记录 4 轮（含退回后重报）+ 完成质量 + 右栏反馈规则 | 佐证 ZJ-2026-0186-01~03 · 新制度拟稿 90 号 | `#v-14` |
+| 15 | 催办升级 | `#v-15` | track | 4 指标（待催办 3 / 本月 6 / 已升级 2 / 平均响应 1.8 天）+ 催办规则四档 + 催办清单 `.urgecard` 6 行（逾期天数·催办次数·最近催办·响应·升级）+ 催办记录 6 行 + 升级记录 `.tl` 4 条 + 右栏升级规则 | 维海函〔2026〕124 号（回执逾期 16 天） | `#v-15` |
+| 16 | 收文关联 | `#v-16` | track | 4 指标（应答复 8 / 已答复 6 / 超期 1 / 平均 4.2 天）+ 收文答复关联 8 行（收文号只引用 + 答复发文号引用本模块）+ 关联登记 + 答复时效 5 行与未答复原因 3 行 + 右栏关联规则 | SW-2026-0186 · 0190 · 0178；答复 128 / 130 号 | `#v-16` |
+| 17 | 查阅确认 | `#v-17` | track | 4 指标（应确认 186 / 已确认 162 · 87.1% / 未确认 24 / 超期 6）+ 查阅确认 8 行（按文件计人次）+ 未确认名单 10 行（6 行超期）+ 查阅记录 8 行 + 确认规则 + 右栏确认规则 | 秘密级只记标题 · 确认期限 7 个工作日 | `#v-17` |
+| 18 | 检索中心 | `#v-18` | track | 检索区（关键词 + 8 条件 + 排序）+ 分面 260px（文种 9 / 年度 5 / 密级 3 / 部门 6 / 状态 4，可勾选）+ 结果表 10 行 + 文件详情（`.dochead` + 命中片段 3 段高亮 + 关联要素 + 3 个钻取）+ 命中 10 件 / 共 286 件 + 右栏检索说明 | 命中「双人签署」· 维海发〔2026〕86 号 | `#v-18` |
 
 ## 3. 批次进度
 
 | 批次 | 范围 | 视图 | 屏数 | 状态 |
 |---|---|---|---|---|
 | 批一 | 起草与审核 | v-01 ~ v-06 | 6 | ✅ 已交付（`part1-base.html`） |
-| 批二 | 签发与印发 | v-07 ~ v-12 | 6 | ✅ 本批交付（`part2-sign.html`，只追加不改批一） |
-| 批三 | 督办与查阅 | v-13 ~ v-18 | 6 | 待开发（引用本批三层，不改名不重定义） |
+| 批二 | 签发与印发 | v-07 ~ v-12 | 6 | ✅ 已交付（`part2-sign.html`，只追加不改批一） |
+| 批三 | 督办与查阅 | v-13 ~ v-18 | 6 | ✅ 本批交付（`part3-track.html`，只追加不改批一二） |
 | 批四 | 合规与异常 | v-19 ~ v-24 | 6 | 待开发 |
 | 批五 | 归档与分析 | v-25 ~ v-30 | 6 | 待开发 |
 
@@ -73,6 +89,12 @@ docs/oa/dispatch/
 | 卡 10 | 印制装订 | `#v-10` / `initPrintJob()` / `prSync()` | `doc_print`、`doc_print_err` | `issue.print` |
 | 卡 11 | 分发送达 | `#v-11` / `initDispatch()` | `doc_dispatch`、`doc_dispatch_item` | `issue.dispatch` |
 | 卡 12 | 签收回执 | `#v-12` / `initAckSheet()` / `render()` | `doc_ack`、`doc_ack_urge` | `issue.ack` |
+| 卡 13 | 督办任务 | `#v-13` / `initSupervise()` / `supSync()` / `supRowStatus()` | `doc_supervise`（+ `doc_clause` 条款映射） | `dispatch.supervise`、`dispatch.supervise.add` |
+| 卡 14 | 执行反馈 | `#v-14` / `initFeedback()` / `fbLogRound()` | `doc_feedback`、`doc_feedback_ev`（佐证登记） | `dispatch.feedback`、`dispatch.feedback.audit` |
+| 卡 15 | 催办升级 | `#v-15` / `initUrge()` / `ugAddTl()` | `doc_urge`、`doc_urge_log`（升级记录） | `dispatch.urge`、`dispatch.urge.escalate` |
+| 卡 16 | 收文关联 | `#v-16` / `initReply()` | `doc_reply_rel`（+ 收文管理 `sw_in` 只读引用） | `dispatch.reply`、`dispatch.reply.relate` |
+| 卡 17 | 查阅确认 | `#v-17` / `initRead()` / `rdSync()` | `doc_read`、`doc_read_scope`（应确认范围快照） | `dispatch.read`、`dispatch.read.remind` |
+| 卡 18 | 检索中心 | `#v-18` / `initSearch()` / `seApply()` | 只读检索视图（`doc_draft` + `doc_supervise` + `doc_reply_rel` + `doc_read` 聚合） | `dispatch.search`、`dispatch.search.save` |
 
 ## 5. 共享清单表（批一建立，批二起只引用）
 
@@ -108,6 +130,8 @@ docs/oa/dispatch/
 
 > 批二**未新增任何类名**：签发台 / 编号分配 / 用印衔接 / 印制 / 分发 / 回执六屏全部复用上表（表格状态列用 `.badge`、剩余时间用 `.badge` + `daysLeft`、字段块用 `.fgrid`/`.field`、规则块用 `.vlist`/`.vrow`、衔接提示用 `.note`、校验用 `.compliancerow`）。
 
+> 批三**只追加一个展示件 `.timelimit`**（剩余 / 逾期时限牌，含 `.warn`/`.danger`/`.ok`/`.off` 修饰），用于「逾期只用 `.urgecard` 与 `.timelimit` 呈现」；其余 6 屏全部复用上表（表格 `.tbl .tbl-sm .tb-x .wrap`、指标 `.kpis`、规则块 `.vlist`/`.vrow`、字段块 `.fgrid .c3`/`.field`/`.fld-read`、记录 `.tl`、催办卡 `.urgecard`、详情 `.dochead`/`.fbrow`、钻取 `.drilllink`）。分面勾选用原生 `input[type=checkbox]` + `.vrow`，关键词高亮用内联样式，均未新增类名。
+
 ### ③ 工具层（唯一 `<script>` 共用 7 函数 + 批二 6 个 init）
 
 | 函数 | 签名 | 说明 |
@@ -121,6 +145,8 @@ docs/oa/dispatch/
 | `daysLeft` | `(due) => number` | 距期限天数：`≤3` 铜、`≤0` 红（基准日 `TODAY = 2026-12-18`） |
 
 批二新增的仅是本模块业务函数（不改上面 7 个）：`s2E` `s2Int` `s2Pad3` `s2Fbv` `s2Days` `sgApply` / `initSign` `initNumBook` `initSealRef` `initPrintJob` `initDispatch` `initAckSheet`。
+
+批三同样只加业务函数（不改上面 7 个）：`t3E` `t3Int` `t3Set` `t3Bdg` · `supSync` / `supRowStatus` / `initSupervise` · `fbLogRound` / `initFeedback` · `ugAddTl` / `initUrge` · `initReply` · `rdSync` / `initRead` · `seApply` / `initSearch`。
 
 ## 6. 数据契约表（五批一致，一个数字不改）
 
@@ -175,6 +201,47 @@ docs/oa/dispatch/
 | 已印制 → 已分发 | 印制完成 · 分发对象数 ≤ 印制份数 · 秘密级不得普通邮件 | 分发清单落库即定稿，补发走追加 |
 | 已分发 → 已送达 | 内部签收凭证或外部回执齐 · `valid_flag = 1` | **无凭证不得标记已送达** |
 
+### 6.4 第 3 批五类数据（新增口径，与上表自洽）
+
+| 类型 | 口径 |
+|---|---|
+| 督办 | 18 项 = 已完成 14（按期 12 · 超期完成 2）+ 在办 2（未开始 1 · 进行中 1）+ 逾期 2；完成率 77.8%；平均完成 8.6 天 / 要求 10 天（提前 1.4 天）；来自 6 份文件、抽取 18 条；按部门 技术管理部 4/3（75%·逾期 1）· 结构一所 4/3（75%·1）· 结构二所 3/2（66.7%·0）· 质量管理部 5/4（80%·0）· 财务管理部 2/2（100%·0）。**表内 12 行 = 已完成 8 + 逾期 2 + 在办 2，另 6 项已完成不再列出** |
+| 反馈 | 待审核 2 · 本月 12（日均 0.7）· 佐证不全 1 · 退回 1；反馈轮次 4（12-12 退回 → 12-15 退回 → 12-18 通过 → 12-18 补充说明待审）；完成率 100% · 佐证 3/3 · 需复查 否 · 形成新制度 是（维海发〔2026〕90 号拟稿） |
+| 催办 | 待催办 3（任务 2 · 回执 1）· 本月 6 次（涉及 4 项）· 已升级 2（部门负责人 1 · 分管领导 1）· 平均响应 1.8 天 / 要求 1 天（超 0.8）；分级 3 / 7 / 15 / 30 天；自动扫描每日 09:00；逾期合计 35 天 |
+| 收文答复 | 应答复 8 件 · 已答复 6 · 处理中 1 · 超期 1（SW-2026-0178，逾期 13 天）· 平均 4.2 天 / 要求 10 天（提前 5.8 天）· 按期率 75.0%；未答复原因 3 条（待资料 / 待决策 / 责任人变更） |
+| 查阅确认 | 应确认 186 人（8 份文件按在职员工动态计算）· 已确认 162（勾选 148 + 纸质 14，87.1%）· 未确认 24 · 超期未确认 6；表内按文件计人次 398 / 已确认 356（人维度去重 186）；确认期限 7 个工作日；提醒 8 人 · 未提醒 16 人 |
+| 检索 | 命中 10 件 / 共 286 件；已存检索条件 3 条；分面 文种 9 项合计 286 · 年度 286/254/231/208/196 · 密级 186/86/14 · 部门 42/38/56/64/24/18 · 状态 274/12/4/2；命中片段最多 3 段 |
+
+### 6.5 第 3 批五张表（字段级契约）
+
+| 表 | 主键 | 关键字段 | 唯一 / 约束 |
+|---|---|---|---|
+| `doc_supervise` 督办任务 | `id` | `doc_id` `doc_no`（冗余，检索用）`clause_no` `clause_text` `task_no` `task_text` `dept_id` `owner_id` `due_date` `priority`(高/中/低) `need_ev`(是否需佐证) `status`(未开始/进行中/待审核/已完成/退回) `ev_cnt` `fb_cnt` `close_at` `created_by` `created_at` | `task_no` 唯一（`SP-{文号四位}-{条序}`）；**一个任务只允许一个主责人**（`owner_id` 单值）；`due_date ≥ doc_draft.pub_date`；`need_ev=1` 时 `ev_cnt ≥ 1` 方可置已完成 |
+| `doc_feedback` 执行反馈 | `id` | `sup_id` `round` `fb_by` `fb_at` `result`(已完成/部分完成/未完成) `finish_date` `note`（≤300 字）`ev_cnt` `flow_change` `audit_result`(通过/部分通过/退回) `audit_by` `audit_at` `audit_note`（≤200 字）`reject_reason`(佐证不全/完成不彻底/与文号要求不符) | `(sup_id, round)` 唯一；`result='已完成'` 时 `ev_cnt ≥ 1`；`audit_result='退回'` 时 `reject_reason` 必填；退回后 3 个工作日内须重报 |
+| `doc_urge` 催办记录 | `id` | `obj_type`(任务/回执) `obj_id` `obj_label` `owner_id` `overdue_days` `urge_seq` `urge_at` `urge_by` `channel`(站内/飞书/电话) `resp_at` `resp_text` `escalate_level`(无/责任人/部门负责人/分管领导/总经理) `escalate_at` | 只追加，**无 update / delete 接口**；`urge_seq` 按对象自增；`urge_seq ≥ 2` 且 `resp_at is null` 触发升级 |
+| `doc_reply_rel` 收文答复关联 | `id` | `sw_no`（收文号，只读引用）`sw_title` `sw_org` `sw_date` `reply_due` `doc_id`（本模块发文，可空）`reply_type`(新建发文答复/引用已有发文答复) `reply_at` `reply_status`(未答复/处理中/已答复/超期未答复) `key_point`（≤200 字）`reply_req`（≤100 字）`dept_id` `owner_id` | `sw_no` 可对应多条 `doc_id`；**只写本表，不改收文管理任何字段**；`reply_status` 由收文管理只读同步 |
+| `doc_read` 查阅确认 | `id` | `doc_id` `doc_no` `title` `pub_date` `need_scope`(全员/各部门负责人/部门负责人及以上/指定部门) `scope_cnt` `read_cnt` `due_date` `read_at` `read_way`(勾选确认/纸质签收) `read_duration` `confirm_flag` `overdue_flag` `remind_cnt` `last_remind_at` | `(doc_id, emp_id)` 唯一；`scope_cnt` 由「在职员工 × 应确认文件类型 − 免确认登记」动态计算；确认记录**永久保留**；秘密级只存 `doc_no`/`title`/`confirm_flag`，不存正文 |
+
+### 6.6 状态机（第 3 批主链）
+
+```
+督办任务：未开始 → 进行中 → 待审核 → 已完成
+                          └→ 退回 → 进行中（限 3 个工作日重报）
+查阅确认：待确认 → 已确认；待确认 →（过截止日）超期未确认
+催办对象：未到期 → 待催办 → 已催办待响应 → 已响应；逾期升级：责任人 → 部门负责人 → 分管领导 → 总经理
+```
+
+| 迁移 | 前置校验 | 触发 / 不可逆点 |
+|---|---|---|
+| 未开始 → 进行中 | 已分配责任人与完成日 · 条款映射已人工确认 | 首次反馈或催办响应即转进行中 |
+| 进行中 → 待审核 | 完成情况非空 · `result='已完成'` 时 `ev_cnt ≥ 1` · 完成说明 ≤300 字 | 提交反馈即锁轮次，改动须新开一轮 |
+| 待审核 → 已完成 | 审核结论 ∈ {通过, 部分通过} · 审核意见 ≤200 字 | **通过即关闭任务**，关闭后仍可追加说明（不改结论） |
+| 待审核 → 退回 | `reject_reason` 必填 | 退回后任务状态回退 `进行中`，督办完成数 −1、进行中 +1；3 个工作日内重报 |
+| 任务逾期 → 催办 | `overdue_days ≥ 3` | D+3 责任人 · D+7 部门负责人 + 抄送督办人 · D+15 分管领导 + 月度通报 · D+30 总经理约谈 |
+| 催办 → 升级 | `urge_seq ≥ 2` 且未响应 | 升级后须 1 个工作日内响应；连续 2 次升级列入通报 |
+| 待确认 → 已确认 | 阅读完成 · 勾选承诺或纸质签收登记 | 记录永久保留，不可撤销、不可代签 |
+| 待确认 → 超期未确认 | `today > due_date` 且 `confirm_flag = 0` | 进入未确认名单并按日提醒；秘密级只显示标题与密级 |
+
 ## 7. 硬约束
 
 ### 7.1 批一四条（继续有效）
@@ -191,10 +258,16 @@ docs/oa/dispatch/
 3. **不得在无回执情况下标记已送达**：`doc_ack.valid_flag` 由凭证判定，`valid_flag = 0` 时 `doc_dispatch.status` 不得置 `已送达`。
 4. **不得实现用印流程**：本模块只登记需求与结果，`seal_no` 由用印管理回填单向只读，无印章图形、无盖章动作、无审批。
 
+### 7.3 批三三条（本批新增，违反即失败）
+
+1. **不得改写收文数据**：`SW-*` 收文号只作引用，`doc_reply_rel` 只写本模块关联表；答复发文自动回写收文号，但收文管理的登记 / 拟办 / 传阅一律不出现、不可写。
+2. **不得承接项目任务**：督办只覆盖文件正文明确要求的事项，不做任务分解、甘特图、工时填报，不替代项目管理与计划管理。
+3. **不得实现即时通讯**：无聊天、评论、@提醒；催办只走站内与飞书通知，记录进催办台账不可删除，不涉及个人考核评分；秘密级文件不显示正文，查阅确认仍须签收但只显示标题与密级；全程无印章图形。
+
 ## 8. 提交
 
 ```bash
-git add docs/oa/dispatch/part2-sign.html docs/oa/dispatch/index.html docs/oa/dispatch/README.md
-git commit -m "feat(dispatch): 第2批 签发与印发 6屏"
+git add docs/oa/dispatch/part3-track.html docs/oa/dispatch/index.html docs/oa/dispatch/README.md
+git commit -m "feat(dispatch): 第3批 督办与查阅 6屏"
 git push origin main
 ```
