@@ -1,4 +1,4 @@
-# 维海智能化信息平台 · 档案管理（五批 30 屏）
+# 维海智能化信息平台 · 档案管理（五批 31 屏）
 
 ## 一、用途与边界
 
@@ -6,18 +6,20 @@
 
 档案管理是公司档案的唯一权威库：来源模块只提供归档件与只读单据引用，本模块内不办理来源业务，也不回写来源模块任何状态。检索、筛选、排序均在前端完成；写操作（新增行、鉴定、销毁、上报、参数保存）仅在本页内存态演示。
 
-**五批 30 屏全部完成**：`base` 6 + `cat` 6 + `store` 6 + `use` 6 + `disp` 6，导航五组 30 项。
+**五批 31 屏全部完成**：`base` 6 + `cat` 6 + `store` 6 + `use` 6 + `disp` 7，导航五组 31 项。第 5 批在 v-30 档案参数之外补入 **v-31 配置中心**。
+
+两个配置屏职责不同，不可互相替代：**v-30 档案参数**是数据字典（门类、保管期限、密级、档号规则与号段）；**v-31 配置中心**是模块级权限与流程配置（角色四态权限、字段校验、审批流与阈值、流程环节与开关、集成与审计），与采购管理模块 v-18 配置中心同构。系统管理配置中心仍管全局角色与菜单，本模块只向下继承、不回写。
 
 ## 二、目录与访问
 
 ```
 docs/oa/archive/
-├── index.html          # 合并入口：30 屏全量，可直接发布
+├── index.html          # 合并入口：31 屏全量，可直接发布
 ├── part1-base.html     # 第 1 批：6 屏（v-01…v-06）
 ├── part2-cat.html      # 第 2 批：累计 12 屏（新增 v-07…v-12）
 ├── part3-store.html    # 第 3 批：累计 18 屏（新增 v-13…v-18）
 ├── part4-use.html      # 第 4 批：累计 24 屏（新增 v-19…v-24）
-├── part5-disp.html     # 第 5 批：累计 30 屏（新增 v-25…v-30，收尾源文件）
+├── part5-disp.html     # 第 5 批：累计 31 屏（新增 v-25…v-31，收尾源文件）
 └── README.md           # 本文件
 ```
 
@@ -27,14 +29,14 @@ docs/oa/archive/
 
 | 文件 | 屏数 | 导航分组 | 作用 |
 | --- | --- | --- | --- |
-| `index.html` | 30 | base / cat / store / use / disp | 合并入口，与 `part5-disp.html` 内容一致，仅标题与入口注释不同 |
+| `index.html` | 31 | base / cat / store / use / disp | 合并入口，与 `part5-disp.html` 内容一致，仅标题与入口注释不同 |
 | `part1-base.html` | 6 | base | 第 1 批快照 |
 | `part2-cat.html` | 12 | base / cat | 第 2 批交付 |
 | `part3-store.html` | 18 | base / cat / store | 第 3 批交付 |
 | `part4-use.html` | 24 | + use | 第 4 批交付 |
-| `part5-disp.html` | 30 | + disp | 第 5 批交付（终版源文件） |
+| `part5-disp.html` | 31 | + disp | 第 5 批交付（终版源文件） |
 
-## 三、30 屏清单
+## 三、31 屏清单
 
 | # | 屏名 | 分组 | 关键组件 |
 | --- | --- | --- | --- |
@@ -68,6 +70,7 @@ docs/oa/archive/
 | v-28 | 年报与上报 | disp | 12 项指标 / 补录 / 报送校验 |
 | v-29 | 工作台账 | disp | 六类台账 / 行内展开 / 补录待办 |
 | v-30 | 档案参数 | disp | 四页签 / 号段维护 / 校正记录 |
+| v-31 | 配置中心 | disp | 权限四态矩阵 / 字段规则 / 审批阈值 / 流程开关 / 集成审计 |
 
 ## 四、共享三层（唯一，禁止改名改值）
 
@@ -75,7 +78,7 @@ docs/oa/archive/
 
 组件（节选）：`.app` `.topbar` `.sidenav` `.nav-group` `.nav-item` `.view` `.viewhead` `.card` `.kpirow` `.kpi` `.split` `.stack` `.g2` `.g3` `.g4060` `.tbl(.fixed/.dense/.sm)` `.tw` `.badge` `.bar` `.dist/.drow` `.tl` `.fields/.fld` `.formgrid/.fi/.inp` `.btn` `.tabs/.tab` `.archtree` `.stepper/.step` `.heat12` `.envrow` `.boxcue` `.checks/.chk` `.kvgrid/.kv` `.detail(is-open)` `.srchbar` `.distx` `.trend` `.certbox` `.mtx` `.ptabs`。
 
-工具：`$` `$$` `esc` `num` `toast` `bar(pct,cls)` `showView(id)` `applySearch(q)`；路由 `showView` + hash 白名单 `v-01…v-30`。
+工具：`$` `$$` `esc` `num` `toast` `bar(pct,cls)` `showView(id)` `applySearch(q)`；路由 `showView` + hash 白名单 `v-01…v-31`。
 
 关键事实：`.formgrid` 为 2 列；`.chart` 默认 6 列；`.tbl td` 高 40、`white-space:nowrap`；`.tt` 为 `display:block` 单行省略，**只能用于 td 内层 div**；`.stack` 不拉伸卡片。
 
@@ -94,6 +97,7 @@ docs/oa/archive/
 | 环境 | 20.4℃ / 52% / 阈值 14—24℃、45—60%；今日告警 2；八防 6/8 |
 | 利用 | 本年 1,286 人次 / 986 卷次（实体 642 / 电子 344）/ 复制 4,286 页 |
 | 第 5 批 | 本年已鉴定 86（续存 62 / 销毁 24）；清册 2 册 24 件；本年已销毁 12；年报 12 项 |
+| 配置中心 | 角色 5 / 权限 10 项 × 5 角色 / 审批流 5 / 环节 6 / 集成 4 / 开关 6 |
 
 ## 六、第 5 批状态机与校验
 
@@ -103,6 +107,7 @@ docs/oa/archive/
 - **v-28 年报**：12 项指标无空项方可提交；补录值须为数字；提交后状态转「已上报」，补录数与「已填」同步。
 - **v-29 台账**：六类台账行内展开最近 3 条；按状态筛选；补录只追加字段值。
 - **v-30 参数**：门类/期限/密级/规则四页签；前缀 `^[A-Z]{2}$`；下一件号 > 当前最大件号；保存后表格与回填同步。
+- **v-31 配置中心**：`perm / data / appr / flow / intg` 五页签。权限四态（允 / 脱敏 / 禁 / 锁定，脱敏格不可点）；校验四条：管理员检索可用、审批与销毁仅授权角色、参数维护 ≤ 2 角色、脱敏列保留。审批阈值 1—10 / 1—50 / 1—24，批次 ≥ 6 件须保持加签。流程开关六项，`参数变更强制留痕` 为强制项不可停。保存均判「次日 00:00 生效」并写审计。
 
 ## 七、落地约定
 
@@ -120,4 +125,4 @@ docs/oa/archive/
 | 2 | part2-cat.html | 12 | — | 新增 `.seg5` `.codebox` `.volbox` |
 | 3 | part3-store.html | 18 | 47/47 | 热力格、百分比列宽 |
 | 4 | part4-use.html | 24 | 52/52 | `.srchbar` `.distx` `.trend` `.certbox` |
-| 5 | part5-disp.html | 30 | 63/63 | `.mtx` `.ptabs`，终版入口与 README |
+| 5 | part5-disp.html | 31 | 92/92 | `.mtx` `.ptabs` `.ctabpane`，v-31 配置中心，终版入口与 README |

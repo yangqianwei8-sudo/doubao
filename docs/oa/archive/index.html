@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=1280">
-<title>档案管理 · OA 高保真原型 · 30 屏</title>
+<title>档案管理 · OA 高保真原型 · 31 屏</title>
 <!--
-  档案管理 · 合并入口（30 屏）· 单文件原型 / 第 1—5 批终版，与 part5-disp.html 内容一致
-  唯一外壳：顶栏 + 左侧五组导航（base + cat + store + use + disp 五组 30 项，五批全部完成）
+  档案管理 · 第 5 批（处置与统计 + 配置中心）· 31 屏 · 合并入口 · 单文件原型 / 累计第 1—5 批（终版）
+  唯一外壳：顶栏 + 左侧五组导航（base + cat + store + use + disp 五组 31 项，五批全部完成）
   共享三层：令牌层（:root）/ 组件层 / 工具层（同文件内唯一，后四批只引用）
   ------------------------------------------------------------------
   需假设的口径（工程落地时固化，勿散落各处）：
@@ -606,6 +606,11 @@ textarea.inp{height:auto;min-height:58px;padding:6px 8px;line-height:1.6;resize:
 /* 指标表紧凑行高（12 行表专用） */
 .tbl.sm th{height:32px}
 .tbl.sm td{height:34px}
+/* 配置中心页签面板 */
+.ctabpane{display:none}
+.ctabpane.is-on{display:block}
+#v-31 .pm{cursor:pointer}
+#v-31 .pm[data-lock]{cursor:default}
 /* 指标增减色 */
 .up{color:var(--c-ok)}
 .down{color:var(--c-danger)}
@@ -840,6 +845,13 @@ textarea.inp{height:auto;min-height:58px;padding:6px 8px;line-height:1.6;resize:
           <path d="M8 2.4v1.6M8 12v1.6M2.4 8h1.6M12 8h1.6M4.1 4.1l1.1 1.1M10.8 10.8l1.1 1.1M11.9 4.1l-1.1 1.1M5.2 10.8l-1.1 1.1"/>
         </svg>
         <span>档案参数</span>
+      </button>
+      <button class="nav-item" data-view="v-31">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#3D444A" stroke-width="1.5">
+          <path d="M2.6 4.6h10.8M2.6 11.4h10.8"/>
+          <circle cx="6.2" cy="4.6" r="1.6"/><circle cx="10.2" cy="11.4" r="1.6"/>
+        </svg>
+        <span>配置中心</span>
       </button>
     </div>
   </nav>
@@ -3883,6 +3895,282 @@ textarea.inp{height:auto;min-height:58px;padding:6px 8px;line-height:1.6;resize:
         </div>
       </div>
     </section>
+
+    <!-- ============ 视图 31 配置中心 ============ -->
+    <section class="view" id="v-31">
+      <div class="viewhead">
+        <h1>配置中心</h1>
+        <span class="vh-sub">权限 · 数据 · 审批 · 流程 · 集成 · 仅管理员与总经理可改</span>
+        <div class="vh-act"><span class="badge b-off">变更次日 00:00 生效</span></div>
+      </div>
+
+      <div class="kpirow" style="grid-template-columns:repeat(4,minmax(0,1fr))">
+        <div class="kpi"><div class="kpi-l">角色</div><div class="kpi-v">5<small>个</small></div><div class="kpi-s">含审计只读</div></div>
+        <div class="kpi"><div class="kpi-l">功能权限</div><div class="kpi-v">10<small>项</small></div><div class="kpi-s">5 角色 × 四态</div></div>
+        <div class="kpi is-brass"><div class="kpi-l">审批流</div><div class="kpi-v">5<small>条</small></div><div class="kpi-s">借阅 / 复制 / 鉴定 / 销毁 / 参数</div></div>
+        <div class="kpi"><div class="kpi-l">流程环节</div><div class="kpi-v">6<small>步</small></div><div class="kpi-s">自办结至移交</div></div>
+      </div>
+
+      <div class="split mt3">
+        <div class="stack">
+          <div class="card">
+            <div class="card-h"><span class="card-t" id="b5-c-title">权限配置</span><span class="card-x" id="b5-c-x">角色 5 个</span>
+              <div class="toolbar">
+                <div class="tabs ptabs" id="b5-c-tabs">
+                  <button class="tab is-active" data-ctab="perm">权限配置</button>
+                  <button class="tab" data-ctab="data">数据配置</button>
+                  <button class="tab" data-ctab="appr">审批配置</button>
+                  <button class="tab" data-ctab="flow">流程配置</button>
+                  <button class="tab" data-ctab="intg">集成与审计</button>
+                </div>
+              </div>
+            </div>
+            <div class="card-b flat">
+
+              <!-- 权限配置 -->
+              <div class="ctabpane is-on" data-pane="perm">
+                <div class="tw">
+                  <table class="tbl fixed sm">
+                    <thead><tr>
+                      <th style="width:18%">角色</th>
+                      <th style="width:16%">成员</th>
+                      <th style="width:14%">密级上限</th>
+                      <th style="width:18%">数据范围</th>
+                      <th style="width:12%" class="num">在借上限</th>
+                      <th style="width:22%">状态</th>
+                    </tr></thead>
+                    <tbody id="b5-c-roles"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- 数据配置 -->
+              <div class="ctabpane" data-pane="data">
+                <div class="tw">
+                  <table class="tbl fixed sm">
+                    <thead><tr>
+                      <th style="width:16%">字段</th>
+                      <th style="width:9%">必填</th>
+                      <th style="width:43%">校验规则</th>
+                      <th style="width:22%">示例</th>
+                      <th style="width:10%">状态</th>
+                    </tr></thead>
+                    <tbody id="b5-c-fields"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- 审批配置 -->
+              <div class="ctabpane" data-pane="appr">
+                <div class="tw">
+                  <table class="tbl fixed sm">
+                    <thead><tr>
+                      <th style="width:17%">审批流</th>
+                      <th style="width:14%">发起角色</th>
+                      <th style="width:26%">审批节点</th>
+                      <th style="width:18%">触发阈值</th>
+                      <th style="width:13%">加签</th>
+                      <th style="width:12%">状态</th>
+                    </tr></thead>
+                    <tbody id="b5-c-flows"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- 流程配置 -->
+              <div class="ctabpane" data-pane="flow">
+                <div class="tw">
+                  <table class="tbl fixed sm">
+                    <thead><tr>
+                      <th style="width:6%" class="num">序</th>
+                      <th style="width:18%">环节</th>
+                      <th style="width:17%">责任人</th>
+                      <th style="width:13%" class="num">时限（工作日）</th>
+                      <th style="width:14%">可否跳过</th>
+                      <th style="width:20%">自动动作</th>
+                      <th style="width:12%">状态</th>
+                    </tr></thead>
+                    <tbody id="b5-c-steps"></tbody>
+                  </table>
+                </div>
+              </div>
+
+              <!-- 集成与审计 -->
+              <div class="ctabpane" data-pane="intg">
+                <div class="tw">
+                  <table class="tbl fixed sm">
+                    <thead><tr>
+                      <th style="width:24%">集成对象</th>
+                      <th style="width:20%">方向</th>
+                      <th style="width:18%">频率</th>
+                      <th style="width:24%">用途</th>
+                      <th style="width:14%">状态</th>
+                    </tr></thead>
+                    <tbody id="b5-c-intg"></tbody>
+                  </table>
+                </div>
+              </div>
+
+            </div>
+            <div class="card-f"><span class="hint" id="b5-c-hint">四态：允许 / 脱敏（仅见题名）/ 禁止 / 锁定（系统内置不可改）</span></div>
+          </div>
+
+          <!-- 权限矩阵 -->
+          <div class="card" data-only="perm">
+            <div class="card-h"><span class="card-t">功能权限矩阵</span><span class="card-x" id="b5-c-px">10 项 × 5 角色</span></div>
+            <div class="card-b flat">
+              <div class="tw">
+                <table class="tbl fixed sm" id="b5-c-mtx">
+                  <thead><tr>
+                    <th style="width:28%">功能</th>
+                    <th style="width:14.4%" class="cen">总经理</th>
+                    <th style="width:14.4%" class="cen">档案管理员</th>
+                    <th style="width:14.4%" class="cen">部门负责人</th>
+                    <th style="width:14.4%" class="cen">普通员工</th>
+                    <th style="width:14.4%" class="cen">审计只读</th>
+                  </tr></thead>
+                  <tbody id="b5-c-mbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card-f" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+              <span class="chk is-ok"><span class="badge b-ok">允许</span>可操作</span>
+              <span class="chk"><span class="badge b-warn">脱敏</span>仅见题名</span>
+              <span class="chk is-bad"><span class="badge b-off">禁止</span>不入菜单</span>
+              <button class="btn btn-primary btn-sm" id="b5-c-psave" style="margin-left:auto">保存权限</button>
+              <span class="msg" id="b5-c-pmsg"></span>
+            </div>
+          </div>
+
+          <!-- 数据校验与保留 -->
+          <div class="card" data-only="data" style="display:none">
+            <div class="card-h"><span class="card-t">保留与脱敏</span><span class="card-x">4 类数据</span></div>
+            <div class="card-b flat">
+              <div class="tw">
+                <table class="tbl fixed sm">
+                  <thead><tr>
+                    <th style="width:26%">数据类</th>
+                    <th style="width:18%">保留期</th>
+                    <th style="width:30%">脱敏字段</th>
+                    <th style="width:26%">导出</th>
+                  </tr></thead>
+                  <tbody>
+                    <tr><td>借阅记录</td><td>3 年</td><td>手机号、部门</td><td><span class="badge b-warn">脱敏导出</span></td></tr>
+                    <tr><td>检索留痕</td><td>1 年</td><td>IP、账号</td><td><span class="badge b-off">不导出</span></td></tr>
+                    <tr><td>复制记录</td><td>3 年</td><td>用途说明</td><td><span class="badge b-warn">脱敏导出</span></td></tr>
+                    <tr><td>审计日志</td><td>3 年</td><td>无</td><td><span class="badge b-ok">只读导出</span></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card-f" style="display:flex;gap:10px;align-items:center">
+              <span class="hint">脱敏字段在列表、导出、消息中一致生效</span>
+              <button class="btn btn-primary btn-sm" id="b5-c-dsave" style="margin-left:auto">保存数据配置</button>
+              <span class="msg" id="b5-c-dmsg"></span>
+            </div>
+          </div>
+
+          <!-- 审批阈值 -->
+          <div class="card" data-only="appr" style="display:none">
+            <div class="card-h"><span class="card-t">阈值与加签</span><span class="card-x">3 项阈值 + 2 条加签</span></div>
+            <div class="card-b">
+              <div style="display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:26px;align-items:start">
+                <div class="formgrid">
+                  <div class="fi"><span class="fi-l">借阅免总经理上限<span class="req">*</span></span><div class="unitwrap"><input class="inp" id="b5-c-t1" value="5"><span class="u">卷</span></div></div>
+                  <div class="fi"><span class="fi-l">复制单次上限<span class="req">*</span></span><div class="unitwrap"><input class="inp" id="b5-c-t2" value="50"><span class="u">页</span></div></div>
+                  <div class="fi"><span class="fi-l">销毁批次下限<span class="req">*</span></span><div class="unitwrap"><input class="inp" id="b5-c-t3" value="6"><span class="u">件</span></div></div>
+                  <div class="fi"><span class="fi-l">秘密级加签</span><select class="inp" id="b5-c-t4"><option>强制总经理加签</option><option>部门负责人加签</option><option>不加签</option></select></div>
+                </div>
+                <div class="checks" id="b5-c-achk"></div>
+              </div>
+              <div class="btn-row mt3">
+                <button class="btn btn-primary" id="b5-c-asave">保存审批配置</button>
+                <span class="msg" id="b5-c-amsg"></span>
+              </div>
+            </div>
+            <div class="card-f"><span class="hint">阈值超限自动升级至上一级审批；下调阈值须留原因</span></div>
+          </div>
+
+          <!-- 流程开关 -->
+          <div class="card" data-only="flow" style="display:none">
+            <div class="card-h"><span class="card-t">流程开关</span><span class="card-x" id="b5-c-sx">6 项启用</span></div>
+            <div class="card-b flat">
+              <div class="tw">
+                <table class="tbl fixed sm">
+                  <thead><tr>
+                    <th style="width:32%">规则</th>
+                    <th style="width:40%">说明</th>
+                    <th style="width:14%">状态</th>
+                    <th style="width:14%">操作</th>
+                  </tr></thead>
+                  <tbody id="b5-c-switch"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card-f"><span class="hint">强制项不可停用；开关变更同样写入审计，次日生效</span></div>
+          </div>
+
+          <!-- 变更审计 -->
+          <div class="card" data-only="intg" style="display:none">
+            <div class="card-h"><span class="card-t">变更审计</span><span class="card-x">近 4 条</span></div>
+            <div class="card-b flat">
+              <div class="tw">
+                <table class="tbl fixed sm">
+                  <thead><tr>
+                    <th style="width:13%" class="num">时间</th>
+                    <th style="width:13%">操作人</th>
+                    <th style="width:18%">配置域</th>
+                    <th style="width:38%">变更内容</th>
+                    <th style="width:18%">生效</th>
+                  </tr></thead>
+                  <tbody>
+                    <tr><td class="num">12-18</td><td>孙倩</td><td>审批配置</td><td><div class="tt">借阅阈值 5 卷 → 8 卷</div></td><td class="num">12-19 00:00</td></tr>
+                    <tr><td class="num">12-16</td><td>孙倩</td><td>档案参数</td><td><div class="tt">JY 号段 5,846 → 5,861</div></td><td class="num">12-17 00:00</td></tr>
+                    <tr><td class="num">12-09</td><td>杨乾维</td><td>权限配置</td><td><div class="tt">秘密级加签规则启用</div></td><td class="num">12-10 00:00</td></tr>
+                    <tr><td class="num">11-28</td><td>杨乾维</td><td>权限配置</td><td><div class="tt">新增角色「审计只读」</div></td><td class="num">11-29 00:00</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div class="card-f"><span class="hint">审计只读，不可编辑；保留 3 年</span></div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <div class="card-h"><span class="card-t">配置规则</span><span class="card-x">5 条</span></div>
+            <div class="card-b">
+              <div class="fields">
+                <div class="fld"><dt>权限四态</dt><dd>允许 / 脱敏 / 禁止 / 锁定</dd></div>
+                <div class="fld"><dt>数据范围</dt><dd>全部门类 / 本部门 / 仅本人</dd></div>
+                <div class="fld"><dt>审批分级</dt><dd>超阈值升一级，秘密级强制加签</dd></div>
+                <div class="fld"><dt>流程停用</dt><dd>只影响新任务，在途按原配置</dd></div>
+                <div class="fld"><dt>生效时点</dt><dd>保存后次日 00:00，全量留痕</dd></div>
+              </div>
+              <div class="note mt2">配置只作用于档案模块，不改系统管理配置中心的全局角色。</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><span class="card-t">配置覆盖</span><span class="card-x">5 个域</span></div>
+            <div class="card-b"><div class="dist" id="b5-c-dist"></div></div>
+            <div class="card-f"><span class="hint">条数为该域可配置项，非变更次数</span></div>
+          </div>
+
+          <div class="card">
+            <div class="card-h"><span class="card-t">最近变更</span><span class="card-x">4 条</span></div>
+            <div class="card-b">
+              <ul class="tl flat">
+                <li>12-18 · 孙倩 · 借阅阈值 5→8 卷</li>
+                <li>12-16 · 孙倩 · JY 号段 5,846→5,861</li>
+                <li>12-09 · 杨乾维 · 秘密级加签启用</li>
+                <li>11-28 · 杨乾维 · 新增审计只读</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 </div>
 <script>
@@ -4406,7 +4694,7 @@ function renderV6(){
    ============================================================ */
 renderV1();renderV2();renderV3();renderV4();renderV5();renderV6();
 var h=(location.hash||'').replace('#','');
-if(/^v-(0[1-9]|1[0-9]|2[0-4]|2[5-9]|30)$/.test(h)){showView(h);}else{showView('v-01');}
+if(/^v-(0[1-9]|1[0-9]|2[0-4]|2[5-9]|3[01])$/.test(h)){showView(h);}else{showView('v-01');}
 
 /* ============================================================
    第 2 批数据（分类与整理）
@@ -6168,6 +6456,246 @@ function b5pInit(){
 
 /* 初始化第 5 批 */
 b5dInit();b5xInit();b5sRender();b5rInit();b5lInit();b5pInit();
+
+/* ============================================================
+   视图 31 配置中心
+   ============================================================ */
+var B5C_ROLES=[
+  {role:'总经理',who:'杨乾维',lvl:'秘密',scope:'全部门类',quota:10,st:'启用'},
+  {role:'档案管理员',who:'孙倩',lvl:'秘密',scope:'全部门类',quota:10,st:'启用'},
+  {role:'部门负责人',who:'赵敏',lvl:'内部',scope:'本部门',quota:5,st:'启用'},
+  {role:'普通员工',who:'周敏',lvl:'公开',scope:'本部门',quota:3,st:'启用'},
+  {role:'审计只读',who:'刘洋',lvl:'内部',scope:'全部门类',quota:0,st:'启用'}
+];
+var B5C_RN=['总经理','档案管理员','部门负责人','普通员工','审计只读'];
+var B5C_PERM=[
+  {k:'检索题名',s:['on','on','on','on','on']},
+  {k:'查看全文',s:['on','on','ro','ro','ro']},
+  {k:'借阅申请',s:['on','on','on','on','off']},
+  {k:'借阅审批',s:['on','on','on','off','off']},
+  {k:'复制与证明',s:['on','on','off','off','off']},
+  {k:'出入库登记',s:['off','on','off','off','off']},
+  {k:'鉴定与销毁',s:['on','on','off','off','off']},
+  {k:'参数维护',s:['on','on','off','off','off']},
+  {k:'导出清单',s:['on','on','on','off','on']},
+  {k:'查看审计',s:['on','on','off','off','on']}
+];
+var B5C_FIELDS=[
+  {k:'档号',req:'是',rule:'全宗内唯一，形如 WH-{门类}-{年度}-{4 位流水}',demo:'WH-JY-2026-0086'},
+  {k:'题名',req:'是',rule:'2—120 字，不含换行，去首尾空格',demo:'某项目施工图审查意见书'},
+  {k:'责任者',req:'是',rule:'取自组织架构，可多值，默认归档部门',demo:'技术管理部'},
+  {k:'年度',req:'是',rule:'2016—当前年，四位数字',demo:'2026'},
+  {k:'保管期限',req:'是',rule:'枚举：永久 / 30 年 / 10 年',demo:'30 年'},
+  {k:'密级',req:'是',rule:'枚举：公开 / 内部 / 秘密；秘密级必填加签人',demo:'内部'},
+  {k:'件数',req:'是',rule:'正整数，1—999；卷内合计须等于组卷件数',demo:'3'},
+  {k:'库位',req:'否',rule:'形如 A-03-02-04-3；秘密级须在密码柜区',demo:'A-05-01-02-3'}
+];
+var B5C_FLOWS=[
+  {k:'借阅申请',from:'普通员工',nodes:'部门负责人 → 档案管理员',limit:'> 5 卷升总经理',sign:'秘密级强制',st:'启用'},
+  {k:'复制与证明',from:'普通员工',nodes:'档案管理员 → 部门负责人',limit:'> 50 页驳回',sign:'秘密级不复制',st:'启用'},
+  {k:'保管期满鉴定',from:'档案管理员',nodes:'部门负责人 → 总经理',limit:'批次 ≥ 6 件',sign:'秘密级加签',st:'启用'},
+  {k:'销毁',from:'档案管理员',nodes:'总经理 → 主管部门备案',limit:'全部',sign:'秘密级加签',st:'启用'},
+  {k:'参数变更',from:'档案管理员',nodes:'总经理',limit:'号段 / 密级',sign:'无',st:'启用'}
+];
+var B5C_STEPS=[
+  {n:1,k:'事项办结',who:'来源系统',days:0,skip:'否',auto:'自动生成归档任务'},
+  {n:2,k:'收集整理',who:'归档责任人',days:3,skip:'否',auto:'校验完整性与件数'},
+  {n:3,k:'著录编目',who:'档案管理员',days:2,skip:'否',auto:'按门类自动取号'},
+  {n:4,k:'归档鉴定',who:'部门负责人',days:2,skip:'10 年以下可跳',auto:'结论回写任务'},
+  {n:5,k:'入库上架',who:'档案管理员',days:1,skip:'否',auto:'分配库位并锁定'},
+  {n:6,k:'移交接收',who:'移交方 / 接收方',days:1,skip:'否',auto:'生成交接单与回执'}
+];
+var B5C_INTG=[
+  {k:'系统管理配置中心',dir:'单向下发 → 档案模块',freq:'实时',use:'全局角色与菜单',st:'已连接'},
+  {k:'OA 单点登录',dir:'认证 ← 统一身份',freq:'实时',use:'登录与身份校验',st:'已连接'},
+  {k:'消息中心',dir:'事件推送 → 待办/通知',freq:'事件触发',use:'借阅、审批、逾期提醒',st:'已连接'},
+  {k:'对象存储',dir:'双向 → 电子文件',freq:'异步',use:'原文存取与备份',st:'已连接'}
+];
+var B5C_SWITCH=[
+  {k:'自动生成归档任务',note:'事项办结后按范围自动建任务',on:true},
+  {k:'逾期自动升级',note:'超时限 3 个工作日升级部门负责人',on:true},
+  {k:'到期前提醒',note:'10 年期提前 30 天、30 年期提前 90 天',on:true},
+  {k:'借阅超期催还',note:'到期前 1 天与超期当日各催一次',on:true},
+  {k:'销毁后账实同步',note:'销毁完成即扣减在库与库位占用',on:true},
+  {k:'参数变更强制留痕',note:'所有配置变更写入审计，不可关闭',on:true}
+];
+
+var b5cTab='perm';
+function b5cCells(s){
+  return s.map(function(v,i){
+    if(v==='ro')return '<td class="cen"><span class="pm ro" data-lock="1" data-r="'+i+'" title="脱敏：仅见题名">密</span></td>';
+    return '<td class="cen"><span class="pm '+v+'" data-r="'+i+'" title="'+(v==='on'?'允许':'禁止')+'">'+(v==='on'?'允':'禁')+'</span></td>';
+  }).join('');
+}
+function b5cRenderRoles(){
+  var tb=document.getElementById('b5-c-roles');
+  if(!tb)return;
+  tb.innerHTML=B5C_ROLES.map(function(r){
+    return '<tr><td>'+r.role+'</td><td>'+r.who+'</td><td><span class="badge '+(r.lvl==='秘密'?'b-danger':(r.lvl==='内部'?'b-warn':'b-off'))+'">'+r.lvl+'</span></td>'+
+      '<td>'+r.scope+'</td><td class="num">'+r.quota+' 卷</td><td><span class="badge '+(r.st==='启用'?'b-ok':'b-off')+'">'+r.st+'</span></td></tr>';
+  }).join('');
+}
+function b5cRenderPerm(){
+  var tb=document.getElementById('b5-c-mbody');
+  if(!tb)return;
+  tb.innerHTML=B5C_PERM.map(function(p,ri){
+    return '<tr><td>'+p.k+'</td>'+b5cCells(p.s).replace(/data-r="/g,'data-row="'+ri+'" data-r="')+'</tr>';
+  }).join('');
+  tb.querySelectorAll('.pm').forEach(function(c){
+    if(c.getAttribute('data-lock')==='1')return;
+    c.addEventListener('click',function(){
+      var ri=parseInt(c.getAttribute('data-row'),10),ci=parseInt(c.getAttribute('data-r'),10);
+      var cur=B5C_PERM[ri].s[ci];
+      B5C_PERM[ri].s[ci]=cur==='on'?'off':'on';
+      b5cRenderPerm();
+    });
+  });
+  var px=document.getElementById('b5-c-px');
+  if(px)px.textContent=B5C_PERM.length+' 项 × '+B5C_RN.length+' 角色';
+  b5cPermChk();
+}
+function b5cPermChk(){
+  var search=false,approve=false,param=0;
+  B5C_PERM.forEach(function(p){
+    if(p.k==='检索题名')search=p.s[1]==='on';
+    if(p.k==='借阅审批')approve=p.s[1]==='on'&&p.s[3]==='off';
+    if(p.k==='参数维护')param=p.s.filter(function(v){return v==='on';}).length;
+  });
+  var mask=B5C_PERM.some(function(p){return p.s.indexOf('ro')>=0;});
+  var c1=search,c2=approve,c3=param<=2,c4=mask;
+  return c1&&c2&&c3&&c4;
+}
+function b5cSavePerm(){
+  var msg=document.getElementById('b5-c-pmsg');
+  var ok=b5cPermChk();
+  if(msg){msg.className=ok?'msg':'msg is-bad';msg.textContent=ok?'权限已保存，次日 00:00 生效':'校验未通过：管理员检索、审批隔离、参数≤2、脱敏保留';}
+  if(ok)toast('权限配置已保存');
+}
+function b5cRenderFields(){
+  var tb=document.getElementById('b5-c-fields');
+  if(!tb)return;
+  tb.innerHTML=B5C_FIELDS.map(function(f){
+    return '<tr><td>'+f.k+'</td><td>'+(f.req==='是'?'<span class="badge b-warn">必填</span>':'<span class="badge b-off">选填</span>')+'</td>'+
+      '<td><div class="tt">'+f.rule+'</div></td><td><span class="archno">'+f.demo+'</span></td><td><span class="badge b-ok">启用</span></td></tr>';
+  }).join('');
+}
+function b5cRenderFlows(){
+  var tb=document.getElementById('b5-c-flows');
+  if(!tb)return;
+  tb.innerHTML=B5C_FLOWS.map(function(r){
+    return '<tr><td>'+r.k+'</td><td>'+r.from+'</td><td><div class="tt">'+r.nodes+'</div></td><td><div class="tt">'+r.limit+'</div></td>'+
+      '<td>'+r.sign+'</td><td><span class="badge b-ok">'+r.st+'</span></td></tr>';
+  }).join('');
+}
+function b5cApprChk(){
+  var v1=parseFloat(document.getElementById('b5-c-t1').value);
+  var v2=parseFloat(document.getElementById('b5-c-t2').value);
+  var v3=parseFloat(document.getElementById('b5-c-t3').value);
+  var sign=document.getElementById('b5-c-t4').value;
+  var c1=v1>=1&&v1<=10;
+  var c2=v2>=1&&v2<=50;
+  var c3=v3>=1&&v3<=24;
+  var c4=!(v3>=6&&sign==='不加签');
+  var box=document.getElementById('b5-c-achk');
+  if(box)box.innerHTML=
+    '<div class="chk '+(c1?'is-ok':'is-bad')+'"><span class="badge '+(c1?'b-ok':'b-danger')+'">'+(c1?'合规':'越界')+'</span><span>借阅上限 1—10 卷</span></div>'+
+    '<div class="chk '+(c2?'is-ok':'is-bad')+'"><span class="badge '+(c2?'b-ok':'b-danger')+'">'+(c2?'合规':'越界')+'</span><span>复制上限 1—50 页</span></div>'+
+    '<div class="chk '+(c3?'is-ok':'is-bad')+'"><span class="badge '+(c3?'b-ok':'b-danger')+'">'+(c3?'合规':'越界')+'</span><span>销毁批次 1—24 件</span></div>'+
+    '<div class="chk '+(c4?'is-ok':'is-bad')+'"><span class="badge '+(c4?'b-ok':'b-danger')+'">'+(c4?'通过':'冲突')+'</span><span>批次 ≥6 件须保持加签</span></div>';
+  return c1&&c2&&c3&&c4;
+}
+function b5cSaveAppr(){
+  var msg=document.getElementById('b5-c-amsg');
+  var ok=b5cApprChk();
+  if(msg){msg.className=ok?'msg':'msg is-bad';msg.textContent=ok?'审批配置已保存，次日生效':'校验未通过：阈值越界或加签冲突';}
+  if(ok)toast('审批配置已保存');
+}
+function b5cRenderSteps(){
+  var tb=document.getElementById('b5-c-steps');
+  if(!tb)return;
+  tb.innerHTML=B5C_STEPS.map(function(s){
+    return '<tr><td class="num">'+s.n+'</td><td>'+s.k+'</td><td>'+s.who+'</td><td class="num">'+s.days+'</td>'+
+      '<td>'+(s.skip==='否'?'<span class="badge b-off">不可跳</span>':'<span class="badge b-warn">'+s.skip+'</span>')+'</td>'+
+      '<td><div class="tt">'+s.auto+'</div></td><td><span class="badge b-ok">启用</span></td></tr>';
+  }).join('');
+}
+function b5cRenderSwitch(){
+  var tb=document.getElementById('b5-c-switch');
+  if(!tb)return;
+  tb.innerHTML=B5C_SWITCH.map(function(s,i){
+    var forced=(s.k==='参数变更强制留痕');
+    return '<tr><td>'+s.k+'</td><td><div class="tt">'+s.note+'</div></td>'+
+      '<td><span class="badge '+(s.on?'b-ok':'b-off')+'">'+(s.on?'启用':'停用')+'</span></td>'+
+      '<td><button class="btn btn-sm" data-sw="'+i+'"'+(forced?' disabled title="强制项，不可停用"':'')+'>'+(forced?'强制':'')+(s.on?'停用':'启用')+'</button></td></tr>';
+  }).join('');
+  var on=B5C_SWITCH.filter(function(s){return s.on;}).length;
+  var x=document.getElementById('b5-c-sx');
+  if(x)x.textContent=B5C_SWITCH.length+' 项 · 启用 '+on;
+  tb.querySelectorAll('[data-sw]').forEach(function(b){
+    b.addEventListener('click',function(){
+      var i=parseInt(b.getAttribute('data-sw'),10);
+      if(B5C_SWITCH[i].k==='参数变更强制留痕'&&B5C_SWITCH[i].on){toast('该项为强制项，不可停用');return;}
+      B5C_SWITCH[i].on=!B5C_SWITCH[i].on;
+      b5cRenderSwitch();
+    });
+  });
+}
+function b5cRenderIntg(){
+  var tb=document.getElementById('b5-c-intg');
+  if(!tb)return;
+  tb.innerHTML=B5C_INTG.map(function(r){
+    return '<tr><td>'+r.k+'</td><td>'+r.dir+'</td><td>'+r.freq+'</td><td><div class="tt">'+r.use+'</div></td>'+
+      '<td><span class="badge b-ok">'+r.st+'</span></td></tr>';
+  }).join('');
+}
+function b5cDist(){
+  b5Dist(document.getElementById('b5-c-dist'),[
+    {k:'权限配置',v:10},{k:'数据配置',v:8},{k:'审批配置',v:5},{k:'流程配置',v:6},{k:'集成配置',v:4}
+  ],'项');
+}
+function b5cPane(name){
+  b5cTab=name;
+  document.querySelectorAll('#v-31 [data-pane]').forEach(function(p){
+    p.classList.toggle('is-on',p.getAttribute('data-pane')===name);
+  });
+  document.querySelectorAll('#v-31 [data-only]').forEach(function(c){
+    c.style.display=c.getAttribute('data-only')===name?'':'none';
+  });
+  var t={perm:['权限配置','角色 5 个','四态：允许 / 脱敏（仅见题名）/ 禁止 / 锁定（系统内置不可改）'],
+    data:['数据配置','字段 8 项','必填与校验在提交时统一执行，不产生部分成功'],
+    appr:['审批配置','审批流 5 条','阈值超限自动升级；秘密级强制加签'],
+    flow:['流程配置','环节 6 步','停用只影响新任务，在途任务按发起时配置走完'],
+    intg:['集成与审计','集成 4 项','配置只作用档案模块，不改系统管理全局角色']}[name];
+  var title=document.getElementById('b5-c-title'),x=document.getElementById('b5-c-x'),hint=document.getElementById('b5-c-hint');
+  if(title)title.textContent=t[0];if(x)x.textContent=t[1];if(hint)hint.textContent=t[2];
+}
+function b5cInit(){
+  b5cRenderRoles();b5cRenderPerm();b5cRenderFields();b5cRenderFlows();
+  b5cRenderSteps();b5cRenderSwitch();b5cRenderIntg();b5cDist();b5cApprChk();
+  document.querySelectorAll('#b5-c-tabs [data-ctab]').forEach(function(b){
+    b.addEventListener('click',function(){
+      document.querySelectorAll('#b5-c-tabs [data-ctab]').forEach(function(x){x.classList.toggle('is-active',x===b);});
+      b5cPane(b.getAttribute('data-ctab'));
+    });
+  });
+  ['b5-c-t1','b5-c-t2','b5-c-t3','b5-c-t4'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el){el.addEventListener('input',b5cApprChk);el.addEventListener('change',b5cApprChk);}
+  });
+  var p=document.getElementById('b5-c-psave');
+  if(p)p.addEventListener('click',b5cSavePerm);
+  var a=document.getElementById('b5-c-asave');
+  if(a)a.addEventListener('click',b5cSaveAppr);
+  var d=document.getElementById('b5-c-dsave');
+  if(d)d.addEventListener('click',function(){
+    var m=document.getElementById('b5-c-dmsg');
+    if(m){m.className='msg';m.textContent='数据配置已保存，次日生效';}
+    toast('数据配置已保存');
+  });
+}
+
+/* 初始化第 5 批配置中心 */
+b5cInit();
 </script>
 </body>
 </html>
