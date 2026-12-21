@@ -1,0 +1,1302 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>用印申请 · 行政管理 / 用印与印章</title>
+<style>
+:root{
+  --shell:#EDE9E0;--page:#F5F2EC;--card:#FFFFFF;--card2:#FAF8F4;
+  --ink:#22272B;--ink2:#3D444A;--ink3:#8A8A82;--ink4:#9CA3AF;
+  --copper:#B08A5A;--copper2:#8B6A3F;
+  --line:#EDE9E0;--border:#E3DDD1;--thead:#FAF8F4;
+  --ok:#5B7C63;--run:#B08A5A;--wait:#3D444A;--err:#A34A3A;--off:#9CA3AF;
+  --shadow:0 1px 2px rgba(34,39,43,.06);
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{background:var(--shell);color:var(--ink);font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:13px;line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:auto}
+.app{width:1440px;min-height:100vh;margin:0 auto;display:flex;background:var(--page)}
+.wrap{display:flex;flex-direction:column;flex:1;min-width:0}
+
+/* ===== 左导航 ===== */
+#sideNav{width:240px;flex:0 0 240px;background:var(--page);border-right:1px solid var(--border);display:flex;flex-direction:column;position:sticky;top:0;align-self:flex-start;height:100vh}
+.brand{height:56px;flex:0 0 56px;display:flex;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--border)}
+.brand-name{font-size:13px;font-weight:600;letter-spacing:.3px;color:var(--ink)}
+.nav-scroll{flex:1;overflow-y:auto;padding:10px 0 16px}
+.nav-scroll::-webkit-scrollbar{width:6px}
+.nav-scroll::-webkit-scrollbar-thumb{background:#DCD5C6;border-radius:3px}
+.nav-parent{display:flex;align-items:center;gap:7px;height:36px;padding:0 16px;font-size:13px;color:var(--ink2);font-weight:500}
+.nav-parent svg{opacity:.8}
+.nav-sub{display:flex;align-items:center;gap:7px;height:30px;padding:0 16px 0 32px;font-size:12px;color:var(--ink3)}
+.nav-sub::before{content:"";width:4px;height:4px;background:var(--copper);flex:none}
+.nav-group{padding-top:4px;margin-top:2px}
+.nav-group-t{font-size:10.5px;color:var(--ink4);letter-spacing:1px;padding:6px 16px 4px 32px}
+.nav-item{position:relative;display:flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 32px;font-size:13px;color:var(--ink2);cursor:pointer;user-select:none;transition:background .12s}
+.nav-item:hover{background:#EFEBE2}
+.nav-item.active{background:#EFEBE2;color:var(--ink);font-weight:600}
+.nav-item.active::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--copper)}
+.ni{width:5px;height:5px;border:1px solid #C9C0AE;border-radius:1px;flex:none}
+.nav-item.active .ni{border-color:var(--copper);background:var(--copper)}
+.nav-item .cnt{margin-left:auto;font-size:10.5px;color:var(--copper2);background:#FBF6EE;border:1px solid #E2D2BB;border-radius:2px;padding:0 4px;font-variant-numeric:tabular-nums}
+.nav-foot{margin-top:auto;padding:12px 16px;border-top:1px solid var(--border);font-size:11.5px;color:var(--ink3);line-height:1.8}
+.nav-foot b{display:block;color:var(--ink2);font-weight:500;font-size:12px}
+
+/* ===== 顶栏 ===== */
+.topbar{height:56px;flex:0 0 56px;background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.crumb{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--ink3);white-space:nowrap}
+.crumb .sep{color:#C6BEB0}
+.crumb b{color:var(--ink2);font-weight:600}
+.top-right{display:flex;align-items:center;gap:14px}
+.todo-pill{display:inline-flex;align-items:center;gap:8px;height:28px;padding:0 10px;border:1px solid var(--border);background:var(--card2);border-radius:3px;font-size:12px;color:var(--ink2)}
+.todo-pill b{color:var(--copper2);font-weight:600;font-size:13px}
+.user{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);padding-left:14px;border-left:1px solid var(--line);white-space:nowrap}
+.user b{font-weight:600;color:var(--ink)}
+.avatar{width:24px;height:24px;border-radius:50%;background:#E5DFD2;color:#5C5445;display:inline-flex;align-items:center;justify-content:center;font-size:11px;flex:none}
+
+/* ===== 内容区 ===== */
+.content{flex:1;min-height:0;background:var(--page);padding:20px 20px 24px}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:14px;min-height:28px}
+.form-title{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.form-title h2{font-size:16px;font-weight:600;margin:0}
+.form-title .no{font-size:12px;color:var(--ink3);letter-spacing:.3px}
+.head-actions{display:flex;align-items:center;gap:8px}
+.grid-side{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.col{min-width:0;display:flex;flex-direction:column;gap:0}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+/* ===== 卡片 ===== */
+.card{background:#fff;border:1px solid var(--border);border-radius:4px;box-shadow:var(--shadow);min-width:0}
+.card-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;height:44px;padding:0 14px;border-bottom:1px solid var(--line)}
+.card-hd h3{font-size:14px;font-weight:600;margin:0;color:var(--ink)}
+.card-hd .hd-sub{font-size:12px;color:var(--ink3);white-space:nowrap}
+.card-bd{padding:14px}
+
+/* ===== 状态 / 标签 ===== */
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;line-height:19px;padding:0 5px;border-radius:3px;border:1px solid var(--border);background:var(--card2);color:var(--ink2);white-space:nowrap}
+.badge i{width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
+.badge.ok{color:var(--ok);border-color:#CBD8CD;background:#F2F5F1}
+.badge.run{color:var(--copper2);border-color:#E2D2BB;background:#FAF4EA}
+.badge.wait{color:var(--wait);border-color:#E3DDD1;background:#FAF8F4}
+.badge.err{color:var(--err);border-color:#E0C4BE;background:#FBF1EF}
+.badge.off{color:var(--off);border-color:#E5E3DD;background:#F5F4F0}
+.tag{display:inline-flex;align-items:center;height:19px;padding:0 5px;font-size:11px;line-height:17px;border:1px solid var(--border);border-radius:2px;background:#fff;color:var(--ink2);white-space:nowrap;vertical-align:middle}
+.tag.copper{border-color:#DCC6A6;color:var(--copper2);background:#FBF6EE}
+.tag.grey{border-color:#E5E3DD;color:var(--ink4);background:#FAF8F4}
+.chip{display:inline-flex;align-items:center;height:18px;padding:0 4px;font-size:10.5px;line-height:16px;border:1px solid var(--border);background:var(--card2);border-radius:3px;color:var(--ink2);white-space:nowrap}
+.chip b{font-weight:600;color:var(--ink);margin-right:3px}
+.st{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;white-space:nowrap;color:var(--ink2)}
+.st i{width:5px;height:5px;border-radius:50%;background:currentColor;flex:none}
+.st.ok{color:var(--ok)}.st.off{color:var(--off)}.st.err{color:var(--err)}
+.refmark{font-size:10.5px;line-height:16px;color:var(--ink3);border:1px solid var(--border);border-radius:2px;padding:0 4px;background:var(--card2);white-space:nowrap}
+.mut{color:var(--ink3)}
+.mono{font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+
+/* ===== 字段 ===== */
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld label{font-size:12px;color:var(--ink3);display:flex;align-items:center;gap:6px}
+.fld select,.fld input,.fld textarea{height:34px;width:100%;border:1px solid var(--border);border-radius:3px;background:#fff;font-family:inherit;font-size:13px;color:var(--ink);padding:0 10px;outline:none}
+.fld select{appearance:auto}
+.fld textarea{height:78px;padding:8px 10px;line-height:1.6;resize:none}
+.fld select:focus,.fld input:focus,.fld textarea:focus{border-color:var(--copper);box-shadow:0 0 0 2px rgba(176,138,90,.12)}
+.fld .ro{height:34px;display:flex;align-items:center;border:1px solid var(--line);border-radius:3px;background:var(--card2);padding:0 10px;font-size:13px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fgrid{display:grid;gap:14px 16px}
+.fgrid.c2{grid-template-columns:1fr 1fr}
+.fgrid.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.fgrid.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fgrid .span2{grid-column:span 2}
+.fgrid .span3{grid-column:span 3}
+.fgrid .span4{grid-column:span 4}
+.checkrow{display:flex;align-items:center;gap:16px;height:34px;flex-wrap:wrap}
+.checkrow label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);cursor:pointer;flex:none;white-space:nowrap}
+.checkrow input[type=checkbox]{width:14px;height:14px;accent-color:var(--copper);margin:0}
+.switch{width:36px;height:20px;border-radius:10px;background:#D8D2C5;position:relative;cursor:pointer;display:inline-block;vertical-align:middle;transition:background .15s;flex:none}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .15s}
+.switch.on{background:var(--copper)}
+.switch.on::after{left:18px}
+.rowline{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pick-hint{font-size:11.5px;color:var(--ink3);line-height:1.5}
+.hidden{display:none!important}
+
+/* ===== 表单分组 ===== */
+.fgroup{background:#fff;border:1px solid var(--border);border-radius:4px;box-shadow:var(--shadow);margin-bottom:14px}
+.fgroup-hd{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-bottom:1px solid var(--line);font-size:14px;font-weight:600;color:var(--ink)}
+.fgroup-hd .idx{width:18px;height:18px;border:1px solid var(--border);border-radius:2px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:var(--copper2);font-weight:500}
+.fgroup-hd .hd-sub{font-size:12px;font-weight:400;color:var(--ink3);margin-left:auto}
+.fgroup-bd{padding:16px 14px}
+
+/* ===== 按钮 ===== */
+.btn{height:32px;padding:0 14px;border:1px solid var(--border);background:#fff;border-radius:3px;font-family:inherit;font-size:13px;color:var(--ink2);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{border-color:#CFC6B6;color:var(--ink);background:var(--card2)}
+.btn.primary{background:var(--copper);border-color:var(--copper);color:#fff;font-weight:500}
+.btn.primary:hover{background:var(--copper2);border-color:var(--copper2);color:#fff}
+.btn.sm{height:28px;padding:0 10px;font-size:12px}
+.btn.block{width:100%;height:36px}
+.btn:disabled{cursor:not-allowed;background:var(--card2);border-color:var(--border);color:var(--ink4)}
+.btn.primary:disabled{background:#D8CFC0;border-color:#D8CFC0;color:#fff}
+.actionbar{background:#fff;border:1px solid var(--border);border-radius:4px;height:56px;display:flex;align-items:center;gap:8px;padding:0 16px;box-shadow:var(--shadow);margin-bottom:6px}
+.actionbar .ab-left{display:flex;align-items:center;gap:8px}
+.actionbar .ab-right{display:flex;align-items:center;gap:8px;margin-left:auto}
+.ab-tip{font-size:11.5px;color:var(--ink3);margin-left:12px}
+.ab-tip b{color:var(--err);font-weight:600}
+
+/* ===== 侧栏块 ===== */
+.kv{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:12px;color:var(--ink3)}
+.kv:last-child{border-bottom:none}
+.kv b{color:var(--ink);font-weight:500;font-size:12.5px;text-align:right}
+.mini-line{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2);padding:6px 0;border-bottom:1px dashed var(--line)}
+.mini-line:last-child{border-bottom:none}
+.spacer{flex:1}
+.quad{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--border);border-radius:3px;overflow:hidden;background:#fff}
+.quad>div{padding:8px 10px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0}
+.quad>div:nth-child(2n){border-right:none}
+.quad>div:nth-last-child(-n+2){border-bottom:none}
+.quad .l{font-size:11px;color:var(--ink3)}
+.quad .v{font-size:13px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note{font-size:11.5px;color:var(--ink3);line-height:1.7}
+
+/* ===== 时间轴 ===== */
+.tl{position:relative;padding-left:20px}
+.tl::before{content:"";position:absolute;left:4px;top:4px;bottom:6px;width:1px;background:var(--border)}
+.tl-item{position:relative;padding-bottom:16px}
+.tl-item:last-child{padding-bottom:0}
+.tl-dot{position:absolute;left:-20px;top:3px;width:9px;height:9px;background:#fff;border:1px solid var(--ink3);border-radius:1px}
+.tl-item.current .tl-dot{background:var(--copper);border-color:var(--copper);box-shadow:0 0 0 3px rgba(176,138,90,.16)}
+.tl-title{font-size:13px;font-weight:500;color:var(--ink);display:flex;align-items:center;gap:8px}
+.tl-item.current .tl-title{color:var(--copper2);font-weight:600}
+.tl-meta{font-size:11.5px;color:var(--ink3);margin-top:3px;line-height:1.7}
+
+/* ===== 上传 ===== */
+.upload{border:1px dashed #D5CEBF;background:var(--card2);border-radius:4px;height:64px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:var(--ink3);cursor:pointer;margin-bottom:12px}
+.upload:hover{border-color:var(--copper);color:var(--copper2);background:#FBF6EE}
+.file-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.filecard{display:flex;flex-direction:column;justify-content:center;gap:3px;border:1px dashed #D5CEBF;background:var(--card2);border-radius:4px;padding:9px 11px;min-height:58px;min-width:0;position:relative}
+.filecard .fn{font-size:12px;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:14px}
+.filecard .ft{font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.filecard .del{position:absolute;top:8px;right:9px;font-size:11px;color:var(--ink4);cursor:pointer;line-height:1}
+.filecard .del:hover{color:var(--err)}
+.filecard.req{border-color:#DCC6A6;background:#FBF6EE}
+.filecard.req .fn{color:var(--copper2)}
+
+/* ===== 提示 ===== */
+.hint{display:flex;align-items:flex-start;gap:8px;background:#FBF8F1;border:1px solid #EADFC9;border-left:3px solid var(--copper);border-radius:3px;padding:8px 12px;font-size:12px;color:var(--ink2);line-height:1.6;margin-bottom:14px}
+.hint svg{flex:none;margin-top:2px}
+.calc{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--ink3);background:var(--card2);border:1px solid var(--line);border-radius:3px;padding:7px 10px}
+.calc b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.reqmark{color:var(--err);margin-left:1px}
+
+/* ===== 新增：用印类型选择 ===== */
+.typepick{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.tp{position:relative;display:flex;flex-direction:column;gap:2px;padding:9px 10px 10px;border:1px solid var(--border);border-radius:4px;background:#fff;cursor:pointer;min-width:0;transition:border-color .12s,background .12s,box-shadow .12s}
+.tp:hover{border-color:#CFC6B6;background:var(--card2)}
+.tp.on{border-color:var(--copper);background:#FBF6EE;box-shadow:0 0 0 2px rgba(176,138,90,.12)}
+.tp .tp-no{font-size:10px;color:var(--copper2);letter-spacing:.6px;font-variant-numeric:tabular-nums;opacity:.85}
+.tp .tp-nm{font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp.on .tp-nm{color:var(--copper2)}
+.tp .tp-desc{font-size:10.5px;color:var(--ink3);line-height:1.45;min-height:29px;margin-top:1px}
+
+/* ===== 新增：印章选择 ===== */
+.sealgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:8px}
+.sc{display:flex;flex-direction:column;gap:3px;padding:8px 10px 9px;border:1px solid var(--border);border-radius:4px;background:#fff;cursor:pointer;min-width:0;position:relative;transition:border-color .12s,background .12s}
+.sc:hover{border-color:#CFC6B6}
+.sc.on{border-color:var(--copper);background:#FBF6EE}
+.sc.dis{cursor:not-allowed;background:var(--card2);border-style:dashed}
+.sc.dis .sc-nm,.sc.dis .sc-no{color:var(--ink4)}
+.sc-hd{display:flex;align-items:center;gap:6px;min-width:0}
+.sc-no{font-size:10.5px;color:var(--copper2);letter-spacing:.4px;flex:none;font-variant-numeric:tabular-nums}
+.sc-nm{font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-t{font-size:10.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-ck{position:absolute;top:8px;right:9px;width:13px;height:13px;border:1px solid var(--border);border-radius:2px;background:#fff;font-size:9px;line-height:11px;text-align:center;color:transparent}
+.sc.on .sc-ck{border-color:var(--copper);background:var(--copper);color:#fff}
+.chipsel{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:26px}
+.csel{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 8px;border:1px solid var(--copper);background:#FBF6EE;border-radius:3px;font-size:11.5px;color:var(--copper2);white-space:nowrap}
+.csel b{font-weight:600}
+.csel .x{cursor:pointer;color:var(--ink3);font-size:13px;line-height:1;padding:0 1px}
+.csel .x:hover{color:var(--err)}
+.empty-mini{font-size:11.5px;color:var(--ink4)}
+
+/* ===== 新增：用印方式 ===== */
+.waypick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.wp{display:flex;flex-direction:column;gap:2px;padding:9px 12px 10px;border:1px solid var(--border);border-radius:4px;background:#fff;cursor:pointer;min-width:0}
+.wp:hover{border-color:#CFC6B6}
+.wp.on{border-color:var(--copper);background:#FBF6EE}
+.wp .wn{font-size:12.5px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:6px}
+.wp.on .wn{color:var(--copper2)}
+.wp .wd{font-size:10.5px;color:var(--ink3);line-height:1.45}
+
+/* ===== 新增：规则校验行 ===== */
+.rl{display:flex;align-items:flex-start;gap:8px;padding:7px 4px 7px 0;border-bottom:1px dashed var(--line);font-size:12px;color:var(--ink2);line-height:1.55}
+.rl:last-child{border-bottom:none}
+.rl-ic{width:14px;height:14px;border-radius:50%;flex:none;margin-top:2px;display:inline-flex;align-items:center;justify-content:center;font-size:9px;color:#fff;font-weight:600}
+.rl.pass .rl-ic{background:var(--ok)}
+.rl.warn .rl-ic{background:var(--copper)}
+.rl.block .rl-ic{background:var(--err)}
+.rl .rt{flex:1;min-width:0}
+.rl .rt b{font-weight:500;color:var(--ink)}
+.rl.block .rt{color:var(--err)}
+.rl.warn .rt b{color:var(--copper2)}
+.rl .ra{font-size:11px;color:var(--copper2);cursor:pointer;white-space:nowrap;flex:none;border-bottom:1px solid #DCC6A6}
+.rl .ra:hover{color:var(--copper2);border-bottom-color:var(--copper2)}
+.auto{font-size:11px;color:var(--ink3);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.auto i{width:5px;height:5px;border-radius:50%;background:var(--ok);animation:bp 2.4s infinite}
+@keyframes bp{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ===== 归档分类 ===== */
+.arcpick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ac{border:1px solid var(--border);border-radius:4px;padding:10px 12px;background:#fff;cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s}
+.ac:hover{border-color:#D3C4AC}
+.ac.on{border-color:var(--copper);box-shadow:0 0 0 1px var(--copper);background:#FFFCF7}
+.ac-t{font-size:13px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px}
+.ac-d{font-size:11.5px;color:var(--ink3);margin-top:5px;line-height:1.5}
+.ac-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;color:var(--copper2);border:1px solid #E5D6BE;border-radius:3px;padding:0 5px;background:#FAF5EC;font-weight:500}
+.archain{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--ink3);background:var(--card2);border:1px dashed var(--border);border-radius:3px;padding:9px 11px;margin-top:13px}
+.archain b{color:var(--ink);font-weight:500}
+.archain .sep{color:#A9A08F;margin:0 1px}
+.archain .no{margin-left:auto;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--copper2);font-weight:600;letter-spacing:.3px}
+.archain.miss{border-color:#E0C4BE;background:#FBF1EF;color:#9B6A5E}
+.archain.miss .no{color:var(--err)}
+
+/* ===== 新增：申请单预览 ===== */
+.mask{position:fixed;inset:0;background:rgba(34,39,43,.36);display:none;align-items:center;justify-content:center;z-index:50}
+.mask.on{display:flex}
+.paper{width:760px;max-height:86vh;overflow:auto;background:#fff;border-radius:4px;box-shadow:0 14px 44px rgba(34,39,43,.24)}
+.paper-hd{display:flex;align-items:center;justify-content:space-between;padding:0 18px;height:48px;border-bottom:1px solid var(--border);position:sticky;top:0;background:#fff}
+.paper-hd h3{font-size:14px;font-weight:600;margin:0}
+.paper-bd{padding:26px 34px 30px}
+.paper-t{text-align:center;font-size:17px;font-weight:600;letter-spacing:2px;margin-bottom:6px}
+.paper-sub{text-align:center;font-size:11.5px;color:var(--ink3);letter-spacing:.6px;margin-bottom:20px}
+.psec{margin-bottom:16px}
+.psec-t{font-size:12px;font-weight:600;color:var(--copper2);border-bottom:1px solid var(--border);padding-bottom:5px;margin-bottom:9px;letter-spacing:.5px}
+.prow{display:grid;grid-template-columns:88px minmax(0,1fr) 88px minmax(0,1fr);gap:6px 10px;font-size:12px;padding:5px 0;border-bottom:1px dashed var(--line)}
+.prow .pl{color:var(--ink3)}
+.prow .pv{color:var(--ink)}
+.prow.wide{grid-template-columns:88px minmax(0,1fr)}
+.psign{display:flex;justify-content:space-between;margin-top:22px;font-size:12px;color:var(--ink3);border-top:1px solid var(--border);padding-top:12px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ===== 左导航 ===== -->
+  <nav id="sideNav">
+    <div class="brand">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B08A5A" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
+      <span class="brand-name">维海科技 · 行政 OA</span>
+    </div>
+    <div class="nav-scroll" id="navScroll">
+      <div class="nav-parent">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.7"><path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+        <span>行政管理</span>
+      </div>
+      <div class="nav-sub"><span>用印与印章</span><span class="tag copper" style="margin-left:auto">新开</span></div>
+
+      <div class="nav-group">
+        <div class="nav-group-t">印章</div>
+        <div class="nav-item"><i class="ni"></i><span>工作台</span><span class="cnt">12</span></div>
+        <div class="nav-item"><i class="ni"></i><span>印章台账</span></div>
+        <div class="nav-item"><i class="ni"></i><span>印章档案详情</span></div>
+        <div class="nav-item"><i class="ni"></i><span>印章刻制</span></div>
+        <div class="nav-item"><i class="ni"></i><span>印章保管</span></div>
+        <div class="nav-item"><i class="ni"></i><span>停用与销毁</span></div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-t">用印</div>
+        <div class="nav-item active"><i class="ni"></i><span>用印申请</span></div>
+        <div class="nav-item"><i class="ni"></i><span>用印申请详情</span></div>
+        <div class="nav-item"><i class="ni"></i><span>用印审批</span><span class="cnt">3</span></div>
+        <div class="nav-item"><i class="ni"></i><span>用印执行登记</span></div>
+        <div class="nav-item"><i class="ni"></i><span>外带用印</span></div>
+        <div class="nav-item"><i class="ni"></i><span>图纸批量盖章</span></div>
+        <div class="nav-item"><i class="ni"></i><span>用印记录台账</span></div>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-t">记录与配置</div>
+        <div class="nav-item"><i class="ni"></i><span>盘点与稽核</span></div>
+        <div class="nav-item"><i class="ni"></i><span>违规与异常</span><span class="cnt">1</span></div>
+        <div class="nav-item"><i class="ni"></i><span>统计分析</span></div>
+        <div class="nav-item"><i class="ni"></i><span>配置中心</span></div>
+        <div class="nav-item"><i class="ni"></i><span>操作日志</span></div>
+      </div>
+    </div>
+    <div class="nav-foot">
+      <b>印章管理岗 · 王敏</b>
+      <span>在用印章 8 枚 · 本周用印 26 次</span>
+    </div>
+  </nav>
+
+  <div class="wrap">
+    <!-- ===== 顶栏 ===== -->
+    <div class="topbar">
+      <div class="crumb">
+        <span>行政管理</span><span class="sep">/</span>
+        <span>用印与印章</span><span class="sep">/</span>
+        <b>用印申请</b>
+      </div>
+      <div class="top-right">
+        <div class="todo-pill"><span>待我审批</span><b>3</b></div>
+        <div class="todo-pill"><span>我的草稿</span><b>2</b></div>
+        <div class="user">
+          <span class="avatar">陈</span>
+          <span><b>陈立</b> · 建筑设计一所</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 内容 ===== -->
+    <div class="content">
+
+      <div class="page-head">
+        <div class="form-title" style="margin:0">
+          <h2>用印申请</h2>
+          <span class="no">UY-2026-0142</span>
+          <span class="badge wait" id="statusBadge"><i></i>草稿</span>
+          <span class="auto"><i></i>已自动保存 14:32</span>
+        </div>
+        <div class="head-actions">
+          <button class="btn sm" type="button" id="btnCopy">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+            <span>复制上次申请</span>
+          </button>
+          <button class="btn sm" type="button" id="btnPreview">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="2.6"/></svg>
+            <span>申请单预览</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 用印类型（全局决策，独立成卡） -->
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-hd">
+          <h3>用印类型</h3>
+          <span class="hd-sub">决定盖章范围、必附材料与审批链；切换后 04 印章候选会同步刷新</span>
+        </div>
+        <div class="card-bd" style="padding:12px 14px 13px">
+          <div class="typepick" id="typePick">
+            <div class="tp on" data-type="bid">
+              <span class="tp-no">01</span><span class="tp-nm">投标用印</span>
+              <span class="tp-desc">需授权委托书<br>常含法定代表人章</span>
+            </div>
+            <div class="tp" data-type="contract">
+              <span class="tp-no">02</span><span class="tp-nm">合同用印</span>
+              <span class="tp-desc">需关联合同编号<br>合同章＋公章</span>
+            </div>
+            <div class="tp" data-type="drawing">
+              <span class="tp-no">03</span><span class="tp-nm">图纸出图用印</span>
+              <span class="tp-desc">需图纸批次<br>出图章＋执业章</span>
+            </div>
+            <div class="tp" data-type="cert">
+              <span class="tp-no">04</span><span class="tp-nm">证明类用印</span>
+              <span class="tp-desc">需资质／人事原件</span>
+            </div>
+            <div class="tp" data-type="finance">
+              <span class="tp-no">05</span><span class="tp-nm">财务用印</span>
+              <span class="tp-desc">需付款或发票凭证</span>
+            </div>
+            <div class="tp" data-type="legal">
+              <span class="tp-no">06</span><span class="tp-nm">法定代表人章用印</span>
+              <span class="tp-desc">需法人授权<br>须总经理终审</span>
+            </div>
+            <div class="tp" data-type="report">
+              <span class="tp-no">07</span><span class="tp-nm">对外报送用印</span>
+              <span class="tp-desc">需报送函／回执</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-side">
+        <!-- ===== 左：表单 ===== -->
+        <div class="col">
+
+          <!-- 01 申请人信息 -->
+          <div class="fgroup">
+            <div class="fgroup-hd">
+              <span class="idx">01</span><span>申请人信息</span>
+              <span class="hd-sub">部门与申请人由组织架构带入，不可修改</span>
+            </div>
+            <div class="fgroup-bd">
+              <div class="fgrid c3">
+                <div class="fld">
+                  <label>申请部门 <span class="refmark">引用 组织架构</span></label>
+                  <div class="ro">建筑设计一所</div>
+                </div>
+                <div class="fld">
+                  <label>申请人 <span class="refmark">引用 组织架构</span></label>
+                  <div class="ro">陈立 · 一级注册建筑师</div>
+                </div>
+                <div class="fld">
+                  <label>联系电话<span class="reqmark">*</span></label>
+                  <input type="text" value="138 2210 6688" id="fPhone">
+                </div>
+                <div class="fld">
+                  <label>用印地点<span class="reqmark">*</span></label>
+                  <select id="fPlace">
+                    <option selected>公司内</option>
+                    <option>客户处</option>
+                    <option>其他</option>
+                  </select>
+                </div>
+                <div class="fld">
+                  <label>期望用印时间<span class="reqmark">*</span></label>
+                  <input type="text" value="2026-12-03 15:00" id="fTime">
+                </div>
+                <div class="fld">
+                  <label>是否加急</label>
+                  <div class="rowline" style="height:34px">
+                    <span class="switch on" role="switch" aria-checked="true" id="swUrgent"></span>
+                    <span class="pick-hint" id="urgentHint">加急 · 4 小时内响应</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 02 用印事由 -->
+          <div class="fgroup">
+            <div class="fgroup-hd">
+              <span class="idx">02</span><span>用印事由</span>
+              <span class="hd-sub">审批人首要看这一段，请写清项目、文件、份数与截止时间</span>
+            </div>
+            <div class="fgroup-bd">
+              <div class="fgrid c2">
+                <div class="fld span2">
+                  <label>事由说明<span class="reqmark">*</span> <span class="mut" id="reasonCnt">46 / 200</span></label>
+                  <textarea id="fReason" maxlength="200">成都世豪广场项目投标文件正本 1 份、副本 4 份盖章，投标截止 2026-12-04 09:00。</textarea>
+                </div>
+                <div class="fld">
+                  <label>关联业务类型</label>
+                  <select id="fBizType">
+                    <option selected>无</option>
+                    <option>合同</option>
+                    <option>发文</option>
+                    <option>项目图纸</option>
+                    <option>其他</option>
+                  </select>
+                </div>
+                <div class="fld">
+                  <label>关联业务编号 <span class="refmark">只读引用</span></label>
+                  <div class="ro" id="fBizNo">—</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 03 文件与份数 -->
+          <div class="fgroup">
+            <div class="fgroup-hd">
+              <span class="idx">03</span><span>文件与份数</span>
+              <span class="hd-sub" id="fileSub">正本 1 份 · 副本 4 份 · 合计 430 页</span>
+            </div>
+            <div class="fgroup-bd">
+              <div class="fgrid c4">
+                <div class="fld span4">
+                  <label>文件名称<span class="reqmark">*</span></label>
+                  <input type="text" value="成都世豪广场项目投标文件.pdf" id="fFileName">
+                </div>
+                <div class="fld">
+                  <label>份数<span class="reqmark">*</span></label>
+                  <input type="text" value="5" id="fCopies" class="mono">
+                </div>
+                <div class="fld">
+                  <label>每份页数<span class="reqmark">*</span></label>
+                  <input type="text" value="86" id="fPages" class="mono">
+                </div>
+                <div class="fld">
+                  <label>是否需骑缝</label>
+                  <div class="rowline" style="height:34px">
+                    <span class="switch on" role="switch" aria-checked="true" id="swSeam"></span>
+                    <span class="pick-hint" id="seamHint">需骑缝</span>
+                  </div>
+                </div>
+                <div class="fld">
+                  <label>骑缝处数<span class="reqmark" id="seamReq">*</span></label>
+                  <input type="text" value="4" id="fSeam" class="mono">
+                </div>
+                <div class="fld">
+                  <label>是否含附表/附件</label>
+                  <div class="rowline" style="height:34px">
+                    <span class="switch on" role="switch" aria-checked="true" id="swAtt"></span>
+                    <span class="pick-hint" id="attHint">含附表</span>
+                  </div>
+                </div>
+                <div class="fld">
+                  <label>附表份数</label>
+                  <input type="text" value="1" id="fAttCnt" class="mono">
+                </div>
+                <div class="fld">
+                  <label>文件载体</label>
+                  <select id="fMedium">
+                    <option selected>纸质</option>
+                    <option>电子</option>
+                  </select>
+                </div>
+                <div class="fld">
+                  <label>是否加盖法定代表人章</label>
+                  <div class="rowline" style="height:34px">
+                    <span class="switch on" role="switch" aria-checked="true" id="swLegal"></span>
+                    <span class="pick-hint" id="legalHint">加盖 YZ-04</span>
+                  </div>
+                </div>
+              </div>
+              <div class="calc" style="margin-top:14px">
+                <span>合计 <b id="cTotal">430</b> 页</span>
+                <span class="mut">·</span>
+                <span>骑缝 <b id="cSeam">4</b> 处</span>
+                <span class="mut">·</span>
+                <span>附表 <b id="cAtt">1</b> 份</span>
+                <span class="spacer"></span>
+                <span class="mut" id="cWarn">份数与页数将一并写入用印记录，执行时需按此核对</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 04 印章与方式 -->
+          <div class="fgroup">
+            <div class="fgroup-hd">
+              <span class="idx">04</span><span>印章选择与用印方式</span>
+              <span class="hd-sub" id="sealSub">已选 2 枚 / 最多 3 枚</span>
+            </div>
+            <div class="fgroup-bd">
+              <div class="fld" style="margin-bottom:14px">
+                <label>印章 <span class="mut" id="sealTip">仅显示适用于当前用印类型的印章</span></label>
+                <div class="sealgrid" id="sealGrid"></div>
+              </div>
+
+              <div class="fld" style="margin-bottom:14px">
+                <label>已选印章 <span class="mut" id="chosenHint"></span></label>
+                <div class="chipsel" id="chosenBox"></div>
+              </div>
+
+              <div class="fld" style="margin-bottom:14px">
+                <label>用印方式<span class="reqmark">*</span></label>
+                <div class="waypick" id="wayPick">
+                  <div class="wp on" data-way="in">
+                    <span class="wn">现场用印</span>
+                    <span class="wd">到印章保管处当面盖章，保管人在场</span>
+                  </div>
+                  <div class="wp" data-way="out">
+                    <span class="wn">外带</span>
+                    <span class="wd">带章外出，需承诺与归还登记</span>
+                  </div>
+                  <div class="wp" data-way="elec">
+                    <span class="wn">电子签章</span>
+                    <span class="wd">UKey 签章，需 UKey 在用</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 外带 -->
+              <div class="hidden" id="boxOut">
+                <div class="hint" style="margin-bottom:12px">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#B08A5A" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+                  <span>外带须在 <b>当日归还</b>，逾期未归将自动登记异常并通知印章管理岗；三项承诺缺一不可提交。</span>
+                </div>
+                <div class="fgrid c3">
+                  <div class="fld">
+                    <label>外带地点<span class="reqmark">*</span></label>
+                    <input type="text" value="成都高新区天府三街" id="fOutPlace">
+                  </div>
+                  <div class="fld">
+                    <label>随行人员 <span class="refmark">引用 人事</span></label>
+                    <input type="text" value="陈立" id="fOutWith">
+                  </div>
+                  <div class="fld">
+                    <label>预计归还时间<span class="reqmark">*</span></label>
+                    <input type="text" value="2026-12-03 18:00" id="fOutBack">
+                  </div>
+                </div>
+                <div class="checkrow" style="height:auto;padding-top:10px">
+                  <label><input type="checkbox" checked id="pOut1">当日归还</label>
+                  <label><input type="checkbox" checked id="pOut2">不离身保管</label>
+                  <label><input type="checkbox" id="pOut3">用毕即还</label>
+                </div>
+              </div>
+
+              <!-- 电子签章 -->
+              <div class="hidden" id="boxElec">
+                <div class="fgrid c3">
+                  <div class="fld">
+                    <label>UKey 编号</label>
+                    <div class="ro">UKEY-2026-0009</div>
+                  </div>
+                  <div class="fld">
+                    <label>UKey 保管人</label>
+                    <div class="ro">周敏（信息技术部）</div>
+                  </div>
+                  <div class="fld">
+                    <label>UKey 状态</label>
+                    <div class="ro" style="color:var(--err);border-color:#E0C4BE;background:#FBF1EF">停用 · 不可发起电子签章</div>
+                  </div>
+                </div>
+                <div class="hint" style="margin:12px 0 0">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#A34A3A" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+                  <span>UKey 已于 2026-11-05 停用。请改为 <b>现场用印</b>，或联系信息技术部重新启用后再提交。</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 05 附件与承诺 -->
+          <div class="fgroup">
+            <div class="fgroup-hd">
+              <span class="idx">05</span><span>附件与承诺</span>
+              <span class="hd-sub" id="attSub">已上传 3 件</span>
+            </div>
+            <div class="fgroup-bd">
+              <div class="upload" id="btnUpload">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+                <span>上传文件原件 / 授权委托书 / 图纸清单（PDF、JPG，单件 ≤ 20MB）</span>
+              </div>
+              <div class="file-grid" id="fileGrid"></div>
+
+              <div class="vdiv" style="height:1px;background:var(--line);margin:14px 0 12px"></div>
+
+              <div class="fld">
+                <label>申请人承诺</label>
+                <div class="checkrow" style="height:auto">
+                  <label><input type="checkbox" checked id="pReal">所附文件真实、页数与填报一致</label>
+                  <label><input type="checkbox" checked id="pArch">用印完成后按归档要求留存影像</label>
+                  <label><input type="checkbox" id="pNoLeak">不将已盖章文件用于申请事由之外用途</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 06 归档分类 -->
+          <div class="fgroup">
+            <div class="fgroup-hd">
+              <span class="idx">06</span><span>归档分类</span>
+              <span class="hd-sub" id="archSub">须选到三级；用印成果由行政主管按此归档入柜</span>
+            </div>
+            <div class="fgroup-bd">
+              <div class="arcpick" id="archPick">
+                <div class="ac on" data-arch="proj">
+                  <div class="ac-t">项目类 <span class="ac-code">XM-</span></div>
+                  <div class="ac-d">按项目归集，须挂项目号；投标、合同、成果、竣工各成序列</div>
+                </div>
+                <div class="ac" data-arch="nonproj">
+                  <div class="ac-t">非项目类 <span class="ac-code">FXM-</span></div>
+                  <div class="ac-d">不挂项目，按行政、人事、财务、资质条线归集</div>
+                </div>
+              </div>
+
+              <div class="fgrid c3" style="margin-top:14px">
+                <div class="fld" id="fldProjNo">
+                  <label>项目编号 <span class="refmark">引用 项目库</span></label>
+                  <div class="ro" id="fProjNo">PC-2026-0031 · 成都世豪广场</div>
+                </div>
+                <div class="fld">
+                  <label>二级分类<span class="reqmark">*</span></label>
+                  <select id="fArch2"></select>
+                </div>
+                <div class="fld">
+                  <label>三级分类<span class="reqmark">*</span></label>
+                  <select id="fArch3"></select>
+                </div>
+              </div>
+
+              <div class="archain" id="archChain"></div>
+            </div>
+          </div>
+
+          <!-- 行动条 -->
+          <div class="actionbar">
+            <div class="ab-left">
+              <button class="btn" type="button" id="btnSave">保存草稿</button>
+              <button class="btn" type="button" id="btnReset">清空重填</button>
+            </div>
+            <span class="ab-tip" id="abTip"></span>
+            <div class="ab-right">
+              <button class="btn primary" type="button" id="btnSubmit">提交审批</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 右：侧栏 ===== -->
+        <aside class="side">
+
+          <div class="card">
+            <div class="card-hd">
+              <h3>用印规则校验</h3>
+              <span class="hd-sub" id="ruleSub">实时</span>
+            </div>
+            <div class="card-bd" style="padding:6px 14px 10px" id="ruleBox"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">
+              <h3>印章可用性</h3>
+              <span class="hd-sub" id="sealAvailSub">已选 2 枚</span>
+            </div>
+            <div class="card-bd" style="padding:4px 14px 10px" id="sealAvailBox"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">
+              <h3>审批走向</h3>
+              <span class="hd-sub" id="flowSub">按用印类型判定</span>
+            </div>
+            <div class="card-bd" style="padding:12px 14px 14px">
+              <div class="tl" id="flowBox"></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-hd">
+              <h3>提交摘要</h3>
+              <span class="hd-sub">随表单实时更新</span>
+            </div>
+            <div class="card-bd" style="padding:12px 14px 14px">
+              <div class="quad">
+                <div><div class="l">份数</div><div class="v" id="sCopies">5 份</div></div>
+                <div><div class="l">合计页数</div><div class="v" id="sPages">430 页</div></div>
+                <div><div class="l">骑缝</div><div class="v" id="sSeam">4 处</div></div>
+                <div><div class="l">附件</div><div class="v" id="sFiles">3 件</div></div>
+              </div>
+              <div class="kv" style="margin-top:8px"><span>用印方式</span><b id="sWay">现场用印</b></div>
+              <div class="kv"><span>印章</span><b id="sSeals">YZ-01、YZ-04</b></div>
+              <div class="kv"><span>归档分类</span><b id="sArch">XM-03-01</b></div>
+              <div class="kv"><span>预计审批</span><b id="sFlow">4 级 · 约 1 个工作日</b></div>
+              <div style="padding:12px 0 0">
+                <button class="btn primary block" type="button" id="btnSubmit2">提交审批</button>
+              </div>
+            </div>
+          </div>
+
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 申请单预览 -->
+<div class="mask" id="mask">
+  <div class="paper">
+    <div class="paper-hd">
+      <h3>用印申请单 · 预览</h3>
+      <div style="display:flex;gap:8px">
+        <button class="btn sm" type="button" id="btnPrint">打印</button>
+        <button class="btn sm" type="button" id="btnClosePv">关闭</button>
+      </div>
+    </div>
+    <div class="paper-bd" id="paperBd"></div>
+  </div>
+</div>
+
+<script>
+/* ================= 数据 ================= */
+const SEALS = [
+  {no:'YZ-01',nm:'公司公章',keeper:'王敏',dept:'行政管理部',loc:'保险柜 A-01',st:'ok',types:['bid','contract','cert','finance','legal','report']},
+  {no:'YZ-02',nm:'合同专用章',keeper:'赵敏',dept:'商务发展部',loc:'保险柜 B-02',st:'ok',types:['contract']},
+  {no:'YZ-03',nm:'财务专用章',keeper:'陈静',dept:'财务部',loc:'保险柜 C-01',st:'ok',types:['finance']},
+  {no:'YZ-04',nm:'法定代表人章',keeper:'王敏',dept:'行政管理部',loc:'保险柜 A-02',st:'ok',types:['bid','contract','cert','legal']},
+  {no:'YZ-05',nm:'出图章',keeper:'李强',dept:'结构设计二所',loc:'保险柜 D-01',st:'ok',types:['drawing']},
+  {no:'YZ-06',nm:'审图章',keeper:'周敏',dept:'技术管理部',loc:'保险柜 B-06',st:'ok',types:['drawing']},
+  {no:'YZ-07',nm:'注册建筑师执业章',keeper:'陈立',dept:'建筑设计一所',loc:'随身保管',st:'ok',types:['drawing']},
+  {no:'YZ-08',nm:'注册结构工程师执业章',keeper:'李强',dept:'结构设计二所',loc:'随身保管',st:'ok',types:['drawing']},
+  {no:'YZ-09',nm:'电子签章 UKey',keeper:'周敏',dept:'信息技术部',loc:'—',st:'停用',types:['bid','contract','report']},
+  {no:'YZ-10',nm:'旧公章（2024 版）',keeper:'王敏',dept:'行政管理部',loc:'—',st:'已销毁',types:[]}
+];
+
+const TYPE_NEED = {
+  bid:{label:'授权委托书已上传',ok:s=>s.files.some(f=>f.nm.indexOf('授权')>=0),fix:'上传授权'},
+  contract:{label:'关联合同编号已填',ok:s=>s.bizType==='合同'&&s.bizNo,fix:'填编号'},
+  drawing:{label:'图纸批次已关联',ok:()=>false,fix:'选批次'},
+  cert:{label:'资质／人事原件已上传',ok:s=>s.files.some(f=>f.req),fix:'上传原件'},
+  finance:{label:'付款或发票凭证已上传',ok:()=>false,fix:'上传凭证'},
+  legal:{label:'法定代表人授权已确认',ok:()=>true,fix:''},
+  report:{label:'报送函／回执已上传',ok:()=>false,fix:'上传回执'}
+};
+
+const FLOWS = {
+  bid:['建筑设计一所负责人','商务发展部','行政管理部（用印审核）','总经理（含法人章）'],
+  contract:['建筑设计一所负责人','商务发展部','法务合规','行政管理部（用印审核）','总经理（金额超限）'],
+  drawing:['建筑设计一所负责人','技术管理部（图审）','行政管理部（用印审核）'],
+  cert:['建筑设计一所负责人','行政管理部（用印审核）'],
+  finance:['建筑设计一所负责人','财务部','行政管理部（用印审核）'],
+  legal:['建筑设计一所负责人','行政管理部（用印审核）','总经理'],
+  report:['建筑设计一所负责人','行政管理部（用印审核）']
+};
+
+const WAY_NAME = {in:'现场用印',out:'外带',elec:'电子签章'};
+const TYPE_NAME = {bid:'投标用印',contract:'合同用印',drawing:'图纸出图用印',cert:'证明类用印',finance:'财务用印',legal:'法定代表人章用印',report:'对外报送用印'};
+
+/* 档案分类：三级类目暂为占位，待《档案分类表》下发后替换 */
+const ARCH = {
+  proj:[
+    {no:'01',nm:'经营与投标',k:['待定','待定','待定','待定']},
+    {no:'02',nm:'合同与协议',k:['待定','待定','待定','待定']},
+    {no:'03',nm:'设计成果',k:['待定','待定','待定','待定']},
+    {no:'04',nm:'施工配合与竣工',k:['待定','待定','待定','待定']}
+  ],
+  nonproj:[
+    {no:'01',nm:'行政公文',k:['待定','待定','待定','待定']},
+    {no:'02',nm:'人事档案',k:['待定','待定','待定','待定']},
+    {no:'03',nm:'财务档案',k:['待定','待定','待定','待定']},
+    {no:'04',nm:'资质证照',k:['待定','待定','待定','待定']}
+  ]
+};
+const ARCH_NAME = {proj:'项目类',nonproj:'非项目类'};
+const ARCH_PFX = {proj:'XM',nonproj:'FXM'};
+
+const S = {
+  type:'bid',
+  copies:5,
+  pages:86,
+  seam:true,
+  seamCnt:4,
+  hasAtt:true,
+  attCnt:1,
+  legal:true,
+  seals:['YZ-01','YZ-04'],
+  way:'in',
+  bizType:'无',
+  bizNo:'',
+  arch:'proj',
+  arch2:'03',
+  arch3:'01',
+  promise:{pOut1:true,pOut2:true,pOut3:false,pReal:true,pArch:true,pNoLeak:false},
+  files:[
+    {nm:'投标文件正本.pdf',size:'12.4 MB',req:false},
+    {nm:'投标文件副本 4 份.pdf',size:'48.1 MB',req:false},
+    {nm:'授权委托书.pdf',size:'0.6 MB',req:true}
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const sealOf = no => SEALS.find(x=>x.no===no);
+
+/* ================= 渲染：印章候选 ================= */
+function renderSeals(){
+  const grid = $('sealGrid');
+  const list = SEALS.filter(s=>s.types.includes(S.type))
+    .sort((a,b)=> (a.st==='ok'?0:1)-(b.st==='ok'?0:1) || (a.no<b.no?-1:1));
+  grid.innerHTML = list.map(s=>{
+    const usable = s.st==='ok';
+    const on = S.seals.includes(s.no);
+    const cls = 'sc' + (on?' on':'') + (usable?'':' dis');
+    const tail = usable ? (s.keeper+' · '+s.loc) : (s.st+' · 不可选');
+    return '<div class="'+cls+'" data-seal="'+s.no+'" title="'+(usable?'点击选择':'该印章'+s.st+'，不可选')+'">'
+      + '<span class="sc-ck">✓</span>'
+      + '<div class="sc-hd"><span class="sc-no">'+s.no+'</span><span class="sc-nm">'+s.nm+'</span></div>'
+      + '<div class="sc-t">'+tail+'</div>'
+      + '</div>';
+  }).join('');
+  $('sealSub').textContent = '已选 '+S.seals.length+' 枚 / 最多 3 枚';
+  $('sealTip').textContent = '仅显示适用于「'+TYPE_NAME[S.type]+'」的 '+list.length+' 枚印章，其余不适用';
+}
+
+function renderChosen(){
+  const box = $('chosenBox');
+  if(!S.seals.length){ box.innerHTML = '<span class="empty-mini">尚未选择印章，请在下方候选区点选</span>'; }
+  else{
+    box.innerHTML = S.seals.map(no=>{
+      const s = sealOf(no);
+      return '<span class="csel"><b>'+no+'</b>'+s.nm+'<span class="x" data-del="'+no+'">×</span></span>';
+    }).join('');
+  }
+  $('chosenHint').textContent = S.seals.length? ('共 '+S.seals.length+' 枚，将全部出现在用印记录中') : '';
+
+  const avail = $('sealAvailBox');
+  if(!S.seals.length){ avail.innerHTML = '<div class="note">未选择印章</div>'; }
+  else{
+    avail.innerHTML = S.seals.map(no=>{
+      const s = sealOf(no);
+      const stCls = s.st==='ok'?'ok':'off';
+      return '<div class="mini-line"><span class="chip"><b>'+s.no+'</b>'+s.nm+'</span><span class="spacer"></span>'
+        + '<span class="mut">'+s.keeper+'</span><span class="st '+stCls+'"><i></i>'+s.st+'</span></div>';
+    }).join('');
+  }
+  $('sealAvailSub').textContent = '已选 '+S.seals.length+' 枚';
+  $('sSeals').textContent = S.seals.length? S.seals.join('、') : '未选择';
+}
+
+/* ================= 规则引擎 ================= */
+function calcRules(){
+  const out = [];
+  const MAX = 5;
+
+  out.push({
+    t:'份数 <b>'+S.copies+' 份</b> / 上限 '+MAX+' 份',
+    s: S.copies<=MAX ? 'pass':'block',
+    a: S.copies<=MAX ? '':'拆分申请'
+  });
+
+  if(S.seam){
+    out.push({
+      t:'骑缝 <b>'+S.seamCnt+' 处</b>',
+      s: S.seamCnt>0 ? 'pass':'block',
+      a: S.seamCnt>0 ? '':'填处数'
+    });
+  }else{
+    out.push({t:'骑缝 本单未要求',s:'pass',a:''});
+  }
+
+  const chosen = S.seals.map(sealOf).filter(Boolean);
+  const dead = chosen.filter(x=>x.st!=='ok');
+  const wrong = chosen.filter(x=>!x.types.includes(S.type));
+  if(!chosen.length){
+    out.push({t:'印章 尚未选择',s:'block',a:'选择印章'});
+  }else if(dead.length){
+    out.push({t:'印章 <b>'+dead.map(d=>d.no).join('、')+'</b> 状态为「'+dead[0].st+'」，不可使用',s:'block',a:'更换印章'});
+  }else if(wrong.length){
+    out.push({t:'印章 <b>'+wrong.map(d=>d.no).join('、')+'</b> 不适用于本用印类型',s:'block',a:'更换印章'});
+  }else{
+    out.push({t:'印章 <b>'+chosen.length+' 枚</b> 均在用且适用',s:'pass',a:''});
+  }
+
+  if(chosen.length>3){
+    out.push({t:'印章数量 <b>'+chosen.length+' 枚</b>，超出单次 3 枚上限',s:'block',a:'删减'});
+  }
+
+  if(S.legal && !S.seals.includes('YZ-04')){
+    out.push({t:'已勾选加盖法定代表人章，但未选择 <b>YZ-04</b>',s:'block',a:'选 YZ-04'});
+  }
+
+  const need = TYPE_NEED[S.type];
+  const needOk = need.ok(S);
+  out.push({
+    t:'<b>'+need.label+'</b>',
+    s: needOk?'pass':'block',
+    a: needOk?'':need.fix
+  });
+
+  out.push({
+    t:'附件 <b>'+S.files.length+' 件</b>',
+    s: S.files.length?'pass':'warn',
+    a: S.files.length?'':'去上传'
+  });
+
+  if(S.way==='out'){
+    const all = S.promise.pOut1 && S.promise.pOut2 && S.promise.pOut3;
+    out.push({t:'外带三项承诺',s:all?'pass':'block',a:all?'':'勾选承诺'});
+  }
+  if(S.way==='elec'){
+    out.push({t:'UKey 状态 <b>停用</b>，电子签章不可用',s:'block',a:'改现场'});
+  }
+
+  if(S.way==='in'){
+    out.push({t:'用印方式 <b>现场用印</b>，保管人在场',s:'pass',a:''});
+  }
+
+  if(!S.promise.pArch){
+    out.push({t:'未勾选「用印后留存影像」',s:'warn',a:''});
+  }
+
+  if(!S.promise.pNoLeak){
+    out.push({t:'未勾选「不用于申请事由之外用途」',s:'warn',a:'去勾选'});
+  }
+
+  if(!S.arch3){
+    out.push({t:'归档分类 未选到三级，无法归档',s:'block',a:'选三级'});
+  }else{
+    out.push({t:'归档 <b>'+archCode()+'</b>',s:'pass',a:''});
+  }
+
+  return out;
+}
+
+function renderRules(){
+  const rs = calcRules();
+  $('ruleBox').innerHTML = rs.map(r=>{
+    const ic = r.s==='pass'?'✓':(r.s==='warn'?'!':'×');
+    return '<div class="rl '+r.s+'"><span class="rl-ic">'+ic+'</span><span class="rt">'+r.t+'</span>'
+      + (r.a? '<span class="ra">'+r.a+'</span>':'') + '</div>';
+  }).join('');
+
+  const block = rs.filter(r=>r.s==='block').length;
+  const warn = rs.filter(r=>r.s==='warn').length;
+  $('ruleSub').textContent = block? (block+' 项阻断') : (warn? (warn+' 项待确认') : '全部通过');
+
+  const dis = block>0;
+  $('btnSubmit').disabled = dis;
+  $('btnSubmit2').disabled = dis;
+  $('abTip').innerHTML = dis ? ('还有 <b>'+block+' 项</b> 未通过，无法提交') : (warn? (warn+' 项建议确认，可提交') : '');
+  $('btnSubmit').textContent = dis ? '提交审批（'+block+' 项未通过）' : '提交审批';
+  $('btnSubmit2').textContent = dis ? '提交审批（'+block+' 项未通过）' : '提交审批';
+}
+
+/* ================= 审批走向 ================= */
+function renderFlow(){
+  const nodes = FLOWS[S.type] || [];
+  $('flowBox').innerHTML = nodes.map((n,i)=>{
+    const cur = i===0;
+    const meta = cur
+      ? '待提交 · 提交后进入'
+      : (i===nodes.length-1 && (S.type==='legal' || S.seals.includes('YZ-04')) ? '终审 · 含法定代表人章触发' : '自动流转');
+    return '<div class="tl-item '+(cur?'current':'')+'">'
+      + '<span class="tl-dot"></span>'
+      + '<div class="tl-title">'+n+(cur?'<span class="tag copper">当前</span>':'')+'</div>'
+      + '<div class="tl-meta">'+meta+'</div>'
+      + '</div>';
+  }).join('');
+  $('flowSub').textContent = nodes.length+' 级 · 按用印类型判定';
+  $('sFlow').textContent = nodes.length+' 级 · 约 1 个工作日';
+}
+
+/* ================= 摘要与计算 ================= */
+function renderCalc(){
+  const total = S.copies * S.pages;
+  $('cTotal').textContent = total;
+  $('cSeam').textContent = S.seam ? S.seamCnt : 0;
+  $('cAtt').textContent = S.hasAtt ? S.attCnt : 0;
+  $('cWarn').textContent = S.copies<=5 ? '份数与页数将一并写入用印记录，执行时需按此核对' : '超出单次 5 份上限，请拆分申请';
+
+  $('fileSub').textContent = '正本 1 份 · 副本 '+(Math.max(S.copies-1,0))+' 份 · 合计 '+total+' 页';
+  $('seamHint').textContent = S.seam ? '需骑缝' : '不需骑缝';
+  $('seamReq').style.display = S.seam ? 'inline' : 'none';
+  $('fSeam').disabled = !S.seam;
+  $('fSeam').style.background = S.seam ? '#fff' : 'var(--card2)';
+  $('attHint').textContent = S.hasAtt ? ('含附表 '+S.attCnt+' 份') : '无附表';
+  $('fAttCnt').disabled = !S.hasAtt;
+  $('fAttCnt').style.background = S.hasAtt ? '#fff' : 'var(--card2)';
+  $('legalHint').textContent = S.legal ? '加盖 YZ-04' : '不加盖';
+
+  $('sCopies').textContent = S.copies+' 份';
+  $('sPages').textContent = total+' 页';
+  $('sSeam').textContent = (S.seam?S.seamCnt:0)+' 处';
+  $('sFiles').textContent = S.files.length+' 件';
+  $('sWay').textContent = WAY_NAME[S.way];
+}
+
+/* ================= 归档分类 ================= */
+function archNode2(){
+  const list = ARCH[S.arch] || [];
+  return list.find(x=>x.no===S.arch2) || null;
+}
+function archCode(){
+  return S.arch3 ? (ARCH_PFX[S.arch]+'-'+S.arch2+'-'+S.arch3) : '';
+}
+function renderArch(){
+  document.querySelectorAll('#archPick .ac').forEach(x=>x.classList.toggle('on', x.dataset.arch===S.arch));
+  $('fldProjNo').style.display = S.arch==='proj' ? '' : 'none';
+
+  const l2 = ARCH[S.arch] || [];
+  if(!l2.some(x=>x.no===S.arch2)) S.arch2 = l2.length ? l2[0].no : '';
+  $('fArch2').innerHTML = l2.map(x=>'<option value="'+x.no+'"'+(x.no===S.arch2?' selected':'')+'>'+x.no+'　'+x.nm+'</option>').join('');
+
+  const n2 = archNode2();
+  const ks = n2 ? n2.k : [];
+  const kNo = ks.map((_,i)=>String(i+1).padStart(2,'0'));
+  if(!kNo.includes(S.arch3)) S.arch3 = '';
+  $('fArch3').innerHTML = '<option value="">请选择三级分类</option>'
+    + ks.map((k,i)=>'<option value="'+kNo[i]+'"'+(kNo[i]===S.arch3?' selected':'')+'>'+kNo[i]+'　'+k+'</option>').join('');
+  $('fArch3').style.borderColor = S.arch3 ? '' : '#E0C4BE';
+  $('fArch3').style.background = S.arch3 ? '#fff' : '#FBF1EF';
+
+  const chain = $('archChain');
+  if(!S.arch3){
+    chain.className = 'archain miss';
+    chain.innerHTML = '<span>'+ARCH_NAME[S.arch]+'</span><span class="sep">/</span>'
+      + '<b>'+(n2 ? n2.no+' '+n2.nm : '—')+'</b><span class="sep">/</span><b>未选到三级</b>'
+      + '<span class="no">提交前须选到三级</span>';
+  }else{
+    chain.className = 'archain';
+    chain.innerHTML = '<span>'+(S.arch==='proj' ? 'PC-2026-0031 · ' : '')+ARCH_NAME[S.arch]+'</span>'
+      + '<span class="sep">/</span><b>'+(n2?n2.no+' '+n2.nm:'—')+'</b>'
+      + '<span class="sep">/</span><b>'+S.arch3+' '+ks[kNo.indexOf(S.arch3)]+'</b>'
+      + '<span class="no">'+archCode()+'</span>';
+  }
+  $('archSub').textContent = S.arch3
+    ? ('档案编码 '+archCode())
+    : '须选到三级；用印成果由行政主管按此归档入柜';
+  const sArch = $('sArch');
+  if(sArch) sArch.textContent = S.arch3 ? archCode() : '未选到三级';
+}
+
+/* ================= 文件 ================= */
+function renderFiles(){
+  $('fileGrid').innerHTML = S.files.map((f,i)=>
+    '<div class="filecard'+(f.req?' req':'')+'">'
+    + '<span class="del" data-fdel="'+i+'">×</span>'
+    + '<span class="fn">'+f.nm+'</span>'
+    + '<span class="ft">'+f.size+(f.req?' · 规则必需':'')+'</span>'
+    + '</div>'
+  ).join('');
+  $('attSub').textContent = '已上传 '+S.files.length+' 件';
+}
+
+/* ================= 申请单预览 ================= */
+function renderPaper(){
+  const s = sealOf;
+  const copyTxt = S.seals.map(no=>no+' '+s(no).nm).join('、') || '未选择';
+  $('paperBd').innerHTML =
+    '<div class="paper-t">用 印 申 请 单</div>'
+    + '<div class="paper-sub">四川维海科技有限公司 · 行政管理 / 用印与印章　编号 UY-2026-0142</div>'
+    + '<div class="psec"><div class="psec-t">申请人信息</div>'
+    + '<div class="prow"><span class="pl">申请部门</span><span class="pv">建筑设计一所</span><span class="pl">申请人</span><span class="pv">陈立</span>'
+    + '<span class="pl">联系电话</span><span class="pv">'+$('fPhone').value+'</span><span class="pl">用印地点</span><span class="pv">'+$('fPlace').value+'</span>'
+    + '<span class="pl">期望时间</span><span class="pv">'+$('fTime').value+'</span><span class="pl">是否加急</span><span class="pv">'+(S.urgent?'加急':'否')+'</span></div></div>'
+    + '<div class="psec"><div class="psec-t">用印事由</div>'
+    + '<div class="prow wide"><span class="pl">事由说明</span><span class="pv">'+$('fReason').value+'</span></div>'
+    + '<div class="prow"><span class="pl">关联业务</span><span class="pv">'+S.bizType+'</span><span class="pl">业务编号</span><span class="pv">'+(S.bizNo||'—')+'</span></div></div>'
+    + '<div class="psec"><div class="psec-t">文件与印章</div>'
+    + '<div class="prow wide"><span class="pl">文件名称</span><span class="pv">'+$('fFileName').value+'</span></div>'
+    + '<div class="prow"><span class="pl">份数</span><span class="pv">'+S.copies+' 份</span><span class="pl">每份页数</span><span class="pv">'+S.pages+' 页</span>'
+    + '<span class="pl">合计页数</span><span class="pv">'+(S.copies*S.pages)+' 页</span><span class="pl">骑缝</span><span class="pv">'+(S.seam?S.seamCnt+' 处':'无')+'</span>'
+    + '<span class="pl">用印方式</span><span class="pv">'+WAY_NAME[S.way]+'</span><span class="pl">印章</span><span class="pv">'+copyTxt+'</span></div></div>'
+    + '<div class="psec"><div class="psec-t">附件</div>'
+    + '<div class="prow wide"><span class="pl">附件清单</span><span class="pv">'+S.files.map(f=>f.nm).join('、')+'</span></div></div>'
+    + '<div class="psec"><div class="psec-t">归档分类</div>'
+    + '<div class="prow"><span class="pl">档案大类</span><span class="pv">'+ARCH_NAME[S.arch]+'</span>'
+    + (S.arch==='proj' ? '<span class="pl">项目编号</span><span class="pv">PC-2026-0031</span>' : '')
+    + '<span class="pl">二级分类</span><span class="pv">'+(archNode2()?archNode2().no+' '+archNode2().nm:'—')+'</span>'
+    + '<span class="pl">三级分类</span><span class="pv">'+(S.arch3 ? (S.arch3+' '+(archNode2().k[parseInt(S.arch3,10)-1]||'')) : '未选到三级')+'</span>'
+    + '<span class="pl">档案编码</span><span class="pv">'+(archCode()||'—')+'</span></div></div>'
+    + '<div class="psign"><span>申请人签字：陈立</span><span>申请日期：2026-12-03</span></div>';
+}
+
+/* ================= 事件 ================= */
+function bind(){
+  $('typePick').addEventListener('click', e=>{
+    const el = e.target.closest('.tp'); if(!el) return;
+    S.type = el.dataset.type;
+    document.querySelectorAll('#typePick .tp').forEach(x=>x.classList.toggle('on', x===el));
+    // 类型切换：自动带出该类型的必选印章建议
+    S.seals = S.seals.filter(no=>{ const s=sealOf(no); return s && s.types.includes(S.type); });
+    if(!S.seals.length){
+      const first = SEALS.find(s=>s.types.includes(S.type) && s.st==='ok');
+      if(first) S.seals = [first.no];
+    }
+    // 法人章仅在适用类型下保留勾选，避免产生无法消除的阻断
+    const legalSeal = sealOf('YZ-04');
+    S.legal = !!legalSeal && legalSeal.types.includes(S.type);
+    const swLegal = $('swLegal');
+    if(swLegal){ swLegal.classList.toggle('on', S.legal); }
+    // 文件名随类型切换，避免沿用其他类型的示例
+    const fnMap = {bid:'投标文件正本.pdf',contract:'××项目设计合同.pdf',drawing:'施工图（建筑＋结构）.pdf',
+      cert:'营业执照复印件.pdf',finance:'付款说明.pdf',legal:'法定代表人授权文件.pdf',report:'对外报送函.pdf'};
+    const inpFn = $('fFileName');
+    if(inpFn){ inpFn.value = fnMap[S.type] || inpFn.value; }
+    refresh();
+  });
+
+  $('archPick').addEventListener('click', e=>{
+    const el = e.target.closest('.ac'); if(!el) return;
+    S.arch = el.dataset.arch;
+    S.arch3 = '';
+    refresh();
+  });
+  $('fArch2').addEventListener('change', e=>{ S.arch2 = e.target.value; S.arch3 = ''; refresh(); });
+  $('fArch3').addEventListener('change', e=>{ S.arch3 = e.target.value; refresh(); });
+
+  $('sealGrid').addEventListener('click', e=>{
+    const el = e.target.closest('.sc'); if(!el) return;
+    const no = el.dataset.seal;
+    const s = sealOf(no);
+    if(!s.types.includes(S.type) || s.st!=='ok'){ return; }
+    if(S.seals.includes(no)){
+      S.seals = S.seals.filter(x=>x!==no);
+    }else{
+      if(S.seals.length>=3){ return; }
+      S.seals.push(no);
+    }
+    refresh();
+  });
+
+  $('chosenBox').addEventListener('click', e=>{
+    const el = e.target.closest('[data-del]'); if(!el) return;
+    S.seals = S.seals.filter(x=>x!==el.dataset.del);
+    refresh();
+  });
+
+  $('wayPick').addEventListener('click', e=>{
+    const el = e.target.closest('.wp'); if(!el) return;
+    S.way = el.dataset.way;
+    document.querySelectorAll('#wayPick .wp').forEach(x=>x.classList.toggle('on', x===el));
+    $('boxOut').classList.toggle('hidden', S.way!=='out');
+    $('boxElec').classList.toggle('hidden', S.way!=='elec');
+    refresh();
+  });
+
+  $('fCopies').addEventListener('input', e=>{ S.copies = Math.max(parseInt(e.target.value)||0,0); refresh(); });
+  $('fPages').addEventListener('input', e=>{ S.pages = Math.max(parseInt(e.target.value)||0,0); refresh(); });
+  $('fSeam').addEventListener('input', e=>{ S.seamCnt = Math.max(parseInt(e.target.value)||0,0); refresh(); });
+  $('fAttCnt').addEventListener('input', e=>{ S.attCnt = Math.max(parseInt(e.target.value)||0,0); refresh(); });
+
+  $('swSeam').addEventListener('click', e=>{ S.seam=!S.seam; e.target.classList.toggle('on',S.seam); e.target.setAttribute('aria-checked',S.seam); refresh(); });
+  $('swAtt').addEventListener('click', e=>{ S.hasAtt=!S.hasAtt; e.target.classList.toggle('on',S.hasAtt); refresh(); });
+  $('swLegal').addEventListener('click', e=>{ S.legal=!S.legal; e.target.classList.toggle('on',S.legal); refresh(); });
+  $('swUrgent').addEventListener('click', e=>{
+    S.urgent=!S.urgent;
+    e.target.classList.toggle('on',S.urgent);
+    $('urgentHint').textContent = S.urgent ? '加急 · 4 小时内响应' : '普通 · 1 个工作日内';
+  });
+
+  $('fBizType').addEventListener('change', e=>{
+    S.bizType = e.target.value;
+    const map = {'合同':'HT-2026-0112','发文':'FW-2026-0087','项目图纸':'PC-2026-0031','其他':'—','无':'—'};
+    S.bizNo = map[S.bizType]==='—' ? '' : map[S.bizType];
+    $('fBizNo').textContent = S.bizNo ? (S.bizNo + ' · 只读') : '—';
+    refresh();
+  });
+
+  $('fReason').addEventListener('input', e=>{
+    $('reasonCnt').textContent = e.target.value.length+' / 200';
+  });
+
+  ['pOut1','pOut2','pOut3','pReal','pArch','pNoLeak'].forEach(id=>{
+    $(id).addEventListener('change', e=>{ S.promise[id]=e.target.checked; refresh(); });
+  });
+
+  $('btnUpload').addEventListener('click', ()=>{
+    const n = S.files.length + 1;
+    S.files.push({nm:'补充材料-'+n+'.pdf',size:'1.2 MB',req:false});
+    refresh();
+  });
+
+  $('fileGrid').addEventListener('click', e=>{
+    const el = e.target.closest('[data-fdel]'); if(!el) return;
+    S.files.splice(parseInt(el.dataset.fdel),1);
+    refresh();
+  });
+
+  $('btnPreview').addEventListener('click', ()=>{ renderPaper(); $('mask').classList.add('on'); });
+  $('btnClosePv').addEventListener('click', ()=>$('mask').classList.remove('on'));
+  $('mask').addEventListener('click', e=>{ if(e.target.id==='mask') $('mask').classList.remove('on'); });
+  $('btnPrint').addEventListener('click', ()=>window.print());
+
+  $('btnSave').addEventListener('click', ()=>{
+    $('statusBadge').className='badge wait';
+    $('statusBadge').innerHTML='<i></i>草稿';
+    $('abTip').textContent='已保存为草稿（UY-2026-0142）';
+  });
+
+  $('btnSubmit').addEventListener('click', submit);
+  $('btnSubmit2').addEventListener('click', submit);
+}
+
+function submit(){
+  if($('btnSubmit').disabled) return;
+  $('statusBadge').className='badge run';
+  $('statusBadge').innerHTML='<i></i>审批中';
+  $('abTip').textContent='已提交，进入 建筑设计一所负责人 审批';
+  document.querySelector('.nav-item.active').classList.remove('active');
+}
+
+/* ================= 刷新 ================= */
+function refresh(){
+  renderArch();
+  renderSeals();
+  renderChosen();
+  renderRules();
+  renderFlow();
+  renderCalc();
+  renderFiles();
+}
+
+/* ================= 启动 ================= */
+S.urgent = true;
+bind();
+refresh();
+$('fBizNo').textContent = '—';
+
+// 让当前菜单在侧栏中可见
+const nav = $('navScroll');
+const act = document.querySelector('.nav-item.active');
+if(act){ nav.scrollTop = Math.max(act.offsetTop - 260, 0); }
+</script>
+</body>
+</html>
