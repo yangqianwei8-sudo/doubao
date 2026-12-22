@@ -1,1 +1,1655 @@
-$(cat /home/user/Doubao/chats/38461477793491970/docs/oa/administration/part1-base.html)
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>行政管理 · 维海智能化管理平台</title>
+<style>
+/* ============================================================
+   ① 令牌层（唯一 :root，五批共用，后四批不得新增十六进制色值）
+   ============================================================ */
+:root{
+  --c-shell:#EDE9E0; --c-page:#F5F2EC; --c-card:#FFFFFF; --c-card2:#FAF8F4;
+  --c-text:#22272B; --c-text2:#3D444A; --c-text3:#8A8A82; --c-disabled:#9CA3AF;
+  --c-brass:#B08A5A; --c-brass-d:#8B6A3F;
+  --c-border:#E3DDD1; --c-divide:#EDE9E0; --c-thead:#FAF8F4;
+  --c-ok:#5B7C63; --c-warn:#B08A5A; --c-todo:#3D444A; --c-danger:#A34A3A; --c-off:#9CA3AF;
+  --c-ok-bg:#F2F6F3; --c-danger-bg:#FBF3F1;
+  --r-sm:4px; --r-md:6px;
+  --sd-1:0 1px 2px rgba(34,39,43,.06);
+  --fs-title:16px; --fs-group:14px; --fs-body:13px; --fs-th:13px; --fs-aux:12px; --lh:1.6;
+  --w-side:240px; --h-top:56px; --w-rail:320px;
+}
+/* ============================================================
+   ② 组件层（唯一组件区，类名一次定义，后批禁改名）
+   ============================================================ */
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--c-page);color:var(--c-text);
+  font:var(--fs-body)/var(--lh) system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:var(--c-border);border-radius:6px}
+::-webkit-scrollbar-track{background:transparent}
+h1,h2,h3,h4,p,ul,ol{margin:0;padding:0}
+ul,ol{list-style:none}
+a{color:inherit;text-decoration:none}
+svg{display:block}
+
+/* —— 外壳 —— */
+.shell{display:flex;height:100vh;min-width:1280px;overflow:hidden}
+.sidenav{width:var(--w-side);flex:0 0 var(--w-side);height:100vh;background:var(--c-shell);
+  border-right:1px solid var(--c-border);display:flex;flex-direction:column}
+.brand{height:var(--h-top);flex:0 0 var(--h-top);display:flex;align-items:center;gap:8px;
+  padding:0 16px;border-bottom:1px solid var(--c-border)}
+.brand-mark{width:24px;height:24px;border:1.5px solid var(--c-brass);border-radius:var(--r-sm);
+  color:var(--c-brass-d);display:grid;place-items:center;font-size:12px;font-weight:700}
+.brand-tx{font-size:var(--fs-group);font-weight:600;letter-spacing:.4px}
+.brand-sub{font-size:11px;color:var(--c-text3);margin-left:auto}
+.navscroll{flex:1;overflow-y:auto;overflow-x:hidden;padding:6px 0 20px}
+.navgroup{display:flex;align-items:center;gap:6px;padding:14px 16px 6px;font-size:var(--fs-aux);
+  color:var(--c-text3);letter-spacing:1px}
+.navgroup em{font-style:normal;margin-left:auto;font-size:11px;letter-spacing:0}
+.navitem{display:flex;align-items:center;gap:8px;height:36px;padding:0 16px 0 17px;
+  font-size:var(--fs-body);color:var(--c-text2);cursor:pointer;
+  border-left:3px solid transparent;white-space:nowrap}
+.navitem:hover{background:var(--c-card2)}
+.navitem.active{background:var(--c-card);color:var(--c-text);font-weight:600;border-left-color:var(--c-brass)}
+.navitem .ni-t{overflow:hidden;text-overflow:ellipsis}
+.navitem .ni-b{margin-left:auto;font-size:11px;color:var(--c-brass-d);background:var(--c-card2);
+  border:1px solid var(--c-border);border-radius:8px;padding:0 5px;height:16px;line-height:14px}
+.navitem[disabled]{color:var(--c-disabled);cursor:not-allowed;background:transparent}
+.navitem[disabled]:hover{background:transparent}
+.navitem[disabled] .ni-t{color:var(--c-disabled)}
+.nav-foot{border-top:1px solid var(--c-border);padding:10px 16px;font-size:11px;color:var(--c-text3)}
+.main{flex:1;min-width:0;height:100vh;display:flex;flex-direction:column}
+.topbar{height:var(--h-top);flex:0 0 var(--h-top);background:var(--c-card);
+  border-bottom:1px solid var(--c-border);display:flex;align-items:center;gap:14px;padding:0 20px}
+.crumb{font-size:var(--fs-body);color:var(--c-text3);white-space:nowrap}
+.crumb b{color:var(--c-text);font-weight:600}
+.crumb i{font-style:normal;margin:0 6px;color:var(--c-border)}
+.top-search{margin-left:auto;display:flex;align-items:center;gap:6px;height:30px;width:228px;
+  padding:0 8px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card2)}
+.top-search input{border:0;outline:none;background:transparent;font-size:var(--fs-aux);
+  color:var(--c-text);width:100%;font-family:inherit}
+.seg{display:flex;border:1px solid var(--c-border);border-radius:var(--r-sm);overflow:hidden}
+.seg button{height:28px;padding:0 10px;border:0;background:var(--c-card);color:var(--c-text2);
+  font-size:var(--fs-aux);cursor:pointer;font-family:inherit;border-right:1px solid var(--c-border)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--c-shell);color:var(--c-text);font-weight:600}
+.todo-badge{display:flex;align-items:center;gap:6px;height:28px;padding:0 8px;border:1px solid var(--c-border);
+  border-radius:var(--r-sm);background:var(--c-card2);font-size:var(--fs-aux);color:var(--c-text2);cursor:pointer}
+.todo-badge b{color:var(--c-danger);font-weight:600}
+.user{display:flex;align-items:center;gap:8px;padding-left:14px;border-left:1px solid var(--c-divide)}
+.avatar{width:26px;height:26px;border-radius:50%;background:var(--c-shell);border:1px solid var(--c-border);
+  color:var(--c-brass-d);display:grid;place-items:center;font-size:12px;font-weight:600}
+.user-nm{font-size:var(--fs-body);font-weight:600;line-height:1.2}
+.user-role{font-size:11px;color:var(--c-text3);line-height:1.2}
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 20px 32px;background:var(--c-page)}
+.view{display:none}
+.view.on{display:block}
+
+/* —— 卡片与排版 —— */
+.card{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);
+  box-shadow:var(--sd-1);margin-bottom:12px}
+.card-hd{display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;
+  border-bottom:1px solid var(--c-divide)}
+.card-ti{font-size:var(--fs-group);font-weight:600}
+.card-sub{font-size:var(--fs-aux);color:var(--c-text3)}
+.card-hd .right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.card-bd{padding:12px 14px}
+.card-bd.tight{padding:0}
+.sec-ti{display:flex;align-items:center;gap:8px;font-size:var(--fs-body);font-weight:600;
+  padding:12px 14px 0}
+.sec-ti:before{content:"";width:3px;height:12px;background:var(--c-brass);border-radius:1px}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.with-rail{display:grid;grid-template-columns:minmax(0,1fr) var(--w-rail);gap:12px;align-items:start}
+.col{min-width:0}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+.hr{height:1px;background:var(--c-divide);margin:10px 0}
+
+/* —— 指标 —— */
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(6,1fr);margin-bottom:12px}
+.kpi{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);
+  box-shadow:var(--sd-1);padding:10px 12px}
+.kpi-label{font-size:var(--fs-aux);color:var(--c-text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-lg{font-size:26px;line-height:1.25;font-weight:600;color:var(--c-text);margin-top:2px}
+.kpi-lg .u{font-size:12px;font-weight:400;color:var(--c-text3);margin-left:2px}
+.kpi-sub{font-size:11px;color:var(--c-text3);margin-top:2px}
+.kpi-sub .up{color:var(--c-danger)}
+.kpi-sub .ok{color:var(--c-ok)}
+.kpi.accent{border-left:3px solid var(--c-brass)}
+.kpis.k4{grid-template-columns:repeat(4,1fr)}
+.kpis.k5{grid-template-columns:repeat(5,1fr)}
+.kpis.k3{grid-template-columns:repeat(3,1fr)}
+
+/* —— 表格 —— */
+.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-body)}
+.tbl thead th{background:var(--c-thead);color:var(--c-text2);font-weight:600;font-size:var(--fs-th);
+  text-align:left;padding:8px 10px;border-bottom:1px solid var(--c-border);white-space:nowrap;
+  position:sticky;top:0;z-index:1}
+.tbl tbody td{padding:8px 10px;border-bottom:1px solid var(--c-divide);vertical-align:middle;
+  color:var(--c-text2)}
+.tbl tbody tr:hover{background:var(--c-card2)}
+.tbl tbody tr.sel{background:var(--c-card2);box-shadow:inset 3px 0 0 var(--c-brass)}
+.tbl tbody tr.alert{box-shadow:inset 3px 0 0 var(--c-danger)}
+.col-num{text-align:right;font-variant-numeric:tabular-nums}
+.col-act{white-space:nowrap;text-align:right}
+.col-act .btn{margin-left:4px}
+.money{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sumrow td{background:var(--c-thead);font-weight:600;color:var(--c-text);border-top:1px solid var(--c-border)}
+.emptyrow td{text-align:center;color:var(--c-text3);padding:28px 0}
+.tw{width:100%;overflow-x:auto}
+.tbl-x th,.tbl-x td{white-space:nowrap}
+.mini{font-size:11px;color:var(--c-text3)}
+.num-strong{font-weight:600;color:var(--c-text);white-space:nowrap}
+.tbl td.tt{max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pager{display:flex;align-items:center;gap:10px;padding:8px 14px;border-top:1px solid var(--c-divide);
+  font-size:var(--fs-aux);color:var(--c-text3)}
+.pager .pg{margin-left:auto;display:flex;gap:4px}
+.pg button{min-width:26px;height:26px;border:1px solid var(--c-border);background:var(--c-card);
+  border-radius:var(--r-sm);font-size:var(--fs-aux);color:var(--c-text2);cursor:pointer;font-family:inherit}
+.pg button.on{background:var(--c-shell);border-color:var(--c-brass);color:var(--c-text);font-weight:600}
+.pg button[disabled]{color:var(--c-disabled);cursor:not-allowed}
+
+/* —— 状态标签 / 优先级 —— */
+.tag{display:inline-flex;align-items:center;gap:3px;height:20px;padding:0 6px;border-radius:var(--r-sm);
+  font-size:var(--fs-aux);line-height:1;border:1px solid var(--c-border);
+  background:var(--c-card2);color:var(--c-text2);white-space:nowrap}
+.tag-sa01{color:var(--c-todo);background:var(--c-page)}
+.tag-sa02{color:var(--c-brass-d);background:var(--c-card2)}
+.tag-sa03{color:var(--c-brass);background:var(--c-card2)}
+.tag-sa04{color:var(--c-todo);background:var(--c-page);border-left:3px solid var(--c-brass)}
+.tag-sa05{color:var(--c-ok);background:var(--c-ok-bg)}
+.tag-sx01{color:var(--c-danger);background:var(--c-danger-bg)}
+.tag-sx02{color:var(--c-off);background:var(--c-page)}
+.tag-sx03{color:var(--c-text3);background:var(--c-page)}
+.tag-tr01{color:var(--c-todo);background:var(--c-page)}
+.tag-tr02{color:var(--c-brass-d);background:var(--c-card2)}
+.tag-tr03{color:var(--c-brass);background:var(--c-card2)}
+.tag-tr04{color:var(--c-todo);background:var(--c-page);border-left:3px solid var(--c-brass)}
+.tag-tr05{color:var(--c-ok);background:var(--c-ok-bg)}
+.tag-tr06{color:var(--c-danger);background:var(--c-danger-bg)}
+.tag-tr07{color:var(--c-text3);background:var(--c-page)}
+.tag-bx01{color:var(--c-text3);background:var(--c-page)}
+.tag-bx02{color:var(--c-todo);background:var(--c-page)}
+.tag-bx03{color:var(--c-danger);background:var(--c-danger-bg)}
+.tag-bx04{color:var(--c-brass-d);background:var(--c-card2)}
+.tag-bx05{color:var(--c-brass);background:var(--c-card2)}
+.tag-bx06{color:var(--c-ok);background:var(--c-ok-bg)}
+.tag-bx07{color:var(--c-off);background:var(--c-page)}
+.tag-mb01{color:var(--c-todo);background:var(--c-page)}
+.tag-mb02{color:var(--c-brass-d);background:var(--c-card2)}
+.tag-mb03{color:var(--c-ok);background:var(--c-ok-bg)}
+.tag-mb04{color:var(--c-off);background:var(--c-page)}
+.tag-mx01{color:var(--c-danger);background:var(--c-danger-bg)}
+.tag-mx02{color:var(--c-text3);background:var(--c-page)}
+.tag-em01{color:var(--c-todo);background:var(--c-page)}
+.tag-em02{color:var(--c-brass);background:var(--c-card2)}
+.tag-em03{color:var(--c-ok);background:var(--c-ok-bg)}
+.tag-em04{color:var(--c-text3);background:var(--c-page)}
+.tag-as-in{color:var(--c-ok);background:var(--c-ok-bg)}
+.tag-as-idle{color:var(--c-text3);background:var(--c-page)}
+.tag-as-fix{color:var(--c-brass);background:var(--c-card2)}
+.tag-as-scrap{color:var(--c-danger);background:var(--c-danger-bg)}
+.tag-as-scrapped{color:var(--c-off);background:var(--c-page)}
+.tag-exp-ok{color:var(--c-ok);background:var(--c-ok-bg)}
+.tag-exp-soon{color:var(--c-brass);background:var(--c-card2)}
+.tag-exp-over{color:var(--c-danger);background:var(--c-danger-bg)}
+.tag-exp-void{color:var(--c-text3);background:var(--c-page)}
+.pri{display:inline-flex;align-items:center;gap:4px;font-size:var(--fs-aux);color:var(--c-text2)}
+.pri:before{content:"";width:5px;height:5px;border-radius:50%;background:var(--c-off)}
+.pri-high{color:var(--c-danger)}
+.pri-high:before{background:var(--c-danger)}
+.pri-mid{color:var(--c-brass-d)}
+.pri-mid:before{background:var(--c-brass)}
+.pri-low{color:var(--c-text3)}
+.pri-low:before{background:var(--c-off)}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;background:var(--c-border)}
+
+/* —— 按钮 —— */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;padding:0 10px;
+  border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);
+  color:var(--c-text2);font-size:var(--fs-aux);font-family:inherit;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--c-brass);color:var(--c-brass-d)}
+.btn-primary{background:var(--c-brass);border-color:var(--c-brass);color:var(--c-card);font-weight:600}
+.btn-primary:hover{background:var(--c-brass-d);border-color:var(--c-brass-d);color:var(--c-card)}
+.btn-ghost{background:transparent}
+.btn-danger{color:var(--c-danger);border-color:var(--c-border)}
+.btn-danger:hover{border-color:var(--c-danger);color:var(--c-danger)}
+.btn-sm{height:24px;padding:0 8px;font-size:11px}
+.btn[disabled],.btn[disabled]:hover{color:var(--c-disabled);border-color:var(--c-border);
+  background:var(--c-card2);cursor:not-allowed}
+.actbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* —— 表单 —— */
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.formgrid .full{grid-column:1 / -1}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld-label{font-size:var(--fs-aux);color:var(--c-text2)}
+.fld-req:after{content:"*";color:var(--c-danger);margin-left:2px}
+.input,.select,.textarea{height:auto;min-height:66px;padding:7px 8px;line-height:var(--lh);resize:vertical;border:1px solid var(--c-border);border-radius:var(--r-sm);
+  background:var(--c-card);font-size:var(--fs-body);color:var(--c-text);font-family:inherit;outline:none;width:100%}
+.input:focus,.select:focus,.textarea:focus{border-color:var(--c-brass)}
+.textarea{height:auto;min-height:76px;padding:6px 8px;line-height:1.6;resize:vertical}
+.select{appearance:none;background-image:none;cursor:pointer}
+.input[readonly],.input:disabled,.select:disabled{background:var(--c-card2);color:var(--c-text2)}
+.fld-err{font-size:11px;color:var(--c-danger)}
+.input.err{border-color:var(--c-danger)}
+.fld-hint{font-size:11px;color:var(--c-text3)}
+.fld-static{height:30px;display:flex;align-items:center;font-size:var(--fs-body);color:var(--c-text)}
+.radios{display:flex;gap:14px;flex-wrap:wrap;padding-top:4px}
+.radios label{display:flex;align-items:center;gap:5px;font-size:var(--fs-body);color:var(--c-text2);cursor:pointer}
+.viewhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:0 0 10px}
+.viewhead .vt{font-size:var(--fs-title);font-weight:600;color:var(--c-text);line-height:1.4}
+.viewhead .vs{font-size:var(--fs-aux);color:var(--c-text3);margin-top:2px}
+.viewhead .right{display:flex;gap:8px;align-items:center}
+.chk{display:flex;align-items:flex-start;gap:6px;font-size:var(--fs-body);color:var(--c-text2);cursor:pointer}
+.chk.err{color:var(--c-danger)}
+.chk.err input{outline:2px solid var(--c-danger);outline-offset:1px}
+.filters{display:grid;grid-template-columns:repeat(4,1fr);gap:10px 12px}
+.filters .f-wide{grid-column:span 1}
+.filter-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--c-divide)}
+
+/* —— 返回栏 —— */
+.backbar{display:flex;align-items:center;gap:10px;height:40px;margin-bottom:12px;padding:0 12px;
+  background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-1)}
+.backbar .bb-crumb{font-size:var(--fs-aux);color:var(--c-text3)}
+.backbar .bb-crumb b{color:var(--c-text);font-weight:600}
+.backbar .bb-no{font-size:var(--fs-aux);color:var(--c-brass-d);font-weight:600;
+  border-left:1px solid var(--c-divide);padding-left:10px}
+.backbar-keep{margin-left:auto;font-size:11px;color:var(--c-text3);display:flex;align-items:center;gap:4px}
+
+/* —— 单据头 —— */
+.itemhead{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);
+  padding:12px 14px;box-shadow:var(--sd-1);margin-bottom:12px}
+.itemhead .ih-t{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.itemhead .ih-title{font-size:var(--fs-title);font-weight:600}
+.itemhead .ih-no{font-size:var(--fs-aux);color:var(--c-brass-d);font-weight:600}
+.itemhead .ih-meta{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;font-size:var(--fs-aux);color:var(--c-text3)}
+.itemhead .ih-meta b{color:var(--c-text2);font-weight:600}
+.trhead,.bxhead,.mbhead{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 16px;padding:12px 14px;
+  background:var(--c-card2);border:1px solid var(--c-border);border-radius:var(--r-md);margin-bottom:12px}
+.trhead .h-k,.bxhead .h-k,.mbhead .h-k{font-size:11px;color:var(--c-text3)}
+.trhead .h-v,.bxhead .h-v,.mbhead .h-v{font-size:var(--fs-body);color:var(--c-text)}
+
+/* —— 状态流转条 —— */
+.statebar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.statebar .sn{flex:1;min-width:104px;border:1px solid var(--c-border);border-radius:var(--r-sm);
+  padding:6px 8px;background:var(--c-card);color:var(--c-disabled);font-size:var(--fs-body)}
+.statebar .sn .sn-i{display:block;font-size:11px;color:var(--c-disabled)}
+.statebar .sn.done{background:var(--c-card2);color:var(--c-text2)}
+.statebar .sn.done .sn-i{color:var(--c-text3)}
+.statebar .sn.cur{border-color:var(--c-brass);background:var(--c-card);color:var(--c-text);
+  font-weight:600;box-shadow:var(--sd-1)}
+.statebar .sn.cur .sn-i{color:var(--c-brass-d)}
+.statebar .sn.side{border-style:dashed;background:var(--c-card2);color:var(--c-text2)}
+
+/* —— 时限条 —— */
+.sla{display:flex;flex-direction:column;gap:4px;min-width:120px}
+.sla-top{display:flex;justify-content:space-between;font-size:11px;color:var(--c-text3)}
+.sla-track{height:4px;background:var(--c-divide);border-radius:2px;overflow:hidden}
+.sla-fill{display:block;height:100%;background:var(--c-ok);border-radius:2px}
+.sla-fill.warn{background:var(--c-brass)}
+.sla-fill.over{background:var(--c-danger)}
+
+/* —— 标准比对 —— */
+.stdbar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:10px 12px;
+  background:var(--c-card2);border:1px solid var(--c-border);border-radius:var(--r-sm)}
+.stdbar .sb-k{font-size:11px;color:var(--c-text3)}
+.stdbar .sb-v{font-size:var(--fs-group);font-weight:600}
+.stdbar .sb-v.ok{color:var(--c-ok)}
+.stdbar .sb-v.warn{color:var(--c-brass)}
+.stdbar .sb-v.over{color:var(--c-danger)}
+
+/* —— 票据与附件 —— */
+.billtable{width:100%;border-collapse:collapse;font-size:var(--fs-body)}
+.billtable th{background:var(--c-thead);padding:6px 8px;text-align:left;font-size:var(--fs-aux);
+  color:var(--c-text2);border-bottom:1px solid var(--c-border)}
+.billtable td{padding:6px 8px;border-bottom:1px solid var(--c-divide)}
+.billrow td{border-bottom:1px solid var(--c-divide)}
+.addrow td{padding:6px 8px;color:var(--c-brass-d);font-size:var(--fs-aux)}
+.filelist{display:flex;flex-direction:column;gap:6px}
+.filelist .fi{display:flex;align-items:center;gap:8px;font-size:var(--fs-aux);color:var(--c-text2);
+  border:1px solid var(--c-divide);border-radius:var(--r-sm);padding:5px 8px;background:var(--c-card2)}
+.filelist .fi .fx{margin-left:auto;color:var(--c-text3)}
+
+/* —— 时间轴 —— */
+.tl{position:relative;padding-left:14px}
+.tl:before{content:"";position:absolute;left:4px;top:6px;bottom:4px;width:1px;background:var(--c-border)}
+.tl-item{position:relative;padding:0 0 12px 4px}
+.tl-dot{position:absolute;left:-13px;top:5px;width:7px;height:7px;border-radius:50%;
+  background:var(--c-card);border:1.5px solid var(--c-brass)}
+.tl-item.muted .tl-dot{border-color:var(--c-border)}
+.tl-time{font-size:11px;color:var(--c-text3)}
+.tl-body{font-size:var(--fs-body);color:var(--c-text2)}
+.tl-body b{color:var(--c-text);font-weight:600}
+
+/* —— 占比与库存条 —— */
+.meterbar{height:6px;background:var(--c-divide);border-radius:3px;overflow:hidden;min-width:60px}
+.meterbar i{display:block;height:100%;background:var(--c-brass);border-radius:3px}
+.meterbar i.ok{background:var(--c-ok)}
+.meterbar i.danger{background:var(--c-danger)}
+.meterbar i.off{background:var(--c-off)}
+.barrow{display:grid;grid-template-columns:110px 1fr 56px;align-items:center;gap:8px;
+  padding:5px 0;font-size:var(--fs-aux);color:var(--c-text2)}
+.barrow .bw{display:flex;align-items:center;min-width:0}
+.barrow .bw .meterbar{flex:1;width:100%}
+.barrow .bv{text-align:right;font-variant-numeric:tabular-nums;color:var(--c-text)}
+.barrow .bv em{font-style:normal;color:var(--c-text3);margin-left:4px;font-size:11px}
+
+/* —— 纯 CSS 柱图 —— */
+.chart{display:flex;align-items:flex-end;gap:10px;height:150px;padding:6px 2px 0;
+  border-bottom:1px solid var(--c-border)}
+.chart .cc{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.chart .cp{display:flex;align-items:flex-end;gap:3px;height:100%;width:100%;justify-content:center}
+.chart .cb{width:14px;background:var(--c-brass);border-radius:2px 2px 0 0;min-height:2px}
+.chart .cb.alt{background:var(--c-ok)}
+.chart .cl{font-size:11px;color:var(--c-text3);margin-top:4px}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--c-text3);padding:6px 2px 0}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:middle}
+
+/* —— 空态 / 提示条 / 只读来源 / 口径 —— */
+.empty{padding:28px 0;text-align:center;color:var(--c-text3);font-size:var(--fs-body)}
+.empty-sm{padding:12px 0;text-align:center;color:var(--c-text3);font-size:var(--fs-aux)}
+.alertrow{position:relative;padding:8px 12px 8px 14px;background:var(--c-card2);
+  border:1px solid var(--c-border);border-radius:var(--r-sm);font-size:var(--fs-aux);color:var(--c-text2);
+  margin-bottom:10px}
+.alertrow:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c-brass);
+  border-radius:var(--r-sm) 0 0 var(--r-sm)}
+.alertrow.danger:before{background:var(--c-danger)}
+.alertrow.ok:before{background:var(--c-ok)}
+.alertrow b{color:var(--c-text);font-weight:600}
+.note{font-size:11px;color:var(--c-text3);line-height:1.7;padding:8px 10px;background:var(--c-card2);
+  border:1px dashed var(--c-border);border-radius:var(--r-sm)}
+.note b{color:var(--c-text2);font-weight:600}
+.srcref{font-size:12px;color:var(--c-text3)}
+.srcref:after{content:"（财务管理维护，只读）";font-size:11px;color:var(--c-text3)}
+.vlist{display:flex;flex-direction:column}
+.vrow{display:grid;grid-template-columns:120px 1fr;gap:8px;padding:6px 0;border-bottom:1px dashed var(--c-divide);
+  font-size:var(--fs-body)}
+.vrow:last-child{border-bottom:0}
+.vrow .vk{color:var(--c-text3);font-size:var(--fs-aux);padding-top:2px}
+.vrow .vv{color:var(--c-text);min-width:0}
+.vrow .vv .l2{display:block;font-size:11px;color:var(--c-text3);margin-top:2px}
+
+/* —— 页签 —— */
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--c-border);padding:0 14px}
+.tab{height:36px;padding:0 12px;border:0;background:transparent;color:var(--c-text3);
+  font-size:var(--fs-body);font-family:inherit;cursor:pointer;border-bottom:2px solid transparent}
+.tab.on{color:var(--c-text);font-weight:600;border-bottom-color:var(--c-brass)}
+.tab em{font-style:normal;font-size:11px;color:var(--c-text3);margin-left:4px}
+.tab.on em{color:var(--c-brass-d)}
+.pane{display:none}
+.pane.on{display:block}
+
+/* —— 门牌 / 类型选择 —— */
+.pickgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.pick{border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);
+  padding:8px;cursor:pointer;font-size:var(--fs-aux);color:var(--c-text2);text-align:left;font-family:inherit}
+.pick b{display:block;font-size:var(--fs-body);color:var(--c-text);margin-bottom:2px}
+.pick.on{border-color:var(--c-brass);background:var(--c-card2);box-shadow:inset 0 0 0 1px var(--c-brass)}
+.pick[disabled]{color:var(--c-disabled);background:var(--c-card2);cursor:not-allowed}
+.pick[disabled] b{color:var(--c-disabled)}
+.foot-actions{display:flex;align-items:center;gap:8px;padding:12px 14px;border-top:1px solid var(--c-divide);
+  background:var(--c-card)}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidenav">
+    <div class="brand">
+      <div class="brand-mark">维</div>
+      <div class="brand-tx">行政管理</div>
+      <div class="brand-sub">v1.0</div>
+    </div>
+    <div class="navscroll" id="nav">
+      <div class="navgroup" data-group="base">行政事务<em>第 1 批</em></div>
+      <div class="navitem active" data-view="v-01" data-group="base"><span class="ni-t">行政工作台</span></div>
+      <div class="navitem" data-view="v-02" data-group="base"><span class="ni-t">事项受理台</span><span class="ni-b">14</span></div>
+      <div class="navitem" data-view="v-03" data-group="base"><span class="ni-t">行政事项台账</span><span class="ni-b">286</span></div>
+      <div class="navitem" data-view="v-04" data-group="base"><span class="ni-t">办理与验收</span><span class="ni-b">5</span></div>
+      <div class="navgroup" data-group="flow">差旅管理<em>第 2 批</em></div>
+      <div class="navitem" data-lock="2" title="第 2 批开放"><span class="ni-t">差旅台账</span></div>
+      <div class="navitem" data-lock="2" title="第 2 批开放"><span class="ni-t">差旅审批台</span></div>
+      <div class="navitem" data-lock="2" title="第 2 批开放"><span class="ni-t">行程与销差</span></div>
+      <div class="navgroup" data-group="expense">费用报销<em>第 3 批</em></div>
+      <div class="navitem" data-lock="3" title="第 3 批开放"><span class="ni-t">报销台账</span></div>
+      <div class="navitem" data-lock="3" title="第 3 批开放"><span class="ni-t">报销审核</span></div>
+      <div class="navitem" data-lock="3" title="第 3 批开放"><span class="ni-t">报销审批与付款</span></div>
+      <div class="navgroup" data-group="asset">资产实物<em>第 4 批</em></div>
+      <div class="navitem" data-lock="4" title="第 4 批开放"><span class="ni-t">固定资产台账</span></div>
+      <div class="navitem" data-lock="4" title="第 4 批开放"><span class="ni-t">办公用品与领用</span></div>
+      <div class="navitem" data-lock="4" title="第 4 批开放"><span class="ni-t">车辆与用车</span></div>
+      <div class="navitem" data-lock="4" title="第 4 批开放"><span class="ni-t">工位与证照</span></div>
+      <div class="navgroup" data-group="gov">合规与统计<em>第 5 批</em></div>
+      <div class="navitem" data-lock="5" title="第 5 批开放"><span class="ni-t">公共邮箱与来信</span></div>
+      <div class="navitem" data-lock="5" title="第 5 批开放"><span class="ni-t">安全与维保</span></div>
+      <div class="navitem" data-lock="5" title="第 5 批开放"><span class="ni-t">行政统计与参数</span></div>
+    </div>
+    <div class="nav-foot">四川维海科技有限公司 · 行政条线唯一业务载体</div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="crumb" id="crumb"><b>行政管理</b><i>/</i>工作台</div>
+      <div class="top-search">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+        <input placeholder="事项编号 / 标题 / 申请人" aria-label="全局搜索">
+      </div>
+      <div class="seg" id="period">
+        <button class="on">本年</button><button>本季</button><button>本月</button>
+      </div>
+      <div class="todo-badge" data-view="v-02" id="todo-badge" title="待受理 8 件 · 待派单 6 件">待我受理 <b>14</b></div>
+      <div class="user">
+        <div class="avatar">吴</div>
+        <div>
+          <div class="user-nm">吴敏</div>
+          <div class="user-role">行政专员</div>
+        </div>
+      </div>
+    </header>
+    <main class="content" id="content"></main>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   ③ 工具层（唯一共享 script 区，后四批只引用，不得复制）
+   ============================================================ */
+var TODAY = new Date('2026-12-20T03:20:00');       /* 演示基准，接入后改服务端时间 */
+var ME = { name:'吴敏', role:'行政专员' };
+var PERMS = { accept:true, dispatch:true, handle:true, verify:true, hang:true, reject:false, terminate:false };
+
+/* ---------- 机型与状态字典（唯一映射，视图内禁止硬编码中文状态名） ---------- */
+var TYPES = {
+  T1:{ code:'T1', name:'设施报修', resp:4,  close:24,  rule:'4 小时响应 / 24 小时办结' },
+  T2:{ code:'T2', name:'用品领用', resp:4,  close:8,   rule:'4 小时响应 / 1 个工作日' },
+  T3:{ code:'T3', name:'用车申请', resp:2,  close:8,   rule:'2 小时响应 / 按用车结束日' },
+  T4:{ code:'T4', name:'工位调整', resp:8,  close:24,  rule:'1 个工作日响应 / 3 个工作日' },
+  T5:{ code:'T5', name:'证照办理', resp:8,  close:720, rule:'1 个工作日响应 / 30 个自然日' },
+  T6:{ code:'T6', name:'安全整改', resp:4,  close:72,  rule:'当日响应 / 重大 3 日、一般 15 日' },
+  T7:{ code:'T7', name:'其他事务', resp:8,  close:40,  rule:'1 个工作日响应 / 5 个工作日' }
+};
+var ST = {
+  SA01:{ code:'SA01', text:'待受理', cls:'tag-sa01' },
+  SA02:{ code:'SA02', text:'待派单', cls:'tag-sa02' },
+  SA03:{ code:'SA03', text:'办理中', cls:'tag-sa03' },
+  SA04:{ code:'SA04', text:'待验收', cls:'tag-sa04' },
+  SA05:{ code:'SA05', text:'已办结', cls:'tag-sa05' },
+  SX01:{ code:'SX01', text:'已退回', cls:'tag-sx01' },
+  SX02:{ code:'SX02', text:'已挂起', cls:'tag-sx02' },
+  SX03:{ code:'SX03', text:'已终止', cls:'tag-sx03' }
+};
+var TR = {
+  TR01:{ code:'TR01', text:'待审批', cls:'tag-tr01' }, TR02:{ code:'TR02', text:'已批准', cls:'tag-tr02' },
+  TR03:{ code:'TR03', text:'出差中', cls:'tag-tr03' }, TR04:{ code:'TR04', text:'待销差', cls:'tag-tr04' },
+  TR05:{ code:'TR05', text:'已销差', cls:'tag-tr05' }, TX01:{ code:'TX01', text:'已退回', cls:'tag-tr06' },
+  TX02:{ code:'TX02', text:'已取消', cls:'tag-tr07' }
+};
+var BX = {
+  BX01:{ code:'BX01', text:'草稿', cls:'tag-bx01' }, BX02:{ code:'BX02', text:'待审核', cls:'tag-bx02' },
+  BX03:{ code:'BX03', text:'审核退回', cls:'tag-bx03' }, BX04:{ code:'BX04', text:'待审批', cls:'tag-bx04' },
+  BX05:{ code:'BX05', text:'待付款', cls:'tag-bx05' }, BX06:{ code:'BX06', text:'已付款', cls:'tag-bx06' },
+  BX07:{ code:'BX07', text:'已作废', cls:'tag-bx07' }
+};
+var MB = {
+  MB01:{ code:'MB01', text:'待审批', cls:'tag-mb01' }, MB02:{ code:'MB02', text:'待开通', cls:'tag-mb02' },
+  MB03:{ code:'MB03', text:'使用中', cls:'tag-mb03' }, MB04:{ code:'MB04', text:'已停用', cls:'tag-mb04' },
+  MX01:{ code:'MX01', text:'已退回', cls:'tag-mx01' }, MX02:{ code:'MX02', text:'已注销', cls:'tag-mx02' },
+  EM01:{ code:'EM01', text:'待转办', cls:'tag-em01' }, EM02:{ code:'EM02', text:'转办中', cls:'tag-em02' },
+  EM03:{ code:'EM03', text:'已回复', cls:'tag-em03' }, EM04:{ code:'EM04', text:'已归档', cls:'tag-em04' }
+};
+var PRI = { high:{ text:'高', cls:'pri-high' }, mid:{ text:'中', cls:'pri-mid' }, low:{ text:'低', cls:'pri-low' } };
+
+/* ---------- 工具层 ---------- */
+function fmtNum(n){ if(n===null||n===undefined||n==='') return '—';
+  var s=String(Math.round(Number(n)*100)/100).split('.'); s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  return s.join('.'); }
+function fmtMoney(n){ if(n===null||n===undefined||n==='') return '—';
+  var v=Number(n), d=(Math.round(v*100)%100===0)?0:2;
+  var s=v.toFixed(d).split('.'); s[0]=s[0].replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  return '¥'+s.join('.'); }
+function pad2(n){ return (n<10?'0':'')+n; }
+function fmtDate(d,mode){ if(!d) return '—';
+  var t = (d instanceof Date)? d : new Date(String(d).replace(/-/g,'/'));
+  if(isNaN(t.getTime())) return String(d);
+  var s=t.getFullYear()+'-'+pad2(t.getMonth()+1)+'-'+pad2(t.getDate());
+  if(mode==='hm') return s+' '+pad2(t.getHours())+':'+pad2(t.getMinutes());
+  if(mode==='md') return pad2(t.getMonth()+1)+'-'+pad2(t.getDate());
+  return s; }
+function dateDiff(a,b){ var x=(a instanceof Date)?a:new Date(String(a).replace(/-/g,'/'));
+  var y=(b instanceof Date)?b:new Date(String(b).replace(/-/g,'/'));
+  return Math.floor((y.getTime()-x.getTime())/86400000); }
+function hoursLeft(deadline,from){ var d=(deadline instanceof Date)?deadline:new Date(deadline);
+  var b=from?((from instanceof Date)?from:new Date(from)):TODAY;
+  return (d.getTime()-b.getTime())/3600000; }
+function statusTag(code){ var o=ST[code]; if(!o) return '<span class="tag">'+code+'</span>';
+  return '<span class="tag '+o.cls+'">'+o.text+'</span>'; }
+function tripTag(code){ var o=TR[code]; if(!o) return '<span class="tag">'+code+'</span>';
+  return '<span class="tag '+o.cls+'">'+o.text+'</span>'; }
+function bxTag(code){ var o=BX[code]; if(!o) return '<span class="tag">'+code+'</span>';
+  return '<span class="tag '+o.cls+'">'+o.text+'</span>'; }
+function mailTag(code){ var o=MB[code]; if(!o) return '<span class="tag">'+code+'</span>';
+  return '<span class="tag '+o.cls+'">'+o.text+'</span>'; }
+function priTag(p){ var o=PRI[p]||PRI.low; return '<span class="pri '+o.cls+'">'+o.text+'</span>'; }
+function pageSlice(arr,page,size){ var p=Math.max(1,page||1), s=size||10;
+  return { rows:arr.slice((p-1)*s,p*s), total:arr.length, page:p, size:s,
+           pages:Math.max(1,Math.ceil(arr.length/s)) }; }
+function emptyRow(cols,text){ return '<tr class="emptyrow"><td colspan="'+cols+'">'+(text||'当前筛选条件下无记录')+'</td></tr>'; }
+function calcTotal(rows,key){ var t=0; rows.forEach(function(r){ t+=Number(r[key])||0; }); return t; }
+function checkStd(stdH,actH){ var d=actH-stdH;
+  return { diff:d, cls: d>0?'over':(d>-stdH*0.3?'warn':'ok'),
+           text:(d>0?'超出 ':'节余 ')+Math.abs(Math.round(d*10)/10)+' 小时' }; }
+
+/* ---------- 数据契约（五批共用，一个数字不许改） ---------- */
+var DEPT_Q = [ ['技术管理部',78],['商务发展部',52],['结构设计一所',46],['结构设计二所',38],
+               ['财务管理部',32],['人事行政部',24],['办公室',16] ];
+var TYPE_Q = [ ['T1',96],['T2',78],['T3',62],['T4',18],['T5',14],['T6',12],['T7',6] ];
+var STAT_Q = [ ['SA01',8],['SA02',6],['SA03',24],['SA04',5],['SA05',226],['SX01',9],['SX02',4],['SX03',4] ];
+var DEPT_PERSON = { '技术管理部':'周敏','商务发展部':'陈静','结构设计一所':'王强','结构设计二所':'王强',
+  '财务管理部':'王敏','人事行政部':'郑洁','办公室':'孙倩' };
+
+var REPS = [
+  { no:'XZ-2026-0286', title:'三楼会议区空调不制冷', type:'T1', dept:'技术管理部', applicant:'周敏', owner:'吴敏',
+    submit:'2026-12-19 09:20', pri:'high', status:'SA03', brief:'压缩机启动异常，制冷中断，需当日恢复。' },
+  { no:'XZ-2026-0284', title:'技术管理部打印纸与墨盒领用', type:'T2', dept:'技术管理部', applicant:'周敏', owner:'吴敏',
+    submit:'2026-12-19 14:10', pri:'mid', status:'SA04', brief:'A4 纸 5 包、黑色墨盒 1 个，已出库待验收。' },
+  { no:'XZ-2026-0283', title:'四楼办公区照明灯管损坏', type:'T1', dept:'技术管理部', applicant:'周敏', owner:'',
+    submit:'2026-12-19 16:40', pri:'mid', status:'SA02', brief:'四楼东侧 2 支灯管不亮，影响 8 个工位。' },
+  { no:'XZ-2026-0281', title:'12 月 23 日客户来访用车', type:'T3', dept:'商务发展部', applicant:'陈静', owner:'李建国',
+    submit:'2026-12-19 10:05', due:'2026-12-23 18:00', pri:'mid', status:'SA04', brief:'川A·8F2K6，驾驶员 李建国，往返天府国际机场。' },
+  { no:'XZ-2026-0278', title:'结构设计一所 3 名员工工位调整', type:'T4', dept:'结构设计一所', applicant:'王强', owner:'吴敏',
+    submit:'2026-12-18 15:30', pri:'low', status:'SA03', brief:'5 楼东区 3 个工位调整至 6 楼设计区。' },
+  { no:'XZ-2026-0272', title:'工程勘察资质证书延续', type:'T5', dept:'办公室', applicant:'吴敏', owner:'吴敏',
+    submit:'2026-11-29 10:15', pri:'high', status:'SA03', brief:'省住建厅已受理，等待补正技术负责人业绩材料。' },
+  { no:'XZ-2026-0269', title:'消防通道堆物整改', type:'T6', dept:'办公室', applicant:'吴敏', owner:'吴敏',
+    submit:'2026-12-08 09:00', pri:'high', status:'SA03', brief:'重大隐患：3 楼东侧消防通道堆放包装箱，需清空并留出 1.4 m 净宽。' },
+  { no:'XZ-2026-0265', title:'前台访客登记系统故障', type:'T1', dept:'办公室', applicant:'孙倩', owner:'吴敏',
+    submit:'2026-12-12 09:10', pri:'mid', status:'SA05', brief:'读卡模块损坏，已更换恢复，按期办结。' },
+  { no:'XZ-2026-0258', title:'打印机耗材补货领用', type:'T2', dept:'技术管理部', applicant:'周敏', owner:'吴敏',
+    submit:'2026-12-10 11:20', pri:'low', status:'SX01', brief:'本月耗材已领 2 次，超月度限额，退回申请人。' },
+  { no:'XZ-2026-0251', title:'会议室白板更换', type:'T1', dept:'办公室', applicant:'孙倩', owner:'吴敏',
+    submit:'2026-12-05 14:00', pri:'low', status:'SX02', brief:'等待供应商到货，已挂起，预计 12-26 恢复办理。' },
+  { no:'XZ-2026-0246', title:'员工名片印制', type:'T7', dept:'商务发展部', applicant:'陈静', owner:'吴敏',
+    submit:'2026-12-03 10:30', pri:'low', status:'SX03', brief:'申请人撤销，批量名片改为下月统一印制。' }
+];
+
+var T_TITLE = {
+  T1:['空调不制冷','照明灯管损坏','门禁读卡器故障','卫生间水管漏水','投影设备无信号','走廊插座跳闸','饮水机不出水','玻璃门合页松动'],
+  T2:['A4 打印纸领用','办公文具领用','档案盒领用','签字笔与便签领用','移动硬盘领用','计算器领用'],
+  T3:['客户来访用车','项目现场勘察用车','外出取送资料用车','资质报送用车'],
+  T4:['新入职员工工位安排','部门工位整体调整','靠窗工位互换','临时办公位协调'],
+  T5:['营业执照变更','体系认证年检','安全生产许可证办理','资质证书副本补办'],
+  T6:['消防通道堆物整改','配电箱线路整改','应急照明缺失整改','灭火器过期更换'],
+  T7:['员工名片印制','办公区标识牌制作','快递代收点调整','企业文化墙更新']
+};
+var LOCS = ['三楼会议区','四楼办公区','一楼前台','二楼资料室','五楼设计所','六层档案室','打印室','茶水间','八楼洽谈区'];
+var STEPS = {
+  SA01:[['提交申请','SA01']],
+  SA02:[['提交申请','SA01'],['受理','SA02']],
+  SA03:[['提交申请','SA01'],['受理','SA02'],['派单','SA03']],
+  SA04:[['提交申请','SA01'],['受理','SA02'],['派单','SA03'],['提交验收','SA04']],
+  SA05:[['提交申请','SA01'],['受理','SA02'],['派单','SA03'],['提交验收','SA04'],['验收通过','SA05']],
+  SX01:[['提交申请','SA01'],['退回','SX01']],
+  SX02:[['提交申请','SA01'],['受理','SA02'],['派单','SA03'],['挂起','SX02']],
+  SX03:[['提交申请','SA01'],['撤销','SX03']]
+};
+var STEP_TXT = {
+  '提交申请':'申请人提交事项，进入待受理', '受理':'受理通过，进入待派单', '派单':'已指派承办人与计划完成时间',
+  '提交验收':'承办人提交验收，进入待验收', '验收通过':'验收通过，事项办结并归档',
+  '退回':'资料不全或超限，退回申请人', '挂起':'等待外部条件，事项挂起', '撤销':'申请人撤销事项'
+};
+var TYPE_BRIEF = {
+  T1:'现场核查后维修处理，恢复后提交验收。', T2:'按月度限额核发，出库登记后提交验收。',
+  T3:'确认用车时间与驾驶员，行程结束后办结。', T4:'协调工位与网络端口，调整后回访确认。',
+  T5:'对接主管部门，材料补正后跟进办理进度。', T6:'整改到位后复检并留存照片。',
+  T7:'按申请人要求执行，完成后确认交付。'
+};
+
+var seed = 20261220;
+function rnd(){ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; }
+function pick(a){ return a[Math.floor(rnd()*a.length)]; }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function quota(list,taken){ var out=[]; list.forEach(function(g){ var need=g[1]-(taken[g[0]]||0);
+  for(var i=0;i<need;i++) out.push(g[0]); }); return out; }
+
+var ITEMS = (function(){
+  var takenSt={}, takenTy={}, takenDp={};
+  REPS.forEach(function(r){ takenSt[r.status]=(takenSt[r.status]||0)+1; takenTy[r.type]=(takenTy[r.type]||0)+1;
+    takenDp[r.dept]=(takenDp[r.dept]||0)+1; });
+  var st=shuffle(quota(STAT_Q,takenSt)), ty=shuffle(quota(TYPE_Q,takenTy)), dp=shuffle(quota(DEPT_Q,takenDp));
+  var used={}; REPS.forEach(function(r){ used[r.no]=1; });
+  var nos=[]; for(var i=1;i<=286;i++){ var n='XZ-2026-'+('000'+i).slice(-4); if(!used[n]) nos.push(n); }
+  var list=[];
+  for(var k=0;k<nos.length;k++){
+    var status=st[k], type=ty[k], dept=dp[k], t=TYPES[type];
+    var applicant=DEPT_PERSON[dept]||'孙倩';
+    var lim=TYPES[type].close, hAgo=0, base=TODAY.getTime();
+    if(status==='SA01') hAgo=0.2+rnd()*Math.min(8,lim*0.45);
+    else if(status==='SA02') hAgo=1+rnd()*Math.min(20,lim*0.45);
+    else if(status==='SA03') hAgo=1+rnd()*lim*0.55;
+    else if(status==='SA04') hAgo=lim*0.45+rnd()*lim*0.4;
+    else if(status==='SA05') hAgo=120+rnd()*3400;
+    else if(status==='SX01') hAgo=20+rnd()*600;
+    else if(status==='SX02') hAgo=120+rnd()*800;
+    else hAgo=60+rnd()*1200;
+    var submit=new Date(base-hAgo*3600000);
+    var title;
+    if(type==='T1') title=pick(LOCS)+pick(T_TITLE.T1);
+    else if(type==='T2') title=dept+pick(T_TITLE.T2);
+    else if(type==='T3') title=(submit.getMonth()+1)+' 月 '+submit.getDate()+' 日'+pick(T_TITLE.T3);
+    else title=pick(T_TITLE[type]);
+    var dueTxt = type==='T3' ? fmtDate(new Date(submit.getTime()+(48+rnd()*48)*3600000),'hm') : '';
+    list.push({ no:nos[k], title:title, type:type, dept:dept, applicant:applicant, due:dueTxt,
+      owner:(type==='T3'?'李建国':(rnd()<0.88?'吴敏':'孙倩')),
+      submit:submit, pri:(rnd()<0.16?'high':(rnd()<0.62?'mid':'low')),
+      status:status, brief:TYPE_BRIEF[type], logs:[] });
+  }
+  return list;
+})();
+
+/* 代表记录并入并按数据契约校准时限：超期未办恒为 6 件（含 XZ-2026-0269） */
+(function mergeReps(){
+  REPS.forEach(function(r){
+    var it={ no:r.no, title:r.title, type:r.type, dept:r.dept, applicant:r.applicant, owner:r.owner,
+      submit:new Date(r.submit.replace(/-/g,'/')), due:r.due||'', pri:r.pri, status:r.status, brief:r.brief, logs:[] };
+    ITEMS.push(it);
+  });
+  var forced = ['XZ-2026-0269'];
+  var cand = ITEMS.filter(function(x){ return x.status==='SA03' && x.no!=='XZ-2026-0286' && x.no!=='XZ-2026-0278'
+      && x.no!=='XZ-2026-0272' && x.no!=='XZ-2026-0269'; }).slice(0,3);
+  var cand2 = ITEMS.filter(function(x){ return x.status==='SA02' && x.no!=='XZ-2026-0283'; }).slice(0,2);
+  cand.concat(cand2).forEach(function(x,k){
+    x.submit = new Date(TODAY.getTime()-(216+TYPES[x.type].close)*3600000);
+    x.assign = new Date(x.submit.getTime()+(1.5+k*0.9)*3600000);
+    forced.push(x.no);
+  });
+  ITEMS.forEach(function(x){
+    if(['SA01','SA02','SA03','SA04'].indexOf(x.status)<0) return;
+    if(forced.indexOf(x.no)>=0) return;
+    if(hoursLeft(deadlineOf(x))<1) x.submit=new Date(TODAY.getTime()-(0.5+rnd()*2.6)*3600000);
+  });
+  ITEMS.forEach(function(x){ x.logs=buildLog(x); });
+  ITEMS.sort(function(a,b){ return b.submit-a.submit; });
+})();
+
+function cntOf(status){ return ITEMS.filter(function(x){ return x.status===status; }).length; }
+function deadlineOf(it){ if(it.due) return new Date(it.due.replace(/-/g,'/'));
+  return new Date(it.submit.getTime()+TYPES[it.type].close*3600000); }
+function limitH(it){ return Math.max(1,Math.round((deadlineOf(it).getTime()-it.submit.getTime())/3600000)); }
+function leftH(it){ return hoursLeft(deadlineOf(it)); }
+function isOpen(it){ return ['SA01','SA02','SA03','SA04'].indexOf(it.status)>=0; }
+function leftText(it){
+  if(!isOpen(it)) return '<span style="color:var(--c-text3)">—</span>';
+  var h=leftH(it);
+  if(h<0) return '<span style="color:var(--c-danger);font-weight:600">逾期 '+Math.max(1,dateDiff(deadlineOf(it),TODAY))+' 天</span>';
+  if(h<48) return '<span style="color:var(--c-brass-d);font-weight:600">剩余 '+Math.floor(h)+' 小时</span>';
+  return '<span style="color:var(--c-text2)">剩余 '+Math.floor(h/24)+' 天</span>';
+}
+function slaCell(it){
+  if(!isOpen(it)) return '<span class="mini">已终结</span>';
+  var total=limitH(it), left=leftH(it), used=Math.min(total,Math.max(0,total-left));
+  var pct=Math.max(0,Math.min(100,Math.round(used/total*100)));
+  var cls=left<0?'over':(pct>=70?'warn':'');
+  return '<div class="sla"><div class="sla-top"><span>'+Math.max(0,Math.floor(used))+'h / '+total+'h</span>'
+    +'<span>'+(left<0?'逾期':'剩 '+Math.floor(Math.max(0,left))+'h')+'</span></div>'
+    +'<div class="sla-track"><i class="sla-fill '+cls+'" style="width:'+pct+'%"></i></div></div>';
+}
+function buildLog(it){
+  var path=STEPS[it.status]||STEPS.SA01, logs=[], base=it.submit.getTime(), gaps=[0,1.2,3.4,26,28];
+  for(var i=0;i<path.length;i++){
+    var from = i===0 ? '—' : path[i-1][1];
+    var actor = i===0 ? (it.applicant+'（申请人）') : (i>=3 ? (it.owner||'吴敏') : '吴敏（行政受理人）');
+    logs.push({ t:new Date(base+(i===0?0:gaps[i]*3600000)), actor:actor, from:from, to:path[i][1],
+      text:STEP_TXT[path[i][0]]||path[i][0] });
+  }
+  return logs;
+}
+function findItem(no){ for(var i=0;i<ITEMS.length;i++){ if(ITEMS[i].no===no) return ITEMS[i]; } return null; }
+function countBy(key){ var m={}; ITEMS.forEach(function(x){ m[x[key]]=(m[x[key]]||0)+1; }); return m; }
+var C_ST=countBy('status'), C_TY=countBy('type'), C_DP=countBy('dept');
+var OVERDUE=ITEMS.filter(function(x){ return isOpen(x) && leftH(x)<0; });
+
+/* ============================================================
+   视图层：viewStack + listState + renderView（主视图与子屏共用同一入口）
+   ============================================================ */
+var curView='v-01', detailNo='XZ-2026-0286', dispatchNo='XZ-2026-0283', verifyNo='XZ-2026-0284';
+var createType='T1';
+var viewStack=[];
+var listState={
+  'v-01':{scroll:0},
+  'v-02':{tab:'SA01',page:1,size:10,sel:null,scroll:0},
+  'v-03':{tab:'list',page:1,size:10,q:'',type:'',status:'',dept:'',pri:'',owner:'',from:'',to:'',overdue:false,sel:null,scroll:0},
+  'v-04':{tab:'SA03',page:1,size:10,sel:null,scroll:0},
+  'v-05':{scroll:0},'v-06':{scroll:0},'v-07':{scroll:0},'v-08':{scroll:0}
+};
+var CRUMB={
+  'v-01':['工作台'],'v-02':['事项受理台'],'v-03':['行政事项台账'],'v-04':['办理与验收'],
+  'v-05':['事项受理台','新建行政事项'],'v-06':['行政事项台账','事项详情'],
+  'v-07':['事项受理台','派单办理'],'v-08':['办理与验收','验收确认']
+};
+
+function kpiCard(label,v,unit,sub,accent){
+  return '<div class="kpi'+(accent?' accent':'')+'"><div class="kpi-label">'+label+'</div>'
+    +'<div class="kpi-lg">'+v+(unit?'<span class="u">'+unit+'</span>':'')+'</div>'
+    +'<div class="kpi-sub">'+(sub||'')+'</div></div>';
+}
+function barRow(label,n,total,cls){
+  var pct=total?Math.round(n/total*1000)/10:0;
+  return '<div class="barrow"><span>'+label+'</span><span class="bw"><span class="meterbar">'
+    +'<i class="'+(cls||'')+'" style="width:'+pct+'%"></i></span></span>'
+    +'<span class="bv">'+fmtNum(n)+'<em>'+pct+'%</em></span></div>';
+}
+function pagerHTML(ps){
+  var b='<div class="pager"><span>共 '+ps.total+' 条 · 第 '+ps.page+' / '+ps.pages+' 页 · 每页 '+ps.size+' 条</span><span class="pg">';
+  b+='<button data-act="page" data-val="'+(ps.page-1)+'"'+(ps.page<=1?' disabled':'')+'>上一页</button>';
+  var from=Math.max(1,ps.page-2), to=Math.min(ps.pages,from+4); from=Math.max(1,to-4);
+  for(var i=from;i<=to;i++) b+='<button class="'+(i===ps.page?'on':'')+'" data-act="page" data-val="'+i+'">'+i+'</button>';
+  b+='<button data-act="page" data-val="'+(ps.page+1)+'"'+(ps.page>=ps.pages?' disabled':'')+'>下一页</button></span></div>';
+  return b;
+}
+function respLeft(it){
+  var d=new Date(it.submit.getTime()+TYPES[it.type].resp*3600000), h=hoursLeft(d);
+  if(h<0) return '<span style="color:var(--c-danger);font-weight:600">已逾期 '+Math.round(-h)+' 小时</span>';
+  return '<span style="color:var(--c-text2)">剩 '+Math.round(h*10)/10+' 小时</span>';
+}
+function backbarHTML(crumb,no){
+  var c='<b>行政管理</b> / '+crumb.slice(0,-1).join(' / ')+' / <b>'+crumb[crumb.length-1]+'</b>';
+  if(crumb.length===1) c='<b>行政管理</b> / <b>'+crumb[0]+'</b>';
+  return '<div class="backbar"><button class="btn btn-ghost" data-act="back">'
+    +'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 12L6 8l4-4"/></svg>返回</button>'
+    +'<span class="bb-crumb">'+c+'</span>'
+    +(no?'<span class="bb-no">'+no+'</span>':'')
+    +'<span class="backbar-keep">返回后保留筛选与分页</span></div>';
+}
+
+/* ---------- v-01 行政工作台 ---------- */
+function viewWorkbench(){
+  var h='';
+  h+='<div class="kpis">';
+  h+=kpiCard('事项总数',fmtNum(286),'件','本年累计 · 7 月至 12 月');
+  h+=kpiCard('待受理',fmtNum(cntOf('SA01')),'件','需按类型响应时限受理');
+  h+=kpiCard('办理中',fmtNum(cntOf('SA03')),'件','含超期未办 '+OVERDUE.length+' 件');
+  h+=kpiCard('待验收',fmtNum(cntOf('SA04')),'件','承办人已提交验收',true);
+  h+=kpiCard('按期办结率',(214/226*100).toFixed(1),'%','214 / 226 件按期办结');
+  h+=kpiCard('平均办结','1.8','天','目标 ≤ 2.0 天');
+  h+='</div>';
+
+  h+='<div class="with-rail"><div class="col">';
+
+  /* 状态分布 */
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">事项状态分布</span>'
+    +'<span class="card-sub">8 个状态 · 合计 286</span>'
+    +'<span class="right"><button class="btn btn-sm btn-ghost" data-view="v-03">查看台账</button></span></div>'
+    +'<div class="card-bd">';
+  ['SA01','SA02','SA03','SA04','SA05','SX01','SX02','SX03'].forEach(function(c){
+    var n=C_ST[c]||0;
+    h+='<div class="barrow"><span>'+statusTag(c)+'</span><span class="bw"><span class="meterbar">'
+      +'<i class="'+(c==='SA05'?'ok':(c==='SX01'?'danger':(c==='SX02'||c==='SX03'?'off':'')))+'" style="width:'
+      +(n/286*100).toFixed(1)+'%"></i></span></span><span class="bv">'+fmtNum(n)+'<em>'+(n/286*100).toFixed(1)+'%</em></span></div>';
+  });
+  h+='<div class="note mt8">状态口径：待受理 8 含今日新提交 6 件；办理中 24 含超期未办 6 件（其中安全整改重大隐患 1 件、逾期 9 天）。</div>';
+  h+='</div></div>';
+
+  /* 近 6 月 */
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">近 6 月受理与办结</span>'
+    +'<span class="card-sub">受理合计 286 · 办结合计 226</span></div><div class="card-bd">';
+  var months=[['07',44,30],['08',46,32],['09',48,34],['10',50,40],['11',52,48],['12',46,42]];
+  h+='<div class="chart">';
+  months.forEach(function(m){
+    h+='<div class="cc"><div class="cp">'
+      +'<span class="cb" style="height:'+(m[1]/52*100).toFixed(1)+'%" title="受理 '+m[1]+' 件"></span>'
+      +'<span class="cb alt" style="height:'+(m[2]/52*100).toFixed(1)+'%" title="办结 '+m[2]+' 件"></span>'
+      +'</div><span class="cl">'+m[0]+' 月</span></div>';
+  });
+  h+='</div><div class="legend"><span><i style="background:var(--c-brass)"></i>受理</span>'
+    +'<span><i style="background:var(--c-ok)"></i>办结</span><span>单位：件</span></div>';
+  h+='<div class="note mt8">口径说明：受理按事项提交月份统计（合计 286）；办结按办结日期统计（合计 226），含以往月份受理、本月办结的事项，与受理不同口径，不可相互核对。</div>';
+  h+='</div></div>';
+
+  /* 待我处理 */
+  var todoNos=['XZ-2026-0286','XZ-2026-0283','XZ-2026-0284','XZ-2026-0281','XZ-2026-0272','XZ-2026-0269'];
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">待我处理</span>'
+    +'<span class="card-sub">吴敏 · 行政专员</span><span class="right">'
+    +'<button class="btn btn-sm" data-act="new-item">新建事项</button></span></div>'
+    +'<div class="card-bd tight"><table class="tbl"><thead><tr>'
+    +'<th>事项编号</th><th>事项标题</th><th>类型</th><th>状态</th><th>时限</th><th class="col-act">操作</th>'
+    +'</tr></thead><tbody>';
+  todoNos.forEach(function(no){
+    var it=findItem(no); if(!it) return;
+    var op='';
+    if(it.status==='SA02') op='<button class="btn btn-sm btn-primary" data-act="open-dispatch" data-val="'+it.no+'">派单</button>';
+    else if(it.status==='SA04') op='<button class="btn btn-sm btn-primary" data-act="open-verify" data-val="'+it.no+'">验收</button>';
+    else op='<button class="btn btn-sm" data-act="open-detail" data-val="'+it.no+'">详情</button>';
+    h+='<tr><td class="num-strong">'+it.no+'</td><td>'+it.title+'</td><td>'+TYPES[it.type].name+'</td>'
+      +'<td>'+statusTag(it.status)+'</td><td>'+leftText(it)+'</td>'
+      +'<td class="col-act"><button class="btn btn-sm" data-act="open-detail" data-val="'+it.no+'">详情</button>'+op+'</td></tr>';
+  });
+  h+='</tbody></table></div></div>';
+
+  /* 最近动态 */
+  var all=[];
+  ITEMS.forEach(function(it){ it.logs.forEach(function(l){ all.push({no:it.no,title:it.title,l:l}); }); });
+  all.sort(function(a,b){ return b.l.t-a.l.t; });
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">最近动态</span></div><div class="card-bd">'
+    +'<div class="tl">';
+  all.slice(0,6).forEach(function(x){
+    h+='<div class="tl-item'+(x.l.to==='SA05'?'':'')+'"><span class="tl-dot"></span>'
+      +'<div class="tl-time">'+fmtDate(x.l.t,'hm')+' · '+x.l.actor+'</div>'
+      +'<div class="tl-body"><b>'+x.no+'</b> '+x.title+' — '+x.l.text+' '+statusTag(x.l.to)+'</div></div>';
+  });
+  h+='</div></div></div>';
+
+  h+='</div><div class="col">';
+
+  /* 类型分布 */
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">按事项类型分布</span></div><div class="card-bd">';
+  ['T1','T2','T3','T4','T5','T6','T7'].forEach(function(c){
+    h+=barRow(TYPES[c].name,C_TY[c]||0,286,'');
+  });
+  h+='<div class="note mt8">7 类合计 286 件；类型决定响应与办结时限，类型一旦提交不可变更。</div>';
+  h+='</div></div>';
+
+  /* 时限达成 */
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">各类型按期办结率</span>'
+    +'<span class="card-sub">分母为已办结件数</span></div><div class="card-bd">';
+  var rates=[['T1',96.9,4],['T2',93.6,3],['T3',95.2,2],['T4',94.4,1],['T5',92.9,-1],['T6',91.7,-2],['T7',83.3,-4]];
+  rates.forEach(function(r){
+    var cls=r[1]>=94?'ok':(r[1]>=90?'warn':'danger');
+    h+='<div class="barrow"><span>'+TYPES[r[0]].name+'</span><span class="bw">'
+      +'<span class="meterbar"><i class="'+cls+'" style="width:'+r[1]+'%"></i></span></span>'
+      +'<span class="bv">'+r[1].toFixed(1)+'%<em>'+(r[2]>0?'+':'')+r[2]+'</em></span></div>';
+  });
+  h+='<div class="note mt8">按类型统计按期办结率；差额列为与上月的百分点变化。</div></div></div>';
+
+  /* 快捷入口 */
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">快捷入口</span></div><div class="card-bd">'
+    +'<div class="actbar">'
+    +'<button class="btn btn-primary" data-act="new-item">新建行政事项</button>'
+    +'<button class="btn" data-view="v-02">事项受理台</button>'
+    +'<button class="btn" data-view="v-03">行政事项台账</button>'
+    +'<button class="btn" data-view="v-04">办理与验收</button>'
+    +'<button class="btn" data-lock="4" title="第 4 批开放" disabled>用品领用</button>'
+    +'<button class="btn" data-lock="4" title="第 4 批开放" disabled>用车申请</button>'
+    +'<button class="btn" data-lock="2" title="第 2 批开放" disabled>出差申请</button>'
+    +'<button class="btn" data-lock="3" title="第 3 批开放" disabled>报销填报</button>'
+    +'</div></div></div>';
+
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">统计口径</span></div><div class="card-bd">'
+    +'<div class="note" style="border-style:solid">'
+    +'<b>1.</b> 事项总数、状态分布、类型与部门分布均取自行政事项台账，不含差旅 186 单、报销 214 单。<br>'
+    +'<b>2.</b> 按期办结 214 件 ÷ 已办结 226 件 = 94.7%；超期办结 12 件不重复计入超期未办 6 件。<br>'
+    +'<b>3.</b> 平均办结 1.8 天按「办结时间 − 提交时间」首尾差统计，含等待与挂起时长。'
+    +'</div></div></div>';
+
+  h+='</div></div>';
+  return h;
+}
+
+/* ---------- v-02 事项受理台 ---------- */
+function viewAccept(){
+  var st=listState['v-02'];
+  var tabs=[['SA01','待受理',cntOf('SA01')],['SA02','待派单',cntOf('SA02')],['SX01','已退回',cntOf('SX01')]];
+  var rows=ITEMS.filter(function(x){ return x.status===st.tab; });
+  rows.sort(function(a,b){ return a.submit-b.submit; });
+  var ps=pageSlice(rows,st.page,st.size);
+  var h='';
+  h+='<div class="viewhead"><div><div class="vt">事项受理台</div>'
+    +'<div class="vs">受理、退回、派单、建单四个动作在本屏完成；响应时限按类型自动带出</div></div>'
+    +'<div class="right"><button class="btn btn-primary" data-act="new-item">新建行政事项</button></div></div>';
+  h+='<div class="alertrow"><b>受理时限：</b>T1 设施报修 4 小时响应、T2 用品领用 4 小时、T3 用车申请 2 小时、T4/T5/T7 1 个工作日、T6 安全整改当日响应；超时未受理自动进入超期统计。</div>';
+  h+='<div class="kpis k4">'
+    +kpiCard('今日新提交',6,'件','进入待受理')
+    +kpiCard('今日已受理',5,'件','平均 0.9 小时')
+    +kpiCard('今日退回',1,'件','超月度限额')
+    +kpiCard('待我处理',cntOf('SA01')+cntOf('SA02'),'件','待受理 '+cntOf('SA01')+' · 待派单 '+cntOf('SA02'),true)
+    +'</div>';
+  h+='<div class="card">';
+  h+='<div class="tabs">';
+  tabs.forEach(function(t){
+    h+='<button class="tab'+(st.tab===t[0]?' on':'')+'" data-act="tab" data-val="'+t[0]+'">'+t[1]+'<em>'+(t[2]||0)+'</em></button>';
+  });
+  h+='</div><div class="card-bd tight"><div class="tw"><table class="tbl tbl-x"><thead><tr>'
+    +'<th>事项编号</th><th>事项标题 / 类型</th><th>申请部门 / 申请人</th>'
+    +'<th>提交时间</th><th>响应时限与剩余</th><th>优先级</th><th>状态</th><th class="col-act">操作</th>'
+    +'</tr></thead><tbody>';
+  if(!ps.rows.length) h+=emptyRow(8);
+  ps.rows.forEach(function(it){
+    var op='<button class="btn btn-sm" data-act="open-detail" data-val="'+it.no+'">详情</button>';
+    if(it.status==='SA01'){
+      op='<button class="btn btn-sm btn-primary" data-act="accept" data-val="'+it.no+'">受理</button>'
+        +'<button class="btn btn-sm btn-danger" disabled title="需行政负责人权限">退回</button>'+op;
+    }else if(it.status==='SA02'){
+      op='<button class="btn btn-sm btn-primary" data-act="open-dispatch" data-val="'+it.no+'">派单</button>'+op;
+    }else{
+      op='<button class="btn btn-sm" disabled title="重提由申请人操作">重提</button>'+op;
+    }
+    h+='<tr'+(st.sel===it.no?' class="sel"':'')+' data-act="sel" data-val="'+it.no+'">'
+      +'<td class="num-strong">'+it.no+'</td>'
+      +'<td class="tt">'+it.title+'<span class="mini" style="display:block">'+TYPES[it.type].name+' · '+it.type+'</span></td>'
+      +'<td>'+it.dept+'<span class="mini" style="display:block">'+it.applicant+'</span></td>'
+      +'<td>'+fmtDate(it.submit,'hm')+'</td>'
+      +'<td>'+TYPES[it.type].resp+' 小时<span class="mini" style="display:block">'+respLeft(it)+'</span></td>'
+      +'<td>'+priTag(it.pri)+'</td>'
+      +'<td>'+statusTag(it.status)+'</td><td class="col-act">'+op+'</td></tr>';
+  });
+  h+='</tbody></table></div></div>'+pagerHTML(ps)+'</div>';
+
+  h+='<div class="grid g2 mt12">';
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">待办按类型</span></div><div class="card-bd">';
+  var open=ITEMS.filter(function(x){ return x.status==='SA01'||x.status==='SA02'; });
+  var byT={}; open.forEach(function(x){ byT[x.type]=(byT[x.type]||0)+1; });
+  ['T1','T2','T3','T4','T5','T6','T7'].forEach(function(c){ h+=barRow(TYPES[c].name,byT[c]||0,open.length,''); });
+  h+='<div class="note mt8">待受理与待派单合计 '+open.length+' 件，按类型分布；同一申请人 7 日内重复提交同类事项需在受理意见中说明。</div>';
+  h+='</div></div>';
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">受理口径</span></div><div class="card-bd">'
+    +'<div class="note" style="border-style:solid">'
+    +'<b>1.</b> 受理即进入待派单（SA01 → SA02），受理人须核对申请部门、位置、期望完成时间三项。<br>'
+    +'<b>2.</b> 退回（SA01 → SX01）须填写退回原因，退回件不计入超期未办。<br>'
+    +'<b>3.</b> 事项类型在提交时确定，受理环节不得变更；类型与时限的对应关系见「时限规则」。'
+    +'</div></div></div>';
+  h+='</div>';
+  return h;
+}
+
+/* ---------- v-03 行政事项台账 ---------- */
+function ledgerFiltered(){
+  var st=listState['v-03'], q=(st.q||'').trim();
+  return ITEMS.filter(function(x){
+    if(q && x.no.indexOf(q)<0 && x.title.indexOf(q)<0 && x.applicant.indexOf(q)<0) return false;
+    if(st.type && x.type!==st.type) return false;
+    if(st.status && x.status!==st.status) return false;
+    if(st.dept && x.dept!==st.dept) return false;
+    if(st.pri && x.pri!==st.pri) return false;
+    if(st.owner && (x.owner||'')!==st.owner) return false;
+    if(st.overdue && !(isOpen(x)&&leftH(x)<0)) return false;
+    if(st.from && fmtDate(x.submit)<st.from) return false;
+    if(st.to && fmtDate(x.submit)>st.to) return false;
+    return true;
+  });
+}
+function viewLedger(){
+  var st=listState['v-03'], rows=ledgerFiltered(), ps=pageSlice(rows,st.page,st.size), h='';
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">筛选条件</span>'
+    +'<span class="card-sub">共 '+rows.length+' 件（全量 286）</span>'
+    +'<span class="right"><button class="btn btn-sm" data-act="reset">重置</button></span></div>'
+    +'<div class="card-bd"><div class="filters">'
+    +'<div class="fld"><label class="fld-label">关键词</label><input class="input" data-f="q" value="'+(st.q||'')+'" placeholder="事项编号 / 标题 / 申请人"></div>'
+    +'<div class="fld"><label class="fld-label">事项类型</label><select class="select" data-f="type">'
+    +'<option value="">全部类型</option>'+['T1','T2','T3','T4','T5','T6','T7'].map(function(c){
+      return '<option value="'+c+'"'+(st.type===c?' selected':'')+'>'+TYPES[c].name+'</option>'; }).join('')+'</select></div>'
+    +'<div class="fld"><label class="fld-label">事项状态</label><select class="select" data-f="status">'
+    +'<option value="">全部状态</option>'+['SA01','SA02','SA03','SA04','SA05','SX01','SX02','SX03'].map(function(c){
+      return '<option value="'+c+'"'+(st.status===c?' selected':'')+'>'+ST[c].text+'</option>'; }).join('')+'</select></div>'
+    +'<div class="fld"><label class="fld-label">申请部门</label><select class="select" data-f="dept">'
+    +'<option value="">全部部门</option>'+DEPT_Q.map(function(d){
+      return '<option value="'+d[0]+'"'+(st.dept===d[0]?' selected':'')+'>'+d[0]+'</option>'; }).join('')+'</select></div>'
+    +'<div class="fld"><label class="fld-label">优先级</label><select class="select" data-f="pri">'
+    +'<option value="">全部</option><option value="high"'+(st.pri==='high'?' selected':'')+'>高</option>'
+    +'<option value="mid"'+(st.pri==='mid'?' selected':'')+'>中</option><option value="low"'+(st.pri==='low'?' selected':'')+'>低</option></select></div>'
+    +'<div class="fld"><label class="fld-label">承办人</label><select class="select" data-f="owner">'
+    +'<option value="">全部承办人</option>'+['吴敏','孙倩','李建国'].map(function(o){
+      return '<option value="'+o+'"'+(st.owner===o?' selected':'')+'>'+o+'</option>'; }).join('')+'</select></div>'
+    +'<div class="fld"><label class="fld-label">只看超期未办</label>'
+    +'<label class="chk" style="height:30px;align-items:center"><input type="checkbox" data-f="overdue"'+(st.overdue?' checked':'')+'>超期未办（6 件）</label></div>'
+    +'<div class="fld"><label class="fld-label">提交日期区间</label><div style="display:flex;gap:6px;align-items:center">'
+    +'<input class="input" data-f="from" value="'+(st.from||'')+'" placeholder="起始 2026-07-01">'
+    +'<span class="mini">~</span><input class="input" data-f="to" value="'+(st.to||'')+'" placeholder="截止 2026-12-20">'
+    +'</div></div>'
+    +'</div></div></div>';
+
+  h+='<div class="card"><div class="tabs">'
+    +'<button class="tab'+(st.tab==='list'?' on':'')+'" data-act="tab" data-val="list">台账列表<em>'+rows.length+'</em></button>'
+    +'<button class="tab'+(st.tab==='stat'?' on':'')+'" data-act="tab" data-val="stat">统计</button>'
+    +'<button class="tab'+(st.tab==='log'?' on':'')+'" data-act="tab" data-val="log">流转记录</button>'
+    +'</div>';
+
+  /* 列表 */
+  h+='<div class="pane'+(st.tab==='list'?' on':'')+'"><div class="card-bd tight"><div class="tw"><table class="tbl tbl-x"><thead><tr>'
+    +'<th>事项编号</th><th>事项标题 / 类型</th><th>申请部门 / 申请人</th><th>承办人</th>'
+    +'<th>提交时间</th><th>办结时限</th><th>时限</th><th>优先级</th><th>状态</th><th class="col-act">操作</th>'
+    +'</tr></thead><tbody>';
+  if(!ps.rows.length) h+=emptyRow(10);
+  ps.rows.forEach(function(it){
+    h+='<tr'+(st.sel===it.no?' class="sel"':'')+(isOpen(it)&&leftH(it)<0?' class="alert"':'')+' data-act="sel" data-val="'+it.no+'">'
+      +'<td class="num-strong">'+it.no+'</td>'
+      +'<td class="tt">'+it.title+'<span class="mini" style="display:block">'+TYPES[it.type].name+'</span></td>'
+      +'<td>'+it.dept+'<span class="mini" style="display:block">'+it.applicant+'</span></td>'
+      +'<td>'+(it.owner||'—')+'</td>'
+      +'<td>'+fmtDate(it.submit,'hm')+'</td><td>'+fmtDate(deadlineOf(it),'hm')+'</td>'
+      +'<td style="min-width:130px">'+slaCell(it)+'</td><td>'+priTag(it.pri)+'</td><td>'+statusTag(it.status)+'</td>'
+      +'<td class="col-act"><button class="btn btn-sm" data-act="open-detail" data-val="'+it.no+'">详情</button></td></tr>';
+  });
+  var pageOver=ps.rows.filter(function(x){ return isOpen(x)&&leftH(x)<0; }).length;
+  h+='<tr class="sumrow"><td colspan="5">本页合计 '+ps.rows.length+' 件（全量 '+rows.length+' 件）</td>'
+    +'<td colspan="2">超期未办 '+pageOver+' 件</td><td colspan="3">'+ST.SA04.text+' '+ps.rows.filter(function(x){return x.status==='SA04';}).length+' 件 · '+ST.SA05.text+' '+ps.rows.filter(function(x){return x.status==='SA05';}).length+' 件</td></tr>';
+  h+='</tbody></table></div></div>'+pagerHTML(ps)+'</div>';
+
+  /* 统计 */
+  h+='<div class="pane'+(st.tab==='stat'?' on':'')+'"><div class="card-bd"><div class="grid g3">';
+  h+='<div><div class="sec-ti">按状态（8）</div>';
+  ['SA01','SA02','SA03','SA04','SA05','SX01','SX02','SX03'].forEach(function(c){ h+=barRow(ST[c].text,C_ST[c]||0,286,''); });
+  h+='</div><div><div class="sec-ti">按类型（7）</div>';
+  ['T1','T2','T3','T4','T5','T6','T7'].forEach(function(c){ h+=barRow(TYPES[c].name,C_TY[c]||0,286,''); });
+  h+='</div><div><div class="sec-ti">按申请部门（7）</div>';
+  DEPT_Q.forEach(function(d){ h+=barRow(d[0],C_DP[d[0]]||0,286,''); });
+  h+='</div></div>';
+  h+='<div class="note mt12">统计口径：三组分布的分母均为台账全量 286 件，与筛选条件无关；按期办结 214 件（94.7%）、验收退回 12 次、服务评价 满意 198 / 一般 22 / 不满意 6 取自办结归档记录。</div>';
+  h+='</div></div>';
+
+  /* 流转记录 */
+  var logs=[];
+  ITEMS.forEach(function(it){ it.logs.forEach(function(l){ logs.push({no:it.no,title:it.title,l:l,status:it.status}); }); });
+  logs.sort(function(a,b){ return b.l.t-a.l.t; });
+  h+='<div class="pane'+(st.tab==='log'?' on':'')+'"><div class="card-bd tight"><table class="tbl"><thead><tr>'
+    +'<th>时间</th><th>事项编号</th><th>事项标题</th><th>操作人</th><th>前状态</th><th>后状态</th><th>摘要</th>'
+    +'</tr></thead><tbody>';
+  logs.slice(0,14).forEach(function(x){
+    h+='<tr><td>'+fmtDate(x.l.t,'hm')+'</td><td class="num-strong">'+x.no+'</td><td>'+x.title+'</td>'
+      +'<td>'+x.l.actor+'</td><td>'+(x.l.from==='—'?'—':statusTag(x.l.from))+'</td>'
+      +'<td>'+statusTag(x.l.to)+'</td><td class="mini">'+x.l.text+'</td></tr>';
+  });
+  h+='</tbody></table></div><div class="card-bd"><div class="note">流转记录只追加、不修改、不删除；每条记录含时间、操作人、前状态、后状态与摘要，任一状态变更必然产生一条记录。</div></div></div>';
+
+  h+='</div>';
+  return h;
+}
+
+/* ---------- v-04 办理与验收 ---------- */
+function viewHandle(){
+  var st=listState['v-04'];
+  var tabs=[['SA03','办理中',cntOf('SA03')],['SA04','待验收',cntOf('SA04')],['SX02','已挂起',cntOf('SX02')]];
+  var rows=ITEMS.filter(function(x){ return x.status===st.tab; });
+  rows.sort(function(a,b){ return (leftH(a))-(leftH(b)); });
+  var ps=pageSlice(rows,st.page,st.size), h='';
+  h+='<div class="kpis k4">'
+    +kpiCard('办理中',cntOf('SA03'),'件','按剩余时限升序')
+    +kpiCard('待验收',cntOf('SA04'),'件','含用车派车确认 1 件')
+    +kpiCard('已挂起',cntOf('SX02'),'件','等待外部条件')
+    +kpiCard('超期未办',OVERDUE.length,'件','含重大隐患 1 件',true)
+    +'</div>';
+  h+='<div class="card">';
+  h+='<div class="tabs">';
+  tabs.forEach(function(t){
+    h+='<button class="tab'+(st.tab===t[0]?' on':'')+'" data-act="tab" data-val="'+t[0]+'">'+t[1]+'<em>'+(t[2]||0)+'</em></button>';
+  });
+  h+='</div><div class="card-bd tight"><div class="tw"><table class="tbl tbl-x"><thead><tr>'
+    +'<th>事项编号</th><th>事项标题 / 类型</th><th>承办人 / 派单时间</th><th>办结时限</th>'
+    +'<th>时限使用</th><th>优先级</th><th>状态</th><th class="col-act">操作</th>'
+    +'</tr></thead><tbody>';
+  if(!ps.rows.length) h+=emptyRow(8);
+  ps.rows.forEach(function(it){
+    var op='';
+    if(it.status==='SA03'){
+      op='<button class="btn btn-sm btn-primary" data-act="open-verify" data-val="'+it.no+'">提交验收</button>'
+        +'<button class="btn btn-sm" data-act="hang" data-val="'+it.no+'">挂起</button>'
+        +'<button class="btn btn-sm btn-danger" disabled title="需行政负责人权限">不予办理</button>';
+    }else if(it.status==='SA04'){
+      op='<button class="btn btn-sm btn-primary" data-act="open-verify" data-val="'+it.no+'">验收</button>';
+    }else{
+      op='<button class="btn btn-sm btn-primary" data-act="resume" data-val="'+it.no+'">解挂</button>';
+    }
+    var assign=it.assign||new Date(it.submit.getTime()+3.4*3600000);
+    h+='<tr'+(st.sel===it.no?' class="sel"':'')+(isOpen(it)&&leftH(it)<0?' class="alert"':'')+' data-act="sel" data-val="'+it.no+'">'
+      +'<td class="num-strong">'+it.no+'</td>'
+      +'<td class="tt">'+it.title+'<span class="mini" style="display:block">'+TYPES[it.type].name+'</span></td>'
+      +'<td>'+(it.owner||'—')+'<span class="mini" style="display:block">'+fmtDate(assign,'hm')+' 派单</span></td>'
+      +'<td>'+fmtDate(deadlineOf(it),'hm')+'</td>'
+      +'<td style="min-width:130px">'+slaCell(it)+'</td><td>'+priTag(it.pri)+'</td><td>'+statusTag(it.status)+'</td>'
+      +'<td class="col-act"><button class="btn btn-sm" data-act="open-detail" data-val="'+it.no+'">详情</button>'+op+'</td></tr>';
+  });
+  h+='</tbody></table></div></div>'+pagerHTML(ps)+'</div>';
+
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">时限规则</span>'
+    +'<span class="card-sub">7 类 · 全部必须验收</span></div><div class="card-bd">'
+    +'<table class="tbl"><thead><tr><th>类型</th><th>响应</th><th>办结</th><th>验收要求</th></tr></thead><tbody>';
+  ['T1','T2','T3','T4','T5','T6','T7'].forEach(function(c){
+    var t=TYPES[c];
+    h+='<tr><td>'+t.name+'</td><td>'+t.resp+' 小时</td><td>'+t.rule.split('/ ')[1]+'</td>'
+      +'<td class="mini">'+(c==='T1'?'承办提交验收，行政核验完成情况':(c==='T6'?'整改后复检，留存现场照片':'承办提交验收，申请人确认'))+'</td></tr>';
+  });
+  h+='</tbody></table></div></div>';
+  h+='<div class="grid g3 mt12">';
+
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">本批处理提示</span></div><div class="card-bd">'
+    +'<div class="alertrow danger"><b>超期未办 6 件</b>，其中 XZ-2026-0269 消防通道堆物整改已逾期 9 天，T6 重大隐患须当日响应。</div>'
+    +'<div class="alertrow"><b>待验收 5 件</b>，验收通过后自动进入已办结（SA04 → SA05），验收不通过退回办理中（SA04 → SA03）。</div>'
+    +'<div class="alertrow ok"><b>已挂起 4 件</b>，挂起需填写外部条件与预计恢复时间，解挂后剩余时限按原办结时限连续计算。</div>'
+    +'</div></div>';
+
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">承办人在办负载</span></div><div class="card-bd">';
+  var open=ITEMS.filter(function(x){ return x.status==='SA03'||x.status==='SA04'; });
+  var byO={}; open.forEach(function(x){ byO[x.owner||'—']=(byO[x.owner||'—']||0)+1; });
+  Object.keys(byO).forEach(function(k){ h+=barRow(k,byO[k],open.length,''); });
+  h+='<div class="note mt8">负载 = 办理中 + 待验收（合计 '+open.length+' 件）；单人同时办理超过 15 件时派单页给出提示。</div>';
+  h+='</div></div>';
+
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">验收结果分布</span></div><div class="card-bd">';
+  h+=barRow('一次验收通过',214-12,214,'ok');
+  h+=barRow('验收退回后通过',12,214,'warn');
+  h+=barRow('服务评价 · 满意',198,226,'ok');
+  h+=barRow('服务评价 · 一般',22,226,'');
+  h+=barRow('服务评价 · 不满意',6,226,'danger');
+  h+='<div class="note mt8">验收退回 12 次已包含在按期办结 214 件内，退回与超期不重复计算。</div>';
+  h+='</div></div>';
+  h+='</div>';
+  return h;
+}
+
+/* ---------- v-05 新建行政事项（子屏） ---------- */
+function viewCreate(){
+  var t=TYPES[createType], h='';
+  h+=backbarHTML(CRUMB['v-05'],'XZ-2026-0287（待生成）');
+  h+='<div class="grid" style="grid-template-columns:minmax(0,1fr) var(--w-rail);align-items:start"><div class="col">';
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">事项类型</span>'
+    +'<span class="card-sub">类型决定响应与办结时限，提交后不可变更</span></div><div class="card-bd">'
+    +'<div class="pickgrid">';
+  ['T1','T2','T3','T4','T5','T6','T7'].forEach(function(c){
+    h+='<button class="pick'+(createType===c?' on':'')+'" data-act="type" data-val="'+c+'"><b>'+TYPES[c].name+'</b>'
+      +TYPES[c].resp+' 小时响应<br>'+TYPES[c].rule.split('/ ')[1]+'</button>';
+  });
+  h+='</div></div></div>';
+
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">事项信息</span>'
+    +'<span class="card-sub">带 * 为必填</span></div><div class="card-bd"><div class="formgrid">'
+    +'<div class="fld full"><label class="fld-label fld-req">事项标题</label>'
+    +'<input class="input" id="cf-title" value="" placeholder="一句话说明事项与位置，例如：三楼会议区空调不制冷">'
+    +'<span class="fld-err" id="cf-title-err" style="display:none">请填写事项标题（不超过 40 字）</span></div>'
+    +'<div class="fld"><label class="fld-label fld-req">申请部门</label><select class="select">'
+    +DEPT_Q.map(function(d){ return '<option'+(d[0]==='技术管理部'?' selected':'')+'>'+d[0]+'</option>'; }).join('')
+    +'</select></div>'
+    +'<div class="fld"><label class="fld-label fld-req">申请人</label><input class="input" value="周敏"></div>'
+    +'<div class="fld"><label class="fld-label">联系电话</label><input class="input" value="138****4021"></div>'
+    +'<div class="fld"><label class="fld-label fld-req">发生位置</label><input class="input" value="三楼会议区"></div>'
+    +'<div class="fld"><label class="fld-label">期望完成时间</label><input class="input" value="2026-12-20 09:00"></div>'
+    +'<div class="fld"><label class="fld-label">是否需验收</label><div class="fld-static">是（全部事项固定必验，不可修改）</div></div>'
+    +'<div class="fld"><label class="fld-label">紧急程度</label><div class="radios">'
+    +'<label><input type="radio" name="pri">高</label><label><input type="radio" name="pri" checked>中</label>'
+    +'<label><input type="radio" name="pri">低</label></div></div>'
+    +'<div class="fld"><label class="fld-label">关联资产（只读引用）</label>'
+    +'<div class="fld-static" style="color:var(--c-text3)">ZC-DZ-2026-0086 中央空调机组 · 3F-AC-02</div></div>'
+    +'<div class="fld full"><label class="fld-label fld-req">事项说明</label>'
+    +'<textarea class="textarea" placeholder="故障现象、影响范围、已采取的措施（500 字以内）">压缩机组启动后不制冷，出风为常温，影响 12-19 下午客户来访接待。</textarea>'
+    +'<span class="fld-hint">已输入 38 / 500 字 · 说明将作为派单与验收依据</span></div>'
+    +'</div></div></div>';
+
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">附件</span>'
+    +'<span class="card-sub">图片与 PDF，单个不超过 10 MB</span>'
+    +'<span class="right"><button class="btn btn-sm">添加附件</button></span></div><div class="card-bd">'
+    +'<div class="filelist">'
+    +'<div class="fi">空调故障现场.jpg <span class="mini">1.2 MB · 吴敏 12-19 09:22 上传</span><span class="fx">删除</span></div>'
+    +'<div class="fi">维保联系记录.pdf <span class="mini">86 KB · 吴敏 12-19 09:24 上传</span><span class="fx">删除</span></div>'
+    +'</div></div></div>';
+
+  h+='<div class="card"><div class="foot-actions" style="border-top:0">'
+    +'<button class="btn btn-primary" data-act="submit-create">提交并受理</button>'
+    +'<button class="btn" data-act="back">取消返回</button>'
+    +'<span class="mini" style="margin-left:auto">提交后编号自动生成，状态进入待受理（SA01）</span></div></div>';
+  h+='</div><div class="col">';
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">时限预览</span></div><div class="card-bd">'
+    +'<div class="stdbar" style="grid-template-columns:1fr">'
+    +'<div><div class="sb-k">响应时限</div><div class="sb-v">'+t.resp+' 小时</div></div>'
+    +'<div style="margin-top:8px"><div class="sb-k">办结时限</div><div class="sb-v">'+t.rule.split('/ ')[1]+'</div></div>'
+    +'<div style="margin-top:8px"><div class="sb-k">时限依据</div><div class="sb-v" style="font-size:13px">'+t.code+' '+t.name+' · '+t.rule+'</div></div>'
+    +'</div>'
+    +'<div class="note mt12">时限自提交时间起算（自然日连续计算，挂起期间不计入办结时限）；超期自动进入超期未办统计，并在台账标记红条。</div>'
+    +'</div></div>';
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">提交前校验</span></div><div class="card-bd">'
+    +'<div class="vlist">'
+    +'<div class="vrow"><span class="vk">标题与说明</span><span class="vv">标题必填；说明不少于 10 字</span></div>'
+    +'<div class="vrow"><span class="vk">位置信息</span><span class="vv">需精确到楼层与区域，便于派单</span></div>'
+    +'<div class="vrow"><span class="vk">重复提交</span><span class="vv">同申请人 7 日内同类事项提示重复</span></div>'
+    +'<div class="vrow"><span class="vk">月度限额</span><span class="vv">用品领用类受月度限额约束（超限在受理环节退回）</span></div>'
+    +'</div></div></div>';
+  h+='</div></div>';
+  return h;
+}
+
+/* ---------- v-06 事项详情（子屏） ---------- */
+function workLogOf(it){
+  if(it.no==='XZ-2026-0286') return [
+    {t:'2026-12-19 10:05', actor:'吴敏', text:'现场核查：压缩机组启动电容失效，出风常温，已联系维保单位（维保 24 项 · 空调 8 项之第 2 项）。'},
+    {t:'2026-12-19 13:40', actor:'吴敏', text:'维保人员到场更换启动电容，制冷恢复，连续运行 30 分钟稳定。'},
+    {t:'2026-12-19 15:05', actor:'周敏', text:'申请人确认制冷效果，要求补充出风口清洁。'},
+    {t:'2026-12-19 18:20', actor:'吴敏', text:'出风口清洁完成，待提交验收。'}
+  ];
+  if(it.status==='SA05') return [
+    {t:fmtDate(new Date(it.submit.getTime()+1.2*3600000),'hm'), actor:'吴敏', text:'受理并派单，承办人 '+it.owner+'。'},
+    {t:fmtDate(new Date(it.submit.getTime()+5.5*3600000),'hm'), actor:it.owner||'吴敏', text:'处理完成，提交验收。'},
+    {t:fmtDate(new Date(it.submit.getTime()+6.8*3600000),'hm'), actor:'吴敏', text:'验收通过，服务评价：满意。'}
+  ];
+  return [
+    {t:fmtDate(new Date(it.submit.getTime()+3.4*3600000),'hm'), actor:'吴敏', text:'受理并派单，承办人 '+(it.owner||'吴敏')+'，计划完成时间 '+fmtDate(deadlineOf(it),'hm')+'。'},
+    {t:fmtDate(new Date(it.submit.getTime()+8*3600000),'hm'), actor:it.owner||'吴敏', text:'现场处理中，'+it.brief}
+  ];
+}
+function statebarHTML(it){
+  var flow=['SA01','SA02','SA03','SA04','SA05'];
+  var sideIdx={ 'SX01':0, 'SX02':2, 'SX03':2 };
+  var idx=flow.indexOf(it.status), sidx=sideIdx[it.status];
+  var h='<div class="statebar">';
+  flow.forEach(function(c,i){
+    var cls='';
+    if(it.status===c) cls='cur';
+    else if(sidx===i) cls='side';
+    else if(idx>=0 && i<idx) cls='done';
+    var label = (it.status===c)?ST[c].text:((sidx===i)?ST[it.status].text:ST[c].text);
+    h+='<div class="sn '+cls+'">'+label+'<span class="sn-i">'+(i===0?'提交':(i===4?'归档':ST[c].text))+'</span></div>';
+  });
+  h+='</div>';
+  return h;
+}
+function viewDetail(){
+  var it=findItem(detailNo)||findItem('XZ-2026-0286'), h='';
+  h+=backbarHTML(CRUMB['v-06'],it.no);
+  h+='<div class="itemhead"><div class="ih-t"><span class="ih-no">'+it.no+'</span>'
+    +'<span class="ih-title">'+it.title+'</span>'+statusTag(it.status)+priTag(it.pri)
+    +'<span class="tag">'+TYPES[it.type].name+'</span></div>'
+    +'<div class="ih-meta">'
+    +'<span>申请部门 <b>'+it.dept+'</b></span><span>申请人 <b>'+it.applicant+'</b></span>'
+    +'<span>承办人 <b>'+(it.owner||'待派单')+'</b></span>'
+    +'<span>提交时间 <b>'+fmtDate(it.submit,'hm')+'</b></span>'
+    +'<span>办结时限 <b>'+fmtDate(deadlineOf(it),'hm')+'</b></span>'
+    +'<span>时限状态 <b>'+(isOpen(it)?(leftH(it)<0?'已超期':'正常计时'):'已终结')+'</b></span>'
+    +'</div></div>';
+  h+=statebarHTML(it);
+
+  h+='<div class="card"><div class="card-bd" style="display:flex;gap:24px;align-items:center;flex-wrap:wrap">'
+    +'<div style="flex:1;min-width:320px"><div class="mini" style="margin-bottom:4px">办结时限使用情况（'+TYPES[it.type].rule+'）</div>'
+    +slaCell(it)+'</div>'
+    +'<div style="width:300px"><div class="stdbar">'
+    +'<div><div class="sb-k">标准办结</div><div class="sb-v">'+limitH(it)+' 小时</div></div>'
+    +'<div><div class="sb-k">已用时长</div><div class="sb-v">'+Math.max(0,Math.floor(limitH(it)-leftH(it)))+' 小时</div></div>'
+    +'<div><div class="sb-k">'+(leftH(it)<0?'超期':'剩余')+'</div><div class="sb-v '+(leftH(it)<0?'over':'ok')+'">'+Math.floor(Math.abs(leftH(it)))+' 小时</div></div>'
+    +'</div></div></div></div>';
+
+  h+='<div class="with-rail"><div class="col">';
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">基本信息</span></div><div class="card-bd">'
+    +'<div class="grid g2" style="gap:0 24px">'
+    +'<div class="vlist">'
+    +'<div class="vrow"><span class="vk">事项类型</span><span class="vv">'+TYPES[it.type].name+'（'+it.type+'）</span></div>'
+    +'<div class="vrow"><span class="vk">申请部门</span><span class="vv">'+it.dept+'</span></div>'
+    +'<div class="vrow"><span class="vk">申请人</span><span class="vv">'+it.applicant+'<span class="l2">138****4021</span></span></div>'
+    +'<div class="vrow"><span class="vk">发生位置</span><span class="vv">'+(it.title.indexOf('楼')>=0?it.title.split(/楼/)[0]+'楼':'办公区')+'</span></div>'
+    +'</div><div class="vlist">'
+    +'<div class="vrow"><span class="vk">承办人</span><span class="vv">'+(it.owner||'待派单')+'</span></div>'
+    +'<div class="vrow"><span class="vk">派单时间</span><span class="vv">'+(it.status==='SA01'?'—':fmtDate(new Date(it.submit.getTime()+3.4*3600000),'hm'))+'</span></div>'
+    +'<div class="vrow"><span class="vk">期望完成</span><span class="vv">'+fmtDate(deadlineOf(it),'hm')+'</span></div>'
+    +'<div class="vrow"><span class="vk">最近更新</span><span class="vv">'+fmtDate(it.logs[it.logs.length-1].t,'hm')+' · '+it.logs[it.logs.length-1].actor+'</span></div>'
+    +'</div></div></div></div>';
+
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">事项说明</span></div><div class="card-bd">'
+    +'<div style="font-size:var(--fs-body);color:var(--c-text2)">'+it.brief+'</div>'
+    +'<div class="filelist mt12">'
+    +'<div class="fi">现场照片.jpg <span class="mini">1.2 MB</span><span class="fx">预览</span></div>'
+    +'<div class="fi">处理记录.pdf <span class="mini">86 KB</span><span class="fx">预览</span></div>'
+    +'</div></div></div>';
+
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">办理记录</span>'
+    +'<span class="card-sub">'+workLogOf(it).length+' 条</span></div><div class="card-bd"><div class="tl">';
+  workLogOf(it).forEach(function(l,i){
+    h+='<div class="tl-item'+(i===0?' muted':'')+'"><span class="tl-dot"></span>'
+      +'<div class="tl-time">'+l.t+' · '+l.actor+'</div><div class="tl-body">'+l.text+'</div></div>';
+  });
+  h+='</div></div></div>';
+
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">流转记录</span>'
+    +'<span class="card-sub">只追加 · 不可删除</span></div><div class="card-bd tight">'
+    +'<table class="tbl"><thead><tr><th>时间</th><th>操作人</th><th>前状态</th><th>后状态</th><th>摘要</th></tr></thead><tbody>';
+  it.logs.forEach(function(l){
+    h+='<tr><td>'+fmtDate(l.t,'hm')+'</td><td>'+l.actor+'</td>'
+      +'<td>'+(l.from==='—'?'—':statusTag(l.from))+'</td><td>'+statusTag(l.to)+'</td>'
+      +'<td class="mini">'+l.text+'</td></tr>';
+  });
+  h+='</tbody></table></div></div>';
+
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">验收记录</span></div><div class="card-bd">';
+  if(it.status==='SA05'){
+    h+='<div class="vlist">'
+      +'<div class="vrow"><span class="vk">验收时间</span><span class="vv">'+fmtDate(new Date(it.submit.getTime()+6.8*3600000),'hm')+' · 吴敏</span></div>'
+      +'<div class="vrow"><span class="vk">验收结论</span><span class="vv"><span class="tag">验收通过</span></span></div>'
+      +'<div class="vrow"><span class="vk">按期判定</span><span class="vv">按期（实际 6.8 小时 / 标准 '+TYPES[it.type].close+' 小时）</span></div>'
+      +'<div class="vrow"><span class="vk">服务评价</span><span class="vv">满意</span></div>'
+      +'</div>';
+  }else if(it.status==='SA04'){
+    h+='<div class="empty-sm">承办人已提交验收，等待行政核验（点击右侧「验收确认」开始）</div>';
+  }else{
+    h+='<div class="empty-sm">未进入验收环节</div>';
+  }
+  h+='</div></div>';
+
+  h+='</div><div class="col">';
+
+  var ops='';
+  if(it.status==='SA01'){
+    ops='<button class="btn btn-primary" data-act="accept" data-val="'+it.no+'">受理</button>'
+      +'<button class="btn btn-danger" disabled title="需行政负责人权限">退回</button>'
+      +'<button class="btn" disabled title="撤销由申请人操作">撤销</button>';
+  }else if(it.status==='SA02'){
+    ops='<button class="btn btn-primary" data-act="open-dispatch" data-val="'+it.no+'">派单</button>'
+      +'<button class="btn btn-danger" disabled title="需行政负责人权限">退回</button>';
+  }else if(it.status==='SA03'){
+    ops='<button class="btn btn-primary" data-act="open-verify" data-val="'+it.no+'">提交验收</button>'
+      +'<button class="btn" data-act="hang" data-val="'+it.no+'">挂起</button>'
+      +'<button class="btn btn-danger" disabled title="需行政负责人权限">不予办理</button>';
+  }else if(it.status==='SA04'){
+    ops='<button class="btn btn-primary" data-act="open-verify" data-val="'+it.no+'">验收确认</button>'
+      +'<button class="btn btn-danger" disabled title="需行政负责人权限">验收不通过</button>';
+  }else if(it.status==='SX02'){
+    ops='<button class="btn btn-primary" data-act="resume" data-val="'+it.no+'">解挂</button>';
+  }else if(it.status==='SX01'){
+    ops='<button class="btn" disabled title="重提由申请人操作">重提</button>';
+  }else{
+    ops='<button class="btn" disabled title="终态只读">已终结</button>';
+  }
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">可执行操作</span>'
+    +'<span class="card-sub">当前角色：'+ME.role+'</span></div><div class="card-bd">'
+    +'<div class="actbar">'+ops+'</div>'
+    +'<div class="note mt12">操作权限：受理、派单、办理、验收由行政专员执行；退回、不予办理、验收不通过需行政负责人权限。</div>'
+    +'</div></div>';
+
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">关联资产</span>'
+    +'<span class="card-sub">只读引用</span></div><div class="card-bd"><div class="vlist">'
+    +'<div class="vrow"><span class="vk">资产编号</span><span class="vv">ZC-DZ-2026-0086</span></div>'
+    +'<div class="vrow"><span class="vk">资产名称</span><span class="vv">中央空调机组 · 3F-AC-02<span class="l2">资产台账维护，只读</span></span></div>'
+    +'<div class="vrow"><span class="vk">维保到期</span><span class="vv">2027-03-31（本月到期 3 项之一）</span></div>'
+    +'</div></div></div>';
+
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">时限口径</span></div><div class="card-bd">'
+    +'<div class="note" style="border-style:solid">'
+    +'<b>1.</b> 办结时限自提交时间起算，按自然日连续计算，挂起期间暂停。<br>'
+    +'<b>2.</b> 剩余时限按当前时间实时计算，超期件显示逾期天数。<br>'
+    +'<b>3.</b> 验收不通过退回办理中时，重新计时并累计验收退回次数。'
+    +'</div></div></div>';
+
+  h+='</div></div>';
+  return h;
+}
+
+/* ---------- v-07 派单办理（子屏） ---------- */
+function viewDispatch(){
+  var it=findItem(dispatchNo)||findItem('XZ-2026-0283'), h='';
+  h+=backbarHTML(CRUMB['v-07'],it.no);
+  var respLeft=Math.round((it.submit.getTime()+TYPES[it.type].resp*3600000-TODAY.getTime())/3600000);
+  h+='<div class="alertrow'+(respLeft<0?' danger':'')+'"><b>待派单：</b>'+it.no+' · '+it.title+' · '+TYPES[it.type].name
+    +' · 提交 '+fmtDate(it.submit,'hm')+' · '+(respLeft<0?'响应已逾期 '+Math.abs(respLeft)+' 小时':'响应剩余 '+respLeft+' 小时')+'</div>';
+  h+='<div class="with-rail"><div class="col">';
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">事项摘要</span>'
+    +'<span class="card-sub">只读</span></div><div class="card-bd"><div class="grid g2" style="gap:0 24px">'
+    +'<div class="vlist">'
+    +'<div class="vrow"><span class="vk">申请部门</span><span class="vv">'+it.dept+'</span></div>'
+    +'<div class="vrow"><span class="vk">申请人</span><span class="vv">'+it.applicant+'</span></div>'
+    +'<div class="vrow"><span class="vk">优先级</span><span class="vv">'+priTag(it.pri)+'</span></div>'
+    +'</div><div class="vlist">'
+    +'<div class="vrow"><span class="vk">提交时间</span><span class="vv">'+fmtDate(it.submit,'hm')+'</span></div>'
+    +'<div class="vrow"><span class="vk">办结时限</span><span class="vv">'+fmtDate(deadlineOf(it),'hm')+'</span></div>'
+    +'<div class="vrow"><span class="vk">事项说明</span><span class="vv">'+it.brief+'</span></div>'
+    +'</div></div></div></div>';
+
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">承办人推荐</span>'
+    +'<span class="card-sub">按在办负载与技能匹配排序</span></div><div class="card-bd tight">'
+    +'<table class="tbl"><thead><tr><th>承办人</th><th>承办范围</th><th>在办负载</th><th>本类历史办结</th><th class="col-act">选择</th></tr></thead><tbody>';
+  var recs=[['吴敏','行政事务 · 设施与用品',12,26],['李建国','车辆与外勤（外协驾驶员）',3,18],['孙倩','档案与工位（兼）',5,9]];
+  recs.forEach(function(r,i){
+    h+='<tr><td class="num-strong">'+r[0]+'</td><td>'+r[1]+'</td>'
+      +'<td><div style="display:flex;align-items:center;gap:8px"><span class="meterbar" style="width:90px">'
+      +'<i class="'+(r[2]>15?'danger':'')+'" style="width:'+Math.min(100,r[2]/30*100)+'%"></i></span>'
+      +'<span class="mini">'+r[2]+' 件在办</span></div></td>'
+      +'<td class="col-num">'+r[3]+' 件</td>'
+      +'<td class="col-act"><input type="radio" name="owner"'+(i===0?' checked':'')+'></td></tr>';
+  });
+  h+='</tbody></table></div></div>';
+
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">派单信息</span></div><div class="card-bd"><div class="formgrid">'
+    +'<div class="fld"><label class="fld-label fld-req">承办人</label><select class="select"><option selected>吴敏</option><option>李建国</option><option>孙倩</option></select></div>'
+    +'<div class="fld"><label class="fld-label fld-req">承办部门</label><select class="select"><option selected>办公室（行政）</option><option>技术管理部（协同）</option></select></div>'
+    +'<div class="fld"><label class="fld-label fld-req">计划完成时间</label><input class="input" value="'+fmtDate(deadlineOf(it),'hm')+'">'
+    +'<span class="fld-hint">不得晚于办结时限 '+fmtDate(deadlineOf(it),'hm')+'</span></div>'
+    +'<div class="fld"><label class="fld-label">优先级</label><div class="radios">'
+    +'<label><input type="radio" name="dpri">高</label><label><input type="radio" name="dpri" checked>中</label>'
+    +'<label><input type="radio" name="dpri">低</label></div></div>'
+    +'<div class="fld"><label class="fld-label">是否外协</label><div class="radios">'
+    +'<label><input type="radio" name="out" checked>否</label><label><input type="radio" name="out">是（需登记外协单位）</label></div></div>'
+    +'<div class="fld"><label class="fld-label">派单说明</label><input class="input" value="四楼东侧灯管 2 支，需备梯具"></div>'
+    +'</div>'
+    +'<div class="note mt12">派单后状态由待派单变更为办理中（SA02 → SA03），时限按原办结时限连续计算，不因派单重新计时。</div>'
+    +'</div><div class="foot-actions" style="border-top:1px solid var(--c-divide)">'
+    +'<button class="btn btn-primary" data-act="submit-dispatch">确认派单</button>'
+    +'<button class="btn" data-act="back">取消返回</button></div></div>';
+  h+='</div><div class="col">';
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">派单记录</span></div><div class="card-bd">'
+    +'<div class="timeline tl">'
+    +'<div class="tl-item muted"><span class="tl-dot"></span><div class="tl-time">'+fmtDate(it.logs[it.logs.length-1].t,'hm')+'</div>'
+    +'<div class="tl-body">'+it.logs[it.logs.length-1].text+'</div></div>'
+    +'<div class="tl-item"><span class="tl-dot"></span><div class="tl-time">待派单</div>'
+    +'<div class="tl-body">等待指定承办人与计划完成时间</div></div>'
+    +'</div></div></div>';
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">派单校验</span></div><div class="card-bd"><div class="vlist">'
+    +'<div class="vrow"><span class="vk">计划时间</span><span class="vv">不得晚于办结时限</span></div>'
+    +'<div class="vrow"><span class="vk">承办人负载</span><span class="vv">超过 15 件在办时提示，仍可派单</span></div>'
+    +'<div class="vrow"><span class="vk">外协单位</span><span class="vv">选「是」须填写单位与联系人</span></div>'
+    +'<div class="vrow"><span class="vk">状态前置</span><span class="vv">仅待派单（SA02）可派单</span></div>'
+    +'</div></div></div>';
+  h+='</div></div>';
+  return h;
+}
+
+/* ---------- v-08 提交验收 / 验收确认（子屏） ---------- */
+function viewVerify(){
+  var it=findItem(verifyNo)||findItem('XZ-2026-0284'), h='';
+  var isSubmit=(it.status==='SA03');
+  h+=backbarHTML(CRUMB['v-08'],it.no);
+  h+='<div class="alertrow'+(leftH(it)<0?' danger':'')+'"><b>'+(isSubmit?'提交验收':'验收确认')+'：</b>'
+    +it.no+' · '+it.title+' · '+TYPES[it.type].name+' · 承办 '+(it.owner||'吴敏')
+    +' · 时限 '+(isSubmit?leftText(it):'已提交验收')+'</div>';
+  h+='<div class="with-rail"><div class="col">';
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">完成情况</span>'
+    +'<span class="card-sub">承办人填报 · 只读</span></div><div class="card-bd"><div class="grid g2" style="gap:0 24px">'
+    +'<div class="vlist">'
+    +'<div class="vrow"><span class="vk">承办人</span><span class="vv">'+(it.owner||'吴敏')+'</span></div>'
+    +'<div class="vrow"><span class="vk">实际完成时间</span><span class="vv">'+fmtDate(new Date(it.submit.getTime()+4.5*3600000),'hm')+'</span></div>'
+    +'<div class="vrow"><span class="vk">实际用时</span><span class="vv">4.5 小时</span></div>'
+    +'</div><div class="vlist">'
+    +'<div class="vrow"><span class="vk">交付说明</span><span class="vv">A4 纸 5 包、黑色墨盒 1 个已出库，领用人周敏签收。</span></div>'
+    +'<div class="vrow"><span class="vk">佐证材料</span><span class="vv">领用单扫描件 1 份<span class="l2">出库单 CK-2026-0412</span></span></div>'
+    +'</div></div></div></div>';
+
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">验收项</span>'
+    +'<span class="card-sub">逐项勾选，全部通过方可提交</span>'
+    +'<span class="fld-err" id="vf-msg" style="display:none;margin-left:auto">验收项未全部勾选，全部通过后方可提交</span>'
+    +'</div><div class="card-bd"><div class="vlist">';
+  ['物品名称、规格、数量与申请一致','出库登记完整（领用人签收）','实物状态完好，无破损','发放时间符合承诺时限','佐证材料已上传']
+    .forEach(function(t,i){
+    h+='<div class="vrow"><span class="vk">验收项 '+(i+1)+'</span><span class="vv">'
+      +'<label class="chk"><input type="checkbox"'+(i<4?' checked':'')+'>'+t+'</label></span></div>';
+  });
+  h+='</div></div></div>';
+
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">'+(isSubmit?'提交结论':'验收结论')+'</span></div><div class="card-bd">'
+    +'<div class="formgrid">'
+    +'<div class="fld full"><label class="fld-label fld-req">结论</label><div class="radios">'
+    +'<label><input type="radio" name="res" checked>'+(isSubmit?'提交验收':'验收通过')+'（办结）</label>'
+    +'<label><input type="radio" name="res">'+(isSubmit?'暂不提交':'验收不通过')+'（退回办理中）</label></div></div>'
+    +'<div class="fld full"><div class="stdbar">'
+    +'<div><div class="sb-k">标准办结时限</div><div class="sb-v">'+limitH(it)+' 小时</div></div>'
+    +'<div><div class="sb-k">实际用时</div><div class="sb-v">4.5 小时</div></div>'
+    +'<div><div class="sb-k">差额</div><div class="sb-v ok">'+checkStd(limitH(it),4.5).text+'</div></div>'
+    +'</div></div>'
+    +'<div class="fld"><label class="fld-label">按期判定</label><div class="fld-static">按期（系统自动判定）</div></div>'
+    +'<div class="fld"><label class="fld-label fld-req">服务评价</label><div class="radios">'
+    +'<label><input type="radio" name="ev" checked>满意</label><label><input type="radio" name="ev">一般</label>'
+    +'<label><input type="radio" name="ev">不满意</label></div></div>'
+    +'<div class="fld full"><label class="fld-label">验收意见 / 退回原因</label>'
+    +'<textarea class="textarea" placeholder="验收通过可留空；不通过须填写具体缺项与整改要求">'+(isSubmit?'物品与申请一致，出库登记完整。':'')+'</textarea>'
+    +'<span class="fld-hint">验收不通过退回办理中（SA04 → SA03），并累计验收退回次数</span></div>'
+    +'</div></div>'
+    +'<div class="foot-actions" style="border-top:1px solid var(--c-divide)">'
+    +'<button class="btn btn-primary" data-act="submit-verify">'+(isSubmit?'提交验收':'确认验收')+'</button>'
+    +'<button class="btn btn-danger" disabled title="需行政负责人权限">验收不通过</button>'
+    +'<button class="btn" data-act="back">返回</button></div></div>';
+  h+='</div><div class="col">';
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">验收记录</span></div><div class="card-bd"><div class="tl">'
+    +'<div class="tl-item"><span class="tl-dot"></span><div class="tl-time">'+fmtDate(new Date(it.submit.getTime()+4.5*3600000),'hm')+'</div>'
+    +'<div class="tl-body">承办人 <b>'+(it.owner||'吴敏')+'</b> 提交验收</div></div>'
+    +'<div class="tl-item muted"><span class="tl-dot"></span><div class="tl-time">待处理</div>'
+    +'<div class="tl-body">等待行政验收，验收通过后进入已办结（SA05）</div></div>'
+    +'</div></div></div>';
+  h+='<div class="card"><div class="card-hd"><span class="card-ti">验收口径</span></div><div class="card-bd">'
+    +'<div class="note" style="border-style:solid">'
+    +'<b>1.</b> 全部事项必须验收，验收项至少 3 项且不可全部免检。<br>'
+    +'<b>2.</b> 按期判定以办结时限为基准，超期件即使验收通过也计入超期办结。<br>'
+    +'<b>3.</b> 服务评价随验收一并归档，进入服务评价统计（满意 198 / 一般 22 / 不满意 6）。'
+    +'</div></div></div>';
+  h+='</div></div>';
+  return h;
+}
+
+/* ============================================================
+   路由：renderView + viewStack + listState
+   ============================================================ */
+var FLASH='';
+function navParent(id){
+  return { 'v-05':'v-02','v-07':'v-02','v-06':'v-03','v-08':'v-04' }[id]||id;
+}
+function renderView(id,opt){
+  opt=opt||{};
+  curView=id;
+  var st=listState[id]||(listState[id]={scroll:0});
+  var mount=document.getElementById('content');
+  var html='';
+  if(id==='v-01') html=viewWorkbench();
+  else if(id==='v-02') html=viewAccept();
+  else if(id==='v-03') html=viewLedger();
+  else if(id==='v-04') html=viewHandle();
+  else if(id==='v-05') html=viewCreate();
+  else if(id==='v-06') html=viewDetail();
+  else if(id==='v-07') html=viewDispatch();
+  else if(id==='v-08') html=viewVerify();
+  var flash=FLASH?'<div class="alertrow ok">'+FLASH+'</div>':''; FLASH='';
+  mount.innerHTML='<div class="view on">'+flash+html+'</div>';
+  mount.scrollTop=(opt.scroll!==undefined)?opt.scroll:(st.scroll||0);
+  var parent=navParent(id);
+  document.querySelectorAll('.navitem[data-view]').forEach(function(n){
+    n.classList.toggle('active', n.getAttribute('data-view')===parent);
+  });
+  var c=CRUMB[id]||['工作台'];
+  var tb=document.getElementById('todo-badge');
+  if(tb){ var n1=cntOf('SA01'), n2=cntOf('SA02');
+    tb.innerHTML='待我受理 <b>'+(n1+n2)+'</b>'; tb.title='待受理 '+n1+' 件 · 待派单 '+n2+' 件'; }
+  document.getElementById('crumb').innerHTML='<b>行政管理</b> / '+c.join(' / ');
+}
+function rememberScroll(){ var s=document.getElementById('content').scrollTop;
+  if(listState[curView]) listState[curView].scroll=s; return s; }
+function refresh(opt){ opt=opt||{}; renderView(curView,{scroll:(opt.top?0:rememberScroll())}); }
+function openSub(id,no){
+  viewStack.push({ v:curView, scroll:rememberScroll() });
+  if(id==='v-06') detailNo=no;
+  if(id==='v-07') dispatchNo=no;
+  if(id==='v-08') verifyNo=no;
+  renderView(id,{scroll:0});
+}
+function goBack(){
+  var p=viewStack.pop();
+  if(!p){ renderView('v-01',{scroll:0}); return; }
+  renderView(p.v,{scroll:p.scroll});
+}
+function pushLog(it,to,text){
+  it.logs.push({ t:new Date(), actor:ME.name+'（'+ME.role+'）', from:it.status, to:to, text:text });
+  it.status=to;
+}
+
+/* ---------- 交互（事件委托，零内联脚本） ---------- */
+document.getElementById('content').addEventListener('click',function(e){
+  var viewEl=e.target.closest('[data-view]');
+  if(viewEl && !viewEl.hasAttribute('data-lock')){ viewStack=[]; renderView(viewEl.getAttribute('data-view'),{scroll:0}); return; }
+  var el=e.target.closest('[data-act]');
+  if(!el) return;
+  var act=el.getAttribute('data-act'), val=el.getAttribute('data-val')||'';
+  var st=listState[curView]||{};
+  if(act==='back'){ goBack(); return; }
+  if(act==='open-detail'){ openSub('v-06',val); return; }
+  if(act==='open-dispatch'){ openSub('v-07',val); return; }
+  if(act==='open-verify'){ openSub('v-08',val); return; }
+  if(act==='new-item'){ openSub('v-05'); return; }
+  if(act==='page'){ st.page=parseInt(val,10)||1; refresh({top:true}); return; }
+  if(act==='tab'){ st.tab=val; st.page=1; st.sel=null; refresh({top:true}); return; }
+  if(act==='sel'){ st.sel=(st.sel===val?null:val); refresh(); return; }
+  if(act==='type'){ createType=val; refresh(); return; }
+  if(act==='reset'){
+    listState['v-03']={tab:'list',page:1,size:10,q:'',type:'',status:'',dept:'',pri:'',owner:'',from:'',to:'',overdue:false,sel:null,scroll:0};
+    renderView('v-03',{scroll:0}); return;
+  }
+  if(act==='accept'){
+    var it=findItem(val);
+    if(it&&it.status==='SA01'){ pushLog(it,'SA02','受理通过，进入待派单'); FLASH='已受理 '+it.no+'，状态：待受理 → 待派单'; }
+    refresh(); return;
+  }
+  if(act==='hang'){
+    var it2=findItem(val);
+    if(it2&&it2.status==='SA03'){ pushLog(it2,'SX02','等待外部条件，事项挂起'); FLASH='已挂起 '+it2.no+'，状态：办理中 → 已挂起'; }
+    refresh(); return;
+  }
+  if(act==='resume'){
+    var it3=findItem(val);
+    if(it3&&it3.status==='SX02'){ pushLog(it3,'SA03','外部条件具备，解挂继续办理'); FLASH='已解挂 '+it3.no+'，状态：已挂起 → 办理中'; }
+    refresh(); return;
+  }
+  if(act==='submit-dispatch'){
+    var it4=findItem(dispatchNo);
+    if(it4&&it4.status==='SA02'){ pushLog(it4,'SA03','派单：承办人 '+(it4.owner||'吴敏')+'，计划完成 '+fmtDate(deadlineOf(it4),'hm')); FLASH='派单完成 '+it4.no+'，状态：待派单 → 办理中'; }
+    goBack(); return;
+  }
+  if(act==='submit-verify'){
+    var boxes=document.querySelectorAll('#content .vlist .chk input[type=checkbox]');
+    for(var bi=0;bi<boxes.length;bi++){ if(!boxes[bi].checked){
+      var vm=document.getElementById('vf-msg'); if(vm) vm.style.display='inline';
+      boxes[bi].closest('.chk').classList.add('err'); boxes[bi].focus(); return; } }
+    var it5=findItem(verifyNo);
+    if(it5){
+      if(it5.status==='SA03'){ pushLog(it5,'SA04','承办人提交验收'); FLASH='已提交验收 '+it5.no+'，状态：办理中 → 待验收'; }
+      else if(it5.status==='SA04'){ pushLog(it5,'SA05','验收通过，事项办结并归档'); FLASH='验收通过 '+it5.no+'，状态：待验收 → 已办结'; }
+    }
+    goBack(); return;
+  }
+  if(act==='submit-create'){
+    var tt=document.getElementById('cf-title'), te=document.getElementById('cf-title-err');
+    if(tt && !tt.value.trim()){ tt.classList.add('err'); if(te) te.style.display='block'; tt.focus(); return; }
+    FLASH='事项已提交，编号 XZ-2026-0287 已生成，状态：待受理';
+    viewStack=[]; renderView('v-02',{scroll:0}); return;
+  }
+});
+document.getElementById('content').addEventListener('change',function(e){
+  var f=e.target.getAttribute('data-f'); if(!f) return;
+  var st=listState['v-03'];
+  if(f==='overdue') st.overdue=e.target.checked;
+  else if(f==='q') st.q=e.target.value;
+  else st[f]=e.target.value;
+  st.page=1; st.sel=null; refresh({top:true});
+});
+document.getElementById('content').addEventListener('keydown',function(e){
+  if(e.key==='Enter' && e.target.getAttribute('data-f')==='q'){
+    listState['v-03'].q=e.target.value; listState['v-03'].page=1; refresh({top:true});
+  }
+});
+document.getElementById('nav').addEventListener('click',function(e){
+  var item=e.target.closest('.navitem'); if(!item) return;
+  if(item.hasAttribute('data-lock')||item.hasAttribute('disabled')) return;
+  var v=item.getAttribute('data-view'); if(!v) return;
+  viewStack=[]; renderView(v,{scroll:0});
+});
+document.querySelectorAll('[data-lock]').forEach(function(el){ el.setAttribute('disabled',''); });
+var topbar=document.querySelector('.topbar');
+topbar.addEventListener('click',function(e){
+  var s=e.target.closest('.seg button');
+  if(s){ document.querySelectorAll('.seg button').forEach(function(b){ b.classList.remove('on'); }); s.classList.add('on'); }
+  var t=e.target.closest('[data-view]');
+  if(t){ viewStack=[]; renderView(t.getAttribute('data-view'),{scroll:0}); }
+});
+renderView('v-01',{scroll:0});
+</script>
+</body>
+</html>
