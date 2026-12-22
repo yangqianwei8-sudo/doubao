@@ -910,11 +910,11 @@ function viewWorkbench(){
     var btn = r[6].indexOf('lock:')===0
       ? '<button class="btn btn-sm" disabled title="第 '+r[6].split(':')[1]+' 批开放">第 '+r[6].split(':')[1]+' 批</button>'
       : '<button class="btn btn-sm" data-act="open-detail" data-val="'+r[0]+'">查看</button>';
-    return '<tr><td>'+r[0]+'</td><td class="tt">'+r[1]+'</td><td>'+r[2]+'</td><td class="nowrap">'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td><td class="col-act">'+btn+'</td></tr>';
+    return '<tr><td>'+r[0]+'</td><td class="tt">'+r[1]+'</td><td>'+r[2]+'</td><td class="nowrap">'+r[3]+'</td><td>'+r[4]+'</td><td class="col-act">'+btn+'</td></tr>';
   }).join('');
   var nearCard = '<div class="card mt12"><div class="card-hd"><div class="card-ti">临期与超期</div>'
     + '<div class="card-sub">按剩余时长升序 · 6 条</div></div><div class="card-bd tight"><div class="tw">'
-    + '<table class="tbl tbl-x tbl-dense"><thead><tr><th>编号</th><th>事由</th><th>类型</th><th>办结时限</th><th>剩余 / 逾期</th><th>标记</th><th class="col-act">操作</th></tr></thead><tbody>'
+    + '<table class="tbl tbl-x tbl-dense"><thead><tr><th>编号</th><th>事由</th><th>类型</th><th>办结时限</th><th>剩余 / 逾期</th><th class="col-act">操作</th></tr></thead><tbody>'
     + nearRows+'</tbody></table></div></div></div>';
 
   var railHtml = rail('运营指标',''
