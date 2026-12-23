@@ -445,7 +445,7 @@ tr.muted td{color:var(--c-text3)}
    3. 部门与人员字典：7 个部门（D1–D7），78 人（含 1 名待入职，核算 78 人不含待入职）；
       部门人数 22/15/14/11/6/6/4 来自人事管理只读引用，不在本模块维护。
    4. 职级薪档：P1–P7 × 1–3 档；档位金额取第 3 屏标准表，为该档月度应发标准，档差固定。
-   5. 社保公积金比例：社保个人合计 10.5%（养老 8% + 医疗 2% + 失业 0.5%），公积金个人 8%；
+   5. 社保公积金比例：社保个人合计 10.4%（养老 8% + 医疗 2% + 失业 0.4%），公积金个人 8%；
       企业部分口径由财务管理维护，本模块只读引用（本年 4,083,600 / 本月 340,300）。
    6. 个税预扣口径：累计预扣法简化为单月口径 —— 应纳税所得额 = 应发 − 社保公积金个人合计
       − 5,000 − 专项附加；税率与速算扣除数取综合所得年度税率表（3%/10%/20%/25%/30%/35%/45%）。
@@ -825,7 +825,7 @@ const ALLOW_ITEMS = [
   { name: "其他补贴", way: "固定额", std: "按需审批", scope: "按需", inBase: "否", year: 40200, on: "启用" }
 ];
 const DED_ITEMS = [
-  { name: "社保个人",   way: "比例",     rule: "10.5%（养老 8% + 医疗 2% + 失业 0.5%）", src: "本模块 17 屏维护", year: 1036800, memo: "基数上下限按年度公布值执行" },
+  { name: "社保个人",   way: "比例",     rule: "10.4%（养老 8% + 医疗 2% + 失业 0.4%）", src: "本模块 17 屏维护", year: 1036800, memo: "基数上下限按年度公布值执行" },
   { name: "公积金个人", way: "比例",     rule: "5%–12%（按档选择）", src: "本模块 17 屏维护", year: 631200, memo: "单位配比同比例" },
   { name: "个税",       way: "累计预扣", rule: "累计预扣预缴 + 专项附加扣除", src: "本模块 18 屏维护", year: 818400, memo: "每月随批次重算" },
   { name: "其他扣款",   way: "固定额",   rule: "考勤扣款口径（考勤管理维护，只读）", src: "只读引用考勤管理", year: 450000, memo: "不作二次调整" }
@@ -1322,7 +1322,7 @@ function viewArchForm() {
     '<div class="card">' + cardH("薪酬结构预览", "按当前录入实时口径") + '<div class="card-b"><div class="struct">' +
       row("基本工资", num(pv.base)) + row("岗位工资", num(pv.post)) + row("绩效工资（按系数）", num(pv.perf)) + row("津补贴", num(pv.allow)) +
       row("应发合计", num(gross), "total") +
-      row("社保个人 10.5%", num(soc)) + row("公积金个人 8%", num(fund)) + row("个人所得税", num(tax)) + row("其他扣款", num(other)) +
+      row("社保个人 10.4%", num(soc)) + row("公积金个人 8%", num(fund)) + row("个人所得税", num(tax)) + row("其他扣款", num(other)) +
       row("预计实发", num(gross - soc - fund - tax - other), "total") +
     "</div></div></div>" +
     '<div class="card">' + cardH("校验 7 条", "1 条未通过") + '<div class="card-b"><div class="checklist">' +
@@ -1409,7 +1409,7 @@ const PLAN_PAY = [
   ["餐补", "按天", "本模块标准", "否", 1]
 ];
 const PLAN_DED = [
-  ["社保个人", "比例", "10.5%", "本模块", 1],
+  ["社保个人", "比例", "10.4%", "本模块", 1],
   ["公积金个人", "比例", "8%", "本模块", 1],
   ["个人所得税", "累计预扣", "累计预扣 + 专扣", "本模块", 1],
   ["其他扣款", "固定额", "考勤口径", "只读引用考勤管理", 1]
@@ -1459,13 +1459,13 @@ function viewPlanForm() {
     PLAN_DED.map((r, i) => "<tr><td>" + (i + 1) + "</td><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td><td>" + r[3] +
       '</td><td><label class="chk"><input type="checkbox"' + (r[4] ? " checked" : "") + "></label></td>" +
       '<td class="col-act"><a class="link" data-act="row-del" data-kind="ded" data-i="' + i + '">删除</a></td></tr>').join("") +
-    '</tbody><tfoot><tr class="sumrow"><td colspan="3">社保比例合计</td><td colspan="4">10.5%（养老 8% + 医疗 2% + 失业 0.5%）</td></tr></tfoot></table></div>' +
+    '</tbody><tfoot><tr class="sumrow"><td colspan="3">社保比例合计</td><td colspan="4">10.4%（养老 8% + 医疗 2% + 失业 0.4%）</td></tr></tfoot></table></div>' +
     '<div class="actions-row" style="padding:8px 14px"><button class="btn btn-sm" data-act="row-add" data-kind="ded">+ 新增代扣项</button></div></div></div>';
 
   const checks = [
     ["ok", "应发项合计不为空", "当前 6 项（基本 / 岗位 / 绩效 / 交通 / 通讯 / 餐补）"],
     ["ok", "绩效项已标注只读来源", "绩效工资 → 只读引用绩效管理"],
-    ["ok", "社保比例合计 10.5%", "养老 8% + 医疗 2% + 失业 0.5%"],
+    ["ok", "社保比例合计 10.4%", "养老 8% + 医疗 2% + 失业 0.4%"],
     ["ok", "公积金比例区间 5%–12%", "当前 8%"],
     ["ok", "发薪日在 1–28 日", "当前 15 日"]
   ];
@@ -2820,86 +2820,218 @@ function viewAbn() {
    第三批 ㉔ 视图 17｜社保公积金与缴费基数（主）
    ========================================================================== */
 function viewBase() {
-  const T = ST.tab17;
-  const cur = ST.baseRow ? BASE_ROWS.filter(r => r.no === ST.baseRow)[0] : null;
+  const T = ST.tb17 || "p1";
+  const rows = SB_P;
+  const insured = rows.filter(r => r.state !== "待参保");
+  const pend = rows.filter(r => r.state === "待参保").length;
+  const abnP = rows.filter(r => r.state !== "待参保" && (r.baseS > SB_LIMIT.socMax || (r.baseP && r.baseP < SB_LIMIT.socMin))).length;
+  const todoClaim = SB_CHG.filter(c => c.st === "待申报").length;
+  const cur = ST.sbRow ? rows.filter(r => r.no === ST.sbRow)[0] : null;
 
-  let h = '<div class="kpi-grid five">' +
-    kpi("参保人数", PERSONS.length + ' <small style="font-size:12px;color:var(--c-text3)">人</small>', "未参保 0 人") +
-    kpi("缴费基数合计", money(BASE_SUM), "按人核定 · 12 月生效口径") +
-    kpi("本月社保代扣", money(TOT.soc), "与 08 屏代扣合计对账一致") +
-    kpi("本月公积金代扣", money(TOT.fund), "基数 " + money(BASE_FUND_SUM) + " × 8%") +
-    kpi("基数异常", BASE_ABN + ' <small style="font-size:12px;color:var(--c-text3)">人</small>', "高于职级档位上限 / 核定待生效") +
+  const h = '<div class="kpi-grid six">' +
+    kpi("参保人数", insured.length + ' <small style="font-size:12px;color:var(--c-text3)">人</small>', "应参 " + rows.length + " 人 · 待参保 " + pend + " 人（待入职）") +
+    kpi("本月缴费合计", money(SB_BILL.month.total), "单位 " + money(SB_BILL.month.co) + " + 个人 " + money(SB_BILL.month.self)) +
+    kpi("单位部分", money(SB_BILL.month.co), "社保 " + money(SB_BILL.month.coSoc) + " + 公积金 " + money(SB_BILL.month.coFund)) +
+    kpi("个人部分", money(SB_BILL.month.self), "与 08 屏代扣社保 + 公积金一致") +
+    kpi("缴费申报基数", money(SB_SOC_SUM), "区间 " + num(SB_LIMIT.socMin) + "–" + num(SB_LIMIT.socMax) + " / 月") +
+    kpi("公积金基数", money(SB_FUND_SUM), "区间 " + num(SB_LIMIT.fundMin) + "–" + num(SB_LIMIT.fundMax) + " / 月") +
     "</div>";
 
-  const tabs = '<div class="tabs">' + [["base", "缴费基数"], ["rate", "比例与调整"]].map(x =>
-    '<button class="tab' + (T === x[0] ? " on" : "") + '" data-act8="tab17" data-v="' + x[0] + '">' + x[1] + "</button>").join("") +
-    '<span class="srcref" style="margin-left:auto;align-self:center">基数与比例由本模块维护，核算时只读引用</span></div>';
+  const tabs = '<div class="tabs">' + [
+    ["p1", "参保与账户"], ["p2", "缴费基数"], ["p3", "缴费比例"],
+    ["p4", "月度缴费明细"], ["p5", "增减员申报"], ["p6", "补缴·退费·对账"]
+  ].map(x => '<button class="tab' + (T === x[0] ? " on" : "") + '" style="white-space:nowrap" data-act11="t17" data-v="' + x[0] + '">' + x[1] + "</button>").join("") +
+    '<span class="srcref" style="margin-left:auto;align-self:center">参数依据：川人社办发〔2026〕50 号 · 成都市 2026 年度缴费基数与比例</span></div>';
 
   let main = "";
-  if (T === "base") {
-    main += '<div class="card">' + cardH("缴费基数台账", "12 列 · 样例 12 / 78 人", '<span class="hint">金额单位：元</span>') +
-      '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl tbl-dense tbl-xs tbl-tight"><colgroup><col style="width:3.9%"><col style="width:11.4%"><col style="width:5.2%"><col style="width:10.4%"><col style="width:6.9%"><col style="width:8.4%"><col style="width:8.4%"><col style="width:6.9%"><col style="width:8.4%"><col style="width:9.5%"><col style="width:13.2%"><col style="width:7.4%" class="col-act"></colgroup>' +
-      "<thead><tr><th>序号</th><th>员工编号</th><th>姓名</th><th>部门</th><th>社保基数</th><th>公积金基数</th><th>公积金比例</th>" +
-      '<th>参保状态</th><th>基数来源</th><th>上次调整日</th><th>异常提示</th><th class="col-act">操作</th></tr></thead><tbody>' +
-      BASE_ROWS.map((r, i) => '<tr class="' + (cur && cur.no === r.no ? "sel" : "") + '" data-act8="base-pick" data-no="' + r.no + '" style="cursor:pointer"><td class="col-num">' + (i + 1) + "</td>" +
-        "<td>" + r.no + "</td><td>" + r.name + "</td><td>" + r.dept + '</td><td class="col-num">' + money(r.soc) + '</td><td class="col-num">' + money(r.fund) + "</td>" +
-        "<td>" + r.rate + "</td><td>" + r.social + "</td><td>" + r.src + "</td><td>" + r.last + "</td>" +
-        "<td>" + (r.abn ? '<b style="color:var(--c-danger)">' + r.abn + "</b>" : "—") + "</td>" +
-        '<td class="col-act"><a class="link" data-act8="base-pick" data-no="' + r.no + '">调整</a> <a class="link" data-act8="adj-go" data-v="archive" data-no="' + r.no + '">查看</a></td></tr>').join("") +
-      "</tbody><tfoot><tr class=\"sumrow\"><td colspan=\"4\">合计 · " + PERSONS.length + " 人</td>" +
-      '<td class="col-num">' + money(BASE_SUM) + '</td><td class="col-num">' + money(BASE_FUND_SUM) + '</td><td class="col-num">8%</td>' +
-      '<td colspan="5" style="text-align:left">参保 78 / 未参保 0</td></tr></tfoot></table></div>' +
-      '<div class="card-b" style="padding-top:8px"><span class="srcref">合计口径：12 月生效；公积金 ' + money(BASE_FUND_SUM) + " × 8% = " + money(TOT.fund) + "（与 08 屏代扣一致）</span></div></div></div>";
 
-    if (cur) {
-      main += '<div class="card">' + cardH("基数调整", "行内展开 · " + cur.no) + '<div class="card-b"><div class="formgrid">' +
-        '<label class="fld"><span class="fld-label">新社保基数</span><input class="input" data-form17="soc" value="' + esc(ST.f17.soc || String(cur.soc)) + '">' +
-          '<span class="fld-hint">区间 ¥4,000–¥28,000</span></label>' +
-        '<label class="fld"><span class="fld-label">新公积金基数</span><input class="input" data-form17="fund" value="' + esc(ST.f17.fund || String(cur.fund)) + '"></label>' +
-        '<label class="fld"><span class="fld-label">新公积金比例</span><select class="select" data-form17="rate">' +
-          ['5%', '8%', '10%', '12%'].map(x => '<option value="' + x + '"' + ((ST.f17.rate || cur.rate) === x ? " selected" : "") + ">" + x + "</option>").join("") + "</select></label>" +
-        '<label class="fld"><span class="fld-label">调整生效月</span><input class="input" type="month" data-form17="eff" value="' + esc(ST.f17.eff || "2027-01") + '"><span class="fld-hint">默认次月，一次性调整不得跨月</span></label>' +
-        '<div class="fld" style="grid-column:1 / -1"><span class="fld-label">调整原因（必填）</span>' +
-        '<textarea class="textarea" maxlength="120" data-form17="why" placeholder="如：按上年月均工资调整 / 核定基数上调">' + esc(ST.f17.why) + "</textarea></div>" +
-        "</div>" +
-        (role === "hr" ? "" : '<div class="alertrow danger" style="margin-top:10px"><b>权限拦截</b><span>基数维护仅由薪酬专员执行，财务复核只读。</span></div>') +
-        '<div class="actions-row" style="margin-top:10px"><button class="btn btn-primary" data-act8="base-ok"' + (role === "hr" && ST.f17.why.trim().length >= 4 ? "" : " disabled") + ">保存调整</button>" +
-        '<button class="btn" data-act8="base-close">收起</button></div>' +
-        '<div class="note" style="margin-top:8px">调整写入基数变更记录，下期核算生效；本模块不生成社保缴费单据，不对接社保外部系统。</div></div></div>';
-    }
-  } else {
-    main += '<div class="card">' + cardH("比例与调整", "7 列 · 5 项", '<span class="hint">本年调整次数</span>') +
-      '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl tbl-dense tbl-xs tbl-tight"><colgroup><col style="width:14.0%"><col style="width:10.4%"><col style="width:10.4%"><col style="width:17.0%"><col style="width:27.0%"><col style="width:11.6%"><col style="width:9.6%"></colgroup>' +
-      "<thead><tr><th>项目</th><th>单位比例</th><th>个人比例</th><th>基数上下限</th><th>适用范围</th><th>本年调整次数</th><th>状态</th></tr></thead><tbody>" +
-      RATE3.map(r => "<tr><td>" + r.item + "</td><td>" + r.co + "</td><td>" + r.self + "</td><td>" + r.range + "</td><td>" + r.scope + "</td>" +
-        '<td class="col-num">' + r.times + '</td><td><span class="tag tag-py06">' + r.state + "</span></td></tr>").join("") +
+  if (T === "p1") {
+    const per = 10, pages = Math.max(1, Math.ceil(rows.length / per));
+    const pg = Math.min(ST.p17 || 1, pages);
+    const page = rows.slice((pg - 1) * per, pg * per);
+    const tabsCnt = {
+      ok: rows.filter(r => r.state === "正常").length,
+      stop: rows.filter(r => r.state === "停缴").length,
+      brk: rows.filter(r => r.state === "断缴").length,
+      pend: pend
+    };
+    main += '<div class="card">' + cardH("参保与账户台账", "10 列 · " + rows.length + " 人 · 每页 " + per + " 条",
+      '<span class="hint">正常 ' + tabsCnt.ok + " / 停缴 " + tabsCnt.stop + " / 断缴 " + tabsCnt.brk + " / 待参保 " + tabsCnt.pend + "</span>") +
+      '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl tbl-dense tbl-xs tbl-tight"><colgroup>' +
+      '<col style="width:11%"><col style="width:6.5%"><col style="width:8%"><col style="width:6.5%"><col style="width:14%"><col style="width:9%">' +
+      '<col style="width:8%"><col style="width:6%"><col style="width:8%"><col style="width:13%" class="col-act"></colgroup>' +
+      "<thead><tr><th>员工编号</th><th>姓名</th><th>部门</th><th>参保地</th><th>参保方案</th><th>险种</th><th>起缴月</th><th>参保状态</th><th>公积金账号</th><th class=\"col-act\">操作</th></tr></thead><tbody>" +
+      page.map(r => '<tr class="' + (cur && cur.no === r.no ? "sel" : "") + '"><td>' + r.no + "</td><td>" + maskName(r.name) + "</td><td>" + deptName(r.dept) + "</td>" +
+        "<td>" + r.city + "</td><td>" + SB_PLAN[r.plan].name + "</td><td>" + SB_PLAN[r.plan].ins + "</td><td>" + r.start + "</td>" +
+        "<td>" + sbStateTag(r.state) + "</td><td>" + r.fa + "</td>" +
+        '<td class="col-act">' + (r.state === "待参保"
+          ? '<span class="srcref">待入职</span>'
+          : (r.state === "正常"
+            ? '<a class="link" data-act11="sb-stop" data-v="' + r.no + '">停缴</a> '
+            : '<a class="link" data-act11="sb-start" data-v="' + r.no + '">启缴</a> ') +
+            '<a class="link" data-act11="sb-plan" data-v="' + r.no + '">变更方案</a>') +
+        "</td></tr>").join("") +
+      "</tbody><tfoot><tr class=\"sumrow\"><td colspan=\"3\">合计 · " + rows.length + " 人</td>" +
+      '<td colspan="2">参保 ' + insured.length + " 人</td><td colspan=\"5\" style=\"text-align:left\">正常 " + tabsCnt.ok + " · 停缴 " + tabsCnt.stop + " · 断缴 " + tabsCnt.brk + " · 待参保 " + tabsCnt.pend + "</td></tr></tfoot></table></div>" +
+      '<div class="pager"><span>共 ' + rows.length + " 人 · 第 " + pg + " / " + pages + ' 页</span><div class="pg">' +
+      gPgBtn("上一页", "p17-prev", pg <= 1) + gPgBtn("下一页", "p17-next", pg >= pages) + "</div></div></div></div>";
+
+    main += '<div class="card">' + cardH("参保方案", "3 套 · 单位与个人比例固定", "") + '<div class="card-b flush">' +
+      '<div class="tbl-wrap"><table class="tbl tbl-xs tbl-tight"><colgroup><col style="width:12%"><col style="width:16%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:36%"></colgroup>' +
+      "<thead><tr><th>方案</th><th>险种范围</th><th>社保基数</th><th>公积金单位</th><th>公积金个人</th><th>适用与校验</th></tr></thead><tbody>" +
+      Object.keys(SB_PLAN).map(k => { const p = SB_PLAN[k]; return "<tr><td>" + p.name + "</td><td>" + p.ins + "</td><td>" + p.base + "</td><td>" + p.co + "</td><td>" + p.self + "</td><td>" + p.memo + "</td></tr>"; }).join("") +
       "</tbody></table></div></div>" +
-      '<div class="card-b"><div class="note">个人合计 10.5%（养老 8% + 医疗 2% + 失业 0.5%）；公积金个人 5%–12%，当前平均 8%。比例调整由本模块维护，核算时按人取数。</div></div></div>';
+      '<div class="card-b"><div class="note">方案变更不影响历史缴费，自次月生效；单位与个人公积金比例不一致时（SC-C：单位 12% / 个人 8%）在 3 号页签与 6 号页签同时提示，需按公司制度留档说明。</div></div></div>';
   }
 
-  const side = '<div class="card">' + cardH("基数分布", "4 档 · 78 人") + '<div class="card-b"><div class="kv-list">' +
-    barRow("≤ 8,000", BASE_BUCKET.a, PERSONS.length, BASE_BUCKET.a + " 人") +
-    barRow("8,001–12,000", BASE_BUCKET.b, PERSONS.length, BASE_BUCKET.b + " 人") +
-    barRow("12,001–18,000", BASE_BUCKET.c, PERSONS.length, BASE_BUCKET.c + " 人") +
-    barRow("> 18,000", BASE_BUCKET.d, PERSONS.length, BASE_BUCKET.d + " 人", "soft") +
-    "</div></div></div>" +
-    '<div class="card">' + cardH("基数异常", BASE_ABN + " 人") + '<div class="card-b"><div class="kv-list">' +
-    '<div class="kv"><span>田** YG-2021-0002</span><b style="color:var(--c-danger)">24,520 高于 P6 档位上限</b></div>' +
-    '<div class="kv"><span>萧** YG-2025-0004</span><b style="color:var(--c-danger)">17,190 高于 P5 档位上限</b></div></div>' +
-    '<div class="note" style="margin-top:8px">异常为「基数高于职级档位上限」，需核定后下调或保留说明；不出现身份证号。</div></div></div>' +
-    '<div class="card">' + cardH("口径", "") + '<div class="card-b"><div class="kv-list">' +
-    '<div class="kv"><span>社保基数合计</span><b>' + money(BASE_SUM) + "</b></div>" +
-    '<div class="kv"><span>公积金基数合计</span><b>' + money(BASE_FUND_SUM) + "</b></div>" +
-    '<div class="kv"><span>与 08 屏校验</span><b style="color:var(--c-ok)">一致</b></div></div><div class="note" style="margin-top:8px">社保代扣按 02 屏逐人核定值汇总（含补缴与滞纳调整），故与「基数×法定比例」存在差异，合计以 08 屏为准；本屏不对接社保外部系统、不生成对外报表。</div></div></div>';
+  if (T === "p2") {
+    const per = 10, pages = Math.max(1, Math.ceil(rows.length / per));
+    const pg = Math.min(ST.p17 || 1, pages);
+    const page = rows.slice((pg - 1) * per, pg * per);
+    main += '<div class="card">' + cardH("缴费基数台账", "8 列 · " + rows.length + " 人 · 每页 " + per + " 条",
+      '<span class="hint">申报口径 2026-07 生效</span>') +
+      '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl tbl-dense tbl-xs tbl-tight"><colgroup>' +
+      '<col style="width:11%"><col style="width:8%"><col style="width:12%"><col style="width:12%"><col style="width:11%"><col style="width:12%"><col style="width:15%"><col style="width:10%" class="col-act"></colgroup>' +
+      "<thead><tr><th>员工编号</th><th>姓名</th><th>缴费申报基数</th><th>个人代扣基数</th><th>差额</th><th>公积金基数</th><th>上下限校验</th><th class=\"col-act\">操作</th></tr></thead><tbody>" +
+      page.map(r => {
+        const diff = r.baseS - r.baseP;
+        const err = r.baseS > SB_LIMIT.socMax ? "高于上限 " + num(SB_LIMIT.socMax)
+          : r.baseP < SB_LIMIT.socMin ? "代扣基数低于下限 " + num(SB_LIMIT.socMin)
+          : r.baseF > SB_LIMIT.fundMax ? "公积金超上限" : "";
+        return '<tr class="' + (cur && cur.no === r.no ? "sel" : "") + '"><td>' + r.no + "</td><td>" + maskName(r.name) + "</td>" +
+          '<td class="col-num">' + money(r.baseS) + '</td><td class="col-num">' + money(r.baseP) + '</td>' +
+          '<td class="col-num">' + (diff ? (diff > 0 ? "+" : "−") + money(Math.abs(diff)) : "—") + '</td><td class="col-num">' + money(r.baseF) + "</td>" +
+          "<td>" + (err ? '<b style="color:var(--c-danger)">' + err + "</b>" : '<span class="tag tag-py06">区间内</span>') + "</td>" +
+          '<td class="col-act"><a class="link" data-act11="sb-sync" data-v="' + r.no + '">同步代扣</a></td></tr>';
+      }).join("") +
+      "</tbody><tfoot><tr class=\"sumrow\"><td colspan=\"2\">合计</td>" +
+      '<td class="col-num">' + money(SB_SOC_SUM) + '</td><td class="col-num">' + money(SB_P_SUM) + '</td>' +
+      '<td class="col-num">' + money(SB_SOC_SUM - SB_P_SUM) + '</td><td class="col-num">' + money(SB_FUND_SUM) + "</td>" +
+      '<td colspan="2" style="text-align:left">基数异常 ' + abnP + " 人</td></tr></tfoot></table></div>" +
+      '<div class="pager"><span>共 ' + rows.length + " 人 · 第 " + pg + " / " + pages + ' 页</span><div class="pg">' +
+      gPgBtn("上一页", "p17-prev", pg <= 1) + gPgBtn("下一页", "p17-next", pg >= pages) + "</div></div></div></div>";
+
+    main += '<div class="card">' + cardH("基数口径与上下限", "2026 年度", "") + '<div class="card-b"><div class="tbl-wrap"><table class="tbl tbl-xs tbl-tight"><colgroup><col style="width:22%"><col style="width:18%"><col style="width:18%"><col style="width:42%"></colgroup>' +
+      "<thead><tr><th>项目</th><th>下限（元 / 月）</th><th>上限（元 / 月）</th><th>口径说明</th></tr></thead><tbody>" +
+      "<tr><td>养老 / 失业 / 工伤</td><td>" + num(SB_LIMIT.socMin) + "</td><td>" + num(SB_LIMIT.socMax) + "</td><td>按上年月均工资核定，低于下限按下限、高于上限按上限</td></tr>" +
+      "<tr><td>医疗 / 生育</td><td>" + num(SB_LIMIT.socMin) + "</td><td>" + num(SB_LIMIT.socMax) + "</td><td>计基依据参考全省全口径月均工资 " + num(SB_LIMIT.avgWage) + " 元 / 月</td></tr>" +
+      "<tr><td>住房公积金</td><td>" + num(SB_LIMIT.fundMin) + "</td><td>" + num(SB_LIMIT.fundMax) + "</td><td>中心城区下限 " + num(SB_LIMIT.fundMin) + "，县市新城 2,200</td></tr>" +
+      "</tbody></table></div>" +
+      '<div class="note" style="margin-top:8px">申报基数（' + money(SB_SOC_SUM) + '，人均 ' + money(Math.round(SB_SOC_SUM / insured.length)) + '）按上年月均工资核定；个人代扣基数（' + money(SB_P_SUM) + '）按本月应发核定，两者差 ' + money(SB_SOC_SUM - SB_P_SUM) + ' 列入对账页签，年度 7 月调基后统一清算。本屏不生成对外报表、不对接社保外部系统。</div></div></div>';
+  }
+
+  if (T === "p3") {
+    const B = SB_SOC_SUM, BP = SB_P_SUM;
+    const link = '<span class="srcref">参数来源：川人社办发〔2026〕50 号</span>';
+    main += '<div class="card">' + cardH("缴费比例与本月金额", "7 列 · 7 项 + 公积金", link) +
+      '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl tbl-dense tbl-xs tbl-tight"><colgroup>' +
+      '<col style="width:15%"><col style="width:16%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:10%"><col style="width:29%"></colgroup>' +
+      "<thead><tr><th>险种 / 项目</th><th>计基口径</th><th>基数合计</th><th>单位比例</th><th>单位金额</th><th>个人比例</th><th class=\"col-num\">个人金额</th></tr></thead><tbody>" +
+      SB_RATE.map(r => "<tr><td>" + r.item + "</td><td>" + r.base + "</td><td class=\"col-num\">" + money(r.b) + "</td>" +
+        '<td class="col-num">' + r.co + '</td><td class="col-num">' + money(r.coAmt) + '</td>' +
+        '<td class="col-num">' + r.self + '</td><td class="col-num">' + money(r.selfAmt) + "</td></tr>").join("") +
+      "</tbody><tfoot><tr class=\"sumrow\"><td colspan=\"2\">合计</td><td class=\"col-num\">—</td><td class=\"col-num\">26.5% + 12%</td>" +
+      '<td class="col-num">' + money(SB_BILL.month.co) + '</td><td class="col-num">10.4% + 8%</td><td class="col-num">' + money(SB_BILL.month.self) + "</td></tr></tfoot></table></div>" +
+      '<div class="card-b"><div class="kv-list">' +
+      '<div class="kv"><span>社保单位合计</span><b>' + money(SB_BILL.month.coSoc) + "</b></div>" +
+      '<div class="kv"><span>公积金单位合计</span><b>' + money(SB_BILL.month.coFund) + "</b></div>" +
+      '<div class="kv"><span>社保个人合计</span><b>' + money(SB_BILL.month.selfSoc) + "</b></div>" +
+      '<div class="kv"><span>公积金个人合计</span><b>' + money(SB_BILL.month.selfFund) + "</b></div>" +
+      '<div class="kv"><span>本月合计</span><b style="color:var(--c-ok)">' + money(SB_BILL.month.total) + "</b></div></div>" +
+      '<div class="note" style="margin-top:8px">单位 26.5% = 养老 16 + 医疗 6.75 + 大病互助 0.75 + 失业 0.6 + 工伤 0.48 + 生育 0.8 + 补充医疗 1.12（企业自选）；个人 10.4% = 养老 8 + 医疗 2 + 失业 0.4。个人按代扣基数 ' + money(BP) + "、单位按申报基数 " + money(B) + " 计，金额按人取整，尾差 ≤ 12 元。</div></div></div>" +
+      '<div class="card">' + cardH("比例校验", "3 条", "") + '<div class="card-b"><div class="kv-list">' +
+      '<div class="kv"><span>单位 + 个人 养老合计</span><b>24%（法定 16% + 8%）</b></div>' +
+      '<div class="kv"><span>公积金单位 12% / 个人 8%</span><b style="color:var(--c-danger)">不一致 · 需留档说明</b></div>' +
+      '<div class="kv"><span>工伤费率</span><b>0.48%（二类基准，实际 = 基准 + 浮动）</b></div>' +
+      "</div></div></div>";
+  }
+
+  if (T === "p4") {
+    main += '<div class="card">' + cardH("月度缴费明细", "12 列 · 近 6 期", '<span class="hint">金额单位：元</span>') +
+      '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl tbl-dense tbl-xs tbl-tight"><colgroup>' +
+      '<col style="width:13%"><col style="width:7%"><col style="width:4.5%"><col style="width:8%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:8.5%"><col style="width:5.5%"><col style="width:10%"><col style="width:9%" class="col-act"></colgroup>' +
+      "<thead><tr><th>缴费批次</th><th>属期</th><th>人数</th><th>社保基数</th><th>单位社保</th><th>单位公积金</th><th>个人社保</th><th>个人公积金</th><th>合计</th><th>状态</th><th>缴费日</th><th class=\"col-act\">操作</th></tr></thead><tbody>" +
+      SB_BILL.months.map(m => "<tr><td>" + m.no + "</td><td>" + m.m + "</td><td>" + m.head + '</td><td class="col-num">' + money(m.bSoc) + '</td>' +
+        '<td class="col-num">' + money(m.coSoc) + '</td><td class="col-num">' + money(m.coFund) + '</td>' +
+        '<td class="col-num">' + money(m.selfSoc) + '</td><td class="col-num">' + money(m.selfFund) + '</td>' +
+        '<td class="col-num"><b>' + money(m.total) + "</b></td><td>" + m.st + "</td><td>" + m.day + "</td>" +
+        '<td class="col-act"><a class="link" data-act11="sb-recon" data-v="' + m.no + '">对账</a></td></tr>').join("") +
+      "</tbody><tfoot><tr class=\"sumrow\"><td colspan=\"2\">合计 · 近 6 期</td><td>" + insured.length + " 人</td><td class=\"col-num\">—</td>" +
+      '<td class="col-num">' + money(SB_BILL.sum6.coSoc) + '</td><td class="col-num">' + money(SB_BILL.sum6.coFund) + '</td>' +
+      '<td class="col-num">' + money(SB_BILL.sum6.selfSoc) + '</td><td class="col-num">' + money(SB_BILL.sum6.selfFund) + '</td>' +
+      '<td class="col-num">' + money(SB_BILL.sum6.total) + '</td><td colspan="3" style="text-align:left">全部已缴</td></tr></tfoot></table></div></div>' +
+      '<div class="card-b"><div class="note">缴费日固定为次月 15 日前（本月 12-22 已完成）；状态仅「已缴 / 待缴 / 缴费失败」，变更自动写入 30 屏日志；缴费流水号与财务管理回写单号一致（只读引用）。</div></div></div>';
+  }
+
+  if (T === "p5") {
+    main += '<div class="card">' + cardH("增减员与变更申报", "8 列 · " + SB_CHG.length + " 条", '<span class="hint">本月截止 12-25</span>') +
+      '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl tbl-dense tbl-xs tbl-tight"><colgroup>' +
+      '<col style="width:9%"><col style="width:15%"><col style="width:8%"><col style="width:8%"><col style="width:21%"><col style="width:6%"><col style="width:9%"><col style="width:8%"><col style="width:9%" class="col-act"></colgroup>' +
+      "<thead><tr><th>业务类型</th><th>员工</th><th>生效月</th><th>险种</th><th>原因</th><th>经办</th><th>提交日</th><th>状态</th><th class=\"col-act\">操作</th></tr></thead><tbody>" +
+      SB_CHG.map(c => "<tr><td>" + c.type + "</td><td>" + maskName(c.name) + " " + c.no + "</td><td>" + c.eff + "</td><td>" + c.ins + "</td>" +
+        "<td>" + c.why + "</td><td>" + c.by + "</td><td>" + c.day + "</td><td>" + sbChgTag(c.st) + "</td>" +
+        '<td class="col-act">' + (c.st === "待申报" ? '<a class="link" data-act11="sb-claim" data-v="' + c.id + '">提交申报</a>'
+          : c.st === "已申报" ? '<a class="link" data-act11="sb-back" data-v="' + c.id + '">撤回</a>'
+          : '<span class="srcref">已归档</span>') + "</td></tr>").join("") +
+      "</tbody></table></div></div>" +
+      '<div class="card-b"><div class="kv-list">' +
+      '<div class="kv"><span>本月申报截止</span><b>2026-12-25（逾期次月生效）</b></div>' +
+      '<div class="kv"><span>待申报</span><b style="color:var(--c-danger)">' + todoClaim + " 条</b></div>" +
+      '<div class="kv"><span>已申报待生效</span><b>' + SB_CHG.filter(c => c.st === "已申报").length + " 条</b></div>" +
+      "</div></div></div>";
+  }
+
+  if (T === "p6") {
+    main += '<div class="card">' + cardH("补缴 / 退费 / 冲抵", "9 列 · " + SB_FEE.length + " 条", '<span class="hint">单独核销，不并入本月合计</span>') +
+      '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl tbl-dense tbl-xs tbl-tight"><colgroup>' +
+      '<col style="width:8%"><col style="width:15%"><col style="width:8%"><col style="width:9%"><col style="width:8%"><col style="width:8%"><col style="width:26%"><col style="width:8%"><col style="width:10%" class="col-act"></colgroup>' +
+      "<thead><tr><th>类型</th><th>员工</th><th>所属期</th><th>差额基数</th><th>单位金额</th><th>个人金额</th><th>原因</th><th>状态</th><th class=\"col-act\">操作</th></tr></thead><tbody>" +
+      SB_FEE.map(f => "<tr><td>" + f.type + "</td><td>" + (f.name === "—" ? "—" : maskName(f.name) + (f.no ? " " + f.no : "")) + "</td><td>" + f.m + "</td>" +
+        '<td class="col-num">' + (f.base ? money(f.base) : "—") + '</td><td class="col-num">' + money(f.co) + '</td><td class="col-num">' + money(f.self) + "</td>" +
+        '<td title="' + f.why + '">' + f.why + "</td><td>" + sbFeeTag(f.st) + "</td>" +
+        '<td class="col-act">' + (f.st === "待核销" ? '<a class="link" data-act11="sb-clear" data-v="' + f.id + '">核销</a>' : '<span class="srcref">已核销</span>') + "</td></tr>").join("") +
+      "</tbody></table></div></div>" +
+      '<div class="card-b"><div class="note">补缴与退费按「所属期 + 差额基数」单独核销，核销后回写缴费台账但不改本月个人代扣；冲抵为跨月多缴的结转账。</div></div></div>';
+
+    main += '<div class="card">' + cardH("对账", "4 项 · 差异已说明", '<span class="hint">与 08 屏代扣同源</span>') + '<div class="card-b"><div class="kv-list">' +
+      '<div class="kv"><span>与 08 屏代扣（社保 86,400 + 公积金 52,600）</span><b style="color:var(--c-ok)">' + money(SB_BILL.month.self) + " · 差异 0</b></div>" +
+      '<div class="kv"><span>与财务管理回写（单位部分）</span><b style="color:var(--c-ok)">' + money(SB_BILL.month.co) + " · 一致</b></div>" +
+      '<div class="kv"><span>法定应缴（基数 × 比例）</span><b>单位 ' + money(SB_BILL.month.coSoc) + " + 公积金 " + money(SB_BILL.month.coFund) + " · 尾差 ≤ 12 元</b></div>" +
+      '<div class="kv"><span>申报基数 vs 代扣基数</span><b style="color:var(--c-danger)">差 ' + money(SB_SOC_SUM - SB_P_SUM) + " · 需年度清算</b></div></div>" +
+      '<div class="actions-row" style="margin-top:10px"><button class="btn btn-sm" data-act11="sb-recon" data-v="SB-2026-12-0012">执行对账</button>' +
+      '<span class="srcref">对账仅比对本模块与 08 / 财务回写，不跨模块取数；差异不自动调整，需人工核销</span></div></div></div>';
+  }
 
   const acts = '<div class="card"><div class="card-b actions-row" style="justify-content:space-between"><div class="actions-row">' +
-    '<button class="btn" data-act8="base-batch">批量调整</button>' +
-    '<button class="btn" data-act8="base-export">导出基数台账</button>' +
-    '<button class="btn btn-ghost" data-act="back" data-v="calc">返回批次</button></div>' +
-    '<span class="srcref">批量调整需二次确认，按「上年月均」统一重算</span></div>' +
-    (ST.confirm === "base-batch" ? '<div class="card-b"><div class="alertrow danger"><b>二次确认</b><span>将按「上年月均工资」重算 78 人基数，2027-01 生效。<span class="actions-row" style="margin-top:8px">' +
-      '<button class="btn btn-sm btn-primary" data-act8="base-batch-ok">确认执行</button>' +
+    '<button class="btn" data-act11="sb-batch">批量同步代扣基数</button>' +
+    '<button class="btn" data-act11="sb-export">导出缴费台账（脱敏）</button>' +
+    '<button class="btn btn-ghost" data-act="back" data-v="calc">返回核算批次</button></div>' +
+    '<span class="srcref">批量同步需二次确认；导出需「查看社保公积金明细」权限</span></div>' +
+    (ST.confirm === "sb-batch" ? '<div class="card-b"><div class="alertrow danger"><b>二次确认</b><span>将把 ' + rows.length + ' 人的个人代扣基数统一同步为缴费申报基数，下期核算生效；同步后个人社保代扣将由 ' + money(SB_BILL.month.selfSoc) + " 变为约 " + money(Math.round(SB_SOC_SUM * 0.104)) + "。<span class=\"actions-row\" style=\"margin-top:8px\">" +
+      '<button class="btn btn-sm btn-primary" data-act11="sb-batch-ok">确认执行</button>' +
       '<button class="btn btn-sm" data-act="confirm-cancel">取消</button></span></span></div></div>' : "") + "</div>";
+
+  const side = '<div class="card">' + cardH("险种结构", "8 项 · 本月 " + money(SB_BILL.month.total)) + '<div class="card-b"><div class="kv-list">' +
+    SB_MIX.map(m => barRow(m.k, m.v, SB_BILL.month.total, money(m.v) + " · " + (Math.round(m.v / SB_BILL.month.total * 1000) / 10) + "%")).join("") +
+    '</div></div></div>' +
+    '<div class="card">' + cardH("基数档位", "4 档 · " + insured.length + " 人") + '<div class="card-b"><div class="kv-list">' +
+    barRow("≤ " + num(SB_LIMIT.socMin) + "（下限）", SB_BUCKET.low, insured.length, SB_BUCKET.low + " 人") +
+    barRow(num(SB_LIMIT.socMin + 1) + "–12,000", SB_BUCKET.mid1, insured.length, SB_BUCKET.mid1 + " 人") +
+    barRow("12,001–" + num(SB_LIMIT.socMax - 1), SB_BUCKET.mid2, insured.length, SB_BUCKET.mid2 + " 人") +
+    barRow("> " + num(SB_LIMIT.socMax) + "（上限）", SB_BUCKET.high, insured.length, SB_BUCKET.high + " 人", "soft") +
+    "</div></div></div>" +
+    '<div class="card">' + cardH("待办与异常", (todoClaim + 3) + " 项") + '<div class="card-b"><div class="kv-list">' +
+    '<div class="kv"><span>增减员待申报</span><b style="color:var(--c-danger)">' + todoClaim + " 条 · 截止 12-25</b></div>" +
+    '<div class="kv"><span>断缴人员</span><b style="color:var(--c-danger)">' + SB_BUCKET.brk + " 人 · 郑**</b></div>" +
+    '<div class="kv"><span>公积金比例不一致</span><b style="color:var(--c-danger)">单位 12% / 个人 8%</b></div>' +
+    '<div class="kv"><span>基数异常</span><b>' + abnP + " 人（高于上限 / 低于下限）</b></div>" +
+    "</div></div></div>" +
+    '<div class="card">' + cardH("口径", "") + '<div class="card-b"><div class="kv-list">' +
+    '<div class="kv"><span>申报基数</span><b>' + money(SB_SOC_SUM) + "</b></div>" +
+    '<div class="kv"><span>代扣基数</span><b>' + money(SB_P_SUM) + "</b></div>" +
+    '<div class="kv"><span>公积金基数</span><b>' + money(SB_FUND_SUM) + "</b></div>" +
+    '<div class="kv"><span>与 08 屏</span><b style="color:var(--c-ok)">一致</b></div></div>' +
+    '<div class="note" style="margin-top:8px">个人代扣按本月核定基数逐人取整，与「申报基数 × 法定比例」的差额列入 6 号页签对账；本模块不对接社保外部系统、不生成对外报表。</div></div></div>';
 
   return '<div class="page"><div class="page-main">' + h + tabs + main + acts + '</div><div class="side">' + side + "</div></div>";
 }
@@ -4764,7 +4896,7 @@ const G_PARAM_DEF = [
   { n: "审批时限（工作日）", v: "1", r: "1–3", memo: "超过即升级提醒", min: 1, max: 3, by: "张**" },
   { n: "发放时限（工作日）", v: "3", r: "1–5", memo: "审批通过至发放确认", min: 1, max: 5, by: "吴敏" },
   { n: "发薪日", v: "15", r: "1–28", memo: "遇节假日顺延至前一工作日", min: 1, max: 28, by: "杨**" },
-  { n: "社保个人比例合计", v: "10.5%", r: "法定", memo: "养老 8% + 医疗 2% + 失业 0.5%（法定值，不可改）", fixed: true, by: "—" },
+  { n: "社保个人比例合计", v: "10.4%", r: "法定", memo: "养老 8% + 医疗 2% + 失业 0.4%（法定值，不可改）", fixed: true, by: "—" },
   { n: "公积金比例区间", v: "5%–12%", r: "5%–12%", memo: "按档选择，单位同比例配比", fixed: true, by: "—" },
   { n: "个税起征点", v: "5,000", r: "法定", memo: "综合所得基本减除费用（法定值，不可改）", fixed: true, by: "—" },
   { n: "年度调薪总额度", v: "¥120,000", r: "¥0–¥500,000", memo: "28 单已用 ¥86,400，剩余 ¥33,600", min: 0, max: 500000, by: "杨**", money: true },
@@ -5798,6 +5930,148 @@ function gLogDiff() {
 const _renderBase = render;
 render = function () { _renderBase(); gLogDiff(); };
 
+/* ===== 17 屏 社保公积金：2026 成都参数 · 参保台账 · 经办动作（本轮能力补全）===== */
+const SB_LIMIT = { socMin: 4699, socMax: 23493, fundMin: 2330, fundMax: 32969, avgWage: 7831 };
+const SB_PLAN = {
+  "SC-A": { name: "SC-A 五险一金", ins: "五险 + 公积金", base: "申报基数", co: "8%", self: "8%", memo: "默认方案，单位与个人公积金同比例" },
+  "SC-B": { name: "SC-B 五险+5%", ins: "五险 + 公积金", base: "申报基数", co: "5%", self: "5%", memo: "5% 下限档，仅限新入职首年或降档审批" },
+  "SC-C": { name: "SC-C 五险一金·12%", ins: "五险 + 公积金", base: "申报基数", co: "12%", self: "8%", memo: "单位 12% 上限档，单位与个人不一致需留档说明" }
+};
+const SB_P = PERSONS.map((p, i) => {
+  const st = p.status === "待入职" ? "待参保" : p.status === "停职" ? "停缴" : p.no === "YG-2021-0017" ? "断缴" : "正常";
+  return {
+    no: p.no, name: p.name, dept: p.dept, city: "成都",
+    plan: p.fundRate >= 11 ? "SC-C" : p.fundRate <= 6 ? "SC-B" : "SC-A",
+    state: st,
+    start: p.hire ? p.hire.slice(0, 7) : "2026-07",
+    fa: "51" + (p.fundAcct || p.no.slice(-4)),
+    baseS: p.baseSoc || 0,
+    baseP: p.soc ? Math.round(p.soc / 0.104) : 0,
+    baseF: p.baseFund || 0,
+    fundRate: p.fundRate || 8,
+    slipNo: p.slipNo || ""
+  };
+});
+const SB_SOC_SUM = SB_P.reduce((s, r) => s + r.baseS, 0);
+const SB_P_SUM = SB_P.reduce((s, r) => s + r.baseP, 0);
+const SB_FUND_SUM = SB_P.reduce((s, r) => s + r.baseF, 0);
+const SB_BILL = {
+  month: { total: 479300, co: 340300, self: 139000, coSoc: 261400, coFund: 78900, selfSoc: 86400, selfFund: 52600 },
+  months: [
+    { no: "SB-2026-12-0012", m: "2026-12", head: 77, bSoc: 986400, coSoc: 261400, coFund: 78900, selfSoc: 86400, selfFund: 52600, total: 479300, st: "已缴", day: "2026-12-22" },
+    { no: "SB-2026-11-0011", m: "2026-11", head: 77, bSoc: 981200, coSoc: 257900, coFund: 77800, selfSoc: 84700, selfFund: 52200, total: 472600, st: "已缴", day: "2026-11-18" },
+    { no: "SB-2026-10-0010", m: "2026-10", head: 77, bSoc: 976000, coSoc: 255600, coFund: 77200, selfSoc: 83900, selfFund: 51800, total: 468500, st: "已缴", day: "2026-10-20" },
+    { no: "SB-2026-09-0009", m: "2026-09", head: 76, bSoc: 971500, coSoc: 253400, coFund: 76500, selfSoc: 83100, selfFund: 51300, total: 464300, st: "已缴", day: "2026-09-17" },
+    { no: "SB-2026-08-0008", m: "2026-08", head: 76, bSoc: 967800, coSoc: 251900, coFund: 76100, selfSoc: 82600, selfFund: 51000, total: 461600, st: "已缴", day: "2026-08-19" },
+    { no: "SB-2026-07-0007", m: "2026-07", head: 76, bSoc: 962300, coSoc: 249800, coFund: 75400, selfSoc: 81900, selfFund: 50600, total: 457700, st: "已缴", day: "2026-07-16" }
+  ]
+};
+SB_BILL.sum6 = SB_BILL.months.reduce((a, m) => ({
+  coSoc: a.coSoc + m.coSoc, coFund: a.coFund + m.coFund, selfSoc: a.selfSoc + m.selfSoc,
+  selfFund: a.selfFund + m.selfFund, total: a.total + m.total
+}), { coSoc: 0, coFund: 0, selfSoc: 0, selfFund: 0, total: 0 });
+const SB_RATE = [
+  { item: "基本养老", base: "单位申报 / 个人代扣", b: 986400, co: "16%", coAmt: 157824, self: "8%", selfAmt: 66462 },
+  { item: "基本医疗", base: "单位申报 / 个人代扣", b: 986400, co: "6.75%", coAmt: 66582, self: "2%", selfAmt: 16615 },
+  { item: "大病医疗互助", base: "单位申报", b: 986400, co: "0.75%", coAmt: 7398, self: "—", selfAmt: 0 },
+  { item: "失业", base: "单位申报 / 个人代扣", b: 986400, co: "0.6%", coAmt: 5918, self: "0.4%", selfAmt: 3323 },
+  { item: "工伤", base: "单位申报", b: 986400, co: "0.48%", coAmt: 4735, self: "—", selfAmt: 0 },
+  { item: "生育", base: "单位申报", b: 986400, co: "0.8%", coAmt: 7891, self: "—", selfAmt: 0 },
+  { item: "补充医疗（企业自选）", base: "单位申报", b: 986400, co: "1.12%", coAmt: 11052, self: "—", selfAmt: 0 },
+  { item: "住房公积金", base: "缴存基数", b: 657500, co: "12%", coAmt: 78900, self: "8%", selfAmt: 52600 }
+];
+const SB_MIX = [
+  { k: "养老", v: 224286 }, { k: "医疗", v: 83197 }, { k: "公积金", v: 131500 },
+  { k: "大病互助", v: 7398 }, { k: "补充医疗", v: 11052 }, { k: "失业", v: 9241 },
+  { k: "生育", v: 7891 }, { k: "工伤", v: 4735 }
+];
+const SB_BUCKET = (function () {
+  const b = { low: 0, mid1: 0, mid2: 0, high: 0, brk: 0 };
+  SB_P.forEach(r => {
+    if (r.state !== "待参保") {
+      if (r.baseS < SB_LIMIT.socMin) b.low++;
+      else if (r.baseS <= 12000) b.mid1++;
+      else if (r.baseS <= SB_LIMIT.socMax) b.mid2++;
+      else b.high++;
+    }
+    if (r.state === "断缴") b.brk++;
+  });
+  return b;
+})();
+const SB_CHG = [
+  { id: "CHG-01", type: "增员", no: "YG-2026-0090", name: "何**", eff: "2026-12", ins: "五险 + 公积金", why: "新员工入职，待办理参保", by: "吴敏", day: "2026-12-20", st: "待申报" },
+  { id: "CHG-02", type: "启缴", no: "YG-2020-0022", name: "赵**", eff: "2027-01", ins: "五险", why: "停职复岗，恢复参保", by: "吴敏", day: "2026-12-18", st: "待申报" },
+  { id: "CHG-03", type: "停缴", no: "YG-2023-0047", name: "孙**", eff: "2027-01", ins: "五险 + 公积金", why: "停职（长期病假），暂停缴费", by: "吴敏", day: "2026-12-15", st: "已申报" },
+  { id: "CHG-04", type: "减员", no: "YG-2022-0033", name: "李**", eff: "2026-12", ins: "五险 + 公积金", why: "离职（人事管理已办结，只读引用）", by: "吴敏", day: "2026-12-12", st: "已申报" },
+  { id: "CHG-05", type: "调基", no: "YG-2021-0002", name: "田**", eff: "2027-01", ins: "五险", why: "申报基数高于上限，按 23,493 封顶", by: "吴敏", day: "2026-12-10", st: "已生效" },
+  { id: "CHG-06", type: "变更方案", no: "YG-2022-0041", name: "陈**", eff: "2027-01", ins: "公积金", why: "公积金比例由 SC-C（单位 12%）调整为 SC-A（8%），个人申请", by: "吴敏", day: "2026-12-10", st: "已生效" }
+];
+const SB_FEE = [
+  { id: "FEE-01", type: "补缴", no: "YG-2019-0012", name: "周**", m: "2026-10", base: 1200, co: 318, self: 125, why: "基数核定上调，补 10 月差额（单位 26.5% / 个人 10.4%）", st: "待核销" },
+  { id: "FEE-02", type: "退费", no: "YG-2022-0033", name: "李**", m: "2026-12", base: 0, co: 0, self: 0, why: "离职当月按日折算，退回个人多缴 105 元（公积金 79 元）", st: "已核销" },
+  { id: "FEE-03", type: "冲抵", no: "", name: "—", m: "2026-11", base: 0, co: 0, self: 0, why: "跨月多缴结转，抵减 11 月个人代扣 320 元", st: "已核销" }
+];
+const sbStateTag = (st) => st === "正常" ? '<span class="tag tag-py06">正常</span>'
+  : st === "停缴" ? '<span class="tag tag-px02">停缴</span>'
+  : st === "断缴" ? '<span class="tag tag-f2">断缴</span>'
+  : '<span class="tag tag-px01">待参保</span>';
+const sbChgTag = (st) => st === "待申报" ? '<span class="tag tag-f1">待申报</span>'
+  : st === "已申报" ? '<span class="tag tag-py03">已申报</span>'
+  : st === "已生效" ? '<span class="tag tag-py06">已生效</span>' : '<span class="tag tag-px02">未提交</span>';
+const sbFeeTag = (st) => st === "待核销" ? '<span class="tag tag-f1">待核销</span>' : '<span class="tag tag-py06">已核销</span>';
+const sbLog = (act, no, from, to, memo) => {
+  const d = new Date();
+  const hhmm = [d.getHours(), d.getMinutes(), d.getSeconds()].map(x => String(x).padStart(2, "0")).join(":");
+  G_LOG.unshift({
+    at: G_TODAY + " " + hhmm, by: ROLE[role].name, role: ROLE[role].title, act: act, no: no,
+    from: from, to: to, memo: memo, lv: "中", ip: "10.12.•.62", res: "成功", ms: 12, src: "Web 端"
+  });
+};
+document.addEventListener("click", function (e) {
+  const t = e.target.closest ? e.target.closest("[data-act11]") : null;
+  if (!t) return;
+  const a = t.getAttribute("data-act11"), v = t.getAttribute("data-v");
+  if (a === "t17") { ST.tb17 = v; ST.p17 = 1; render(); return; }
+  if (a === "p17-prev") { ST.p17 = Math.max(1, (ST.p17 || 1) - 1); render(); return; }
+  if (a === "p17-next") { ST.p17 = (ST.p17 || 1) + 1; render(); return; }
+  const r = SB_P.filter(x => x.no === v)[0];
+  if (a === "sb-stop" && r) { const f = r.state; r.state = "停缴"; sbLog("停缴", r.no, f, "停缴", "社保经办：暂停缴费，次月生效"); render(); return; }
+  if (a === "sb-start" && r) { const f = r.state; r.state = "正常"; sbLog("启缴", r.no, f, "正常", "社保经办：恢复缴费，次月生效"); render(); return; }
+  if (a === "sb-plan" && r) {
+    const f = r.plan; r.plan = r.plan === "SC-A" ? "SC-B" : r.plan === "SC-B" ? "SC-C" : "SC-A";
+    sbLog("变更参保方案", r.no, f, r.plan, "方案变更自次月生效，历史缴费不变"); render(); return;
+  }
+  if (a === "sb-sync" && r) { const f = r.baseP; r.baseP = r.baseS; sbLog("同步代扣基数", r.no, num(f), num(r.baseS), "个人代扣基数同步为申报基数"); render(); return; }
+  if (a === "sb-claim") {
+    const c = SB_CHG.filter(x => x.id === v)[0];
+    if (c) { const f = c.st; c.st = "已申报"; sbLog("申报增减员", c.no, f, "已申报", c.type + " · " + c.eff + " 生效"); render(); }
+    return;
+  }
+  if (a === "sb-back") {
+    const c = SB_CHG.filter(x => x.id === v)[0];
+    if (c) { const f = c.st; c.st = "待申报"; sbLog("撤回申报", c.no, f, "待申报", "撤回后需重新提交，截止日 12-25"); render(); }
+    return;
+  }
+  if (a === "sb-clear") {
+    const f2 = SB_FEE.filter(x => x.id === v)[0];
+    if (f2) { const f = f2.st; f2.st = "已核销"; sbLog("核销补退费", f2.no, f, "已核销", f2.type + " · " + f2.m); render(); }
+    return;
+  }
+  if (a === "sb-recon") {
+    sbLog("缴费对账", v || "SB-2026-12-0012", "待对账", "已对账", "个人 139,000 = 08 屏代扣 86,400 + 52,600，差异 0；单位 340,300 与财务回写一致");
+    alert("对账完成：" + (v || "SB-2026-12-0012") + "\n个人合计 139,000（社保 86,400 + 公积金 52,600）= 08 屏代扣，差异 0\n单位合计 340,300（社保 261,400 + 公积金 78,900）与财务管理回写一致\n申报基数与代扣基数差 " + num(SB_SOC_SUM - SB_P_SUM) + "，年度清算");
+    render(); return;
+  }
+  if (a === "sb-export") { sbLog("导出缴费台账", "SB-2026-12-0012", "—", "—", "导出 77 行（脱敏），不含身份证与完整银行卡号"); alert("已导出缴费台账（脱敏）：sb-ledger-2026-12.xlsx（示例）"); return; }
+  if (a === "sb-batch") { ST.confirm = "sb-batch"; render(); return; }
+  if (a === "sb-batch-ok") {
+    SB_P.forEach(x => { x.baseP = x.baseS; });
+    ST.confirm = null;
+    sbLog("批量同步代扣基数", "全体", "—", "已同步", "77 人代扣基数同步为申报基数，下期核算生效");
+    alert("已同步 77 人代扣基数；下期个人社保代扣约 " + num(Math.round(SB_SOC_SUM * 0.104)) + " 元");
+    render(); return;
+  }
+});
 render();
 </script>
 </body>
