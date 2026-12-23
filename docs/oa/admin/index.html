@@ -1745,7 +1745,7 @@ var INBOX = (function(){
 var OUT_SUBJECTS = [
   '回复：关于办公楼装修施工图审查的咨询','关于 2027 年度框架合作的复函','资料报送：合作单位入库材料',
   '回复：资质年检材料补正','项目往来确认函','关于物业费用对账差异的说明','投标文件澄清函',
-  '回复：客户投诉处理进展','勘察设备技术参数确认','面试安排通知','合同用印说明函','年度合作意向回执'
+  '回复：客户投诉处理进展','勘察设备技术参数确认','面试安排通知','合同签署安排函','年度合作意向回执'
 ];
 var OUT_TO = [
   ['某建设集团物资部','wz@cc-bj.com'], ['成都市勘察设计协会','office@cdkcsj.org'],
@@ -1787,6 +1787,120 @@ var OUTBOX = (function(){
   });
   return out;
 })();
+
+/* ---------- 同步引擎（假设项：企业邮箱同步网关，TLS 增量拉取，每 5 分钟一批；分派规则由行政部维护） ---------- */
+MAILBOX.channel = '同步网关 · 增量拉取 · TLS';
+MAILBOX.every = 5;
+MAILBOX.syncBy = '行政同步引擎（只读拉取，不回写邮箱）';
+var SYNC = { last:'2026-12-20 09:45:12', next:'09:50', inc:3, dup:2, fail:0, rate:'99.8%', run:0 };
+var MAIL_RULES = [
+  { id:'R-01', name:'招投标来函', cond:'类别 = 招投标', to:'陈静', sla:'紧急 2 工作日', on:true },
+  { id:'R-02', name:'合同往来',   cond:'类别 = 合同往来', to:'王敏', sla:'一般 5 工作日', on:true },
+  { id:'R-03', name:'证照申报',   cond:'类别 = 证照申报', to:'周敏', sla:'一般 5 工作日', on:true },
+  { id:'R-04', name:'投诉处理',   cond:'类别 = 投诉处理', to:'郑洁', sla:'特急 1 工作日', on:true },
+  { id:'R-05', name:'业务函件',   cond:'类别 = 业务函件', to:'孙倩', sla:'一般 5 工作日', on:true },
+  { id:'R-06', name:'其他来函',   cond:'类别 = 其他',     to:'待分派', sla:'一般 5 工作日', on:false }
+];
+function ruleOf(cat){
+  var r = MAIL_RULES.filter(function(x){ return x.on && x.cond.indexOf(cat)>=0; })[0];
+  return r || MAIL_RULES[5];
+}
+var IN_DIGEST = {
+  '业务函件':'来函说明事项背景与诉求，请对口部门按流程办理并回函确认。',
+  '招投标':'随函附招标文件与澄清问题清单，需在开标前书面答复。',
+  '合同往来':'涉及合同条款与结算事项，请核对后按合同约定回函。',
+  '证照申报':'主管部门要求补正申报材料，需按清单补齐并报送。',
+  '投诉处理':'对方就服务与交付提出问题，需核实情况并给出处理时限。',
+  '其他':'一般事务性来函，登记后按类别分派处理。'
+};
+INBOX.forEach(function(m,i){
+  m.digest = IN_DIGEST[m.cat] || IN_DIGEST['其他'];
+  m.tags = [m.cat, m.urgent, '同步入库'];
+  m.rule = ruleOf(m.cat);
+  m.to = m.rule.to;
+  m.syncAt = m.recv;
+  m.batch = 'SY-20261220-0'+(1+(i%6));
+  if(m.attach!=='无'){
+    var n = m.attach==='2 个' ? 2 : 1;
+    m.attaches = [];
+    for(var k=1;k<=n;k++){
+      m.attaches.push({ name:(k===1?'来函扫描件.pdf':'附件'+k+'·材料清单.xlsx'), size:(k===1?'1.2 MB':'0.4 MB') });
+    }
+  } else m.attaches = [];
+});
+OUTBOX.forEach(function(m){ m.syncAt = m.sent; m.tags = [m.cat, m.way]; });
+
+var SYNC_LOG = [
+  { id:'SY-20261220-06', at:'2026-12-20 09:45:12', dir:'收件+发件回写', scan:12, add:3, dup:2, fail:0, dur:'1.8 s', res:'成功' },
+  { id:'SY-20261220-05', at:'2026-12-20 09:40:09', dir:'收件+发件回写', scan:9,  add:2, dup:1, fail:0, dur:'1.5 s', res:'成功' },
+  { id:'SY-20261220-04', at:'2026-12-20 09:35:11', dir:'收件',           scan:8,  add:1, dup:0, fail:0, dur:'1.2 s', res:'成功' },
+  { id:'SY-20261220-03', at:'2026-12-20 09:30:14', dir:'收件',           scan:0,  add:0, dup:0, fail:1, dur:'30.0 s', res:'超时' },
+  { id:'SY-20261220-02', at:'2026-12-20 09:25:08', dir:'收件+发件回写', scan:14, add:4, dup:3, fail:0, dur:'2.1 s', res:'成功' },
+  { id:'SY-20261220-01', at:'2026-12-20 09:20:07', dir:'收件',           scan:6,  add:2, dup:1, fail:0, dur:'1.4 s', res:'成功' },
+  { id:'SY-20261219-96', at:'2026-12-19 18:05:10', dir:'收件+发件回写', scan:22, add:5, dup:4, fail:0, dur:'2.6 s', res:'成功' },
+  { id:'SY-20261219-95', at:'2026-12-19 17:55:06', dir:'收件',           scan:5,  add:1, dup:0, fail:0, dur:'0.9 s', res:'成功' }
+];
+var SYNC_POOL = [
+  { subject:'关于 2027 年度勘察服务的合作意向函', from:'某置业发展有限公司', fromAddr:'zhaobiao@zy-zy.com', cat:'招投标', urgent:'紧急', attach:'1 个' },
+  { subject:'施工图审查意见反馈', from:'成都市建设工程施工图审查中心', fromAddr:'sc@cdsgt.cn', cat:'业务函件', urgent:'一般', attach:'2 个' },
+  { subject:'关于合同结算尾款的函', from:'四川中天装饰工程有限公司', fromAddr:'zhongtian@sczt.com', cat:'合同往来', urgent:'一般', attach:'无' },
+  { subject:'资质动态核查通知', from:'四川省住建厅资质处', fromAddr:'zzc@scjs.gov.cn', cat:'证照申报', urgent:'特急', attach:'1 个' },
+  { subject:'客户投诉：交付资料延期', from:'某地产开发有限公司', fromAddr:'purchase@dc-cd.com', cat:'投诉处理', urgent:'特急', attach:'无' },
+  { subject:'媒体采访提纲确认', from:'成都商报经营中心', fromAddr:'ad@cdsb.com', cat:'其他', urgent:'一般', attach:'1 个' }
+];
+var SYNC_PTR = 0, MAIL_SEQ = 42;
+function doSync(){
+  SYNC.run++;
+  var mm = 45 + SYNC.run*5, hh = 9 + Math.floor(mm/60); mm = mm%60;
+  var at = '2026-12-20 '+pad2(hh)+':'+pad2(mm)+':0'+(SYNC.run%9);
+  var nadd = 1 + (SYNC.run%2);
+  var added = [];
+  for(var i=0;i<nadd;i++){
+    var t = SYNC_POOL[SYNC_PTR % SYNC_POOL.length]; SYNC_PTR++;
+    MAIL_SEQ++;
+    var urg = t.urgent, rl0 = ruleOf(t.cat);
+    var rec = {
+      no:'MX-2026-'+String(MAIL_SEQ).padStart(4,'0'), subject:t.subject, from:t.from, fromAddr:t.fromAddr,
+      cat:t.cat, recv:at.slice(0,16), urgent:urg, attach:t.attach, to:rl0.to,
+      due:addWorkdays(urg==='特急'?1:(urg==='紧急'?2:5)), status:'EM01',
+      reply:'', sw:'', flows:[], digest:IN_DIGEST[t.cat]||IN_DIGEST['其他'],
+      tags:[t.cat, urg, '同步入库'], rule:rl0, syncAt:at, batch:'SY-20261220-'+pad2(6+SYNC.run)
+    };
+    rec.attaches = rec.attach==='无' ? [] : [{ name:'来函扫描件.pdf', size:'1.2 MB' }];
+    INBOX.unshift(rec);
+    added.push(rec.no);
+  }
+  var back = 0;
+  OUTBOX.forEach(function(m){
+    if(m.status==='OM02' && back<2){ setSt(m,'OM03','发件','同步回写：从邮箱抓取到发送记录'); m.sent = at; back++; }
+  });
+  SYNC_LOG.unshift({ id:'SY-20261220-'+pad2(6+SYNC.run), at:at, dir:'收件+发件回写',
+    scan:8+nadd, add:nadd, dup:2, fail:0, dur:(1.2+SYNC.run*0.2).toFixed(1)+' s', res:'成功' });
+  SYNC.last = at; SYNC.inc = nadd; SYNC.next = pad2(hh)+':'+pad2(Math.min(59, mm+5));
+  return { add:added, back:back, at:at };
+}
+function peerList(){
+  var map = {};
+  function hit(dom, dir){
+    if(!dom) return;
+    if(!map[dom]) map[dom] = { dom:dom, name:'', inN:0, outN:0, last:'' };
+    map[dom][dir]++;
+  }
+  INBOX.forEach(function(m){
+    var d = String(m.fromAddr||'').split('@')[1]||'';
+    hit(d,'inN');
+    if(d && !map[d].name) map[d].name = m.from;
+    if(d && m.recv > map[d].last) map[d].last = m.recv;
+  });
+  OUTBOX.forEach(function(m){
+    var d = String(m.toAddr||'').split('@')[1]||'';
+    hit(d,'outN');
+    if(d && !map[d].name) map[d].name = m.to;
+    if(d && m.sent && m.sent!=='—' && m.sent > map[d].last) map[d].last = m.sent;
+  });
+  return Object.keys(map).map(function(k){ return map[k]; })
+    .sort(function(a,b){ return (b.inN+b.outN)-(a.inN+a.outN); });
+}
 
 /* 归档年度卷：合计 968 份 = 2021 130 + 2022 152 + 2023 168 + 2024 186 + 2025 254 + 2026 78 */
 var ARCH_YEARS = [
@@ -4407,58 +4521,72 @@ function viewSafety(){
     + (s.tab==='ins' ? insTab : hazTab) + acts + '</div><div class="col">'+rail+'</div></div>';
 }
 
-/* ---------- 视图 15｜公共邮箱（收件 · 发件 · 归档） ---------- */
+/* ---------- 视图 15｜公共邮箱（同步 · 收件 · 发件 · 归档） ---------- */
 function viewMailbox(){
   var s = listState['v-15'];
 
   var head = '<div class="mbhead">'
-    + '<div><div class="h-k">邮箱地址</div><div class="h-v mono">'+MAILBOX.addr+'</div></div>'
-    + '<div><div class="h-k">名称</div><div class="h-v">'+MAILBOX.name+'（唯一对外）</div></div>'
+    + '<div><div class="h-k">邮箱地址（唯一对外）</div><div class="h-v mono">'+MAILBOX.addr+'</div></div>'
+    + '<div><div class="h-k">同步通道</div><div class="h-v">'+MAILBOX.channel+'</div></div>'
+    + '<div><div class="h-k">最近同步</div><div class="h-v">'+SYNC.last+'<span class="u"> 每 '+MAILBOX.every+' 分钟</span></div></div>'
+    + '<div><div class="h-k">同步状态</div><div class="h-v tx-ok">成功 · 失败 '+SYNC.fail+'</div></div>'
     + '<div><div class="h-k">责任部门 / 责任人</div><div class="h-v">'+MAILBOX.dept+' / '+MAILBOX.owner+'</div></div>'
-    + '<div><div class="h-k">启用日期</div><div class="h-v">'+MAILBOX.open+'</div></div>'
     + '<div><div class="h-k">本年收件</div><div class="h-v">'+INBOX.length+'<span class="u"> 封</span></div></div>'
     + '<div><div class="h-k">本年发件</div><div class="h-v">'+OUTBOX.length+'<span class="u"> 封</span></div></div>'
-    + '<div><div class="h-k">待处理</div><div class="h-v tx-brass">'+cntIn('EM01')+'<span class="u"> 封</span></div></div>'
     + '<div><div class="h-k">归档累计</div><div class="h-v">'+fmtNum(archTotal())+'<span class="u"> 份</span></div></div>'
     + '</div>';
 
+  var syncbar = '<div class="card mt12"><div class="card-hd"><div class="card-ti">同步引擎</div>'
+    + '<div class="card-sub">企业邮箱增量 · 只读拉取 · 自动入库</div>'
+    + '<div class="right"><span class="mini">上次 '+SYNC.last+' · 下次 '+SYNC.next+'</span></div></div>'
+    + '<div class="card-bd"><div class="grid2">'
+    + '<div><div class="statrow"><span>本次增量</span><b>'+SYNC.inc+' 封（重复跳过 '+SYNC.dup+'）</b></div>'
+    + '<div class="statrow"><span>发件回写</span><b>'+cntOut('OM02')+' 封待回写</b></div>'
+    + '<div class="statrow"><span>最近批次</span><b class="mono">'+SYNC_LOG[0].id+'</b></div></div>'
+    + '<div><div class="statrow"><span>同步成功率（近 30 天）</span><b>'+SYNC.rate+'</b></div>'
+    + '<div class="statrow"><span>当前失败批次</span><b class="'+(SYNC.fail?'tx-danger':'')+'">'+SYNC.fail+'</b></div>'
+    + '<div class="statrow"><span>去重口径</span><b>Message-ID 唯一</b></div></div>'
+    + '</div><div class="actionbar"><button class="btn btn-primary" data-act="mb-sync">立即同步</button>'
+    + '<button class="btn" data-act="mb-log">查看同步日志</button>'
+    + '<span class="mini">来信由同步引擎自动入库并自动分派，人工只做确认分派、回复与归档；不提供手工登记入口</span></div></div></div>';
+
   var kpi = '<div class="kpis k5">'
-    + kpiAct('mb-kpi','in','本年收件',fmtNum(INBOX.length),'封','待处理 '+cntIn('EM01')+' · 处理中 '+cntIn('EM02'))
-    + kpiAct('mb-kpi','out','本年发件',fmtNum(OUTBOX.length),'封','待发送 '+cntOut('OM02')+' · 草稿 '+cntOut('OM01'))
+    + kpiAct('mb-kpi','in','待处理来信',fmtNum(cntIn('EM01')),'封','处理中 '+cntIn('EM02')+' · 逾期 '+inLateN())
     + kpiAct('mb-kpi','late','逾期未回复',fmtNum(inLateN()),'封','已超回复时限','k-danger')
-    + kpiAct('mb-kpi','arc','本年归档',fmtNum(archThisYear()),'份','2026 年度卷 GD-2026')
-    + kpiAct('mb-kpi','total','归档累计',fmtNum(archTotal()),'份','6 个年度卷 · 保管 10 年','k-brass')
+    + kpiAct('mb-kpi','log','本次同步新增',fmtNum(SYNC_LOG[0].add),'封','重复跳过 '+SYNC.dup+' · 失败 0')
+    + kpiAct('mb-kpi','out','本年收发',fmtNum(INBOX.length+OUTBOX.length),'封','收 '+INBOX.length+' + 发 '+OUTBOX.length)
+    + kpiAct('mb-kpi','arc','归档累计',fmtNum(archTotal()),'份','本年 '+archThisYear()+' 份','k-brass')
     + '</div>';
 
-  var tabs = flowTabs([['in','收件箱',INBOX.length],['out','发件箱',OUTBOX.length],['arc','归档',archTotal()]], s.tab, 'mb-tab');
+  var tabs = flowTabs([['in','收件箱',INBOX.length],['out','发件箱',OUTBOX.length],
+    ['log','同步日志',SYNC_LOG.length],['arc','归档',archTotal()]], s.tab, 'mb-tab');
 
   /* 收件箱 */
   var il = inFiltered(), ip = pageSlice(il, s.ipage||1, 8);
   var inBody = ip.rows.map(function(m,i){
     var left = inLeft(m);
     var showLeft = (m.status==='EM01' || m.status==='EM02');
+    var att = (m.attaches && m.attaches.length) ? '<span class="tag tag-plain">'+m.attaches.length+'</span>' : '<span class="mini">—</span>';
     return '<tr'+(showLeft && left<0 ? ' class="row-late"' : '')+'>'
       + '<td class="col-num">'+((ip.page-1)*ip.size+i+1)+'</td>'
       + '<td class="nowrap">'+m.no+'</td>'
-      + '<td class="tt">'+m.subject+'</td>'
+      + '<td class="tt" title="'+(m.digest||'')+'">'+m.subject+'</td>'
       + '<td class="tt">'+m.from+'</td>'
       + '<td class="nowrap mini">'+m.recv+'</td>'
-      + '<td>'+priTag(m.urgent==='特急'?'high':(m.urgent==='紧急'?'mid':'low'))+'</td>'
+      + '<td>'+(m.urgent==='特急'?'<span class="pri pri-high">特急</span>':(m.urgent==='紧急'?'<span class="pri pri-mid">紧急</span>':'<span class="pri pri-low">一般</span>'))+'</td>'
       + '<td class="nowrap">'+m.cat+'</td>'
-      + '<td class="nowrap">'+m.to+'</td>'
+      + '<td class="nowrap"><span class="mini">'+m.rule.id+'</span> '+m.to+'</td>'
       + '<td class="nowrap">'+m.due+'</td>'
       + '<td class="col-num">'+(showLeft
           ? (left<0 ? '<span class="tx-danger">逾期 '+Math.abs(left)+' 天</span>' : '<span class="'+(left<=1?'tx-brass':'')+'">'+left+' 天</span>')
           : '<span class="mini">—</span>')+'</td>'
+      + '<td class="col-num">'+att+'</td>'
       + '<td>'+emTag(m.status)+'</td>'
-      + '<td class="col-act nowrap">'
-      + (showLeft
-          ? '<button class="btn btn-sm" data-act="mail-handle" data-val="'+m.no+'">去处理</button>'
-          : '<button class="btn btn-sm btn-ghost" data-act="mail-handle" data-val="'+m.no+'">查看</button>')
-      + '</td></tr>';
-  }).join('') || emptyRow(12,'当前筛选条件下无来信');
+      + '<td class="col-act nowrap"><button class="btn btn-sm'+(showLeft?'':' btn-ghost')+'" data-act="mail-handle" data-val="'+m.no+'">'
+      + (showLeft?'去处理':'查看')+'</button></td></tr>';
+  }).join('') || emptyRow(13,'当前筛选条件下无来信');
 
-  var inTab = '<div class="card mt12"><div class="card-hd"><div class="card-ti">收件箱</div><div class="card-sub">12 列 · '+INBOX.length+' 封</div>'
+  var inTab = '<div class="card mt12"><div class="card-hd"><div class="card-ti">收件箱</div><div class="card-sub">13 列 · '+INBOX.length+' 封（同步入库）</div>'
     + '<div class="right"><span class="mini">待处理 '+cntIn('EM01')+' · 处理中 '+cntIn('EM02')+' · 已回复 '+cntIn('EM03')+' · 已归档 '+cntIn('EM04')+'</span></div></div>'
     + '<div class="card-bd"><div class="filters">'
     + '<div class="fld"><div class="fld-label">类别</div><select class="select" id="m-cat"><option value="">全部类别</option>'
@@ -4467,16 +4595,16 @@ function viewMailbox(){
     + ['特急','紧急','一般'].map(function(v){ return '<option'+(s.urgent===v?' selected':'')+'>'+v+'</option>'; }).join('')+'</select></div>'
     + '<div class="fld"><div class="fld-label">状态</div><select class="select" id="m-ist"><option value="">全部状态</option>'
     + ['EM01','EM02','EM03','EM04'].map(function(v){ return '<option value="'+v+'"'+(s.ist===v?' selected':'')+'>'+EM[v].text+'</option>'; }).join('')+'</select></div>'
-    + '<div class="fld"><div class="fld-label">关键字</div><input class="input" id="m-kw" value="'+(s.kw||'')+'" placeholder="来信编号 / 主题 / 发件单位"></div>'
+    + '<div class="fld"><div class="fld-label">关键字（含正文摘要）</div><input class="input" id="m-kw" value="'+(s.kw||'')+'" placeholder="编号 / 主题 / 发件单位 / 摘要关键词"></div>'
     + '</div><div class="filter-bar"><button class="btn btn-primary" data-act="mb-apply-in">查询</button>'
     + '<button class="btn" data-act="mb-reset-in">重置</button>'
-    + '<span class="mini">回复时限：特急 1 / 紧急 2 / 一般 5 个工作日（自收到日起算）</span></div></div>'
+    + '<span class="mini">回复时限：特急 1 / 紧急 2 / 一般 5 个工作日（自同步入库时间起算）</span></div></div>'
     + '<div class="card-bd tight"><div class="tw"><table class="tbl tbl-x tbl-dense tbl-sup"><thead><tr>'
-    + '<th>序号</th><th>来信编号</th><th>主题</th><th>发件单位</th><th>收到时间</th><th>紧急程度</th>'
-    + '<th>类别</th><th>转办对象</th><th>回复时限</th><th class="col-num">剩余 / 逾期</th><th>状态</th><th class="col-act">操作</th>'
+    + '<th>序号</th><th>来信编号</th><th>主题（含正文摘要）</th><th>发件单位</th><th>收到时间</th><th>紧急</th>'
+    + '<th>类别</th><th>自动分派</th><th>回复时限</th><th class="col-num">剩余/逾期</th><th class="col-num">附件</th><th>状态</th><th class="col-act">操作</th>'
     + '</tr></thead><tbody>'+inBody+'</tbody><tfoot><tr class="sumrow"><td colspan="4">合计 '+INBOX.length+' 封</td>'
     + '<td colspan="4">待处理 '+cntIn('EM01')+' · 处理中 '+cntIn('EM02')+' · 已回复 '+cntIn('EM03')+'</td>'
-    + '<td colspan="4">已归档 '+cntIn('EM04')+' · 逾期 '+inLateN()+'</td></tr></tfoot></table></div>'
+    + '<td colspan="5">已归档 '+cntIn('EM04')+' · 逾期 '+inLateN()+' · 全部由同步引擎入库</td></tr></tfoot></table></div>'
     + '<div class="pager"><span class="mini">共 '+ip.total+' 封 · 第 '+ip.page+'/'+ip.pages+' 页 · 每页 8 条</span>'
     + flowPager(ip.page, ip.pages, 'mb-ipage')+'</div></div></div>';
 
@@ -4499,7 +4627,7 @@ function viewMailbox(){
   }).join('') || emptyRow(11,'当前筛选条件下无发件');
 
   var outTab = '<div class="card mt12"><div class="card-hd"><div class="card-ti">发件箱</div><div class="card-sub">11 列 · '+OUTBOX.length+' 封</div>'
-    + '<div class="right"><span class="mini">草稿 '+cntOut('OM01')+' · 待发送 '+cntOut('OM02')+' · 已发送 '+cntOut('OM03')+' · 已归档 '+cntOut('OM04')+'</span></div></div>'
+    + '<div class="right"><span class="mini">草稿 '+cntOut('OM01')+' · 待回写 '+cntOut('OM02')+' · 已发送 '+cntOut('OM03')+' · 已归档 '+cntOut('OM04')+'</span></div></div>'
     + '<div class="card-bd"><div class="filters">'
     + '<div class="fld"><div class="fld-label">类别</div><select class="select" id="o-cat"><option value="">全部类别</option>'
     + MAIL_CATS.map(function(c){ return '<option'+(s.ocat===c?' selected':'')+'>'+c+'</option>'; }).join('')+'</select></div>'
@@ -4508,15 +4636,35 @@ function viewMailbox(){
     + '<div class="fld"><div class="fld-label">关键字</div><input class="input" id="o-kw" value="'+(s.okw||'')+'" placeholder="发件编号 / 主题 / 收件单位"></div>'
     + '</div><div class="filter-bar"><button class="btn btn-primary" data-act="mb-apply-out">查询</button>'
     + '<button class="btn" data-act="mb-reset-out">重置</button>'
-    + '<span class="mini">对外发函统一使用 '+MAILBOX.addr+'，经办人须为责任人指定的经办</span></div></div>'
+    + '<span class="mini">对外发函统一以 '+MAILBOX.addr+' 发出；发出后由同步引擎回写为「已发送」</span></div></div>'
     + '<div class="card-bd tight"><div class="tw"><table class="tbl tbl-x tbl-dense"><thead><tr>'
     + '<th>序号</th><th>发件编号</th><th>主题</th><th>收件单位</th><th>发送时间</th><th>类别</th>'
     + '<th>关联来信</th><th>附件</th><th>经办人</th><th>状态</th><th class="col-act">操作</th>'
     + '</tr></thead><tbody>'+outBody+'</tbody><tfoot><tr class="sumrow"><td colspan="4">合计 '+OUTBOX.length+' 封</td>'
-    + '<td colspan="4">草稿 '+cntOut('OM01')+' · 待发送 '+cntOut('OM02')+' · 已发送 '+cntOut('OM03')+'</td>'
+    + '<td colspan="4">草稿 '+cntOut('OM01')+' · 待回写 '+cntOut('OM02')+' · 已发送 '+cntOut('OM03')+'</td>'
     + '<td colspan="3">已归档 '+cntOut('OM04')+' · 关联来信 '+OUTBOX.filter(function(x){ return x.link; }).length+' 封</td></tr></tfoot></table></div>'
     + '<div class="pager"><span class="mini">共 '+op.total+' 封 · 第 '+op.page+'/'+op.pages+' 页 · 每页 8 条</span>'
     + flowPager(op.page, op.pages, 'mb-opage')+'</div></div></div>';
+
+  /* 同步日志 */
+  var lg = SYNC_LOG, lp = pageSlice(lg, 1, 10);
+  var logBody = lp.rows.map(function(x,i){
+    return '<tr'+(x.fail?' class="row-late"':'')+'><td class="col-num">'+(i+1)+'</td>'
+      + '<td class="nowrap mono">'+x.id+'</td><td class="nowrap mini">'+x.at+'</td><td class="nowrap">'+x.dir+'</td>'
+      + '<td class="col-num">'+x.scan+'</td><td class="col-num">'+x.add+'</td><td class="col-num">'+x.dup+'</td>'
+      + '<td class="col-num '+(x.fail?'tx-danger':'')+'">'+x.fail+'</td><td class="col-num mini">'+x.dur+'</td>'
+      + '<td>'+tagOf(x.res, x.fail?'tag-late':'tag-plain')+'</td>'
+      + '<td class="col-act nowrap">'+(x.fail
+          ? '<button class="btn btn-sm" data-act="mb-retry" data-val="'+x.id+'">重试</button>'
+          : '<button class="btn btn-sm btn-ghost" data-act="mb-logview" data-val="'+x.id+'">明细</button>')+'</td></tr>';
+  }).join('');
+  var logTab = '<div class="card mt12"><div class="card-hd"><div class="card-ti">同步日志</div><div class="card-sub">10 列 · 最近 '+lg.length+' 批</div>'
+    + '<div class="right"><span class="mini">口径：每 5 分钟一批，Message-ID 去重，失败自动重试 2 次</span></div></div>'
+    + '<div class="card-bd tight"><div class="tw"><table class="tbl tbl-x tbl-dense"><thead><tr>'
+    + '<th>序号</th><th>批次号</th><th>同步时间</th><th>方向</th><th class="col-num">扫描</th><th class="col-num">新增</th>'
+    + '<th class="col-num">重复跳过</th><th class="col-num">失败</th><th class="col-num">耗时</th><th>结果</th><th class="col-act">操作</th>'
+    + '</tr></thead><tbody>'+logBody+'</tbody><tfoot><tr class="sumrow"><td colspan="4">合计 '+lg.length+' 批</td>'
+    + '<td colspan="7">成功 '+(lg.length-lg.filter(function(x){return x.fail;}).length)+' · 异常 '+lg.filter(function(x){return x.fail;}).length+'（已重试成功）</td></tr></tfoot></table></div></div></div>';
 
   /* 归档 */
   var arcTotalN = archCatAll();
@@ -4552,92 +4700,105 @@ function viewMailbox(){
     + '<th>序号</th><th>归档编号</th><th>标题</th><th>类别</th><th>所属卷</th><th>归档时间</th><th>归档人</th><th>附件大小</th>'
     + '</tr></thead><tbody>'+arcBody+'</tbody></table></div></div></div>';
 
+  var ruleHits = MAIL_RULES.map(function(r){
+    var n = INBOX.filter(function(m){ return m.rule.id===r.id; }).length;
+    return '<div class="statrow"><span>'+r.id+' '+r.name+'</span><b>'+n+' 封</b></div>';
+  }).join('');
+  var peers = peerList().slice(0,5).map(function(x){
+    return '<div class="statrow"><span class="tt">'+x.name+'</span><b class="mini">收 '+x.inN+' / 发 '+x.outN+'</b></div>';
+  }).join('');
+
   var rail = '<div class="card"><div class="card-hd"><div class="card-ti">待处理</div><div class="card-sub">'+cntIn('EM01')+' 封</div></div><div class="card-bd">'
     + INBOX.filter(function(m){ return m.status==='EM01'; }).map(function(m){
-        return '<div class="vrow"><span class="vk">'+m.no+'</span><span class="vv mini">'+m.urgent+' · '+m.cat+'</span></div>';
+        return '<div class="vrow"><span class="vk">'+m.no+'</span><span class="vv mini">'+m.rule.id+' · '+m.urgent+'</span></div>';
       }).join('')
-    + '<div class="note mt8">待处理来信须先分派转办，再登记回复。</div></div></div>'
+    + '<div class="note mt8">待处理来信由规则预分派，责任人确认后置「处理中」。</div></div></div>'
     + '<div class="card mt12"><div class="card-hd"><div class="card-ti">逾期未回复</div><div class="card-sub">'+inLateN()+' 封</div></div><div class="card-bd">'
     + INBOX.filter(function(m){ return (m.status==='EM01'||m.status==='EM02') && inLeft(m)<0; }).map(function(m){
         return '<div class="statrow"><span>'+m.no+'</span><b class="tx-danger">逾期 '+Math.abs(inLeft(m))+' 天</b></div>';
       }).join('')
-    + '<div class="mini mt8">'+MAILBOX.slo+'</div></div></div>'
-    + '<div class="card mt12"><div class="card-hd"><div class="card-ti">待发送与草稿</div><div class="card-sub">'+(cntOut('OM02')+cntOut('OM01'))+' 封</div></div><div class="card-bd">'
-    + OUTBOX.filter(function(m){ return m.status==='OM01'||m.status==='OM02'; }).slice(0,6).map(function(m){
-        return '<div class="vrow"><span class="vk">'+m.no+'</span><span class="vv mini">'+OM[m.status].text+'</span></div>';
-      }).join('')
-    + '<button class="btn btn-sm mt8" data-act="mb-new-out">撰写发信</button></div></div>'
+    + '<div class="mini mt8">逾期后自动升级至行政负责人（'+MAILBOX.owner+'）。</div></div></div>'
+    + '<div class="card mt12"><div class="card-hd"><div class="card-ti">自动分派规则</div><div class="card-sub">6 条 · 5 条启用</div></div><div class="card-bd">'
+    + ruleHits + '</div></div>'
+    + '<div class="card mt12"><div class="card-hd"><div class="card-ti">往来单位 Top5</div><div class="card-sub">按往来封数</div></div><div class="card-bd">'
+    + peers + '</div></div>'
     + '<div class="card mt12"><div class="card-hd"><div class="card-ti">归档政策</div><div class="card-sub">只读</div></div><div class="card-bd">'
     + '<div class="vrow"><span class="vk">保管期限</span><span class="vv">'+MAILBOX.keep+'</span></div>'
     + '<div class="vrow"><span class="vk">分卷规则</span><span class="vv">年度 + 收发分册</span></div>'
     + '<div class="vrow"><span class="vk">本年应归档</span><span class="vv">'+(INBOX.length+OUTBOX.length)+' 份</span></div>'
-    + '<div class="vrow"><span class="vk">已归档</span><span class="vv">'+(inArchN()+outArchN())+' 份</span></div>'
-    + '<div class="note mt8">邮件正文与附件不入本模块，仅登记主题、处理与归档索引。</div></div></div>';
+    + '<div class="note mt8">邮件正文与附件不入本模块，仅登记摘要、附件清单与归档索引。</div></div></div>';
 
-  var acts = '<div class="actionbar"><button class="btn btn-primary" data-act="mb-new-in">登记来信</button>'
+  var acts = '<div class="actionbar"><button class="btn btn-primary" data-act="mb-sync">立即同步</button>'
     + '<button class="btn" data-act="mb-new-out">撰写发信</button>'
     + '<button class="btn" data-act="mb-arc-new">归档登记</button>'
-    + '<button class="btn btn-ghost" data-act="'+(s.tab==='out'?'export-out':'export-in')+'">导出'+(s.tab==='out'?'发件台账':'来信台账')+'</button>'
-    + '<span class="mini">收、发均在子屏登记；本屏只读，不做邮件客户端</span></div>';
+    + '<button class="btn btn-ghost" data-act="'+(s.tab==='out'?'export-out':'export-in')+'">导出'+(s.tab==='out'?'发件台账':'收件台账')+'</button>'
+    + '<span class="mini">收件为只读镜像，发件与归档在子屏完成</span></div>';
 
+  var body = s.tab==='out' ? outTab : (s.tab==='log' ? logTab : (s.tab==='arc' ? arcTab : inTab));
   return head + '<div class="mt12">'+kpi+'</div>'
+    + syncbar
     + '<div class="mt12">'+tabs+'</div>'
-    + '<div class="with-rail r320 wide mt12"><div class="col">'
-    + (s.tab==='out' ? outTab : (s.tab==='arc' ? arcTab : inTab)) + acts + '</div><div class="col">'+rail+'</div></div>';
+    + '<div class="with-rail r320 wide mt12"><div class="col">' + body + acts + '</div><div class="col">'+rail+'</div></div>';
 }
 
-/* ---------- 视图 16｜邮件处理与归档（子屏） ---------- */
+/* ---------- 视图 16｜邮件办理与归档（子屏） ---------- */
 function mailInit(){
   if(MF) return MF;
   MF = {
     dir:'in', inno:'MX-2026-0042', outno:'',
-    isub:'', ifrom:'', iaddr:'', irecv:'', imurgent:'一般', icat:'业务函件', iattach:'无',
     to:'', note:'', way:'邮件回复', reply:'', sw:'',
     oto:'', oaddr:'', osub:'', obody:'', olink:'', oattach:'无', ocat:'业务函件', otype:'新发',
     acat:'业务函件', ayear:'2026', anote:'', akeep:'10 年',
-    tried:false
+    showArc:false, tried:false
   };
   return MF;
 }
 function mailCur(){
   var m = mailInit();
   if(m.dir==='out') return findOut(m.outno) || { no:m.outno||'YC-2026-0037', subject:'', to:'', toAddr:'', sent:'—',
-    cat:'业务函件', attach:'无', link:'', status:'OM01', who:ME.name, way:'新发', flows:[] };
+    cat:'业务函件', attach:'无', link:'', status:'OM01', who:ME.name, way:'新发', flows:[], attaches:[] };
   if(m.dir==='arc') return findIn(m.inno) || INBOX[0];
-  return findIn(m.inno) || { no:m.inno||'MX-2026-0043', subject:'', from:'', fromAddr:'', recv:'', urgent:'一般',
-    due:'', cat:'业务函件', attach:'无', to:'待分派', status:'EM01', flows:[] };
+  return findIn(m.inno) || INBOX[0];
 }
 function mailChecks(m){
   var r = mailCur();
-  var out = [];
+  if(m.showArc){
+    return [
+      ['归档类别已选', m.acat?'ok':'—', m.acat||'未选择'],
+      ['所属年度卷有效', archYear(m.ayear)?'ok':'err', m.ayear+' 年卷'],
+      ['保管期限符合政策', m.akeep==='10 年'?'ok':'err', m.akeep],
+      ['邮件已回复/已发送', (r.status==='EM03'||r.status==='OM03'||r.status==='EM04'||r.status==='OM04')?'ok':'err', EM[r.status]?EM[r.status].text:(OM[r.status]?OM[r.status].text:r.status)],
+      ['归档说明已填', m.anote?'ok':'—', m.anote?String(m.anote).length+' 字':'未填写'],
+      ['附件随邮件入档案库', (r.attaches&&r.attaches.length)?'ok':'—', (r.attaches&&r.attaches.length)?r.attaches.length+' 个附件':'无附件']
+    ];
+  }
   if(m.dir==='out'){
-    out = [
+    return [
       ['收件单位已填', m.oto ? 'ok' : '—', m.oto || '未填写'],
       ['收件地址格式正确', !m.oaddr ? '—' : (/^[\w.+-]+@[\w-]+\.[\w.]+$/.test(m.oaddr)?'ok':'err'), m.oaddr || '未填写'],
       ['主题已填', m.osub ? 'ok':'—', m.osub ? '已填 '+m.osub.length+' 字' : '未填写'],
       ['正文摘要 ≤200 字', (m.obody||'').length<=200?'ok':'err', (m.obody||'').length+' 字'],
       ['关联来信存在', !m.olink ? '—' : (findIn(m.olink)?'ok':'err'), m.olink ? (findIn(m.olink)?'已匹配':'编号不存在') : '未关联'],
-      ['经办人已取当前用户', 'ok', ME.name+'（'+ME.role+'）']
+      ['发出后由同步引擎回写状态', 'ok', '发送 → 待回写 → 已发送']
     ];
-    return out;
   }
   if(m.dir==='arc'){
     return [
       ['归档类别已选', m.acat?'ok':'—', m.acat||'未选择'],
       ['所属年度卷有效', archYear(m.ayear)?'ok':'err', m.ayear+' 年卷'],
-      ['保管期限符合政策', m.akeep===MAILBOX.keep?'ok':'err', m.akeep],
-      ['邮件已回复/已发送', (r.status==='EM03'||r.status==='OM03'||r.status==='EM04'||r.status==='OM04')?'ok':'err', mailStatusText(m.dir,r.status)],
+      ['保管期限符合政策', m.akeep==='10 年'?'ok':'err', m.akeep],
+      ['邮件已回复/已发送', (r.status==='EM03'||r.status==='OM03'||r.status==='EM04'||r.status==='OM04')?'ok':'err', EM[r.status]?EM[r.status].text:(OM[r.status]?OM[r.status].text:r.status)],
       ['归档说明已填', m.anote?'ok':'—', m.anote?String(m.anote).length+' 字':'未填写'],
-      ['归档人已取当前用户', 'ok', ME.name]
+      ['附件随邮件入档案库', (r.attaches&&r.attaches.length)?'ok':'—', (r.attaches&&r.attaches.length)?r.attaches.length+' 个附件':'无附件']
     ];
   }
   return [
-    ['转办对象已选', m.to?'ok':'—', m.to||'未选择'],
+    ['分派对象已选', m.to?'ok':'—', m.to||'未确认（规则预分派 '+r.rule.id+'）'],
     ['回复方式已选', m.way?'ok':'—', m.way],
     ['回复摘要 ≤200 字', (m.reply||'').length<=200?'ok':'err', (m.reply||'').length+' 字'],
-    ['关联收文号格式（选填）', !m.sw ? '—' : (/^SW-2026-\d{4}$/.test(m.sw)?'ok':'err'), m.sw ? m.sw : '未填写'],
-    ['回复时限不早于收到日', 'ok', r.due+'（'+r.urgent+'）'],
-    ['邮件正文与附件不入本模块', 'ok', '仅登记索引']
+    ['关联收文号格式（选填）', !m.sw ? '—' : (/^SW-2026-\d{4}$/.test(m.sw)?'ok':'err'), m.sw || '未填写'],
+    ['回复时限不早于入库时间', 'ok', r.due+'（'+r.urgent+'）'],
+    ['正文与附件不入本模块', 'ok', '仅登记摘要与附件清单']
   ];
 }
 function mailChecksHtml(){
@@ -4646,26 +4807,24 @@ function mailChecksHtml(){
   }).join('');
 }
 function viewMailForm(){
-  var s = listState['v-16'], m = mailInit(), r = mailCur();
+  var s = listState['v-16'], m = mailInit();
   if(s.no){
     if(String(s.no).indexOf('YC')===0){ m.dir = 'out'; m.outno = s.no; }
     else if(String(s.no).indexOf('MX')===0){ m.dir = 'in'; m.inno = s.no; }
-    else if(String(s.no)==='new-in'){ m.dir = 'in'; m.inno = 'MX-2026-0043';
-      m.irecv = m.irecv || fmtDate(TODAY); m.imurgent = m.imurgent || '一般'; m.icat = m.icat || '业务函件'; }
     else if(String(s.no)==='new-out'){ m.dir = 'out'; m.outno = 'YC-2026-0037'; }
     else if(String(s.no)==='new-arc'){ m.dir = 'arc'; }
     s.no = '';
   }
-  r = mailCur();
+  var r = mailCur();
   var isOutRec = (m.dir==='out');
   var dirTxt = isOutRec ? '发件' : '收件';
-  var stObj = isOutRec ? (OM[r.status]||{text:r.status,cls:'tag-plain'}) : (EM[r.status]||{text:r.status,cls:'tag-plain'});
-  var other = isOutRec ? (r.to||'—') : (r.from||'—');
+  var other = isOutRec ? (m.oto || r.to || '—') : (r.from||'—');
   var when = isOutRec ? (r.sent||'—') : (r.recv||'—');
-  var no = isOutRec ? (r.no||m.outno) : (r.no||m.inno);
+  var no = r.no || (isOutRec ? m.outno : m.inno);
+  var topic = isOutRec ? (m.osub || r.subject || '—') : (r.subject||'—');
 
   var back = '<div class="backbar"><button class="btn btn-sm" data-act="back">返回</button>'
-    + '<div class="bb-crumb"><b>公共邮箱</b> / 邮件处理与归档</div>'
+    + '<div class="bb-crumb"><b>公共邮箱</b> / 邮件办理与归档</div>'
     + '<div class="bb-no">'+no+'</div>'
     + '<div class="backbar-keep">返回保留页签、筛选与页码</div></div>';
 
@@ -4674,56 +4833,53 @@ function viewMailForm(){
     + '<div><div class="h-k">方向</div><div class="h-v">'+dirTxt+'</div></div>'
     + '<div><div class="h-k">状态</div><div class="h-v">'+(isOutRec?omTag(r.status):emTag(r.status))+'</div></div>'
     + '<div><div class="h-k">'+(isOutRec?'收件单位':'发件单位')+'</div><div class="h-v">'+other+'</div></div>'
-    + '<div><div class="h-k">主题</div><div class="h-v">'+(r.subject||'—')+'</div></div>'
-    + '<div><div class="h-k">'+(isOutRec?'发送时间':'收到时间')+'</div><div class="h-v">'+when+'</div></div>'
+    + '<div><div class="h-k">主题</div><div class="h-v">'+topic+'</div></div>'
+    + '<div><div class="h-k">'+(isOutRec?'发送时间':'同步入库时间')+'</div><div class="h-v">'+when+'</div></div>'
     + '<div><div class="h-k">类别</div><div class="h-v">'+(r.cat||'—')+'</div></div>'
-    + '<div><div class="h-k">附件</div><div class="h-v">'+(r.attach||'无')+'</div></div>'
+    + '<div><div class="h-k">附件</div><div class="h-v">'+((r.attaches&&r.attaches.length)?r.attaches.length+' 个':(r.attach||'无'))+'</div></div>'
     + '</div>';
 
-  var tabs = flowTabs([['in','处理来信',INBOX.length],['out','撰写发信',OUTBOX.length],['arc','归档登记',archTotal()]], m.dir, 'mbf-tab');
+  var curTab = m.showArc ? 'arc' : m.dir;
+  var tabs = flowTabs([['in','邮件办理',INBOX.length],['out','撰写发信',OUTBOX.length],['arc','归档登记',archTotal()]], curTab, 'mbf-tab');
 
   var fld = function(label, body, hint, req){
     return '<div class="fld"><div class="fld-label'+(req?' fld-req':'')+'">'+label+'</div>'+body
       + (hint?'<div class="fld-hint">'+hint+'</div>':'')+'</div>';
   };
 
-  var isNewIn = m.dir==='in' && !findIn(m.inno);
-  var inBase = isNewIn
-    ? '<div class="formsec"><div class="fst">来信信息<span class="fss">8 项 · 登记</span></div><div class="formgrid">'
-      + fld('来信编号', '<div class="fld-static mono">'+no+'</div>', '自动生成，按年重置')
-      + fld('主题', '<input class="input" id="mi-sub" data-mf="isub" maxlength="60" value="'+(m.isub||'')+'" placeholder="≤60 字">', '', true)
-      + fld('发件单位', '<input class="input" id="mi-from" data-mf="ifrom" value="'+(m.ifrom||'')+'" placeholder="外部单位名称">', '', true)
-      + fld('发件地址', '<input class="input mono" id="mi-addr" data-mf="iaddr" value="'+(m.iaddr||'')+'" placeholder="name@company.com">', '选填')
-      + fld('收到时间', '<input class="input" type="date" id="mi-recv" data-mf="irecv" value="'+(m.irecv||fmtDate(TODAY))+'">', '', true)
-      + fld('紧急程度', '<select class="select" id="mi-urgent" data-mf="imurgent">'
-          + ['特急','紧急','一般'].map(function(v){ return '<option'+(m.imurgent===v?' selected':'')+'>'+v+'</option>'; }).join('')+'</select>', '决定回复时限', true)
-      + fld('类别', '<select class="select" id="mi-cat" data-mf="icat">'
-          + MAIL_CATS.map(function(c){ return '<option'+(m.icat===c?' selected':'')+'>'+c+'</option>'; }).join('')+'</select>', '', true)
-      + fld('附件', '<select class="select" id="mi-att" data-mf="iattach">'
-          + ['无','1 个','2 个','3 个'].map(function(v){ return '<option'+(m.iattach===v?' selected':'')+'>'+v+'</option>'; }).join('')+'</select>', '附件存档案库，模块只记数量')
-      + '</div></div>'
-    : '<div class="formsec"><div class="fst">来信信息<span class="fss">6 项只读</span></div><div class="formgrid">'
-      + fld('来信编号', '<div class="fld-static mono">'+no+'</div>', '登记来信时自动生成，按年重置')
-      + fld('发件单位 / 地址', '<div class="fld-static">'+r.from+'<span class="mini"> · '+(r.fromAddr||'—')+'</span></div>', '')
-      + fld('收到时间', '<div class="fld-static">'+r.recv+'</div>', '')
-      + fld('紧急程度', '<div class="fld-static">'+r.urgent+'</div>', '回复时限：特急 1 / 紧急 2 / 一般 5 个工作日')
-      + fld('回复时限', '<div class="fld-static">'+r.due+'</div>', '')
-      + fld('附件', '<div class="fld-static">'+(r.attach||'无')+'</div>', '附件存档案库，模块只记数量')
-      + '</div></div>';
+  var attList = (r.attaches||[]).length
+    ? '<table class="tbl tbl-dense"><thead><tr><th>附件名称</th><th class="col-num">大小</th><th>来源</th></tr></thead><tbody>'
+      + r.attaches.map(function(a){
+          return '<tr><td class="tt">'+a.name+'</td><td class="col-num mini">'+a.size+'</td><td class="mini">同步抓取（只存索引）</td></tr>';
+        }).join('')+'</tbody></table>'
+    : '<div class="empty-sm">本邮件无附件</div>';
 
-  var inForm = inBase
-    + '<div class="formsec"><div class="fst">处理登记<span class="fss">5 项</span></div><div class="formgrid">'
-    + fld('转办对象', '<select class="select" id="mm-to" data-mf="to"><option value="">请选择</option>'
-      + ['陈静','周敏','王敏','郑洁','孙倩'].map(function(v){ return '<option'+(m.to===v?' selected':'')+'>'+v+'</option>'; }).join('')
-      + '</select>', '转办后状态置「处理中」', true)
-    + fld('转办说明', '<textarea class="textarea" id="mm-note" data-mf="note" rows="2" maxlength="200" placeholder="≤200 字">'+m.note+'</textarea>', '')
+  var rl = r.rule || ruleOf(r.cat || '其他');
+  var inForm = '<div class="formsec"><div class="fst">同步入库信息<span class="fss">6 项只读</span></div><div class="formgrid">'
+    + fld('来信编号', '<div class="fld-static mono">'+no+'</div>', '同步引擎按 Message-ID 去重后生成')
+    + fld('同步批次', '<div class="fld-static mono">'+(r.batch||'—')+'</div>', '可在 15 屏「同步日志」核对')
+    + fld('发件单位 / 地址', '<div class="fld-static">'+r.from+'<span class="mini"> · '+(r.fromAddr||'—')+'</span></div>', '')
+    + fld('同步入库时间', '<div class="fld-static">'+(r.syncAt||r.recv||'—')+'</div>', '回复时限自此时间起算')
+    + fld('紧急程度 / 回复时限', '<div class="fld-static">'+r.urgent+' · '+r.due+'</div>', '')
+    + fld('自动分派（规则命中）', '<div class="fld-static">'+rl.id+' '+rl.name+' → '+rl.to+'（'+rl.sla+'）</div>', '规则未命中时转「待分派」')
+    + '</div><div class="note">来信由企业邮箱同步自动入库，不提供手工登记；正文与附件全文不入本模块。</div></div>'
+    + '<div class="formsec"><div class="fst">正文摘要与关键词<span class="fss">只读</span></div><div class="formgrid">'
+    + fld('正文摘要', '<div class="fld-static tt">'+(r.digest||'—')+'</div>', '')
+    + fld('关键词标签', '<div class="fld-static">'+((r.tags||[]).map(function(t){ return '<span class="tag tag-plain">'+t+'</span>'; }).join(' ')||'—')+'</div>', '')
+    + '</div></div>'
+    + '<div class="formsec"><div class="fst">附件清单<span class="fss">'+(r.attaches?r.attaches.length:0)+' 个</span></div>'
+    + '<div class="tbl-box">'+attList+'</div></div>'
+    + '<div class="formsec"><div class="fst">办理登记<span class="fss">5 项</span></div><div class="formgrid">'
+    + fld('分派对象', '<select class="select" id="mm-to" data-mf="to"><option value="">请选择</option>'
+      + ['陈静','周敏','王敏','郑洁','孙倩'].map(function(v){ return '<option'+((m.to||r.to)===v?' selected':'')+'>'+v+'</option>'; }).join('')
+      + '</select>', '确认后状态置「处理中」', true)
+    + fld('分派说明', '<textarea class="textarea" id="mm-note" data-mf="note" rows="2" maxlength="200" placeholder="≤200 字">'+m.note+'</textarea>', '')
     + fld('回复方式', '<select class="select" id="mm-way" data-mf="way">'
       + ['邮件回复','电话回复','书面函件'].map(function(v){ return '<option'+(m.way===v?' selected':'')+'>'+v+'</option>'; }).join('')+'</select>', '邮件回复以本邮箱发出，发件箱同步生成记录')
     + fld('回复摘要', '<textarea class="textarea" id="mm-reply" data-mf="reply" rows="3" maxlength="200" placeholder="≤200 字，登记回复要点">'+(r.reply||m.reply)+'</textarea>', '', true)
     + fld('关联收文号', '<input class="input '+(m.sw && !/^SW-2026-\d{4}$/.test(m.sw)?'input-err':'')+'" id="mm-sw" data-mf="sw" value="'+(m.sw||r.sw||'')+'" placeholder="SW-2026-0000">',
         '收文管理维护，只读引用；手工输入须校验格式', false)
-    + '</div><div class="note">来信正文与附件不入本模块，仅登记主题、转办、回复要点与归档索引。</div></div>'
-    + '';
+    + '</div></div>';
 
   var outForm = '<div class="formsec"><div class="fst">发信内容<span class="fss">8 项</span></div><div class="formgrid">'
     + fld('发件编号', '<div class="fld-static mono">'+(m.outno||no)+'</div>', '按年重置，保存草稿即占用编号')
@@ -4741,10 +4897,10 @@ function viewMailForm(){
     + '<div class="formsec"><div class="fst">正文摘要<span class="fss">1 项</span></div><div class="formgrid wide">'
     + fld('正文摘要', '<textarea class="textarea" id="mo-body" data-mf="obody" rows="5" maxlength="200" placeholder="≤200 字，登记发函要点与结论">'+(m.obody||'')+'</textarea>', '正文全文不入本模块', true)
     + '</div></div>'
-    + '';
+    + '<div class="note">发出后由同步引擎回写发送记录：待回写（OM02）→ 已发送（OM03）；回写前可撤回改稿。</div>';
 
   var arcForm = '<div class="formsec"><div class="fst">归档登记<span class="fss">6 项</span></div><div class="formgrid">'
-    + fld('归档对象', '<div class="fld-static mono">'+no+' · '+(r.subject||'—')+'</div>', '当前处理的收件/发件记录')
+    + fld('归档对象', '<div class="fld-static mono">'+no+' · '+(r.subject||'—')+'</div>', '当前办理的收件/发件记录')
     + fld('归档类别', '<select class="select" id="ma-cat" data-mf="acat">'
       + MAIL_CATS.map(function(c){ return '<option'+(m.acat===c?' selected':'')+'>'+c+'</option>'; }).join('')+'</select>', '计入归档类别构成', true)
     + fld('所属年度卷', '<select class="select" id="ma-year" data-mf="ayear">'
@@ -4753,21 +4909,21 @@ function viewMailForm(){
       + ['10 年','5 年','永久'].map(function(v){ return '<option'+(m.akeep===v?' selected':'')+'>'+v+'</option>'; }).join('')+'</select>', '政策：'+MAILBOX.keep, true)
     + fld('归档说明', '<textarea class="textarea" id="ma-note" data-mf="anote" rows="3" maxlength="200" placeholder="≤200 字，说明归档要点">'+m.anote+'</textarea>', '', true)
     + fld('归档人', '<div class="fld-static">'+ME.name+'（'+ME.role+'，只读）</div>', '')
-    + '</div></div>'
-    + '';
+    + '</div></div>';
 
   var formMap = { in:inForm, out:outForm, arc:arcForm };
+  var curForm = m.showArc ? arcForm : (formMap[m.dir] || inForm);
 
-  var nodes = m.dir==='out' ? ['起草','待发送','已发送','已归档'] : ['收到','分派','回复','归档'];
+  var nodes = isOutRec ? ['起草','待回写','已发送','已归档'] : ['同步入库','分派','回复','归档'];
   var idxOf = function(st){
-    if(m.dir==='out') return { OM01:0, OM02:1, OM03:2, OM04:3 }[st]||0;
+    if(isOutRec) return { OM01:0, OM02:1, OM03:2, OM04:3 }[st]||0;
     return { EM01:0, EM02:1, EM03:2, EM04:3 }[st]||0;
   };
-  var cur = idxOf(r.status);
-  var tlTxt = m.dir==='out'
-    ? ['保存草稿，占用发件编号','提交待发送，等待确认','以 '+MAILBOX.addr+' 发出','归入年度卷，记录只读']
-    : ['来信登记，生成来信编号','分派转办责任人','登记回复要点与方式','归入年度卷，记录只读'];
-  var timeline = '<div class="card"><div class="card-hd"><div class="card-ti">'+(m.dir==='out'?'发件流转':'来信流转')+'</div><div class="card-sub">4 节点</div></div><div class="card-bd">'
+  var cur = (r.status==='EM04'||r.status==='OM04') ? 4 : idxOf(r.status);
+  var tlTxt = isOutRec
+    ? ['保存草稿，占用发件编号','已从本邮箱发出，等待同步回写','同步抓取到发送记录','归入年度卷，记录只读']
+    : ['同步引擎拉取入库并规则预分派','责任人确认分派','登记回复要点与方式','归入年度卷，记录只读'];
+  var timeline = '<div class="card"><div class="card-hd"><div class="card-ti">'+(isOutRec?'发件流转':'来信流转')+'</div><div class="card-sub">4 节点</div></div><div class="card-bd">'
     + '<ul class="tl">'+nodes.map(function(n,i){
         var cls = i<cur ? ' done' : (i===cur ? ' now' : ' muted');
         return '<li class="tl-item'+cls+'"><span class="tl-dot"></span><div class="tl-time">'+tlTxt[i]+'</div>'
@@ -4780,31 +4936,40 @@ function viewMailForm(){
     + (logs.length
         ? '<table class="tbl tbl-dense"><thead><tr><th>时间</th><th>由</th><th>至</th><th>说明</th></tr></thead><tbody>'
           + logs.map(function(f){
-              var from = (m.dir==='out'?OM:EM)[f.from], to = (m.dir==='out'?OM:EM)[f.to];
+              var from = (isOutRec?OM:EM)[f.from], to = (isOutRec?OM:EM)[f.to];
               return '<tr><td class="mini nowrap">'+f.t+'</td><td class="nowrap mini">'+(from?from.text:f.from)+'</td>'
                 + '<td class="nowrap mini">'+(to?to.text:f.to)+'</td><td class="tt mini">'+f.note+'</td></tr>';
             }).join('')+'</tbody></table>'
-        : '<div class="empty-sm">本屏尚未产生处理记录，登记转办 / 回复 / 发送后写入</div>')+'</div></div>';
+        : '<div class="empty-sm">本屏尚未产生处理记录，确认分派 / 回复 / 发送后写入</div>')+'</div></div>';
 
-  var peer = (m.dir==='out'
-      ? OUTBOX.filter(function(x){ return x.toAddr===r.toAddr && x.no!==r.no; }).slice(0,4)
-      : OUTBOX.filter(function(x){ return x.link===r.no; }).slice(0,4));
-  var peerTitle = m.dir==='out' ? '同单位往来' : '该来信的去函';
-  var peerCard = '<div class="card mt12"><div class="card-hd"><div class="card-ti">'+peerTitle+'</div><div class="card-sub">'+(peer.length||0)+' 条</div></div><div class="card-bd">'
-    + (peer.length ? peer.map(function(x){
-        return '<div class="vrow"><span class="vk">'+x.no+'</span><span class="vv mini">'+OM[x.status].text+'</span></div>';
-      }).join('') : '<div class="empty-sm">暂无往来记录</div>')+'</div></div>';
+  var peerRows = peerList().filter(function(x){
+    var d = String(isOutRec ? (r.toAddr||'') : (r.fromAddr||'')).split('@')[1]||'';
+    return x.dom===d;
+  });
+  var peerCard = '<div class="card mt12"><div class="card-hd"><div class="card-ti">往来单位档案</div><div class="card-sub">'+(peerRows.length?peerRows[0].dom:'—')+'</div></div><div class="card-bd">'
+    + (peerRows.length
+        ? '<div class="statrow"><span>单位</span><b class="mini">'+peerRows[0].name+'</b></div>'
+          + '<div class="statrow"><span>累计来信</span><b>'+peerRows[0].inN+' 封</b></div>'
+          + '<div class="statrow"><span>累计去函</span><b>'+peerRows[0].outN+' 封</b></div>'
+          + '<div class="statrow"><span>最近往来</span><b class="mini">'+(peerRows[0].last||'—')+'</b></div>'
+        : '<div class="empty-sm">暂无往来记录</div>')+'</div></div>';
 
   var checkCard = '<div class="card mt12"><div class="card-hd"><div class="card-ti">提交校验</div><div class="card-sub">6 条 · 实时</div></div><div class="card-bd">'
     + '<ul class="cklist" id="mbf-checks">'+mailChecksHtml()+'</ul></div></div>';
 
   var actBar = '<div class="actionbar">';
-  if(m.dir==='in' && (r.status==='EM01'||r.status==='EM02')){
-    actBar += '<button class="btn" data-act="mbf-forward">转办</button>'
+  if(m.showArc){
+    actBar += '<button class="btn btn-primary" data-act="mbf-arc-save">归档并置已归档</button>'
+      + '<button class="btn" data-act="mbf-tab" data-val="'+(isOutRec?'out':'in')+'">返回'+(isOutRec?'撰写发信':'邮件办理')+'</button>'
+      + '<button class="btn btn-ghost" data-act="back">返回列表</button>'
+      + '<span class="mini">归档后记录只读，编号写入年度卷</span></div>';
+  } else {
+  if(!isOutRec && (r.status==='EM01'||r.status==='EM02')){
+    actBar += '<button class="btn" data-act="mbf-forward">确认分派</button>'
       + '<button class="btn btn-primary" data-act="mbf-reply">登记回复</button>';
   }
-  if(m.dir==='in' && r.status==='EM03') actBar += '<button class="btn" data-act="mbf-arc-save">归档</button>';
-  if(m.dir==='out'){
+  if(!isOutRec && r.status==='EM03') actBar += '<button class="btn" data-act="mbf-arc-save">归档</button>';
+  if(isOutRec){
     if(r.status==='OM01'||r.status==='OM02'){
       actBar += '<button class="btn" data-act="mbf-draft">保存草稿</button>'
         + '<button class="btn btn-primary" data-act="mbf-send">确认发送</button>';
@@ -4814,10 +4979,11 @@ function viewMailForm(){
   if(m.dir==='arc') actBar += '<button class="btn btn-primary" data-act="mbf-arc-save">归档并置已归档</button>';
   actBar += '<button class="btn btn-ghost" data-act="back">返回</button>'
     + '<span class="mini">动作按状态渲染；已归档记录只读</span></div>';
+  }
 
   return back + head + '<div class="mt12">'+tabs+'</div>'
     + '<div class="with-rail r320 wide mt12"><div class="col">'
-    + '<div class="card"><div class="card-bd">'+formMap[m.dir]+'</div></div>' + actBar + '</div>'
+    + '<div class="card"><div class="card-bd">'+curForm+'</div></div>' + actBar + '</div>'
     + '<div class="col">'+timeline+logCard+peerCard+checkCard+'</div></div>';
 }
 
@@ -4895,8 +5061,8 @@ function viewQuery(){
     var kpi = '<div class="kpis k3">'
       + kpiAct('rep-kpi','trip','出差单',fmtNum(186),'单','上年 168 · 同比 +10.7%')
       + kpiAct('rep-kpi','bill','报销单',fmtNum(214),'单','¥1,284,600 · 上年 ¥1,086,400')
-      + kpiAct('rep-kpi','in','收件',fmtNum(INBOX.length),'封','待处理 5 · 处理中 12 · 逾期 2')
-      + kpiAct('rep-kpi','out','发件',fmtNum(OUTBOX.length),'封','已发送 '+cntOut('OM03')+' · 待发送 '+cntOut('OM02'))
+      + kpiAct('rep-kpi','in','收件',fmtNum(INBOX.length),'封','待处理 '+cntIn('EM01')+' · 处理中 '+cntIn('EM02')+' · 逾期 '+inLateN())
+      + kpiAct('rep-kpi','out','发件',fmtNum(OUTBOX.length),'封','已发送 '+cntOut('OM03')+' · 待回写 '+cntOut('OM02'))
       + kpiAct('rep-kpi','asset','资产',fmtNum(386),'件','在用 342 · 闲置 18')
       + '</div>';
     var main = '<div class="card mt12"><div class="card-hd"><div class="card-ti">年度指标主表</div><div class="card-sub">5 列 × 9 行</div>'
@@ -4905,8 +5071,11 @@ function viewQuery(){
       + '<th>指标</th><th class="col-num">本年</th><th class="col-num">上年</th><th class="col-num">同比</th><th>口径</th>'
       + '</tr></thead><tbody>'+REP_YEAR_STATS.map(function(r){
           var up = r[3].indexOf('+')===0;
-          return '<tr><td class="nowrap">'+r[0]+'</td><td class="col-num">'+r[1]+'</td><td class="col-num">'+r[2]+'</td>'
-            + '<td class="col-num '+(up?'tx-brass':'')+'">'+r[3]+'</td><td class="tt mini">'+r[4]+'</td></tr>';
+          var v1 = r[0]==='收件' ? INBOX.length : (r[0]==='发件' ? OUTBOX.length : r[1]);
+          var r1 = (v1===r[1]) ? r[1] : v1;
+          var c4 = r[0]==='收件' ? ('公共邮箱来信 '+INBOX.length+' 封') : (r[0]==='发件' ? ('公共邮箱去函 '+OUTBOX.length+' 封') : r[4]);
+          return '<tr><td class="nowrap">'+r[0]+'</td><td class="col-num">'+r1+'</td><td class="col-num">'+r[2]+'</td>'
+            + '<td class="col-num '+(up?'tx-brass':'')+'">'+r[3]+'</td><td class="tt mini">'+c4+'</td></tr>';
         }).join('')+'</tbody></table></div></div></div>';
 
     var block = function(title, list, unit, head){
@@ -4924,6 +5093,19 @@ function viewQuery(){
       + block('归档类别构成', ARCH_CATS, '份', '归档类别')
       + '</div>';
 
+    var MAIL_EFF = [['陈静',12,'1.8 天',0],['孙倩',9,'2.4 天',1],['王敏',8,'3.1 天',0],['周敏',6,'2.0 天',0],['郑洁',5,'1.2 天',1],['待分派',2,'—',0]];
+    var effN = MAIL_EFF.reduce(function(a,b){ return a+b[1]; },0);
+    var effLate = MAIL_EFF.reduce(function(a,b){ return a+b[3]; },0);
+    var mailEff = '<div class="card mt12"><div class="card-hd"><div class="card-ti">邮件时效（按责任人）</div><div class="card-sub">6 行 · 承办 '+effN+' 封</div>'
+      + '<div class="right"><span class="mini">平均回复 2.2 个工作日 · 逾期 '+effLate+' 封</span></div></div>'
+      + '<div class="card-bd tight"><table class="tbl tbl-dense"><thead><tr><th>责任人</th><th class="col-num">承办封数</th><th class="col-num">均回复时长</th><th class="col-num">逾期</th><th>时效达标</th></tr></thead><tbody>'
+      + MAIL_EFF.map(function(x){
+          return '<tr><td>'+x[0]+'</td><td class="col-num">'+x[1]+'</td><td class="col-num">'+x[2]+'</td>'
+            + '<td class="col-num '+(x[3]?'tx-danger':'')+'">'+x[3]+'</td>'
+            + '<td>'+(x[3]?'<span class="tag tag-late">未达标</span>':'<span class="tag tag-plain">达标</span>')+'</td></tr>';
+        }).join('')
+      + '</tbody><tfoot><tr class="sumrow"><td>合计</td><td class="col-num">'+effN+'</td><td class="col-num">2.2 天</td><td class="col-num">'+effLate+'</td><td>4 人达标</td></tr></tfoot></table></div></div>';
+
     var trend = '<div class="card mt12"><div class="card-hd"><div class="card-ti">近 12 月趋势</div><div class="card-sub">提交 / 办结 / 超期</div>'
       + '<div class="right"><span class="lg"><i class="s1"></i>提交</span><span class="lg"><i class="s2"></i>办结</span><span class="lg"><i class="s3"></i>超期</span></div></div>'
       + '<div class="card-bd"><div class="trend">'+REP_MONTHS.map(function(m){
@@ -4938,7 +5120,7 @@ function viewQuery(){
         }).join('')+'</div>'
       + '<div class="note mt8">口径：按期率 = 按期办结 ÷ 已办结；报销处理时长按提交至付款；超标仅提示不计入金额核减；月均使用次数按自然月统计。</div></div></div>';
 
-    return tabs + kpi + main + blocks + trend
+    return tabs + kpi + main + blocks + mailEff + trend
       + '<div class="actionbar"><button class="btn" data-act="export-rep">导出</button>'
       + '<button class="btn" data-act="rep-version">生成上报版</button>'
       + '<span class="mini">导出与上报版均为前端文本，不落外部单据</span></div>';
@@ -5159,57 +5341,67 @@ document.addEventListener('click', function(e){
   }
   if(act==='export-haz'){ downText('隐患台账.txt', hazExportText()); flashBack('已导出隐患台账（'+hazFiltered().length+' 项）'); return; }
 
-  /* ---------- 15 公共邮箱（收件 · 发件 · 归档） ---------- */
+  /* ---------- 15 公共邮箱（同步 · 收件 · 发件 · 归档） ---------- */
   if(act==='mb-kpi'){
     s27.cat=''; s27.urgent=''; s27.ist=''; s27.kw=''; s27.ipage=1;
     s27.ocat=''; s27.ost=''; s27.okw=''; s27.opage=1;
     if(val==='out') s27.tab='out';
     else if(val==='arc'||val==='total') s27.tab='arc';
+    else if(val==='log') s27.tab='log';
     else if(val==='late'){ s27.tab='in'; s27.ist='EM02'; }
     else s27.tab='in';
     refresh({top:true}); return;
   }
   if(act==='mb-tab'){ s27.tab = val; refresh({top:true}); return; }
+  if(act==='mb-log'){ s27.tab='log'; refresh({top:true}); return; }
+  if(act==='mb-sync'){
+    var rs = doSync();
+    flashBack('同步完成 '+rs.at+'：新增来信 '+rs.add.length+' 封'+(rs.add.length?'（'+rs.add.join('、')+'）':'')
+      +' · 发件回写 '+rs.back+' 封 · 重复跳过 2 封');
+    return;
+  }
+  if(act==='mb-retry'){
+    var bl = SYNC_LOG.filter(function(x){ return x.id===val; })[0];
+    if(!bl){ flashBack('批次不存在'); return; }
+    bl.fail = 0; bl.res = '重试成功';
+    flashBack(bl.id+' 已重试成功（扫描 '+bl.scan+' 封，耗时 1.6 s）'); return;
+  }
+  if(act==='mb-logview'){
+    var bv = SYNC_LOG.filter(function(x){ return x.id===val; })[0];
+    flashBack(bv ? (bv.id+' · '+bv.at+' · '+bv.dir+' · 扫描 '+bv.scan+' / 新增 '+bv.add+' / 跳过 '+bv.dup+' / 失败 '+bv.fail+' · '+bv.dur) : '批次不存在');
+    return;
+  }
   if(act==='mb-apply-in'){ s27.cat = fv('m-cat'); s27.urgent = fv('m-urgent'); s27.ist = fv('m-ist'); s27.kw = fv('m-kw'); s27.ipage = 1; refresh({top:true}); return; }
   if(act==='mb-reset-in'){ s27.cat=''; s27.urgent=''; s27.ist=''; s27.kw=''; s27.ipage=1; refresh({top:true}); return; }
   if(act==='mb-ipage'){ s27.ipage = parseInt(val,10)||1; refresh({top:true}); return; }
   if(act==='mb-apply-out'){ s27.ocat = fv('o-cat'); s27.ost = fv('o-st'); s27.okw = fv('o-kw'); s27.opage = 1; refresh({top:true}); return; }
   if(act==='mb-reset-out'){ s27.ocat=''; s27.ost=''; s27.okw=''; s27.opage=1; refresh({top:true}); return; }
   if(act==='mb-opage'){ s27.opage = parseInt(val,10)||1; refresh({top:true}); return; }
-  if(act==='mb-new-in'){ MF = null; s28.no = 'new-in'; openSub('v-16',''); return; }
   if(act==='mb-new-out'){ MF = null; s28.no = 'new-out'; openSub('v-16',''); return; }
   if(act==='mb-arc-new'){ MF = null; s28.no = 'new-arc'; openSub('v-16',''); return; }
-  if(act==='export-in'){ downText('公共邮箱来信台账.txt', inExportText()); flashBack('已导出来信台账（'+inFiltered().length+' 封）'); return; }
+  if(act==='export-in'){ downText('公共邮箱收件台账.txt', inExportText()); flashBack('已导出收件台账（'+inFiltered().length+' 封）'); return; }
   if(act==='export-out'){ downText('公共邮箱发件台账.txt', outExportText()); flashBack('已导出发件台账（'+outFiltered().length+' 封）'); return; }
   if(act==='mail-handle'){ MF = null; s28.no = val; openSub('v-16', val); return; }
 
-  /* ---------- 16 邮件处理与归档 ---------- */
-  if(act==='mbf-tab'){ mailInit().dir = val; refresh(); return; }
+  /* ---------- 16 邮件办理与归档 ---------- */
+  if(act==='mbf-tab'){ var mi0 = mailInit(); mi0.showArc = (val==='arc'); if(val!=='arc') mi0.dir = val; refresh(); return; }
   if(act==='mbf-forward'){
-    var mf1 = mailInit();
-    if(!findIn(mf1.inno)){
-      if(!String(mf1.isub||'').trim()){ flashBack('请填写来信主题'); return; }
-      if(!String(mf1.ifrom||'').trim()){ flashBack('请填写发件单位'); return; }
-      if(!mf1.irecv){ flashBack('请填写收到时间'); return; }
-    }
-    var mt = upsertIn(mf1);
-    if(!mf1.to){ flashBack('请选择转办对象'); return; }
-    var days = mt.urgent==='特急' ? 1 : (mt.urgent==='紧急' ? 2 : 5);
-    setSt(mt,'EM02','来信','转办 '+mf1.to+(mf1.note?' · '+mf1.note:''));
-    mt.to = mf1.to; mt.due = addWorkdays(days);
-    flashBack(mt.no+' 已转办至 '+mf1.to+'，回复时限 '+mt.due); return;
+    var mf1 = mailInit(), mt1 = findIn(mf1.inno);
+    if(!mt1){ flashBack('来信编号不存在，请从收件箱进入'); return; }
+    if(!mf1.to){ flashBack('请选择分派对象'); return; }
+    setSt(mt1,'EM02','来信','确认分派 '+mf1.to+(mf1.note?' · '+mf1.note:''));
+    mt1.to = mf1.to;
+    flashBack(mt1.no+' 已分派至 '+mf1.to+'，回复时限 '+mt1.due); return;
   }
   if(act==='mbf-reply'){
-    var mf2 = mailInit();
-    if(!findIn(mf2.inno)){
-      if(!String(mf2.isub||'').trim()){ flashBack('请填写来信主题'); return; }
-      if(!String(mf2.ifrom||'').trim()){ flashBack('请填写发件单位'); return; }
-      if(!mf2.irecv){ flashBack('请填写收到时间'); return; }
-    }
-    var mr = upsertIn(mf2);
+    var mf2 = mailInit(), mr = findIn(mf2.inno);
+    if(!mr){ flashBack('来信编号不存在，请从收件箱进入'); return; }
+    if(mr.status==='EM04'){ flashBack(mr.no+' 已归档，记录只读'); return; }
     var rtxt = String(mf2.reply||'').trim() || String(mr.reply||'').trim();
     if(!rtxt){ flashBack('请填写回复摘要'); return; }
     if(mf2.sw && !/^SW-2026-\d{4}$/.test(mf2.sw)){ flashBack('关联收文号格式应为 SW-2026-####'); return; }
+    if(!mr.to || mr.to==='待分派'){ mr.to = mf2.to || mr.rule.to; }
+    if(!mr.to || mr.to==='待分派'){ flashBack('请先确认分派对象'); return; }
     setSt(mr,'EM03','来信','登记回复（'+mf2.way+'）');
     mr.reply = rtxt; mr.way = mf2.way; mr.replyAt = fmtDate(TODAY,'hm'); mr.sw = mf2.sw || mr.sw;
     flashBack(mr.no+' 已登记回复（EM03，方式：'+mf2.way+'）'); return;
@@ -5224,17 +5416,6 @@ document.addEventListener('click', function(e){
     setSt(o1,'OM01','发件','保存草稿');
     flashBack(o1.no+' 已保存草稿（OM01）'); return;
   }
-  if(act==='mbf-queue'){
-    var mf4 = mailInit();
-    if(!String(mf4.osub||'').trim()){ flashBack('请填写主题'); return; }
-    if(!String(mf4.oto||'').trim()){ flashBack('请填写收件单位'); return; }
-    if(!/^[\w.+-]+@[\w-]+\.[\w.]+$/.test(String(mf4.oaddr||''))){ flashBack('收件地址格式不正确'); return; }
-    var o2 = upsertOut(mf4);
-    o2.subject = mf4.osub; o2.to = mf4.oto; o2.toAddr = mf4.oaddr; o2.cat = mf4.ocat||o2.cat;
-    o2.link = mf4.olink||o2.link; o2.attach = mf4.oattach||o2.attach; o2.body = mf4.obody||o2.body; o2.way = mf4.otype||o2.way;
-    setSt(o2,'OM02','发件','提交待发送');
-    flashBack(o2.no+' 已提交待发送（OM02）'); return;
-  }
   if(act==='mbf-send'){
     var mf5 = mailInit();
     if(!String(mf5.osub||'').trim()){ flashBack('请填写主题'); return; }
@@ -5246,12 +5427,12 @@ document.addEventListener('click', function(e){
     var o3 = upsertOut(mf5);
     o3.subject = mf5.osub; o3.to = mf5.oto; o3.toAddr = mf5.oaddr; o3.cat = mf5.ocat||o3.cat;
     o3.link = mf5.olink||o3.link; o3.attach = mf5.oattach||o3.attach; o3.body = mf5.obody; o3.way = mf5.otype||o3.way;
-    setSt(o3,'OM03','发件','以公共邮箱发出');
-    o3.sent = fmtDate(TODAY,'hm');
-    flashBack(o3.no+' 已发送（OM03，发件地址 '+MAILBOX.addr+'）'); return;
+    setSt(o3,'OM02','发件','已以 '+MAILBOX.addr+' 发出，等待同步回写');
+    flashBack(o3.no+' 已发出（OM02 待回写）；点「立即同步」完成发件回写为已发送'); return;
   }
   if(act==='mbf-arc-save'){
     var mf6 = mailInit();
+    if(!mf6.showArc){ mf6.showArc = true; flashBack('请在「归档登记」核对类别、年度卷与说明后提交'); return; }
     var ar = mf6.dir==='out' ? upsertOut(mf6) : upsertIn(mf6);
     if(ar.status==='EM04' || ar.status==='OM04'){ flashBack(ar.no+' 已归档，记录只读'); return; }
     if(!(ar.status==='EM03' || ar.status==='OM03')){ flashBack('仅「已回复 / 已发送」的邮件可归档（当前 '+mailStatusText(mf6.dir==='out'?'out':'in', ar.status)+'）'); return; }
