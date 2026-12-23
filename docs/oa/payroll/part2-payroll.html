@@ -1,0 +1,2427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>维海智能化信息平台 · 薪酬与福利 · 第一批 基础与方案</title>
+<link rel="icon" href="data:,">
+<!--
+  薪酬与福利模块 / 第一批：薪酬基础、标准与方案（6 屏｜菜单 4 + 子屏 2）
+  01 薪酬与福利工作台(主) 02 员工薪酬档案(主) 03 薪酬标准与薪级薪档(主)
+  04 薪酬档案登记与变更(子屏) 05 薪酬方案与核算周期(主) 06 薪酬方案编辑(子屏)
+  单文件 · 内嵌 CSS + 原生 JS · 零外部依赖 · 3 套状态机 + 4 个标记 · 全字段脱敏
+-->
+<style>
+/* ==========================================================================
+   ① 令牌层（全模块唯一定义，后续批次只引用，禁止新增色值）
+   ========================================================================== */
+:root{
+  --c-shell:#EDE9E0; --c-page:#F5F2EC; --c-card:#FFFFFF; --c-card2:#FAF8F4;
+  --c-text:#22272B; --c-text2:#3D444A; --c-text3:#8A8A82; --c-disabled:#9CA3AF;
+  --c-brass:#B08A5A; --c-brass-d:#8B6A3F; --c-border:#E3DDD1; --c-divide:#EDE9E0; --c-thead:#FAF8F4;
+  --c-ok:#5B7C63; --c-warn:#B08A5A; --c-todo:#3D444A; --c-danger:#A34A3A; --c-off:#9CA3AF;
+  --r-sm:4px; --r-md:6px; --sd-1:0 1px 2px rgba(34,39,43,.06);
+  --fs-title:16px; --fs-group:14px; --fs-body:13px; --fs-th:13px; --fs-aux:12px; --lh:1.6;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;height:100%}
+body{
+  background:var(--c-page); color:var(--c-text); font-size:var(--fs-body); line-height:var(--lh);
+  font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+b,strong,th,.kpi-lg,.money,.amt,.col-num{font-variant-numeric:tabular-nums}
+button{font-family:inherit}
+
+/* ==========================================================================
+   ② 壳层：左侧菜单 240px + 顶栏 56px + 内容区自滚动
+   ========================================================================== */
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);grid-template-rows:56px minmax(0,1fr);
+  height:100vh;min-height:800px;min-width:1280px;background:var(--c-page)}
+.sidenav{grid-row:1 / span 2;background:var(--c-shell);border-right:1px solid var(--c-border);
+  display:flex;flex-direction:column;overflow:hidden}
+.brand{padding:16px 18px 14px;border-bottom:1px solid var(--c-border)}
+.brand .b1{font-size:var(--fs-group);font-weight:600;letter-spacing:.2px}
+.brand .b2{font-size:var(--fs-aux);color:var(--c-text3);margin-top:3px;letter-spacing:.4px}
+.navscroll{flex:1;overflow-y:auto;padding:10px 0 16px}
+.navgroup{padding:12px 18px 6px;font-size:var(--fs-aux);color:var(--c-text3);letter-spacing:.6px}
+.navitem{
+  display:flex;align-items:center;gap:9px;padding:9px 18px;color:var(--c-text2);
+  font-size:var(--fs-body);cursor:pointer;border-left:3px solid transparent;text-decoration:none;
+}
+.navitem:hover{background:var(--c-card2)}
+.navitem.active{background:var(--c-card);border-left-color:var(--c-brass);color:var(--c-text);font-weight:600}
+.navitem .ic{width:16px;height:16px;flex:0 0 16px;color:var(--c-text2)}
+.navitem .nno{font-size:var(--fs-aux);color:var(--c-text3);width:18px}
+.navfoot{padding:10px 18px 14px;border-top:1px solid var(--c-border);font-size:var(--fs-aux);color:var(--c-text3);line-height:1.5}
+
+.topbar{grid-column:2;display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;background:var(--c-card);border-bottom:1px solid var(--c-border);height:56px}
+.crumb{font-size:var(--fs-body);color:var(--c-text3)}
+.crumb b{color:var(--c-text);font-weight:600}
+.crumb i{font-style:normal;color:var(--c-border);margin:0 6px}
+.topright{display:flex;align-items:center;gap:14px;font-size:var(--fs-aux);color:var(--c-text3)}
+.topright .who{color:var(--c-text2)}
+.topright select{height:28px;border:1px solid var(--c-border);border-radius:var(--r-sm);
+  background:var(--c-card);color:var(--c-text);font-size:var(--fs-aux);padding:0 6px}
+.content{grid-column:2;overflow-y:auto;overflow-x:hidden;padding:16px 18px 26px}
+
+/* ==========================================================================
+   ③ 通用组件
+   ========================================================================== */
+.card{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-1)}
+.card+.card{margin-top:14px}
+.card-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  padding:11px 14px;border-bottom:1px solid var(--c-divide);font-size:var(--fs-group);font-weight:600}
+.card-h .hint{font-size:var(--fs-aux);color:var(--c-text3);font-weight:400}
+.card-b{padding:12px 14px}
+.card-b.flush{padding:0}
+.card-b.tight{padding:10px 14px 0}
+
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.page{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+.page-main{min-width:0;display:flex;flex-direction:column;gap:14px}
+.side{display:flex;flex-direction:column;gap:14px}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 12px;
+  border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);
+  color:var(--c-text2);font-size:var(--fs-body);cursor:pointer;
+}
+.btn:hover{border-color:var(--c-brass);color:var(--c-brass-d)}
+.btn-primary{background:var(--c-brass);border-color:var(--c-brass);color:#FFFFFF;font-weight:600}
+.btn-primary:hover{background:var(--c-brass-d);border-color:var(--c-brass-d);color:#FFFFFF}
+.btn-ghost{background:transparent}
+.btn-danger{border-color:var(--c-danger);color:var(--c-danger)}
+.btn-sm{height:26px;padding:0 9px;font-size:var(--fs-aux)}
+.btn[disabled],.btn[disabled]:hover{
+  background:var(--c-card2);border-color:var(--c-border);color:var(--c-disabled);cursor:not-allowed
+}
+.actions-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+
+/* 视角切换 pill / 页签 */
+.pills{display:inline-flex;gap:6px;background:var(--c-card2);border:1px solid var(--c-border);
+  border-radius:var(--r-md);padding:3px}
+.pill{padding:5px 12px;border-radius:var(--r-sm);font-size:var(--fs-aux);color:var(--c-text3);cursor:pointer;border:0;background:transparent}
+.pill.on{background:var(--c-card);color:var(--c-text);font-weight:600;box-shadow:var(--sd-1)}
+.tabs{display:flex;gap:22px;border-bottom:1px solid var(--c-border);padding:0 14px}
+.tab{padding:10px 2px;font-size:var(--fs-body);color:var(--c-text3);cursor:pointer;border:0;background:transparent;
+  border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.on{color:var(--c-text);font-weight:600;border-bottom-color:var(--c-brass)}
+
+/* KPI */
+.kpi-grid{display:grid;gap:14px;margin-bottom:14px}
+.kpi-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpi-grid.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.kpi-grid.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.kpi{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);padding:12px 14px;box-shadow:var(--sd-1)}
+.kpi-label{font-size:var(--fs-aux);color:var(--c-text3)}
+.kpi-lg{font-size:26px;line-height:1.25;margin-top:4px;font-weight:600;letter-spacing:.2px}
+.kpi-sub{font-size:var(--fs-aux);color:var(--c-text3);margin-top:4px}
+.kpi.brass{border-top:2px solid var(--c-brass)}
+.kpi.brass .kpi-lg{color:var(--c-brass-d)}
+.kpi.danger .kpi-lg{color:var(--c-danger)}
+
+/* 表格 */
+.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-body);table-layout:fixed}
+.tbl thead th{
+  background:var(--c-thead);border-bottom:1px solid var(--c-border);padding:8px 10px;
+  text-align:left;font-weight:600;font-size:var(--fs-th);color:var(--c-text2);white-space:nowrap;
+}
+.tbl tbody td{padding:8px 10px;border-bottom:1px solid var(--c-divide);vertical-align:middle;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbl tbody tr:hover{background:var(--c-card2)}
+.tbl tbody tr.sel{background:var(--c-page);box-shadow:inset 3px 0 0 var(--c-brass)}
+.tbl tbody tr.muted td{color:var(--c-text3)}
+.tbl tbody tr:last-child td{border-bottom:0}
+.tbl-wrap{overflow-x:auto}
+.sumrow td{background:var(--c-card2);font-weight:600;border-top:1px solid var(--c-border);color:var(--c-text2)}
+.emptyrow td,.empty td{text-align:center;color:var(--c-text3);padding:22px 10px;font-size:var(--fs-aux)}
+.col-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.col-act{text-align:right;white-space:nowrap}
+.money{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.amt{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.link{color:var(--c-brass-d);cursor:pointer;text-decoration:none;font-size:var(--fs-aux)}
+.link:hover{text-decoration:underline}
+.link[disabled]{color:var(--c-disabled);cursor:not-allowed;text-decoration:none}
+
+/* 状态 Tag（3 套状态机 + 1 组标记，颜色全部取自令牌口径） */
+.tag{display:inline-block;padding:0 7px;line-height:19px;border-radius:var(--r-sm);
+  border:1px solid var(--c-border);font-size:var(--fs-aux);white-space:nowrap}
+.tag-py01{background:#F5F2EC;color:#3D444A;border-color:#E3DDD1}
+.tag-py02{background:#FAF8F4;color:#B08A5A;border-color:#E3DDD1}
+.tag-py03{background:#F5F2EC;color:#3D444A;border-color:#E3DDD1;box-shadow:inset 3px 0 0 #B08A5A}
+.tag-py04{background:#FAF8F4;color:#8B6A3F;border-color:#E3DDD1}
+.tag-py05{background:#FAF8F4;color:#B08A5A;border-color:#E3DDD1}
+.tag-py06{background:#F2F6F3;color:#5B7C63;border-color:#E3DDD1}
+.tag-py07{background:#F5F2EC;color:#8A8A82;border-color:#E3DDD1}
+.tag-px01{background:#FBF3F1;color:#A34A3A;border-color:#E3DDD1}
+.tag-px02{background:#F5F2EC;color:#9CA3AF;border-color:#E3DDD1}
+.tag-ad01{background:#F5F2EC;color:#8A8A82;border-color:#E3DDD1}
+.tag-ad02{background:#F5F2EC;color:#3D444A;border-color:#E3DDD1}
+.tag-ad03{background:#FAF8F4;color:#B08A5A;border-color:#E3DDD1}
+.tag-ad04{background:#F2F6F3;color:#5B7C63;border-color:#E3DDD1}
+.tag-ax01{background:#FBF3F1;color:#A34A3A;border-color:#E3DDD1}
+.tag-ax02{background:#F5F2EC;color:#9CA3AF;border-color:#E3DDD1}
+.tag-wf01{background:#F5F2EC;color:#3D444A;border-color:#E3DDD1}
+.tag-wf02{background:#FAF8F4;color:#8B6A3F;border-color:#E3DDD1}
+.tag-wf03{background:#FAF8F4;color:#B08A5A;border-color:#E3DDD1}
+.tag-wf04{background:#F2F6F3;color:#5B7C63;border-color:#E3DDD1}
+.tag-wf05{background:#F2F6F3;color:#5B7C63;border-color:#3D444A;box-shadow:inset 3px 0 0 #3D444A}
+.tag-wx01{background:#FBF3F1;color:#A34A3A;border-color:#E3DDD1}
+.tag-wx02{background:#F5F2EC;color:#9CA3AF;border-color:#E3DDD1}
+.tag-f0{background:#F5F2EC;color:#8A8A82;border-color:#E3DDD1}
+.tag-f1{background:#FAF8F4;color:#B08A5A;border-color:#E3DDD1}
+.tag-f2{background:#FBF3F1;color:#A34A3A;border-color:#E3DDD1}
+.tag-f3{background:#F5F2EC;color:#9CA3AF;border-color:#E3DDD1}
+.pri{font-size:var(--fs-aux);font-weight:600;white-space:nowrap}
+.pri-high{color:var(--c-danger)}
+.pri-mid{color:var(--c-brass-d)}
+.pri-low{color:var(--c-text3)}
+
+/* 分布 / 计量条 */
+.meterbar{height:6px;border-radius:3px;background:var(--c-divide);overflow:hidden;flex:1}
+.meterbar>i{display:block;height:100%;background:var(--c-brass)}
+.meterbar.soft>i{background:var(--c-border)}
+.bars{display:flex;align-items:center;gap:8px}
+.bars .txt{font-size:var(--fs-aux);color:var(--c-text3);min-width:52px;text-align:right;font-variant-numeric:tabular-nums}
+.kv-list{display:flex;flex-direction:column;gap:7px}
+.kv{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.kv>span{color:var(--c-text3);font-size:var(--fs-aux)}
+.kv>b{font-weight:600;font-variant-numeric:tabular-nums}
+
+/* 表单 */
+.formgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fld-label{font-size:var(--fs-aux);color:var(--c-text3)}
+.fld-req{color:var(--c-danger);margin-left:3px}
+.input,.select,.textarea{
+  height:32px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);
+  color:var(--c-text);font-size:var(--fs-body);padding:0 9px;font-family:inherit;width:100%;
+}
+.textarea{height:64px;padding:7px 9px;resize:vertical;line-height:1.55}
+.input[readonly],.input[disabled],.select[disabled]{background:var(--c-card2);color:var(--c-text3)}
+.input:focus,.select:focus,.textarea:focus{outline:none;border-color:var(--c-brass)}
+.fld-hint{font-size:var(--fs-aux);color:var(--c-text3)}
+.fld-err{font-size:var(--fs-aux);color:var(--c-danger)}
+.filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 12px}
+.filters .f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.filters .f>span{font-size:var(--fs-aux);color:var(--c-text3)}
+.chk{display:flex;align-items:center;gap:6px;font-size:var(--fs-body);color:var(--c-text2)}
+.chk input{accent-color:var(--c-brass)}
+
+/* 返回栏（子屏） */
+.backbar{display:flex;align-items:center;gap:12px;background:var(--c-card);border:1px solid var(--c-border);
+  border-radius:var(--r-md);padding:9px 14px;margin-bottom:14px}
+.backbar .bk{display:inline-flex;align-items:center;gap:6px;color:var(--c-text2);font-size:var(--fs-body);
+  cursor:pointer;background:transparent;border:0;padding:0}
+.backbar .bk:hover{color:var(--c-brass-d)}
+.backbar .bc{font-size:var(--fs-aux);color:var(--c-text3)}
+.backbar .bc b{color:var(--c-text);font-weight:600}
+.backbar .no{font-size:var(--fs-aux);color:var(--c-text2);background:var(--c-card2);
+  border:1px solid var(--c-border);border-radius:var(--r-sm);padding:1px 7px}
+.backbar-keep{margin-left:auto;font-size:var(--fs-aux);color:var(--c-text3)}
+
+/* 脱敏 / 说明 */
+.mask{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.5px;color:var(--c-text3)}
+.mask-tip{background:var(--c-card2);border:1px dashed var(--c-border);border-radius:var(--r-sm);
+  padding:6px 12px;font-size:var(--fs-aux);color:var(--c-text3);margin-bottom:14px}
+.note{background:var(--c-card2);border-left:3px solid var(--c-brass);border-radius:var(--r-sm);
+  padding:8px 12px;font-size:var(--fs-aux);color:var(--c-text2);line-height:1.65}
+.note b{color:var(--c-text)}
+.srcref{font-size:var(--fs-aux);color:var(--c-text3)}
+.alertrow{display:flex;align-items:flex-start;gap:10px;border-left:3px solid var(--c-brass);
+  background:var(--c-card2);padding:8px 12px;font-size:var(--fs-aux);color:var(--c-text2);line-height:1.65}
+.alertrow b{color:var(--c-text);flex:0 0 auto}
+.alertrow span{flex:1 1 auto;min-width:0}
+.alertrow.danger{border-left-color:var(--c-danger);background:#FBF3F1}
+.alertrow.ok{border-left-color:var(--c-ok);background:#F2F6F3}
+.alertrow+.alertrow{margin-top:8px}
+.empty{padding:26px 14px;text-align:center;color:var(--c-text3);font-size:var(--fs-aux)}
+.empty-sm{padding:10px 0;color:var(--c-text3);font-size:var(--fs-aux)}
+
+/* 校验清单 */
+.checklist{display:flex;flex-direction:column;gap:6px}
+.chkitem{display:flex;align-items:flex-start;gap:7px;font-size:var(--fs-aux);line-height:1.55}
+.chkitem .dot{width:14px;height:14px;flex:0 0 14px;border-radius:50%;border:1px solid var(--c-border);
+  display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--c-text3);margin-top:2px}
+.chkitem.ok .dot{border-color:var(--c-ok);color:var(--c-ok)}
+.chkitem.ok{color:var(--c-text2)}
+.chkitem.err .dot{border-color:var(--c-danger);color:var(--c-danger)}
+.chkitem.err{color:var(--c-danger)}
+
+/* 时间轴 */
+.tl{position:relative;padding-left:16px}
+.tl:before{content:"";position:absolute;left:3px;top:6px;bottom:6px;width:1px;background:var(--c-border)}
+.tl-item{position:relative;padding:0 0 12px 0}
+.tl-item:last-child{padding-bottom:0}
+.tl-dot{position:absolute;left:-16px;top:5px;width:7px;height:7px;border-radius:50%;background:var(--c-card);border:1.5px solid var(--c-brass)}
+.tl-time{font-size:var(--fs-aux);color:var(--c-text3)}
+.tl-body{font-size:var(--fs-body);color:var(--c-text2);margin-top:2px}
+
+/* 结构预览 */
+.struct{display:flex;flex-direction:column;gap:6px}
+.struct .row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:var(--fs-aux)}
+.struct .row .lab{color:var(--c-text3)}
+.struct .row .val{font-variant-numeric:tabular-nums;color:var(--c-text2)}
+.struct .row.total{border-top:1px solid var(--c-divide);padding-top:6px;font-weight:600}
+.struct .row.total .lab{color:var(--c-text)}
+
+/* 方案头 */
+.pbhead{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);padding:14px 16px;box-shadow:var(--sd-1)}
+.pbhead .hd-top{display:flex;align-items:center;gap:10px}
+.pbhead .hd-no{font-size:var(--fs-aux);color:var(--c-text2);background:var(--c-card2);
+  border:1px solid var(--c-border);border-radius:var(--r-sm);padding:1px 7px}
+.pbhead .hd-name{font-size:var(--fs-title);font-weight:600;margin-top:8px}
+.pbhead .hd-meta{display:flex;flex-wrap:wrap;gap:18px;margin-top:8px;font-size:var(--fs-aux);color:var(--c-text3)}
+.pbhead .hd-meta b{color:var(--c-text2);font-weight:600}
+.calcblock{margin-top:10px;background:var(--c-card2);border:1px solid var(--c-border);border-radius:var(--r-sm);
+  padding:9px 12px;font-size:var(--fs-aux);color:var(--c-text2);line-height:1.7}
+.calcblock b{color:var(--c-text)}
+
+/* 进度条（核算进度） */
+.prog{display:flex;align-items:center;gap:10px}
+.prog .meterbar{height:8px;border-radius:4px}
+
+/* 趋势柱（纯 CSS） */
+.trend{display:flex;align-items:flex-end;gap:10px;height:96px;padding-top:6px}
+.trend .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;height:100%}
+.trend .bar{width:100%;max-width:34px;background:var(--c-brass);border-radius:2px 2px 0 0;margin-top:auto}
+.trend .bar.cur{background:var(--c-brass-d)}
+.trend .cap{font-size:10px;color:var(--c-text3);white-space:nowrap}
+
+
+/* 宽表与右栏布局：禁止子项把栅格撑开 */
+.card,.page-main,.side,.kpi{min-width:0}
+.tbl-wrap{max-width:100%}
+.tbl-dense thead th,.tbl-dense tbody td{padding:8px 6px}
+.tbl-xs{font-size:12px}
+.tbl-xs thead th{font-size:12px;padding:8px 5px;white-space:normal;line-height:1.35;vertical-align:middle}
+.tbl-xs tbody td{padding:8px 5px}
+.tbl thead th.col-act,.tbl tbody td.col-act{position:sticky;right:0;background:var(--c-card);z-index:2}
+.tbl thead th.col-act{background:var(--c-thead);box-shadow:-1px 0 0 var(--c-border)}
+.tbl tbody tr:hover td.col-act{background:var(--c-card2)}
+.tbl tbody tr.sel td.col-act{background:var(--c-page)}
+.tbl tbody tr.muted td.col-act{background:var(--c-card)}
+
+/* 分页 */
+.pager{display:flex;align-items:center;justify-content:space-between;padding:9px 14px;
+  border-top:1px solid var(--c-divide);font-size:var(--fs-aux);color:var(--c-text3)}
+.pager .pg{display:flex;align-items:center;gap:8px}
+/* ===== 第二批：批次头 / 时限条 / 薪资单头 / 差异核对（只组合既有令牌） ===== */
+.pbhead{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);
+  padding:11px 14px;margin-bottom:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pbhead .t{font-size:15px;font-weight:600;color:var(--c-text)}
+.pbhead .meta{display:flex;gap:14px;flex-wrap:wrap;font-size:var(--fs-aux);color:var(--c-text3)}
+.pbhead .meta b{color:var(--c-text);font-weight:600;font-variant-numeric:tabular-nums}
+.pbhead .rt{margin-left:auto;display:flex;align-items:center;gap:10px}
+.sla{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-aux);color:var(--c-brass-d);
+  background:var(--c-card2);border:1px dashed var(--c-border);border-radius:999px;padding:3px 10px}
+.sla i{width:6px;height:6px;border-radius:50%;background:var(--c-brass);display:block}
+.sliphead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--c-border);
+  padding-bottom:9px;margin-bottom:9px}
+.sliphead .no{font-size:var(--fs-body);font-weight:600;color:var(--c-text)}
+.sliphead .meta{font-size:var(--fs-aux);color:var(--c-text3)}
+.diffgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 18px}
+.diffrow{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  font-size:var(--fs-aux);padding:5px 0;border-bottom:1px dashed var(--c-divide)}
+.diffrow .k{color:var(--c-text3)}
+.diffrow .v{font-variant-numeric:tabular-nums;color:var(--c-text2)}
+.diffrow .v.chg{color:var(--c-brass-d);font-weight:600}
+.statbar{display:flex;gap:16px;flex-wrap:wrap;font-size:var(--fs-aux);color:var(--c-text3)}
+.statbar b{color:var(--c-text);font-variant-numeric:tabular-nums;font-weight:600}
+.tbl tbody tr.pick td{background:var(--c-page)}
+</style>
+</head>
+<body>
+<div class="shell">
+  <aside class="sidenav">
+    <div class="brand">
+      <div class="b1">维海智能化信息平台</div>
+      <div class="b2">薪酬与福利 · 第二批 12 屏</div>
+    </div>
+    <div class="navscroll">
+      <div class="navgroup">薪酬与福利（base）</div>
+      <a class="navitem active" data-nav="wb" data-group="base"><span class="nno">01</span><span>薪酬与福利工作台</span></a>
+      <a class="navitem" data-nav="archive" data-group="base"><span class="nno">02</span><span>员工薪酬档案</span></a>
+      <a class="navitem" data-nav="std" data-group="base"><span class="nno">03</span><span>薪酬标准与薪级薪档</span></a>
+      <a class="navitem" data-nav="plan" data-group="base"><span class="nno">05</span><span>薪酬方案与核算周期</span></a>
+      <div class="navgroup">薪酬与福利（payroll）</div>
+      <a class="navitem" data-nav="calc" data-group="payroll"><span class="nno">07</span><span>薪资核算批次</span></a>
+      <a class="navitem" data-nav="pay" data-group="payroll"><span class="nno">11</span><span>薪资发放确认</span></a>
+      <a class="navitem" data-nav="slip" data-group="payroll"><span class="nno">12</span><span>薪资单与个人明细</span></a>
+      <div class="navgroup">子屏（不单独入菜单）</div>
+      <div class="navitem" style="cursor:default;color:var(--c-text3)"><span class="nno">04</span><span>薪酬档案登记与变更</span></div>
+      <div class="navitem" style="cursor:default;color:var(--c-text3)"><span class="nno">06</span><span>薪酬方案编辑</span></div>
+      <div class="navitem" style="cursor:default;color:var(--c-text3)"><span class="nno">08</span><span>薪资核算</span></div>
+      <div class="navitem" style="cursor:default;color:var(--c-text3)"><span class="nno">09</span><span>薪资复核</span></div>
+      <div class="navitem" style="cursor:default;color:var(--c-text3)"><span class="nno">10</span><span>薪资审核审批</span></div>
+    </div>
+    <div class="navfoot">合计 30 屏 · 已开放 12 屏<br>后批 18 屏按钮一律置灰</div>
+  </aside>
+
+  <header class="topbar">
+    <div class="crumb" id="crumb"><b>薪酬与福利</b><i>/</i>薪酬与福利工作台</div>
+    <div class="topright">
+      <span>当前身份</span>
+      <select id="roleSel">
+        <option value="hr">吴敏 · 薪酬专员</option>
+        <option value="head">周涛 · 技术管理部负责人</option>
+        <option value="emp">王** · 财务管理部 员工本人</option>
+        <option value="gm">杨** · 总经理</option>
+        <option value="ad">张** · 行政负责人</option>
+      </select>
+      <span class="who" id="roleHint">可写薪酬档案与方案</span>
+    </div>
+  </header>
+
+  <main class="content" id="content"></main>
+</div>
+
+<script>
+"use strict";
+/* ==========================================================================
+   ④ 工具层：格式化 / 脱敏 / 状态映射 / 事件委托基座
+   ========================================================================== */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+const el = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const num = (n) => { const v = Math.round(Number(n) || 0); return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ","); };
+const yuan = (n) => "¥" + num(n);
+const pct = (n, d) => (d ? ((n / d) * 100).toFixed(1) : "0.0") + "%";
+
+/* 脱敏：金额、姓名、卡号 —— 全模块唯一入口 */
+const maskName = (s) => (s ? s.slice(0, 1) + "**" : "—");
+const maskMoney = (n) => "¥**,***";
+const maskCard = (c) => "**** **** **** " + String(c || "").slice(-4);
+const ROLE = {
+  hr:   { name: "吴敏", title: "薪酬专员", money: true,  multi: true,  wbView: "hr",   hint: "可写薪酬档案与方案" },
+  head: { name: "周涛", title: "部门负责人", money: false, multi: false, wbView: "head", hint: "仅本部门汇总，不涉他人明细" },
+  emp:  { name: "王**", title: "员工本人", money: true,  multi: false, wbView: "emp",  hint: "仅本人薪资单" },
+  gm:   { name: "杨**", title: "总经理", money: true,  multi: true,  wbView: "hr",   hint: "只读全域 + 方案生效确认" },
+  ad:   { name: "张**", title: "行政负责人", money: true, multi: true, wbView: "hr",  hint: "审批薪酬批次（不得为核算人 / 复核人）" }
+};
+let role = "hr";
+const canSeeMoney = () => ROLE[role].money;
+const money = (n) => (canSeeMoney() ? yuan(n) : maskMoney(n));
+
+/* ==========================================================================
+   ⑤ 状态机（3 套 + 1 组标记）：唯一映射函数，全部状态均带操作入口
+   ========================================================================== */
+const PY_STATE = {
+  PY01: { txt: "待核算", act: "发起核算", batch: "第 7 屏" },
+  PY02: { txt: "核算中", act: "查看核算进度", batch: "第 7 屏" },
+  PY03: { txt: "待复核", act: "复核确认", batch: "第 7 屏" },
+  PY04: { txt: "待审批", act: "提交审批", batch: "第 8 屏" },
+  PY05: { txt: "待发放", act: "导出报盘清单", batch: "第 8 屏" },
+  PY06: { txt: "已发放", act: "查看发放回执", batch: "第 8 屏" },
+  PY07: { txt: "已归档", act: "查看归档批次", batch: "第 8 屏" },
+  PX01: { txt: "已退回", act: "退回原因并重算", batch: "第 7 屏" },
+  PX02: { txt: "已作废", act: "查看作废说明", batch: "第 8 屏" }
+};
+const AD_STATE = {
+  AD01: { txt: "草稿", act: "继续编辑", batch: "第 14 屏" },
+  AD02: { txt: "待审批", act: "撤回/催办", batch: "第 14 屏" },
+  AD03: { txt: "待生效", act: "查看生效日", batch: "第 14 屏" },
+  AD04: { txt: "已生效", act: "查看生效记录", batch: "第 14 屏" },
+  AX01: { txt: "已驳回", act: "修改后重提", batch: "第 14 屏" },
+  AX02: { txt: "已撤销", act: "复制为新单", batch: "第 14 屏" }
+};
+const WF_STATE = {
+  WF01: { txt: "待审核", act: "审核", batch: "第 24 屏" },
+  WF02: { txt: "待审批", act: "审批", batch: "第 24 屏" },
+  WF03: { txt: "待发放", act: "登记发放", batch: "第 24 屏" },
+  WF04: { txt: "已发放", act: "查看发放流水", batch: "第 24 屏" },
+  WF05: { txt: "已签收", act: "查看签收单", batch: "第 24 屏" },
+  WX01: { txt: "已退回", act: "退回并重提", batch: "第 24 屏" },
+  WX02: { txt: "已作废", act: "查看作废原因", batch: "第 24 屏" }
+};
+const SLIP_FLAG = {
+  F0: { txt: "正常", cls: "tag-f0" },
+  F1: { txt: "核算差异", cls: "tag-f1" },
+  F2: { txt: "发放失败", cls: "tag-f2" },
+  F3: { txt: "已冲正", cls: "tag-f3" }
+};
+const batchTag = (code) => { const s = PY_STATE[code] || PY_STATE.PY01; return '<span class="tag tag-' + code.toLowerCase() + '" title="' + esc(s.act) + ' · ' + esc(s.batch) + '">' + s.txt + "</span>"; };
+const adjTag = (code) => { const s = AD_STATE[code] || AD_STATE.AD01; return '<span class="tag tag-' + code.toLowerCase() + '" title="' + esc(s.act) + ' · ' + esc(s.batch) + '">' + s.txt + "</span>"; };
+const wfTag = (code) => { const s = WF_STATE[code] || WF_STATE.WF01; return '<span class="tag tag-' + code.toLowerCase() + '" title="' + esc(s.act) + ' · ' + esc(s.batch) + '">' + s.txt + "</span>"; };
+const slipFlag = (f) => { const s = SLIP_FLAG[f] || SLIP_FLAG.F0; return '<span class="tag ' + s.cls + '">' + s.txt + "</span>"; };
+const nextOf = { PY01: "PY02", PY02: "PY03", PY03: "PY04", PY04: "PY05", PY05: "PY06", PY06: "PY07", AD01: "AD02", AD02: "AD03", AD03: "AD04", WF01: "WF02", WF02: "WF03", WF03: "WF04", WF04: "WF05" };
+
+/* ==========================================================================
+   ⑥ 数据契约（78 人 / 7 部门 / 4 类代扣 / 3 标记样本）
+   @DATA-BEGIN
+   ========================================================================== */
+const LV = {
+  P7: { name: "总经理",   min: 24000, step: 1500, head: 1,  posts: "总经理" },
+  P6: { name: "部门负责人", min: 16800, step: 1200, head: 6,  posts: "部门负责人 / 技术负责人" },
+  P5: { name: "项目负责人", min: 12800, step: 900,  head: 12, posts: "项目负责人 / 高级工程师" },
+  P4: { name: "专员",     min: 8000,  step: 800,  head: 24, posts: "专员 / 工程师" },
+  P3: { name: "助理",     min: 6200,  step: 600,  head: 26, posts: "助理 / 助理工程师" },
+  P2: { name: "文员",     min: 5000,  step: 400,  head: 8,  posts: "文员 / 出纳" },
+  P1: { name: "见习",     min: 4000,  step: 200,  head: 1,  posts: "见习生" }
+};
+const LV_ORDER = ["P7", "P6", "P5", "P4", "P3", "P2", "P1"];
+const lvMax = (k) => LV[k].min + LV[k].step * 4;
+
+const DEPTS = [
+  { id: "D1", name: "技术管理部",   head: 22, gross: 386200, quota: { P6: 3, P5: 5, P4: 8, P3: 4, P2: 2 } },
+  { id: "D2", name: "商务发展部",   head: 15, gross: 246800, quota: { P6: 1, P5: 3, P4: 6, P3: 4, P1: 1 } },
+  { id: "D3", name: "结构设计一所", head: 14, gross: 218600, quota: { P5: 2, P4: 4, P3: 7, P2: 1 } },
+  { id: "D4", name: "结构设计二所", head: 11, gross: 186400, quota: { P5: 1, P4: 3, P3: 6, P2: 1 } },
+  { id: "D5", name: "财务管理部",   head: 6,  gross: 96200,  quota: { P6: 1, P4: 2, P3: 2, P2: 1 } },
+  { id: "D6", name: "人事行政部",   head: 6,  gross: 86400,  quota: { P6: 1, P4: 1, P3: 3, P2: 1 } },
+  { id: "D7", name: "办公室",       head: 4,  gross: 65800,  quota: { P7: 1, P5: 1, P2: 2 } }
+];
+const TOT = { gross: 1286400, base: 468200, post: 286400, perf: 335000, allow: 196800,
+              soc: 86400, fund: 52600, tax: 68200, other: 39600, net: 1039600,
+              baseSoc: 986400, baseFund: 657500 };
+
+/* 固定代表记录（与屏 02/04 的字段一一对应） */
+const PIN = [
+  { no: "YG-2016-0001", name: "杨**", dept: "D7", lv: "P7", grade: 3, base: 12000, post: 6500, perf: 6800, allow: 2700, postName: "总经理", hire: "2016-03-01", status: "在职" },
+  { no: "YG-2019-0012", name: "周**", dept: "D1", lv: "P6", grade: 3, base: 9800, post: 4600, perf: 3600, allow: 1200, postName: "技术负责人", hire: "2019-05-13", status: "在职" },
+  { no: "YG-2021-0028", name: "王**", dept: "D5", lv: "P6", grade: 4, base: 8600, post: 4200, perf: 3800, allow: 2000, postName: "财务主管", hire: "2021-07-05", status: "在职" },
+  { no: "YG-2022-0041", name: "陈**", dept: "D2", lv: "P4", grade: 3, base: 5200, post: 2400, perf: 1400, allow: 800,  postName: "商务专员", hire: "2022-04-18", status: "在职" },
+  { no: "YG-2025-0068", name: "王**", dept: "D1", lv: "P5", grade: 2, base: 6800, post: 3200, perf: 2000, allow: 1400, postName: "项目负责人", hire: "2025-02-10", status: "试用" },
+  { no: "YG-2024-0062", name: "刘**", dept: "D4", lv: "P3", grade: 2, base: 6800, post: 3000, perf: 0,    allow: 1200, postName: "结构助理", hire: "2024-08-19", status: "停职" },
+  { no: "YG-2023-0055", name: "赵**", dept: "D3", lv: "P3", grade: 3, base: 6200, post: 2800, perf: 0,    allow: 1200, postName: "结构助理", hire: "2023-11-06", status: "停职" }
+];
+
+/* 确定性伪随机（保证每次打开数据一致） */
+let _seed = 20261223;
+const rnd = () => { _seed = (_seed * 1664525 + 1013904223) % 4294967296; return _seed / 4294967296; };
+const r10 = (n) => Math.round(n / 10) * 10;
+
+const SURNAME = "王李张刘陈杨赵黄周吴徐孙马朱胡郭高林罗郑梁谢宋唐许邓冯韩曹曾彭萧蔡潘田董袁于余廖".split("");
+const PERSONS = [];
+(function buildPersons() {
+  const usedNos = {};
+  PIN.forEach(p => { usedNos[p.no] = 1; });
+  let seq = 2;
+  const nextNo = (year) => {
+    let no;
+    do { no = "YG-" + year + "-" + String(seq).padStart(4, "0"); seq++; } while (usedNos[no]);
+    usedNos[no] = 1;
+    return no;
+  };
+
+  /* 1) 固定记录先入列 */
+  PIN.forEach(p => PERSONS.push({
+    no: p.no, name: p.name, dept: p.dept, lv: p.lv, grade: p.grade,
+    lvLabel: p.lv + "-" + p.grade, postName: p.postName, hire: p.hire, status: p.status,
+    empType: p.status === "试用" ? "试用" : "正式", base: p.base, post: p.post, perf: p.perf, allow: p.allow,
+    gross: p.base + p.post + p.perf + p.allow, soc: 0, fund: 0, tax: 0, other: 0, net: 0,
+    baseSoc: 0, baseFund: 0, fundRate: 8, card: "", social: "已参保", slipNo: "", flag: "F0", pinned: true
+  }));
+
+  /* 2) 按部门配额展开其余人员（顺序即列表默认排序） */
+  DEPTS.forEach(d => {
+    LV_ORDER.forEach(k => {
+      const q = d.quota[k] || 0;
+      const already = PERSONS.filter(x => x.dept === d.id && x.lv === k).length;
+      for (let i = already; i < q; i++) {
+        const grade = 1 + Math.floor(rnd() * 5);
+        const y = 2016 + Math.floor(rnd() * 11);
+        const m = 1 + Math.floor(rnd() * 12);
+        const dd = 1 + Math.floor(rnd() * 27);
+        PERSONS.push({
+          no: nextNo(y), name: SURNAME[Math.floor(rnd() * SURNAME.length)] + "**",
+          dept: d.id, lv: k, grade: grade, lvLabel: k + "-" + grade,
+          postName: LV[k].posts.split(" / ")[0], hire: y + "-" + String(m).padStart(2, "0") + "-" + String(dd).padStart(2, "0"),
+          status: "在职", empType: "正式", base: 0, post: 0, perf: 0, allow: 0, gross: 0,
+          soc: 0, fund: 0, tax: 0, other: 0, net: 0, baseSoc: 0, baseFund: 0, fundRate: 8,
+          card: "", social: "已参保", slipNo: "", flag: "F0", pinned: false
+        });
+      }
+    });
+  });
+  /* 3) 用工性质补齐：试用 8 人 / 停职 2 人（停职已在 PIN 中，此处只补试用与 1 名待入职） */
+  const cand = PERSONS.filter(p => !p.pinned);
+  let trial = 0;
+  for (let i = 0; i < cand.length && trial < 7; i += 2) {
+    if (cand[i].status === "在职") { cand[i].status = "试用"; trial++; }
+  }
+  /* 3.5) 外派 1 人 */
+  (function(){ for (var i=0;i<cand.length;i++){ if(cand[i].status==="在职"){ cand[i].empType="外派"; break; } } })();
+  /* 4) 待入职（未核算）：取人事行政部一名在职人员改为待入职（保留部门归属） */
+  let last = PERSONS.filter(x => x.dept === "D6" && !x.pinned && x.status === "在职")[0];
+  if (!last) last = PERSONS.filter(x => !x.pinned && x.status === "在职")[0];
+  delete usedNos[last.no];
+  last.name = "何**"; last.status = "待入职"; last.hire = "2026-12-01";
+  last.no = "YG-2026-0090"; usedNos[last.no] = 1;
+  last.lvLabel = last.lv + "-1"; last.grade = 1;
+  last.postName = "人事助理"; last.social = "未参保";
+
+  /* 5) 组件分摊：部门总额 → 部门组件 → 逐人组件 */
+  const paid = PERSONS.filter(p => p.status !== "待入职");
+  const R = { base: 0, post: 0, perf: 0, allow: 0 };
+  const pinSum = { base: 0, post: 0, perf: 0, allow: 0, gross: 0 };
+  paid.filter(p => p.pinned).forEach(p => { pinSum.base += p.base; pinSum.post += p.post; pinSum.perf += p.perf; pinSum.allow += p.allow; pinSum.gross += p.gross; });
+  const gAll = TOT.gross; /* 应发契约合计 1,286,400（含固定记录） */
+  const rest = { base: TOT.base - pinSum.base, post: TOT.post - pinSum.post, perf: TOT.perf - pinSum.perf, allow: TOT.allow - pinSum.allow };
+  const restGross = gAll - pinSum.gross;
+  const ratio = { base: rest.base / restGross, post: rest.post / restGross, perf: rest.perf / restGross, allow: rest.allow / restGross };
+
+  const deptRest = {};
+  DEPTS.forEach(d => {
+    const inDept = paid.filter(p => p.dept === d.id);
+    const pg = inDept.filter(p => p.pinned).reduce((s, p) => s + p.gross, 0);
+    deptRest[d.id] = { rs: d.gross - pg, n: inDept.filter(p => !p.pinned).length };
+    inDept.filter(p => !p.pinned).forEach(p => { p.alloc = true; });
+  });
+  /* 部门组件切分 */
+  const dSplit = {};
+  DEPTS.forEach((d, i) => {
+    const rs = deptRest[d.id].rs;
+    let b = r10(rs * ratio.base), po = r10(rs * ratio.post), al = r10(rs * ratio.allow);
+    let pf = rs - b - po - al;
+    dSplit[d.id] = { base: b, post: po, allow: al, perf: pf, rs: rs };
+  });
+  /* 列合计校正到最后一个部门 */
+  const lastD = DEPTS[DEPTS.length - 1].id;
+  ["base", "post", "allow"].forEach(k => {
+    const cur = DEPTS.reduce((s, d) => s + dSplit[d.id][k], 0);
+    const diff = rest[k] - cur;
+    dSplit[lastD][k] += diff; dSplit[lastD].perf -= diff;
+  });
+  const perfCur = DEPTS.reduce((s, d) => s + dSplit[d.id].perf, 0);
+  dSplit[lastD].perf += rest.perf - perfCur;
+
+  /* 逐人组件分摊 */
+  const W = { P7: 3.0, P6: 2.2, P5: 1.7, P4: 1.25, P3: 1.0, P2: 0.8, P1: 0.6 };
+  DEPTS.forEach(d => {
+    const list = paid.filter(p => p.dept === d.id && !p.pinned);
+    ["base", "post", "allow", "perf"].forEach(k => {
+      const target = dSplit[d.id][k];
+      const wsum = list.reduce((s, p) => s + (k === "perf" && p.status === "停职" ? 0 : W[p.lv]), 0);
+      let acc = 0;
+      list.forEach((p, i) => {
+        const w = (k === "perf" && p.status === "停职") ? 0 : W[p.lv];
+        let v = i === list.length - 1 ? target - acc : r10(target * w / wsum);
+        if (v < 0) v = 0;
+        p[k] = v; acc += v;
+      });
+      if (acc !== target) { /* 残差补到权重最大者 */
+        const t = list.slice().sort((a, b) => W[b.lv] - W[a.lv])[0];
+        t[k] += target - acc;
+      }
+    });
+  });
+  PERSONS.filter(p => p.status !== "待入职").forEach(p => { p.gross = p.base + p.post + p.perf + p.allow; });
+
+  /* 6) 代扣四项：部门总额按应发占比切分 → 逐人按应发占比取整 */
+  const SOC_T = TOT.soc, FUND_T = TOT.fund, TAX_T = TOT.tax, OTH_T = TOT.other;
+  const dDed = {};
+  DEPTS.forEach(d => {
+    dDed[d.id] = { soc: Math.round(SOC_T * d.gross / TOT.gross), fund: Math.round(FUND_T * d.gross / TOT.gross),
+                   tax: Math.round(TAX_T * d.gross / TOT.gross), other: Math.round(OTH_T * d.gross / TOT.gross) };
+  });
+  [["soc", SOC_T], ["fund", FUND_T], ["tax", TAX_T], ["other", OTH_T]].forEach(([k, T]) => {
+    const cur = DEPTS.reduce((s, d) => s + dDed[d.id][k], 0);
+    dDed["D1"][k] += T - cur;
+  });
+  DEPTS.forEach(d => {
+    const list = paid.filter(p => p.dept === d.id);
+    const gsum = list.reduce((s, p) => s + p.gross, 0);
+    ["soc", "fund", "tax", "other"].forEach(k => {
+      const target = dDed[d.id][k];
+      let acc = 0;
+      list.forEach((p, i) => {
+        let v = i === list.length - 1 ? target - acc : Math.round(target * p.gross / gsum);
+        p[k] = v; acc += v;
+      });
+      if (acc !== target) list[list.length - 1][k] += target - acc;
+    });
+  });
+  /* 7) 基数 / 卡号 / 单据号 / 标记 */
+  const bsSum = TOT.baseSoc, bfSum = TOT.baseFund;
+  DEPTS.forEach(d => {
+    const list = paid.filter(p => p.dept === d.id);
+    const gsum = list.reduce((s, p) => s + p.gross, 0);
+    const tS = Math.round(bsSum * d.gross / TOT.gross), tF = Math.round(bfSum * d.gross / TOT.gross);
+    let accS = 0, accF = 0;
+    list.forEach((p, i) => {
+      p.baseSoc = i === list.length - 1 ? tS - accS : r10(tS * p.gross / gsum);
+      p.baseFund = i === list.length - 1 ? tF - accF : r10(tF * p.gross / gsum);
+      accS += p.baseSoc; accF += p.baseFund;
+    });
+    list[list.length - 1].baseSoc += tS - accS;
+    list[list.length - 1].baseFund += tF - accF;
+  });
+  /* 基数合计对齐契约值（消除部门取整残差） */
+  const curS = paid.reduce((s, p) => s + p.baseSoc, 0), curF = paid.reduce((s, p) => s + p.baseFund, 0);
+  const fixP = paid.filter(p => p.dept === "D1")[0] || paid[0];
+  fixP.baseSoc += bsSum - curS; fixP.baseFund += bfSum - curF;
+  paid.forEach((p, i) => {
+    p.slipNo = "XB-2026-12-" + String(i + 1).padStart(4, "0");
+    p.card = "6222" + String(Math.floor(rnd() * 9000) + 1000) + String(Math.floor(rnd() * 900000) + 100000) + String(Math.floor(rnd() * 90) + 10) + String(Math.floor(rnd() * 9000) + 1000);
+    p.fundRate = 5 + Math.floor(rnd() * 8);
+    p.net = p.gross - p.soc - p.fund - p.tax - p.other;
+    if (p.status === "停职") p.social = "已参保";
+  });
+  /* 3 个异常标记样本：2 差异 + 1 发放失败 */
+  const s52 = paid[51], s58 = paid[57], s63 = paid[62];
+  if (s52) s52.flag = "F1";
+  if (s58) s58.flag = "F1";
+  if (s63) s63.flag = "F2";
+})();
+
+/* ===== 第二批对齐：个体契约（12 屏薪资单明细）与薪资单序号锚点 ===== */
+(function alignPersonContract() {
+  const me = PERSONS.filter(p => p.no === "YG-2021-0028")[0];
+  if (me) {
+    me.soc = 1486; me.fund = 1200; me.tax = 520; me.other = 80;
+    me.baseSoc = 12000; me.baseFund = 12000; me.card = "6222020200046688";
+  }
+  const others = PERSONS.filter(p => p.no !== "YG-2021-0028").sort((a, b) => b.gross - a.gross);
+  if (others.length) {
+    ["soc", "fund", "tax", "other"].forEach(k => {
+      const cur = PERSONS.reduce((s, p) => s + p[k], 0);
+      if (cur !== TOT[k]) others[0][k] += TOT[k] - cur;
+    });
+    const s1 = PERSONS.reduce((s, p) => s + p.baseSoc, 0);
+    const f1 = PERSONS.reduce((s, p) => s + p.baseFund, 0);
+    others[0].baseSoc += TOT.baseSoc - s1;
+    others[0].baseFund += TOT.baseFund - f1;
+  }
+  PERSONS.forEach(p => { p.net = p.gross - p.soc - p.fund - p.tax - p.other; });
+
+  /* 薪资单序号：0028 / 0041 / 0052 / 0063 为契约锚点，其余顺延且唯一 */
+  const fixed = { "YG-2021-0028": 28, "YG-2022-0041": 41, "YG-2025-0068": 52, "YG-2019-0012": 63 };
+  const used = {};
+  Object.keys(fixed).forEach(k => { used[fixed[k]] = 1; });
+  const paid = PERSONS.filter(p => p.status !== "待入职");
+  let seq = 1;
+  const nextFree = () => { while (used[seq]) seq++; used[seq] = 1; return seq; };
+  paid.forEach(p => {
+    const s = fixed[p.no] || nextFree();
+    p.slipSeq = s;
+    p.slipNo = "XB-2026-12-" + String(s).padStart(4, "0");
+  });
+  paid.forEach(p => {
+    p.flag = (p.slipSeq === 52 || p.slipSeq === 58) ? "F1" : (p.slipSeq === 63 ? "F2" : "F0");
+  });
+})();
+
+/* 部门聚合 */
+const DEPT_AGG = DEPTS.map(d => {
+  const list = PERSONS.filter(p => p.dept === d.id && p.status !== "待入职");
+  return { id: d.id, name: d.name, head: list.length, gross: list.reduce((s, p) => s + p.gross, 0),
+           base: list.reduce((s, p) => s + p.base, 0), post: list.reduce((s, p) => s + p.post, 0),
+           allow: list.reduce((s, p) => s + p.allow, 0), perf: list.reduce((s, p) => s + p.perf, 0),
+           soc: list.reduce((s, p) => s + p.soc, 0), net: list.reduce((s, p) => s + p.net, 0) };
+});
+const SUM = {
+  head: PERSONS.filter(p => p.status !== "待入职").length,
+  gross: PERSONS.reduce((s, p) => s + p.gross, 0),
+  base: PERSONS.reduce((s, p) => s + p.base, 0),
+  post: PERSONS.reduce((s, p) => s + p.post, 0),
+  perf: PERSONS.reduce((s, p) => s + p.perf, 0),
+  allow: PERSONS.reduce((s, p) => s + p.allow, 0),
+  soc: PERSONS.reduce((s, p) => s + p.soc, 0),
+  fund: PERSONS.reduce((s, p) => s + p.fund, 0),
+  tax: PERSONS.reduce((s, p) => s + p.tax, 0),
+  other: PERSONS.reduce((s, p) => s + p.other, 0),
+  net: PERSONS.reduce((s, p) => s + p.net, 0),
+  baseSoc: PERSONS.reduce((s, p) => s + p.baseSoc, 0),
+  baseFund: PERSONS.reduce((s, p) => s + p.baseFund, 0)
+};
+const STATUS_CNT = {
+  active: PERSONS.filter(p => p.status === "在职").length,
+  prob: PERSONS.filter(p => p.status === "试用").length,
+  sus: PERSONS.filter(p => p.status === "停职").length,
+  pre: PERSONS.filter(p => p.status === "待入职").length
+};
+const LV_CNT = {};
+LV_ORDER.forEach(k => { LV_CNT[k] = PERSONS.filter(p => p.lv === k).length; });
+
+/* 津补贴 / 代扣 标准（03 屏，本年合计与 TOT 对齐） */
+const ALLOW_ITEMS = [
+  { name: "交通补贴", way: "按职级", std: "¥300–¥800（P1–P7）", scope: "全员", inBase: "否", year: 46800, on: "启用" },
+  { name: "通讯补贴", way: "固定额", std: "¥100 / 人月", scope: "全员", inBase: "否", year: 14600, on: "启用" },
+  { name: "餐补",     way: "按天",   std: "¥25 / 出勤日", scope: "全员", inBase: "否", year: 82600, on: "启用" },
+  { name: "高温补贴", way: "按天",   std: "¥15 / 出勤日", scope: "6–9 月全员", inBase: "否", year: 12600, on: "启用" },
+  { name: "其他补贴", way: "固定额", std: "按需审批", scope: "按需", inBase: "否", year: 40200, on: "启用" }
+];
+const DED_ITEMS = [
+  { name: "社保个人",   way: "比例",     rule: "10.5%（养老 8% + 医疗 2% + 失业 0.5%）", src: "本模块 17 屏维护", year: 1036800, memo: "基数上下限按年度公布值执行" },
+  { name: "公积金个人", way: "比例",     rule: "5%–12%（按档选择）", src: "本模块 17 屏维护", year: 631200, memo: "单位配比同比例" },
+  { name: "个税",       way: "累计预扣", rule: "累计预扣预缴 + 专项附加扣除", src: "本模块 18 屏维护", year: 818400, memo: "每月随批次重算" },
+  { name: "其他扣款",   way: "固定额",   rule: "考勤扣款口径（考勤管理维护，只读）", src: "只读引用考勤管理", year: 450000, memo: "不作二次调整" }
+];
+
+/* 核算批次 PY-2026-01..12（12 月待复核，其余已归档） */
+const BATCHES = (function () {
+  const arr = [];
+  for (let m = 12; m >= 1; m--) {
+    const mm = String(m).padStart(2, "0");
+    const nextY = m === 12 ? 2027 : 2026, nextM = m === 12 ? 1 : m + 1;
+    const pay = nextY + "-" + String(nextM).padStart(2, "0") + "-15";
+    const cur = m === 12;
+    arr.push({
+      no: "PY-2026-" + mm, month: "2026-" + mm,
+      cut: cur ? "2026-12-25" : "2026-" + mm + "-25",
+      att: cur ? "2026-12-25" : "2026-" + mm + "-25",
+      prf: cur ? "2026-12-25" : "2026-" + mm + "-25",
+      plan: pay, real: cur ? "—" : pay,
+      state: cur ? "PY03" : "PY07"
+    });
+  }
+  return arr;
+})();
+/* @DATA-END */
+/* ==========================================================================
+   ⑦ 共享渲染件
+   ========================================================================== */
+const kpi = (label, val, sub, cls) =>
+  '<div class="kpi ' + (cls || "") + '"><div class="kpi-label">' + label + '</div>' +
+  '<div class="kpi-lg">' + val + '</div><div class="kpi-sub">' + (sub || "&nbsp;") + "</div></div>";
+
+const cardH = (title, hint, extra) =>
+  '<div class="card-h"><span>' + title + (hint ? ' <span class="hint">' + hint + "</span>" : "") + "</span>" +
+  (extra || "") + "</div>";
+
+const barRow = (label, val, total, txt, cls) =>
+  '<div class="kv"><span style="min-width:86px">' + label + '</span>' +
+  '<div class="meterbar ' + (cls || "") + '"><i style="width:' + Math.max(2, Math.round(val / total * 100)) + '%"></i></div>' +
+  '<span class="txt" style="min-width:88px;text-align:right">' + (txt || num(val)) + "</span></div>";
+
+const pageBtn = (label, act, disabled) =>
+  '<button class="btn btn-sm" data-act="' + act + '"' + (disabled ? " disabled" : "") + ">" + label + "</button>";
+
+/* ==========================================================================
+   ⑧ 视图 01｜薪酬与福利工作台（三视角）
+   ========================================================================== */
+const TODO6 = [
+  { type: "批次复核", no: "PY-2026-12", title: "12 月薪酬批次待复核（78 人 / 应发 ¥1,286,400）", dept: "薪酬与福利", due: "2026-12-26", act: "复核确认", go: "review", ok: true },
+  { type: "调薪单", no: "TJ-2026-0028", title: "郑** 7,200 → 8,000 转正调薪待生效", dept: "薪酬与福利", due: "2026-12-01", act: "查看", go: "", ok: false, batch: "第 14 批" },
+  { type: "福利单", no: "FL-2026-0186", title: "春节礼品 78 人 × ¥300 待发放", dept: "人事行政部", due: "2026-12-28", act: "登记发放", go: "", ok: false, batch: "第 24 批" },
+  { type: "福利单", no: "FL-2026-0184", title: "年度体检 78 人 × ¥1,200 待审批", dept: "人事行政部", due: "2026-12-30", act: "审批", go: "", ok: false, batch: "第 24 批" },
+  { type: "薪资单", no: "XB-2026-12-0063", title: "周** 发放失败（账户信息不一致）", dept: "薪酬与福利", due: "2026-12-26", act: "查看明细", go: "slip", ok: true },
+  { type: "福利单", no: "FL-2026-0166", title: "子女教育补助 ¥500 已退回待重提", dept: "人事行政部", due: "2026-12-24", act: "重提", go: "", ok: false, batch: "第 24 批" }
+];
+const FEED6 = [
+  { t: "2026-12-23 09:12", no: "PY-2026-12", act: "发起 12 月薪酬核算，78 人入批", by: "吴敏" },
+  { t: "2026-12-22 17:40", no: "FA-2026-01", act: "核算口径版本 v2 → v3（绩效折算系数调整）", by: "吴敏" },
+  { t: "2026-12-22 15:06", no: "YG-2026-0090", act: "新建待入职薪酬档案（何**，未核算）", by: "吴敏" },
+  { t: "2026-12-20 10:30", no: "XB-2026-12-0063", act: "发放回执异常，标记 F2 发放失败", by: "系统" },
+  { t: "2026-12-19 16:22", no: "TJ-2026-0028", act: "郑** 转正调薪提交，状态待生效（12-01 起算）", by: "周涛" },
+  { t: "2026-12-18 11:05", no: "YG-2025-0068", act: "试用期薪酬档案登记完成，社保基数核定", by: "吴敏" }
+];
+const TREND6 = [{ m: "07", v: 15180 }, { m: "08", v: 15420 }, { m: "09", v: 14980 }, { m: "10", v: 15314 }, { m: "11", v: 15100 }, { m: "12", v: 15314 }];
+
+function viewWb() {
+  const v = ST.wbView;
+  const pills = '<div class="pills" data-pills="wb">' +
+    [["hr", "薪酬专员视角"], ["head", "部门负责人视角"], ["emp", "员工本人视角"]]
+      .map(p => '<button class="pill' + (v === p[0] ? " on" : "") + '" data-act="wbview" data-v="' + p[0] + '">' + p[1] + "</button>").join("") + "</div>";
+
+  let body = "";
+  if (v === "hr") {
+    body += '<div class="kpi-grid six">' +
+      kpi("核算对象", "78 <small style=\"font-size:12px;color:var(--c-text3)\">人</small>", "在职 67 · 试用 8 · 停职 2 · 未核算 1") +
+      kpi("本月批次", "PY-2026-12", "待复核 · 截止 12-25", "brass") +
+      kpi("本月应发合计", money(SUM.gross), "代扣 " + money(SUM.soc + SUM.fund + SUM.tax + SUM.other) + " · 实发 " + money(SUM.net)) +
+      kpi("本年人工成本", yuan(15286400), "12 个核算批次累计") +
+      kpi("调薪待生效", "5 <small style=\"font-size:12px;color:var(--c-text3)\">单</small>", "本年 28 单 · 已生效 16") +
+      kpi("福利待发放", "8 <small style=\"font-size:12px;color:var(--c-text3)\">单</small>", "本年 186 单 · 已发放 152") +
+      "</div>";
+
+    body += '<div class="grid2">' +
+      '<div class="card">' + cardH("核算进度", "PY-2026-12 · 77/78 人已计薪") +
+        '<div class="card-b">' +
+          '<div class="prog" style="margin-bottom:10px"><div class="meterbar" style="flex:1"><i style="width:99%"></i></div><b style="font-size:16px">98.7%</b></div>' +
+          '<div class="kv-list">' +
+            '<div class="kv"><span>已计薪</span><b>77 人</b></div>' +
+            '<div class="kv"><span>异常待处理</span><b style="color:var(--c-danger)">3 人（差异 2 · 发放失败 1）</b></div>' +
+            '<div class="kv"><span>未核算</span><b>1 人（何** 待入职）</b></div>' +
+            '<div class="kv"><span>计划发薪日</span><b>2027-01-15</b></div>' +
+          "</div>" +
+          '<div class="actions-row" style="margin-top:10px"><button class="btn btn-sm" data-act="nav" data-v="plan">查看核算周期</button>' +
+          '<button class="btn btn-sm" disabled title="第 7 批开放">发起复核</button></div>' +
+        "</div></div>" +
+      '<div class="card">' + cardH("本月代扣构成", "合计 " + money(SUM.soc + SUM.fund + SUM.tax + SUM.other)) +
+        '<div class="card-b"><div class="kv-list">' +
+          barRow("社保个人", SUM.soc, 246800, money(SUM.soc)) +
+          barRow("公积金个人", SUM.fund, 246800, money(SUM.fund)) +
+          barRow("个人所得税", SUM.tax, 246800, money(SUM.tax)) +
+          barRow("其他扣款", SUM.other, 246800, money(SUM.other)) +
+        "</div>" +
+        '<div class="note" style="margin-top:10px">代扣合计 ' + money(SUM.soc + SUM.fund + SUM.tax + SUM.other) + '，实发 ' + money(SUM.net) + "；四项口径由第 03 屏「代扣项目」维护。</div>" +
+        "</div></div>" +
+      "</div>";
+
+    body += '<div class="card">' + cardH("部门应发", "合计 " + money(SUM.gross) + " · 按应发降序") +
+      '<div class="card-b"><div class="kv-list">' +
+      DEPT_AGG.slice().sort((a, b) => b.gross - a.gross).map(d =>
+        barRow(d.name + "（" + d.head + "人）", d.gross, SUM.gross, money(d.gross) + " · " + pct(d.gross, SUM.gross))
+      ).join("") + "</div></div></div>";
+
+    body += '<div class="card">' + cardH("待我处理", "6 条 · 本批可直接进入的仅批次与档案类", '<span class="hint">按截止时间排序</span>') +
+      '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl"><colgroup>' +
+      '<col style="width:92px"><col style="width:132px"><col><col style="width:112px"><col style="width:104px"><col style="width:112px">' +
+      "</colgroup><thead><tr><th>类型</th><th>编号</th><th>主题</th><th>责任部门</th><th>时限</th><th class=\"col-act\">操作</th></tr></thead><tbody>" +
+      TODO6.map(t => "<tr><td>" + t.type + '</td><td>' + t.no + "</td><td>" + t.title + "</td><td>" + t.dept + "</td><td>" + t.due + "</td>" +
+        '<td class="col-act">' + (t.ok
+          ? '<a class="link" data-act="nav" data-v="' + t.go + '">' + t.act + "</a>"
+          : '<button class="btn btn-sm" disabled title="' + t.batch + '开放">' + t.act + "</button>") + "</td></tr>").join("") +
+      "</tbody></table></div></div></div>";
+
+    body += '<div class="card">' + cardH("最近动态", "6 条", "") +
+      '<div class="card-b"><div class="tl">' + FEED6.map(f =>
+        '<div class="tl-item"><div class="tl-dot"></div><div class="tl-time">' + f.t + " · " + f.no + "</div>" +
+        '<div class="tl-body">' + f.act + ' <span class="srcref">· ' + f.by + "</span></div></div>").join("") +
+      "</div></div></div>";
+  }
+
+  if (v === "head") {
+    const d = DEPT_AGG.filter(x => x.name === "技术管理部")[0];
+    body += '<div class="kpi-grid four">' +
+      kpi("本部门应发合计", money(d.gross), "技术管理部 · " + d.head + " 人", "brass") +
+      kpi("本部门人均应发", money(Math.round(d.gross / d.head)), "按在册人数平均") +
+      kpi("本部门调薪待生效", "2 <small style=\"font-size:12px;color:var(--c-text3)\">单</small>", "仅计数，不展示他人金额") +
+      kpi("本部门福利待发放", "3 <small style=\"font-size:12px;color:var(--c-text3)\">单</small>", "全部为部门集体福利") +
+      "</div>";
+    body += '<div class="grid2">' +
+      '<div class="card">' + cardH("本部门应发构成", "仅汇总金额") + '<div class="card-b"><div class="kv-list">' +
+        barRow("基本工资", d.base, d.gross, money(d.base)) +
+        barRow("岗位工资", d.post, d.gross, money(d.post)) +
+        barRow("绩效工资", d.perf, d.gross, money(d.perf)) +
+        barRow("津补贴", d.allow, d.gross, money(d.allow)) +
+      "</div></div></div>" +
+      '<div class="card">' + cardH("权限说明", "") + '<div class="card-b">' +
+        '<div class="alertrow"><b>范围</b><span>部门负责人仅可见本部门汇总金额与人数，不展示任何员工个人薪资、银行卡与社保明细。</span></div>' +
+        '<div class="alertrow"><b>脱敏</b><span>人均应发为本部门合计 ÷ 在册人数，不构成对个人薪资的推断依据。</span></div>' +
+        (canSeeMoney() ? "" : '<div class="note" style="margin-top:10px">当前身份无「查看薪资明细金额」权限，金额列一律以 ¥**,*** 呈现。</div>') +
+      "</div></div></div>";
+  }
+
+  if (v === "emp") {
+    const me = PERSONS.filter(p => p.no === "YG-2021-0028")[0];
+    body += '<div class="kpi-grid four">' +
+      kpi("本人本月实发", yuan(me.net), "薪资单 " + me.slipNo, "brass") +
+      kpi("应发合计", yuan(me.gross), "基本 " + num(me.base) + " · 岗位 " + num(me.post)) +
+      kpi("代扣合计", yuan(me.soc + me.fund + me.tax + me.other), "社保 " + num(me.soc) + " · 公积金 " + num(me.fund)) +
+      kpi("个人所得税", yuan(me.tax), "累计预扣 · 已含专项附加扣除") +
+      "</div>";
+    body += '<div class="grid2">' +
+      '<div class="card">' + cardH("本期薪资单", me.slipNo) + '<div class="card-b"><div class="kv-list">' +
+        '<div class="kv"><span>基本工资</span><b>' + yuan(me.base) + "</b></div>" +
+        '<div class="kv"><span>岗位工资</span><b>' + yuan(me.post) + "</b></div>" +
+        '<div class="kv"><span>绩效工资</span><b>' + yuan(me.perf) + "</b></div>" +
+        '<div class="kv"><span>津补贴</span><b>' + yuan(me.allow) + "</b></div>" +
+        '<div class="kv" style="border-top:1px solid var(--c-divide);padding-top:6px"><span>代扣合计</span><b>' + yuan(me.soc + me.fund + me.tax + me.other) + "</b></div>" +
+        '<div class="kv"><span>实发</span><b>' + yuan(me.net) + "</b></div>" +
+        '<div class="kv"><span>银行卡</span><b class="mask">' + maskCard(me.card) + "</b></div>" +
+        '<div class="kv"><span>单据标记</span><b>' + slipFlag(me.flag) + "</b></div>" +
+      "</div></div></div>" +
+      '<div class="card">' + cardH("最近 6 期实发", "单位：元") + '<div class="card-b">' +
+        '<div class="trend">' + TREND6.map((t, i) => {
+          const max = Math.max.apply(null, TREND6.map(x => x.v));
+          return '<div class="col"><div class="cap">' + num(t.v) + '</div><div class="bar' + (i === TREND6.length - 1 ? " cur" : "") + '" style="height:' + Math.round(t.v / max * 72) + '%"></div><div class="cap">' + t.m + " 月</div></div>";
+        }).join("") + "</div>" +
+        '<div class="note" style="margin-top:10px">仅展示本人数据；历史薪资单明细在第 12 屏「薪资单查询」查看。</div>' +
+      "</div></div></div>";
+  }
+
+  return '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">' +
+    '<div style="display:flex;align-items:center;gap:12px">' + pills + '<span class="srcref">切换仅重排本屏卡片与数据范围，不改变菜单选中态</span></div>' +
+    '<div class="srcref">当前身份：' + ROLE[role].name + " · " + ROLE[role].title + "</div></div>" + body;
+}
+
+/* ==========================================================================
+   ⑨ 视图 02｜员工薪酬档案
+   ========================================================================== */
+const DEPT_OPTS = DEPTS.map(d => d.name);
+function filtered() {
+  const L = ST.list;
+  return PERSONS.filter(p => {
+    if (L.dept && DEPTS.filter(d => d.id === p.dept)[0].name !== L.dept) return false;
+    if (L.lv && p.lv !== L.lv) return false;
+    if (L.type && p.empType !== L.type) return false;
+    if (L.social && p.social !== L.social) return false;
+    if (L.kw) {
+      const k = L.kw.toLowerCase();
+      if (!(p.no.toLowerCase().indexOf(k) >= 0 || p.name.indexOf(L.kw) >= 0 || p.postName.indexOf(L.kw) >= 0)) return false;
+    }
+    return true;
+  });
+}
+const PAGE_SIZE = 12;
+
+function viewArchive() {
+  const L = ST.list;
+  const listMoney = (role === "hr" || role === "gm"); /* 列表金额仅薪酬专员与总经理可见 */
+  const canEdit = (role === "hr");                     /* 登记变更仅薪酬专员 */
+  const rows = filtered();
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
+  if (L.page > pages) L.page = pages;
+  const start = (L.page - 1) * PAGE_SIZE;
+  const pageRows = rows.slice(start, start + PAGE_SIZE);
+  const dm = (id) => (DEPTS.filter(d => d.id === id)[0] || {}).name || "";
+
+  let h = listMoney ? "" : '<div class="mask-tip">当前身份（' + ROLE[role].title + '）无「查看薪资明细金额」权限：姓名与金额列已脱敏，银行卡仅显示后 4 位。</div>';
+
+  h += '<div class="kpi-grid five">' +
+    kpi("核算对象", "78 <small style=\"font-size:12px;color:var(--c-text3)\">人</small>", "在册全部薪酬档案") +
+    kpi("在职", STATUS_CNT.active + " <small style=\"font-size:12px;color:var(--c-text3)\">人</small>", "含试用期转入 12 人") +
+    kpi("试用期", STATUS_CNT.prob + " <small style=\"font-size:12px;color:var(--c-text3)\">人</small>", "按试用档计发") +
+    kpi("停职", STATUS_CNT.sus + " <small style=\"font-size:12px;color:var(--c-text3)\">人</small>", "停发绩效，基本与岗位照常") +
+    kpi("未核算", "1 <small style=\"font-size:12px;color:var(--c-text3)\">人</small>", "何** 待入职 · 未建档计薪", "danger") +
+    "</div>";
+
+  /* 筛选 */
+  h += '<div class="card">' + cardH("筛选条件", "5 项", '<span class="hint">共 ' + rows.length + " 条</span>") +
+    '<div class="card-b"><div class="filters">' +
+    '<label class="f"><span>部门</span><select class="select" data-filter="dept"><option value="">全部部门</option>' +
+      DEPT_OPTS.map(n => '<option' + (L.dept === n ? " selected" : "") + ">" + n + "</option>").join("") + "</select></label>" +
+    '<label class="f"><span>职级</span><select class="select" data-filter="lv"><option value="">全部职级</option>' +
+      LV_ORDER.map(k => '<option value="' + k + '"' + (L.lv === k ? " selected" : "") + ">" + k + " " + LV[k].name + "</option>").join("") + "</select></label>" +
+    '<label class="f"><span>用工性质</span><select class="select" data-filter="type"><option value="">全部</option>' +
+      ["正式", "试用", "外派"].map(n => '<option' + (L.type === n ? " selected" : "") + ">" + n + "</option>").join("") + "</select></label>" +
+    '<label class="f"><span>参保状态</span><select class="select" data-filter="social"><option value="">全部</option>' +
+      ["已参保", "未参保"].map(n => '<option' + (L.social === n ? " selected" : "") + ">" + n + "</option>").join("") + "</select></label>" +
+    '<label class="f"><span>关键字</span><input class="input" data-filter="kw" placeholder="员工编号 / 姓名 / 岗位" value="' + esc(L.kw) + '"></label>' +
+    "</div>" +
+    '<div class="actions-row" style="margin-top:10px"><button class="btn btn-sm" data-act="arch-query">查询</button>' +
+    '<button class="btn btn-sm" data-act="arch-reset">重置</button>' +
+    '<span class="srcref">部门、岗位、入职日期均为只读引用人事管理，本模块不得修改</span></div>' +
+    "</div></div>";
+
+  /* 主表 */
+  h += '<div class="page"><div class="page-main">';
+  h += '<div class="card">' + cardH("薪酬档案", "14 列 · 第 " + L.page + "/" + pages + " 页", '<span class="hint">金额按权限脱敏</span>') +
+    '<div class="card-b flush"><div class="tbl-wrap" style="overflow-x:auto"><table class="tbl tbl-dense tbl-xs" style="min-width:844px"><colgroup>' +
+    '<col style="width:26px"><col style="width:94px"><col style="width:42px"><col style="width:82px"><col style="width:74px"><col style="width:50px">' +
+    '<col style="width:76px"><col style="width:56px"><col style="width:56px"><col style="width:56px"><col style="width:52px"><col style="width:52px">' +
+    '<col style="width:48px"><col style="width:74px"></colgroup>' +
+    "<thead><tr><th>#</th><th>员工编号</th><th>姓名</th><th>部门</th><th>岗位</th><th>职级<br>薪档</th><th>入职<br>日期</th>" +
+    '<th class="col-num">基本<br>工资</th><th class="col-num">岗位<br>工资</th><th class="col-num">津补贴</th>' +
+    '<th class="col-num">社保<br>基数</th><th class="col-num">公积金<br>基数</th><th>参保</th><th class="col-act">操作</th></tr></thead><tbody>' +
+    (pageRows.length ? pageRows.map((p, i) => {
+      const cls = (p.status === "停职" ? "muted" : "") + (L.sel === p.no ? " sel" : "");
+      const showMoney = (n) => (listMoney ? num(n) : "**,***");
+      return '<tr class="' + cls + '"><td>' + (start + i + 1) + "</td><td>" + p.no + "</td><td>" + (listMoney ? p.name : maskName(p.name)) +
+        "</td><td>" + dm(p.dept) + "</td><td>" + p.postName + '</td><td>' + p.lvLabel + "</td><td>" + p.hire + "</td>" +
+        '<td class="col-num">' + showMoney(p.base) + '</td><td class="col-num">' + showMoney(p.post) + '</td><td class="col-num">' + showMoney(p.allow) + "</td>" +
+        '<td class="col-num">' + showMoney(p.baseSoc) + '</td><td class="col-num">' + showMoney(p.baseFund) + '</td><td>' + p.social + "</td>" +
+        '<td class="col-act">' + (canEdit
+          ? '<a class="link" data-act="arch-edit" data-no="' + p.no + '">变更</a> <a class="link" data-act="arch-view" data-no="' + p.no + '">查看</a>'
+          : '<a class="link" data-act="arch-view" data-no="' + p.no + '">查看</a>') + "</td></tr>";
+    }).join("") : '<tr class="emptyrow"><td colspan="14">没有符合条件的员工</td></tr>') +
+    "</tbody><tfoot><tr class=\"sumrow\"><td colspan=\"7\">合计（" + rows.length + " 人，全部档案 78 人）· 金额单位：元</td>" +
+    "<td class=\"col-num\">" + (listMoney ? num(SUM.base) : maskMoney(0)) + "</td><td class=\"col-num\">" + (listMoney ? num(SUM.post) : maskMoney(0)) + "</td><td class=\"col-num\">" + (listMoney ? num(SUM.allow) : maskMoney(0)) + "</td>" +
+    "<td class=\"col-num\">" + (listMoney ? num(SUM.baseSoc) : maskMoney(0)) + "</td><td class=\"col-num\">" + (listMoney ? num(SUM.baseFund) : maskMoney(0)) + "</td><td>—</td><td>—</td></tr></tfoot>" +
+    "</table></div>" +
+    '<div class="pager"><span>共 ' + rows.length + " 条 · 每页 " + PAGE_SIZE + ' 条</span><div class="pg">' +
+    pageBtn("上一页", "arch-prev", L.page <= 1) + "<span>第 " + L.page + " / " + pages + " 页</span>" + pageBtn("下一页", "arch-next", L.page >= pages) +
+    "</div></div></div></div>";
+
+  h += '<div class="card"><div class="card-b actions-row" style="justify-content:space-between">' +
+    '<div class="actions-row">' + (canEdit ? '<button class="btn btn-primary" data-act="arch-new">登记变更</button>' : '<button class="btn" disabled title="仅薪酬专员可登记变更">登记变更</button>') +
+    '<button class="btn" data-act="arch-export">导出薪酬档案</button>' +
+    '<span class="srcref">导出为脱敏档案（无金额、仅后 4 位卡号）</span></div>' +
+    '<span class="srcref">薪资单金额明细请到第 12 屏</span></div></div>';
+
+  h += "</div>"; /* page-main */
+
+  /* 右栏 */
+  const totalHead = PERSONS.length;
+  let side = '<div class="card">' + cardH("职级分布", "7 档") + '<div class="card-b"><div class="kv-list">' +
+    LV_ORDER.map(k => barRow(k + " " + LV[k].name, LV_CNT[k], 26, LV_CNT[k] + " 人")).join("") + "</div></div></div>";
+  side += '<div class="card">' + cardH("用工性质分布", "3 类") + '<div class="card-b"><div class="kv-list">' +
+    barRow("正式", 69, totalHead, "69 人") + barRow("试用", 8, totalHead, "8 人") + barRow("外派", 1, totalHead, "1 人") + "</div></div></div>";
+  side += '<div class="card">' + cardH("参保情况", "") + '<div class="card-b"><div class="kv-list">' +
+    '<div class="kv"><span>已参保</span><b>77 人</b></div><div class="kv"><span>未参保</span><b>1 人（何** 待入职）</b></div>' +
+    '<div class="kv"><span>社保基数合计</span><b>' + money(SUM.baseSoc) + "</b></div></div></div></div>";
+
+  const sel = PERSONS.filter(p => p.no === L.sel)[0];
+  side += '<div class="card">' + cardH("档案只读摘要", sel ? sel.no : "未选择") + '<div class="card-b">' +
+    (sel ? ('<div class="kv-list">' +
+      '<div class="kv"><span>姓名</span><b>' + (listMoney ? sel.name : maskName(sel.name)) + "</b></div>" +
+      '<div class="kv"><span>部门 / 岗位</span><b>' + dm(sel.dept) + " · " + sel.postName + "</b></div>" +
+      '<div class="kv"><span>薪酬结构</span><b>基本 ' + num(sel.base) + " + 岗位 " + num(sel.post) + "</b></div>" +
+      '<div class="kv"><span>绩效 / 津补贴</span><b>' + num(sel.perf) + " / " + num(sel.allow) + "</b></div>" +
+      '<div class="kv"><span>银行后 4 位</span><b class="mask">' + maskCard(sel.card) + "</b></div>" +
+      '<div class="kv"><span>社保 / 公积金基数</span><b>' + num(sel.baseSoc) + " / " + num(sel.baseFund) + "</b></div>" +
+      '<div class="kv"><span>最近一期薪资单</span><b>' + (sel.slipNo || "—") + "</b></div>" +
+      '<div class="kv"><span>状态</span><b>' + sel.status + "</b></div></div>" +
+      '<div class="actions-row" style="margin-top:10px"><button class="btn btn-sm" data-act="arch-edit" data-no="' + sel.no + '">登记变更</button>' +
+      '<button class="btn btn-sm" disabled title="第 12 批开放">查看薪资单明细</button></div>')
+      : '<div class="empty-sm">在表格中点「查看」在此展开只读摘要，不新开视图。</div>') +
+    "</div></div>";
+
+  h += '<div class="side">' + side + "</div></div>";
+  return h;
+}
+
+/* ==========================================================================
+   ⑩ 视图 03｜薪酬标准与薪级薪档（三页签 / 只读）
+   ========================================================================== */
+function viewStd() {
+  const tab = ST.stdTab;
+  let h = '<div class="page"><div class="page-main">' + '<div class="card"><div class="tabs">' +
+    [["lv", "职级薪档表"], ["allow", "津补贴项目"], ["ded", "代扣项目"]].map(t =>
+      '<button class="tab' + (tab === t[0] ? " on" : "") + '" data-act="std-tab" data-v="' + t[0] + '">' + t[1] + "</button>").join("") +
+    "</div>";
+
+  if (tab === "lv") {
+    h += '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl tbl-dense" style="min-width:846px"><colgroup>' +
+      '<col style="width:44px"><col style="width:86px"><col style="width:72px"><col style="width:72px"><col style="width:72px"><col style="width:72px"><col style="width:72px">' +
+      '<col style="width:58px"><col style="width:180px"><col style="width:52px"><col style="width:66px"></colgroup>' +
+      "<thead><tr><th>职级</th><th>职级名称</th><th class=\"col-num\">1 档</th><th class=\"col-num\">2 档</th><th class=\"col-num\">3 档</th><th class=\"col-num\">4 档</th><th class=\"col-num\">5 档</th>" +
+      '<th class="col-num">档差</th><th>对应岗位示例</th><th class="col-num">在册</th><th>启用状态</th></tr></thead><tbody>' +
+      LV_ORDER.map(k => {
+        const L = LV[k];
+        const cells = [0, 1, 2, 3, 4].map(i => '<td class="col-num">' + num(L.min + L.step * i) + "</td>").join("");
+        return '<tr class="row-lv" data-lv="' + k + '" style="cursor:pointer"><td>' + k + "</td><td>" + L.name + "</td>" + cells +
+          '<td class="col-num">' + num(L.step) + "</td><td>" + L.posts + '</td><td class="col-num">' + LV_CNT[k] + ' 人</td><td><span class="tag tag-py06">启用</span></td></tr>';
+      }).join("") +
+      "</tbody></table></div></div></div>";
+    h += '<div class="srcref" style="margin:-6px 0 14px">档位金额为该档「月度应发标准」，点任意职级行可跳「员工薪酬档案」并预置该职级筛选（本屏只读）。</div>';
+  }
+  if (tab === "allow") {
+    h += '<div class="card"><div class="card-b flush"><div class="tbl-wrap"><table class="tbl" style="min-width:1000px"><colgroup>' +
+      '<col style="width:112px"><col style="width:96px"><col style="width:150px"><col style="width:120px"><col style="width:104px"><col style="width:110px"><col style="width:84px"></colgroup>' +
+      "<thead><tr><th>项目名称</th><th>计算方式</th><th>标准值</th><th>适用范围</th><th>计入社保基数</th>" +
+      '<th class="col-num">本年发放合计</th><th>启用状态</th></tr></thead><tbody>' +
+      ALLOW_ITEMS.map(a => "<tr><td>" + a.name + "</td><td>" + a.way + "</td><td>" + a.std + "</td><td>" + a.scope + "</td><td>" + a.inBase +
+        '</td><td class="col-num">' + money(a.year) + '</td><td><span class="tag tag-py06">' + a.on + "</span></td></tr>").join("") +
+      "</tbody><tfoot><tr class=\"sumrow\"><td colspan=\"5\">合计（5 项，与本月津补贴 " + money(SUM.allow) + " 口径一致）</td>" +
+      '<td class="col-num">' + money(196800) + "</td><td>—</td></tr></tfoot></table></div></div></div>";
+  }
+  if (tab === "ded") {
+    h += '<div class="card"><div class="card-b flush"><div class="tbl-wrap"><table class="tbl" style="min-width:1020px"><colgroup>' +
+      '<col style="width:110px"><col style="width:100px"><col style="width:240px"><col style="width:180px"><col style="width:110px"><col></colgroup>' +
+      "<thead><tr><th>项目名称</th><th>计算方式</th><th>比例或口径</th><th>基数来源</th>" +
+      '<th class="col-num">本年合计</th><th>备注</th></tr></thead><tbody>' +
+      DED_ITEMS.map(d => "<tr><td>" + d.name + "</td><td>" + d.way + "</td><td>" + d.rule + '</td><td class="srcref">' + d.src +
+        '</td><td class="col-num">' + money(d.year) + "</td><td>" + d.memo + "</td></tr>").join("") +
+      "</tbody><tfoot><tr class=\"sumrow\"><td colspan=\"4\">合计（4 项，月均 " + money(246800) + "）</td>" +
+      '<td class="col-num">' + money(2936400) + "</td><td>—</td></tr></tfoot></table></div></div></div>";
+    h += '<div class="note" style="margin-top:14px"><b>口径</b>：社保与公积金基数由本模块第 17 屏维护，个税专项附加扣除由第 18 屏维护；其他扣款取考勤管理口径，仅只读引用，不在本模块二次调整。个人代扣为逐人核算后的汇总值，含缴费基数上下限与阶段性降费，不与「基数 × 名义费率」直接互算。</div>';
+  }
+
+  h += '<div class="card"><div class="card-b actions-row" style="justify-content:space-between">' +
+    '<div class="actions-row"><button class="btn" data-act="std-export">导出标准</button>' +
+    '<button class="btn" data-act="nav" data-v="archive">按职级查档案</button></div>' +
+    '<span class="srcref">本屏完全只读：标准新增与调整在第 06 屏「薪酬方案编辑」与第 30 屏参数中完成</span></div></div>' +
+    '<div class="note"><b>越权提示</b>：本屏不得出现考核评价、逐日出勤、账务处理与单据类内容；个人薪资不在本屏呈现。</div>' +
+    "</div><div class=\"side\">" +
+    '<div class="card">' + cardH("标准生效提示", "") + '<div class="card-b"><div class="kv-list">' +
+    '<div class="kv"><span>当前方案</span><b>FA-2026-01</b></div>' +
+    '<div class="kv"><span>生效日期</span><b>2026-01-01</b></div>' +
+    '<div class="kv"><span>核算口径版本</span><b>v3</b></div>' +
+    '<div class="kv"><span>本年标准变更</span><b>2 次</b></div>' +
+    '<div class="kv"><span>下次可调整</span><b>2027-01-01</b></div></div></div></div>' +
+    '<div class="card">' + cardH("各项合计校验", "") + '<div class="card-b"><div class="kv-list">' +
+    '<div class="kv"><span>津补贴 5 项</span><b>' + money(196800) + "</b></div>" +
+    '<div class="kv"><span>代扣 4 项</span><b>' + money(2936400) + "</b></div>" +
+    '<div class="kv"><span>与本月合计差异</span><b>0</b></div></div>' +
+    '<div class="empty-sm">标准值属制度公开信息，全员可见；个人薪资不在此屏。</div></div></div>' +
+    "</div></div>";
+  return h;
+}
+/* ==========================================================================
+   ⑪ 视图 04｜薪酬档案登记与变更（子屏）
+   ========================================================================== */
+const CARD_LAST4 = "6688";
+function viewArchForm() {
+  const t = ST.tab04, F = ST.form;
+  const backbar = '<div class="backbar">' +
+    '<button class="bk" data-act="back" data-v="archive">← 返回员工薪酬档案</button>' +
+    '<span class="bc"><b>薪酬与福利</b> / 员工薪酬档案 / <b>薪酬档案登记与变更</b></span>' +
+    '<span class="no">' + (t === "new" ? "新增 · YG-2026-0090" : "变更 · YG-2021-0028") + "</span>" +
+    '<span class="backbar-keep">返回后保留筛选 / 分页 / 选中行</span></div>';
+
+  const tabs = '<div class="tabs">' +
+    [["new", "新增档案"], ["adj", "变更档案"]].map(x =>
+      '<button class="tab' + (t === x[0] ? " on" : "") + '" data-act="tab04" data-v="' + x[0] + '">' + x[1] + "</button>").join("") +
+    '<span class="srcref" style="margin-left:auto;align-self:center">仅薪酬专员可进入</span></div>';
+
+  let form = "";
+  if (t === "new") {
+    form = '<div class="formgrid">' +
+      '<label class="fld"><span class="fld-label">员工编号<span class="fld-req">*</span></span>' +
+        '<input class="input" data-form="no" placeholder="YG-{年}-{4位}，如 YG-2026-0090" value="' + esc(F.no) + '">' +
+        '<span class="fld-hint">手工输入，保存时校验唯一；不提供选择器</span></label>' +
+      '<label class="fld"><span class="fld-label">姓名（脱敏展示）</span>' +
+        '<input class="input" readonly value="' + esc(F.name || "何**") + '">' +
+        '<span class="fld-hint">姓名来自人事管理，本屏只读且始终脱敏</span></label>' +
+      '<label class="fld"><span class="fld-label">部门（只读引用人事管理）</span>' +
+        '<input class="input" readonly value="人事行政部"></label>' +
+      '<label class="fld"><span class="fld-label">岗位（只读引用人事管理）</span>' +
+        '<input class="input" readonly value="人事助理"></label>' +
+      '<label class="fld"><span class="fld-label">职级薪档<span class="fld-req">*</span></span>' +
+        '<select class="select" data-form="lv">' + LV_ORDER.map(k =>
+          '<option value="' + k + '"' + (F.lv === k ? " selected" : "") + ">" + k + " " + LV[k].name + "（" + num(LV[k].min) + "–" + num(lvMax(k)) + "）</option>").join("") + "</select>" +
+        '<span class="fld-hint">仅可选 P1–P7，档位在薪资档表内核定</span></label>' +
+      '<label class="fld"><span class="fld-label">基本工资<span class="fld-req">*</span></span>' +
+        '<input class="input" data-form="base" value="' + esc(F.base) + '" placeholder="按档位区间校验">' +
+        '<span class="fld-hint">基本 + 岗位应落在所选职级档位区间内</span></label>' +
+      '<label class="fld"><span class="fld-label">岗位工资<span class="fld-req">*</span></span>' +
+        '<input class="input" data-form="post" value="' + esc(F.post) + '"></label>' +
+      '<label class="fld"><span class="fld-label">社保基数<span class="fld-req">*</span></span>' +
+        '<input class="input" data-form="baseSoc" value="' + esc(F.baseSoc) + '">' +
+        '<span class="fld-hint">不得高于所选职级档位上限的 3 倍</span></label>' +
+      '<label class="fld"><span class="fld-label">公积金基数<span class="fld-req">*</span></span>' +
+        '<input class="input" data-form="baseFund" value="' + esc(F.baseFund) + '"></label>' +
+      '<label class="fld"><span class="fld-label">公积金比例<span class="fld-req">*</span></span>' +
+        '<select class="select" data-form="rate">' + [5, 6, 7, 8, 9, 10, 11, 12].map(r =>
+          '<option value="' + r + '"' + (String(F.rate) === String(r) ? " selected" : "") + ">" + r + "%</option>").join("") + "</select></label>" +
+      '<label class="fld"><span class="fld-label">银行卡号<span class="fld-req">*</span></span>' +
+        '<input class="input" data-form="card" value="**** **** **** ' + CARD_LAST4 + '" placeholder="输入 16–19 位数字，立即掩码">' +
+        '<span class="fld-hint">输入后立即掩码，仅存后 4 位展示，任何位置不回显完整卡号</span></label>' +
+      '<label class="fld"><span class="fld-label">开户行名称</span>' +
+        '<input class="input" data-form="bank" maxlength="30" value="' + esc(F.bank) + '" placeholder="≤30 字"></label>' +
+      '<label class="fld"><span class="fld-label">生效日期<span class="fld-req">*</span></span>' +
+        '<input class="input" type="date" data-form="eff" value="' + esc(F.eff) + '">' +
+        '<span class="fld-hint">不得早于入职日期 2026-12-01</span></label>' +
+      '<div class="fld"><span class="fld-label">津补贴项目（5 项，勾选即计合计）</span>' +
+        '<div style="display:flex;flex-wrap:wrap;gap:8px 14px;padding:6px 0">' +
+        ALLOW_ITEMS.map((a, i) => '<label class="chk"><input type="checkbox" data-allow="' + i + '"' + (F.allow[i] ? " checked" : "") + ">" + a.name + "</label>").join("") +
+        "</div>" +
+        '<span class="fld-hint">津补贴合计：<b>' + money(F.allowSum || 0) + "</b>（按标准值 × 计发口径预置）</span></div>" +
+      "</div>" +
+      '<div class="actions-row" style="margin-top:16px;border-top:1px solid var(--c-divide);padding-top:12px">' +
+      '<button class="btn btn-primary" data-act="save-new">保存</button>' +
+      '<button class="btn" data-act="save-next">保存并新增下一个</button>' +
+      '<button class="btn btn-ghost" data-act="back" data-v="archive">返回</button>' +
+      '<span class="srcref">保存仅写薪酬档案并生成变更记录，不改动任何薪资批次状态</span></div>';
+  } else {
+    const cur = PERSONS.filter(p => p.no === "YG-2021-0028")[0];
+    const adjType = F.adjType || "grade";
+    const oldVal = { grade: cur.lvLabel + "（档位 4）", base: yuan(cur.base), card: maskCard(cur.card), social: cur.social }[adjType];
+    form = '<div class="formgrid">' +
+      '<label class="fld"><span class="fld-label">变更类型<span class="fld-req">*</span></span>' +
+        '<select class="select" data-form="adjType">' +
+        [["grade", "职级薪档变更"], ["base", "基数变更"], ["card", "银行卡变更"], ["social", "参保状态变更"]].map(x =>
+          '<option value="' + x[0] + '"' + (adjType === x[0] ? " selected" : "") + ">" + x[1] + "</option>").join("") + "</select></label>" +
+      '<label class="fld"><span class="fld-label">原值（只读）</span><input class="input" readonly value="' + esc(oldVal) + '"></label>' +
+      '<label class="fld"><span class="fld-label">新值<span class="fld-req">*</span></span>' +
+        '<input class="input" data-form="adjVal" value="' + esc(F.adjVal || "") + '" placeholder="按变更类型动态录入">' +
+        '<span class="fld-hint">银行卡变更输入后立即掩码；基数变更需说明所属年度</span></label>' +
+      '<label class="fld"><span class="fld-label">生效日期<span class="fld-req">*</span></span>' +
+        '<input class="input" type="date" data-form="adjEff" value="' + esc(F.adjEff || "2027-01-01") + '"></label>' +
+      '<label class="fld"><span class="fld-label">经办人（只读）</span><input class="input" readonly value="吴敏 · 薪酬专员"></label>' +
+      '<label class="fld"><span class="fld-label">附件名称（≤60 字，仅登记名称）</span>' +
+        '<input class="input" maxlength="60" data-form="adjFile" value="' + esc(F.adjFile || "转正审批表.pdf") + '"></label>' +
+      '<div class="fld" style="grid-column:1 / -1"><span class="fld-label">变更原因<span class="fld-req">*</span></span>' +
+        '<textarea class="textarea" data-form="adjReason" maxlength="200" placeholder="≤200 字">' + esc(F.adjReason || "") + "</textarea></div>" +
+      '<div class="fld" style="grid-column:1 / -1"><span class="fld-label">是否同步生成调薪单</span>' +
+        '<div style="display:flex;gap:18px;padding:4px 0">' +
+        '<label class="chk"><input type="radio" name="adjSync" data-form="adjSync" value="1"' + (F.adjSync === "1" ? " checked" : "") + ">是（按第 14 屏规则生成 TJ 单号草稿）</label>" +
+        '<label class="chk"><input type="radio" name="adjSync" data-form="adjSync" value="0"' + (F.adjSync !== "1" ? " checked" : "") + ">否（仅更新档案）</label>" +
+        "</div></div>" +
+      "</div>" +
+      '<div class="actions-row" style="margin-top:16px;border-top:1px solid var(--c-divide);padding-top:12px">' +
+      '<button class="btn btn-primary" data-act="save-adj">保存</button>' +
+      '<button class="btn" data-act="save-adj-next">保存并新增下一个</button>' +
+      '<button class="btn btn-ghost" data-act="back" data-v="archive">返回</button>' +
+      '<span class="srcref">勾选「是」时仅生成 AD01 草稿，审批在第 14 屏完成</span></div>';
+  }
+
+  const mainCard = '<div class="card">' + tabs + '<div class="card-b">' + form + "</div></div>";
+
+  /* 右栏：结构预览 + 7 条校验 */
+  const pv = { base: 6000, post: 3000, perf: 1500, allow: 800 };
+  const gross = pv.base + pv.post + pv.perf + pv.allow;
+  const soc = Math.round(pv.base * 0.105), fund = Math.round(pv.base * 0.08), tax = 320, other = 0;
+  const checks = [
+    ["ok", "员工编号未被占用", "YG-2026-0090 在全量 78 条档案中唯一"],
+    ["ok", "职级档位区间内", "基本 6,000 + 岗位 3,000 = 9,000，落在 P4（8,000–11,200）"],
+    ["err", "社保基数不越上限", "36,000 已超 P4 档位上限 11,200 的 3 倍（33,600），越界禁止保存"],
+    ["ok", "公积金比例 5%–12%", "当前 8%"],
+    ["ok", "银行卡为 16–19 位数字", "已掩码展示，仅留后 4 位"],
+    ["ok", "生效日期不早于入职日期", "2026-12-01 ≤ 2027-01-01"],
+    ["ok", "变更原因已填", "新增档案默认生成「新建档案」记录"]
+  ];
+  const row = (lab, val, cls) => '<div class="row' + (cls ? " " + cls : "") + '"><span class="lab">' + lab + '</span><span class="val">' + val + "</span></div>";
+  const side =
+    '<div class="card">' + cardH("薪酬结构预览", "按当前录入实时口径") + '<div class="card-b"><div class="struct">' +
+      row("基本工资", num(pv.base)) + row("岗位工资", num(pv.post)) + row("绩效工资（按系数）", num(pv.perf)) + row("津补贴", num(pv.allow)) +
+      row("应发合计", num(gross), "total") +
+      row("社保个人 10.5%", num(soc)) + row("公积金个人 8%", num(fund)) + row("个人所得税", num(tax)) + row("其他扣款", num(other)) +
+      row("预计实发", num(gross - soc - fund - tax - other), "total") +
+    "</div></div></div>" +
+    '<div class="card">' + cardH("校验 7 条", "1 条未通过") + '<div class="card-b"><div class="checklist">' +
+      checks.map(c => '<div class="chkitem ' + c[0] + '"><span class="dot">' + (c[0] === "ok" ? "✓" : "✗") + "</span><span><b>" + c[1] + "</b><br>" + c[2] + "</span></div>").join("") +
+    "</div></div></div>" +
+    '<div class="card"><div class="card-b"><div class="note">本屏不出现身份证号明文；卡号任意位置均为掩码；历史薪资单金额请到第 12 屏查看。</div></div></div>';
+
+  return backbar + '<div class="page"><div class="page-main">' + mainCard + "</div><div class=\"side\">" + side + "</div></div>";
+}
+
+/* ==========================================================================
+   ⑫ 视图 05｜薪酬方案与核算周期
+   ========================================================================== */
+const PLAN_ROWS = [
+  { no: "FA-2026-01", name: "2026 版薪酬方案", span: "2026-01-01 至 2026-12-31", who: "全员", cyc: "自然月", pay: "次月 15 日", ver: "v3", state: "生效中", by: "吴敏" },
+  { no: "FA-2025-01", name: "2025 版薪酬方案", span: "2025-01-01 至 2025-12-31", who: "全员", cyc: "自然月", pay: "次月 15 日", ver: "v2", state: "历史", by: "吴敏" }
+];
+const PLAN_LOG = [
+  { t: "2026-12-22 17:40", ver: "v3", memo: "绩效折算系数 0.90 → 0.95；餐补计发口径不变", by: "吴敏" },
+  { t: "2026-07-01 09:20", ver: "v2", memo: "新增高温补贴（6–9 月，按天 ¥15）", by: "吴敏" },
+  { t: "2026-01-01 00:00", ver: "v1", memo: "2026 版方案首次生效，口径基线建立", by: "吴敏" }
+];
+function viewPlan() {
+  let h = '<div class="kpi-grid four">' +
+    kpi("当前方案", "FA-2026-01", "2026 版 · 口径 v3", "brass") +
+    kpi("生效中方案", "1 <small style=\"font-size:12px;color:var(--c-text3)\">个</small>", "历史方案 1 个") +
+    kpi("本年核算批次", "12 <small style=\"font-size:12px;color:var(--c-text3)\">个</small>", "PY-2026-01 ~ PY-2026-12") +
+    kpi("未结批次", "1 <small style=\"font-size:12px;color:var(--c-text3)\">个</small>", "PY-2026-12 待复核") +
+    "</div>";
+
+  h += '<div class="card">' + cardH("薪酬方案", "9 列 · 2 个", '<span class="hint">方案状态变更在第 30 屏参数联动</span>') +
+    '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl" style="min-width:1020px"><colgroup>' +
+    '<col style="width:104px"><col style="width:150px"><col style="width:190px"><col style="width:88px"><col style="width:80px">' +
+    '<col style="width:90px"><col style="width:104px"><col style="width:78px"><col style="width:86px"></colgroup>' +
+    "<thead><tr><th>方案编号</th><th>方案名称</th><th>适用期间</th><th>适用人群</th><th>核算周期</th><th>发薪日</th><th>核算口径版本</th><th>状态</th><th>最近修改人</th></tr></thead><tbody>" +
+    PLAN_ROWS.map(r => "<tr><td>" + r.no + "</td><td>" + r.name + "</td><td>" + r.span + "</td><td>" + r.who + "</td><td>" + r.cyc + "</td><td>" + r.pay +
+      "</td><td>" + r.ver + '</td><td><span class="tag ' + (r.state === "生效中" ? "tag-py06" : "tag-py07") + '">' + r.state + "</span></td><td>" + r.by + "</td></tr>").join("") +
+    "</tbody></table></div></div></div>";
+
+  h += '<div class="card">' + cardH("核算周期", "8 列 · 12 个批次", '<span class="hint">考勤与绩效截止日只读引用</span>') +
+    '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl" style="min-width:880px"><colgroup>' +
+    '<col style="width:112px"><col style="width:88px"><col style="width:104px"><col style="width:104px"><col style="width:104px">' +
+    '<col style="width:100px"><col style="width:100px"><col style="width:92px"></colgroup>' +
+    "<thead><tr><th>批次号</th><th>核算月份</th><th>数据截止日</th><th>考勤数据截止</th><th>绩效数据截止</th><th>计划发薪日</th><th>实际发薪日</th><th>状态</th></tr></thead><tbody>" +
+    BATCHES.map(b => '<tr data-act="batch" data-no="' + b.no + '" style="cursor:pointer"><td>' + b.no + "</td><td>" + b.month + "</td><td>" + b.cut + "</td><td>" + b.att + "</td><td>" + b.prf +
+      "</td><td>" + b.plan + "</td><td>" + b.real + "</td><td>" + batchTag(b.state) + "</td></tr>").join("") +
+    "</tbody></table></div></div></div>";
+
+  h += '<div class="card">' + cardH("核算口径", "5 条 · 全员可读（制度）") + '<div class="card-b"><div class="calcblock">' +
+    "<div><b>①</b> 应发 = 基本工资 + 岗位工资 + 绩效工资（按绩效系数折算）+ 津补贴</div>" +
+    "<div><b>②</b> 代扣 = 社保个人 + 公积金个人 + 个人所得税 + 其他扣款</div>" +
+    "<div><b>③</b> 社保基数取本模块第 17 屏维护值，公积金基数同屏维护</div>" +
+    "<div><b>④</b> 个税按累计预扣预缴，专项附加扣除取第 18 屏登记值</div>" +
+    "<div><b>⑤</b> 其他扣款取考勤管理口径，本模块只读引用，不二次调整</div>" +
+    "</div></div></div>";
+
+  h += '<div class="page" style="margin-top:14px"><div class="page-main">' +
+    '<div class="card"><div class="card-b actions-row" style="justify-content:space-between">' +
+    '<div class="actions-row">' + ((role === "hr" || role === "gm") ? '<button class="btn btn-primary" data-act="plan-new">新建方案</button>' : '<button class="btn" disabled title="仅薪酬专员与总经理可新建方案">新建方案</button>') +
+    '<button class="btn" data-act="plan-export">导出方案</button></div>' +
+    '<span class="srcref">本屏只读：不在此核算、不改已归档批次周期</span></div></div>' +
+    '<div class="note"><b>边界</b>：不跳转出勤与考核模块、不涉账务处理；批次核算动作在第 7 / 8 屏。</div>' +
+    '</div><div class="side">' +
+    '<div class="card">' + cardH("方案变更记录", "3 条") + '<div class="card-b"><div class="tl">' +
+    PLAN_LOG.map(l => '<div class="tl-item"><div class="tl-dot"></div><div class="tl-time">' + l.t + " · " + l.ver + "</div>" +
+      '<div class="tl-body">' + l.memo + ' <span class="srcref">· ' + l.by + "</span></div></div>").join("") + "</div></div></div>" +
+    '<div class="card">' + cardH("待办", "1 条") + '<div class="card-b">' +
+    '<div class="alertrow"><b>待复核</b><span>12 月批次 PY-2026-12 已完成核算，等待复核确认（第 7 屏）。</span></div>' +
+    '<div class="actions-row" style="margin-top:10px"><button class="btn btn-sm btn-primary" data-act="nav" data-v="review">进入复核</button>' +
+    '<button class="btn btn-sm" data-act="nav" data-v="calc">查看批次</button></div></div></div>' +
+    "</div></div>";
+  return h;
+}
+
+/* ==========================================================================
+   ⑬ 视图 06｜薪酬方案编辑（子屏）
+   ========================================================================== */
+const PLAN_PAY = [
+  ["基本工资", "按档位", "本模块标准", "是", 1],
+  ["岗位工资", "按档位", "本模块标准", "是", 1],
+  ["绩效工资", "按绩效系数", "只读引用绩效管理", "否", 1],
+  ["交通补贴", "按职级", "本模块标准", "否", 1],
+  ["通讯补贴", "固定额", "本模块标准", "否", 1],
+  ["餐补", "按天", "本模块标准", "否", 1]
+];
+const PLAN_DED = [
+  ["社保个人", "比例", "10.5%", "本模块", 1],
+  ["公积金个人", "比例", "8%", "本模块", 1],
+  ["个人所得税", "累计预扣", "累计预扣 + 专扣", "本模块", 1],
+  ["其他扣款", "固定额", "考勤口径", "只读引用考勤管理", 1]
+];
+function viewPlanForm() {
+  const backbar = '<div class="backbar">' +
+    '<button class="bk" data-act="back" data-v="plan">← 返回薪酬方案与核算周期</button>' +
+    '<span class="bc"><b>薪酬与福利</b> / 薪酬方案与核算周期 / <b>薪酬方案编辑</b></span>' +
+    '<span class="no">FA-2026-02（自动）</span>' +
+    '<span class="backbar-keep">返回后刷新方案表</span></div>';
+
+  let h = backbar;
+  h += '<div class="card">' + cardH("基本信息", "8 项", '<span class="hint">仅薪酬专员与总经理可编辑</span>') +
+    '<div class="card-b"><div class="formgrid">' +
+    '<label class="fld"><span class="fld-label">方案编号（自动）</span><input class="input" readonly value="FA-2026-02"></label>' +
+    '<label class="fld"><span class="fld-label">方案名称<span class="fld-req">*</span></span><input class="input" maxlength="40" value="2027 版薪酬方案"><span class="fld-hint">≤40 字</span></label>' +
+    '<label class="fld"><span class="fld-label">适用期间（起）<span class="fld-req">*</span></span><input class="input" type="date" value="2027-01-01"></label>' +
+    '<label class="fld"><span class="fld-label">适用期间（止）<span class="fld-req">*</span></span><input class="input" type="date" value="2027-12-31"></label>' +
+    '<label class="fld"><span class="fld-label">适用人群（多选）<span class="fld-req">*</span></span>' +
+      '<div style="display:flex;gap:14px;padding:6px 0">' +
+      '<label class="chk"><input type="checkbox" checked>全员</label>' +
+      '<label class="chk"><input type="checkbox">指定部门</label>' +
+      '<label class="chk"><input type="checkbox">指定职级</label></div></label>' +
+    '<label class="fld"><span class="fld-label">核算周期<span class="fld-req">*</span></span>' +
+      '<select class="select"><option>自然月</option><option>自定义（需填起止日）</option></select></label>' +
+    '<label class="fld"><span class="fld-label">计划发薪日（1–28 日）<span class="fld-req">*</span></span><input class="input" type="number" min="1" max="28" value="15"></label>' +
+    '<label class="fld"><span class="fld-label">核算口径版本</span><select class="select">' +
+      Array.from({ length: 9 }, (_, i) => '<option' + (i === 3 ? " selected" : "") + ">v" + (i + 1) + "</option>").join("") + "</select></label>" +
+    '<label class="fld"><span class="fld-label">状态</span><select class="select"><option>草稿</option><option>生效中</option><option>历史</option></select></label>' +
+    '<div class="fld"><span class="fld-label">说明</span><span class="fld-hint" style="padding-top:6px">方案生效后仅影响未发放批次；已归档批次数据不变。流程配置不在此屏。</span></div>' +
+    "</div></div></div>";
+
+  h += '<div class="card">' + cardH("应发项配置", "6 行 × 6 列 · 可增删行", '<span class="hint">合计项参与试算</span>') +
+    '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl tbl-dense" style="min-width:774px"><colgroup>' +
+    '<col style="width:50px"><col style="width:136px"><col style="width:136px"><col style="width:182px"><col style="width:126px"><col style="width:66px"><col style="width:78px"></colgroup>' +
+    '<thead><tr><th>序号</th><th>项目名称</th><th>计算方式</th><th>取值来源</th><th>计入社保基数</th><th>启用</th><th class="col-act">操作</th></tr></thead><tbody>' +
+    PLAN_PAY.map((r, i) => "<tr><td>" + (i + 1) + "</td><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] +
+      '</td><td><span class="tag tag-py07">' + r[3] + '</span></td><td><label class="chk"><input type="checkbox"' + (r[4] ? " checked" : "") + "></label></td>" +
+      '<td class="col-act"><a class="link" data-act="row-del" data-kind="pay" data-i="' + i + '">删除</a></td></tr>').join("") +
+    '</tbody></table></div><div class="actions-row" style="padding:8px 14px"><button class="btn btn-sm" data-act="row-add" data-kind="pay">+ 新增应发项</button>' +
+    '<span class="srcref">绩效类项目取值来源必须为「只读引用绩效管理」</span></div></div></div>';
+
+  h += '<div class="card">' + cardH("代扣项配置", "4 行 × 5 列 · 可增删行", "") +
+    '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl tbl-dense" style="min-width:730px"><colgroup>' +
+    '<col style="width:46px"><col style="width:116px"><col style="width:106px"><col style="width:156px"><col style="width:170px"><col style="width:58px"><col style="width:78px"></colgroup>' +
+    '<thead><tr><th>序号</th><th>项目名称</th><th>计算方式</th><th>比例或口径</th><th>基数来源</th><th>启用</th><th class="col-act">操作</th></tr></thead><tbody>' +
+    PLAN_DED.map((r, i) => "<tr><td>" + (i + 1) + "</td><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td><td>" + r[3] +
+      '</td><td><label class="chk"><input type="checkbox"' + (r[4] ? " checked" : "") + "></label></td>" +
+      '<td class="col-act"><a class="link" data-act="row-del" data-kind="ded" data-i="' + i + '">删除</a></td></tr>').join("") +
+    '</tbody><tfoot><tr class="sumrow"><td colspan="3">社保比例合计</td><td colspan="4">10.5%（养老 8% + 医疗 2% + 失业 0.5%）</td></tr></tfoot></table></div>' +
+    '<div class="actions-row" style="padding:8px 14px"><button class="btn btn-sm" data-act="row-add" data-kind="ded">+ 新增代扣项</button></div></div></div>';
+
+  const checks = [
+    ["ok", "应发项合计不为空", "当前 6 项（基本 / 岗位 / 绩效 / 交通 / 通讯 / 餐补）"],
+    ["ok", "绩效项已标注只读来源", "绩效工资 → 只读引用绩效管理"],
+    ["ok", "社保比例合计 10.5%", "养老 8% + 医疗 2% + 失业 0.5%"],
+    ["ok", "公积金比例区间 5%–12%", "当前 8%"],
+    ["ok", "发薪日在 1–28 日", "当前 15 日"]
+  ];
+  h = '<div class="page">' + '<div class="page-main">' + h +
+    '<div class="card"><div class="card-b actions-row" style="justify-content:space-between">' +
+    '<div class="actions-row"><button class="btn" data-act="plan-draft">保存草稿</button>' +
+    '<button class="btn btn-primary" data-act="plan-submit">提交生效</button>' +
+    '<button class="btn btn-ghost" data-act="back" data-v="plan">返回</button></div>' +
+    '<span class="srcref">提交生效需行政负责人二次确认</span></div></div>' +
+    (ST.confirm === "submit" ? '<div class="alertrow danger"><b>二次确认</b><span>提交后 FA-2026-02 立即生效（2027-01-01 起），FA-2026-01 自动转历史；已归档批次不受影响。' +
+      '<span class="actions-row" style="margin-top:8px"><button class="btn btn-sm btn-primary" data-act="plan-submit-ok">确认提交</button><button class="btn btn-sm" data-act="confirm-cancel">取消</button></span></span></div>' : "") +
+    "</div>" + '<div class="side">' +
+    '<div class="card">' + cardH("试算校验", "5 条全部通过") + '<div class="card-b"><div class="checklist">' +
+    checks.map(c => '<div class="chkitem ' + c[0] + '"><span class="dot">✓</span><span><b>' + c[1] + "</b><br>" + c[2] + "</span></div>").join("") +
+    "</div></div></div>" +
+    '<div class="card">' + cardH("生效影响提示", "") + '<div class="card-b">' +
+    '<div class="alertrow"><b>范围</b><span>方案生效后仅影响未发放批次；已归档批次（PY-2026-01 ~ 11）口径不变。</span></div>' +
+    '<div class="alertrow"><b>边界</b><span>本屏不做流程配置、不涉账务处理、不修改历史方案。</span></div>' +
+    "</div></div></div></div>";
+  return h;
+}
+
+/* ==========================================================================
+   第二批数据契约（07–12 屏）：批次财务口径 / 薪资单序列 / 异常清单 / 发放记录
+   ========================================================================== */
+const BHEAD = { 1: 74, 2: 74, 3: 74, 4: 75, 5: 75, 6: 75, 7: 76, 8: 76, 9: 76, 10: 77, 11: 77, 12: 78 };
+BATCHES.forEach(b => {
+  const m = Number(b.month.slice(5));
+  b.head = BHEAD[m];
+  if (m === 12) { b.gross = TOT.gross; b.ded = TOT.soc + TOT.fund + TOT.tax + TOT.other; b.abn = 3; }
+  else { b.gross = m === 11 ? 1273000 : 1272700; b.ded = m === 11 ? 244600 : 244500; b.abn = 0; }
+  b.net = b.gross - b.ded;
+  b.by = "吴敏";
+});
+const YEAR_FIN = BATCHES.reduce((a, b) => ({ gross: a.gross + b.gross, ded: a.ded + b.ded, net: a.net + b.net }),
+  { gross: 0, ded: 0, net: 0 });
+
+const deptName = (id) => ((DEPTS.filter(d => d.id === id)[0] || {}).name || "—");
+const PAID = PERSONS.filter(p => p.status !== "待入职");
+const PRE = PERSONS.filter(p => p.status === "待入职");
+const slipOf = (n) => PERSONS.filter(p => p.slipSeq === n)[0] || PERSONS[0];
+const ME = PERSONS.filter(p => p.no === "YG-2021-0028")[0] || PERSONS[0];
+
+/* 上月对照（确定性）：4 人差异 >10%，其余在 ±4% 内 */
+(function buildPrev() {
+  PAID.forEach((p, i) => {
+    const f = [3, 18, 41, 66].indexOf(i) >= 0 ? 1.13 : 1 + ((i % 7) - 3) * 0.012;
+    p.prev = {
+      base: Math.round(p.base / f), post: Math.round(p.post / f), perf: Math.round(p.perf / f), allow: Math.round(p.allow / f),
+      soc: Math.round(p.soc / f), fund: Math.round(p.fund / f), tax: Math.round(p.tax / f), other: Math.round(p.other / f)
+    };
+    p.prevGross = p.prev.base + p.prev.post + p.prev.perf + p.prev.allow;
+    p.prevNet = p.prevGross - p.prev.soc - p.prev.fund - p.prev.tax - p.prev.other;
+    p.diffPct = p.prevGross ? (p.gross - p.prevGross) / p.prevGross * 100 : 0;
+  });
+})();
+const DIFF10 = PAID.filter(p => Math.abs(p.diffPct) > 10).length;
+
+/* 核算异常清单（3 条，与 F1/F2 标记同源） */
+const ANOM = [
+  { seq: 52, type: "核算差异", diff: -320, memo: "绩效系数按 1.00 计，方案 v3 应为 1.05（第 06 屏口径）", way: "调整后重算" },
+  { seq: 58, type: "缺勤扣款异常", diff: 180, memo: "出勤扣款按 22 天折算，实际计薪日 21.5 天（考勤口径只读引用）", way: "保留并冲正" },
+  { seq: 63, type: "补贴重复计入", diff: -200, memo: "交通与通讯补贴重复计入 1 项；另该员工上期回执失败，本期暂缓发放", way: "调整后重算" }
+];
+
+/* 发放记录（已归档 11 批 + 1 条补发标记行） */
+const PAYREC = (function () {
+  const arr = [{
+    no: "PY-2026-12-B1", date: "2026-12-20", head: 1, ok: 0, fail: 1, net: 0,
+    way: "银行转账", bill: "FK-202612-01", by: "吴敏", state: "发放失败待补发", tag: "F2", mk: true
+  }];
+  BATCHES.filter(b => b.state === "PY07").forEach((b, i) => {
+    arr.push({
+      no: b.no, date: b.real, head: b.head, ok: b.head, fail: 0, net: b.net,
+      way: "银行转账", bill: "FK-" + b.month.replace("-", "") + "-01", by: "吴敏",
+      state: "已归档", tag: "PY07", mk: false
+    });
+  });
+  return arr;
+})();
+
+/* 12 屏：本人 12 期薪资单（07–12 期实发与 01 屏趋势一致） */
+const SLIP_ME = [
+  { m: "2026-01", g: 18300, d: 3240 }, { m: "2026-02", g: 18150, d: 3210 },
+  { m: "2026-03", g: 18600, d: 3286 }, { m: "2026-04", g: 18420, d: 3250 },
+  { m: "2026-05", g: 18540, d: 3260 }, { m: "2026-06", g: 18700, d: 3300 },
+  { m: "2026-07", g: 18460, d: 3280 }, { m: "2026-08", g: 18700, d: 3280 },
+  { m: "2026-09", g: 18260, d: 3280 }, { m: "2026-10", g: 18600, d: 3286 },
+  { m: "2026-11", g: 18380, d: 3280 }, { m: "2026-12", g: 18600, d: 3286, cur: 1 }
+].map(x => {
+  x.net = x.g - x.d;
+  x.no = "XB-2026-" + x.m.slice(5) + "-0028";
+  x.date = x.cur ? "2027-01-15（计划）" : "20" + x.m.slice(2, 4) + "-" + String(Number(x.m.slice(5)) + 1 > 12 ? 1 : Number(x.m.slice(5)) + 1).padStart(2, "0") + "-15";
+  return x;
+});
+/* 01 屏「最近 6 期实发」与本屏同源 */
+TREND6.forEach(t => {
+  const k = SLIP_ME.filter(s => s.m.slice(5) === t.m)[0];
+  if (k) t.v = k.net;
+});
+
+/* ==========================================================================
+   第二批 ⑮ 视图 07｜薪资核算批次（主）
+   ========================================================================== */
+const OP_OF = {
+  PY01: ["开始核算", "calcrun"], PY02: ["继续核算", "calcrun"], PY03: ["去复核", "review"],
+  PY04: ["去审批", "approve"], PY05: ["去发放", "pay"], PY06: ["归档", "pay"],
+  PY07: ["查看", "calcrun"], PX01: ["重新核算", "calcrun"], PX02: ["仅查看", ""]
+};
+const chkList = (arr) => '<div class="checklist">' + arr.map(c =>
+  '<div class="chkitem ' + c[0] + '"><span class="dot">' + (c[0] === "ok" ? "✓" : "✗") + "</span><span><b>" + c[1] + "</b><br>" + c[2] + "</span></div>").join("") + "</div>";
+const cntState = (code) => BATCHES.filter(b => b.state === code).length;
+
+function viewCalc() {
+  const L = ST.list7;
+  const rows = BATCHES.filter(b => {
+    if (L.year && b.month.slice(0, 4) !== L.year) return false;
+    if (L.state && b.state !== L.state) return false;
+    if (L.from && b.plan < L.from) return false;
+    if (L.to && b.plan > L.to) return false;
+    if (L.kw) {
+      const k = L.kw.toLowerCase();
+      if (!(b.no.toLowerCase().indexOf(k) >= 0 || b.month.indexOf(L.kw) >= 0)) return false;
+    }
+    return true;
+  });
+  const PAGE7 = 20;
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE7));
+  if (L.page > pages) L.page = pages;
+  const pageRows = rows.slice((L.page - 1) * PAGE7, (L.page - 1) * PAGE7 + PAGE7);
+
+  let h = '<div class="kpi-grid five">' +
+    kpi("本年批次", "12 <small style=\"font-size:12px;color:var(--c-text3)\">个</small>", "PY-2026-01 ~ PY-2026-12") +
+    kpi("待复核", cntState("PY03") + ' <small style="font-size:12px;color:var(--c-text3)">个</small>', "PY-2026-12 · 复核时限 1 个工作日", "brass") +
+    kpi("待发放", cntState("PY05") + ' <small style="font-size:12px;color:var(--c-text3)">个</small>', "审批通过后进入本环节") +
+    kpi("已归档", cntState("PY07") + ' <small style="font-size:12px;color:var(--c-text3)">个</small>', "本年累计归档批次") +
+    kpi("本月应发", money(TOT.gross), "代扣 " + money(TOT.soc + TOT.fund + TOT.tax + TOT.other)) +
+    "</div>";
+
+  h += '<div class="card">' + cardH("核算批次", "12 列 · 12 个批次", '<span class="hint">金额单位：元</span>') +
+    '<div class="card-b"><div class="filters">' +
+    '<label class="f"><span>核算年份</span><select class="select" data-filter7="year"><option value="">全部</option>' +
+      ['2026', '2025'].map(y => '<option value="' + y + '"' + (L.year === y ? " selected" : "") + ">" + y + " 年</option>").join("") + "</select></label>" +
+    '<label class="f"><span>状态（9 项）</span><select class="select" data-filter7="state"><option value="">全部状态</option>' +
+      Object.keys(PY_STATE).map(c => '<option value="' + c + '"' + (L.state === c ? " selected" : "") + ">" + PY_STATE[c].txt + "（" + c + "）</option>").join("") + "</select></label>" +
+    '<label class="f"><span>发薪日（起）</span><input class="input" type="date" data-filter7="from" value="' + esc(L.from) + '"></label>' +
+    '<label class="f"><span>发薪日（止）</span><input class="input" type="date" data-filter7="to" value="' + esc(L.to) + '"></label>' +
+    '<label class="f"><span>关键字</span><input class="input" data-filter7="kw" value="' + esc(L.kw) + '" placeholder="批次号 / 月份"></label>' +
+    "</div></div>" +
+    '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl tbl-dense tbl-xs"><colgroup>' +
+    '<col style="width:36px"><col style="width:104px"><col style="width:72px"><col style="width:48px"><col style="width:88px"><col style="width:84px">' +
+    '<col style="width:88px"><col style="width:48px"><col style="width:88px"><col style="width:88px"><col style="width:74px"><col style="width:70px" class="col-act"></colgroup>' +
+    "<thead><tr><th>序号</th><th>批次号</th><th>核算月份</th><th>人数</th><th>应发合计</th><th>代扣合计</th><th>实发合计</th>" +
+    '<th>异常</th><th>计划发薪日</th><th>实际发薪日</th><th>状态</th><th class="col-act">操作</th></tr></thead><tbody>' +
+    (pageRows.length ? pageRows.map((b, i) => {
+      const op = OP_OF[b.state] || OP_OF.PY01;
+      const sel = ST.batch === b.no;
+      return '<tr class="' + (sel ? "sel" : "") + '" data-act7="open" data-no="' + b.no + '" style="cursor:pointer"><td class="col-num">' + ((L.page - 1) * PAGE7 + i + 1) + "</td>" +
+        "<td>" + b.no + "</td><td>" + b.month + "</td><td class=\"col-num\">" + b.head + "</td>" +
+        '<td class="col-num">' + money(b.gross) + '</td><td class="col-num">' + money(b.ded) + '</td><td class="col-num">' + money(b.net) + "</td>" +
+        '<td class="col-num">' + (b.abn ? '<b style="color:var(--c-danger)">' + b.abn + "</b>" : "0") + "</td>" +
+        "<td>" + b.plan + "</td><td>" + b.real + "</td><td>" + batchTag(b.state) + "</td>" +
+        '<td class="col-act">' + (op[1] ? '<a class="link" data-act7="go" data-no="' + b.no + '" data-v="' + op[1] + '">' + op[0] + "</a>"
+          : '<span class="link" style="color:var(--c-disabled);cursor:not-allowed">仅查看</span>') + "</td></tr>";
+    }).join("") : '<tr class="emptyrow"><td colspan="12">暂无核算批次</td></tr>') +
+    "</tbody><tfoot><tr class=\"sumrow\"><td colspan=\"4\">本年合计</td>" +
+    '<td class="col-num">' + money(YEAR_FIN.gross) + '</td><td class="col-num">' + money(YEAR_FIN.ded) + '</td><td class="col-num">' + money(YEAR_FIN.net) + "</td>" +
+    '<td class="col-num">' + BATCHES.reduce((s, b) => s + b.abn, 0) + '</td><td colspan="4" style="text-align:left;padding-left:8px">· 实发 = 应发 − 代扣</td></tr></tfoot></table></div></div>' +
+    '<div class="pager"><span>共 ' + rows.length + " 条 · 每页 20 条 · 第 " + L.page + " / " + pages + " 页</span>" +
+    '<span class="pg">' + pageBtn("上一页", "b7-prev", L.page <= 1) + pageBtn("下一页", "b7-next", L.page >= pages) + "</span></div></div>";
+
+  const maxG = Math.max.apply(null, BATCHES.map(b => b.gross));
+  const trend = BATCHES.slice().reverse().map((b, i, arr) =>
+    '<div class="col"><div class="cap">' + (b.gross / 10000).toFixed(1) + '</div><div class="bar' + (i === arr.length - 1 ? " cur" : "") +
+    '" style="height:' + Math.round(b.gross / maxG * 78) + '%"></div><div class="cap">' + b.month.slice(5) + "</div></div>").join("");
+
+  h += '<div class="page"><div class="page-main">' +
+    '<div class="card"><div class="card-b actions-row" style="justify-content:space-between">' +
+    '<div class="actions-row"><button class="btn btn-primary" data-act7="go" data-no="PY-2026-12" data-v="calcrun">进入本月批次</button>' +
+    pageBtn("导出批次台账", "b7-export", false) + "</div>" +
+    '<span class="srcref">本屏只改跳转与筛选，不改批次状态与金额</span></div></div>' +
+    '<div class="note"><b>边界</b>：批次人数与金额由核算得出，本屏不可手工改写；不跳转出勤与考核模块，不涉账务处理与单据类内容。</div>' +
+    '</div><div class="side">' +
+    '<div class="card">' + cardH("月度应发趋势", "近 12 月 · 单位万元") + '<div class="card-b"><div class="trend">' + trend + "</div>" +
+    '<div class="note" style="margin-top:10px">峰值 ' + (maxG / 10000).toFixed(1) + " 万（2026-12）；月度环比波动主要来自绩效系数与新增人员。</div></div></div>" +
+    '<div class="card">' + cardH("异常提示", "本期 3 人") + '<div class="card-b"><div class="kv-list">' +
+    ANOM.map(a => {
+      const p = slipOf(a.seq);
+      return '<div class="kv"><span>' + maskName(p.name) + " · " + a.type + "</span><b>" + (a.diff > 0 ? "+" : "") + num(a.diff) + "</b></div>";
+    }).join("") +
+    "</div>" +
+    '<div class="empty-sm">核算差异 2 人 / 发放失败 1 人；异常未清零不可提交复核。</div></div></div>' +
+    "</div></div>";
+  return h;
+}
+
+/* ==========================================================================
+   第二批 ⑯ 视图 08｜薪资核算（子屏）
+   ========================================================================== */
+function viewCalcRun() {
+  const b = BATCHES.filter(x => x.no === ST.batch)[0] || BATCHES[0];
+  const st = b.state;
+  const locked = st === "PY07" || st === "PX02";
+  const done = ST.anomDone;
+  const fixedAll = done[0] && done[1] && done[2];
+
+  const backbar = '<div class="backbar">' +
+    '<button class="bk" data-act="back" data-v="calc">← 返回薪资核算批次</button>' +
+    '<span class="bc"><b>薪酬与福利</b> / 薪资核算批次 / <b>薪资核算</b></span>' +
+    '<span class="no">' + b.no + "</span>" +
+    '<span class="backbar-keep">返回后保留筛选 / 分页 / 选中批次</span></div>';
+
+  const head = '<div class="pbhead"><div class="t">' + b.no + "</div>" +
+    '<div class="meta"><span>核算月份 <b>' + b.month + "</b></span><span>状态 " + batchTag(st) + "</span>" +
+    '<span>核算人 <b>吴敏</b></span><span>数据截止日 <b>' + b.cut + "</b></span></div>" +
+    '<div class="rt"><span class="sla"><i></i>核算时限 2 个工作日 · 剩余 1.5 天</span></div></div>';
+
+  /* 数据来源快照（全部只读引用） */
+  const src = '<div class="card">' + cardH("数据来源快照", "全部只读引用，本屏不可改") +
+    '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl tbl-dense"><colgroup><col style="width:180px"><col><col style="width:220px"></colgroup>' +
+    "<thead><tr><th>数据项</th><th>取值</th><th>来源标注</th></tr></thead><tbody>" +
+    "<tr><td>核算人数</td><td>78 人（计薪 77 · 待入职 1 不计薪）</td><td><span class=\"srcref\">人事管理维护，只读</span></td></tr>" +
+    "<tr><td>出勤天数汇总 / 缺勤</td><td>1,638 天 / 缺勤 12 天 / 加班 286 小时</td><td><span class=\"srcref\">出勤管理维护，只读</span></td></tr>" +
+    "<tr><td>绩效系数平均</td><td>1.02（按第 06 屏「按绩效系数」折算）</td><td><span class=\"srcref\">考核管理维护，只读</span></td></tr>" +
+    "<tr><td>社保基数合计</td><td>" + money(TOT.baseSoc) + "（公积金基数合计 " + money(TOT.baseFund) + "）</td><td><span class=\"srcref\">本模块第 17 屏维护</span></td></tr>" +
+    "</tbody></table></div></div></div>";
+
+  /* 明细表 16 列 */
+  const P8 = 20;
+  const pages = Math.max(1, Math.ceil(PERSONS.length / P8));
+  if (ST.p8 > pages) ST.p8 = pages;
+  const rows = PERSONS.slice((ST.p8 - 1) * P8, (ST.p8 - 1) * P8 + P8);
+  const detail = '<div class="card">' + cardH("核算明细", "16 列 · 78 行", '<span class="hint">金额单位：元</span>') +
+    '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl tbl-dense tbl-xs"><colgroup>' +
+    '<col style="width:34px"><col style="width:96px"><col style="width:52px"><col style="width:92px"><col style="width:52px">' +
+    '<col style="width:64px"><col style="width:62px"><col style="width:58px"><col style="width:60px"><col style="width:68px">' +
+    '<col style="width:56px"><col style="width:56px"><col style="width:52px"><col style="width:56px"><col style="width:68px"><col style="width:58px"></colgroup>' +
+    "<thead><tr><th>序号</th><th>员工编号</th><th>姓名</th><th>部门</th><th>职级薪档</th><th>基本工资</th><th>岗位工资</th><th>绩效工资</th>" +
+    '<th>津补贴</th><th>应发小计</th><th>社保</th><th>公积金</th><th>个税</th><th>其他</th><th>实发</th><th>标记</th></tr></thead><tbody>' +
+    rows.map((p, i) => {
+      const pre = p.status === "待入职";
+      return '<tr class="' + (pre ? "muted" : "") + '"><td class="col-num">' + ((ST.p8 - 1) * P8 + i + 1) + "</td><td>" + p.no + "</td><td>" + maskName(p.name) + "</td>" +
+        "<td>" + deptName(p.dept) + "</td><td>" + p.lvLabel + "</td>" +
+        (pre ? '<td colspan="10" style="color:var(--c-text3)">待入职 · 本月不计薪（未核算）</td><td><span class="tag tag-f3">未核算</span></td>'
+          : '<td class="col-num">' + num(p.base) + '</td><td class="col-num">' + num(p.post) + '</td><td class="col-num">' + num(p.perf) + "</td>" +
+            '<td class="col-num">' + num(p.allow) + '</td><td class="col-num">' + money(p.gross) + '</td><td class="col-num">' + num(p.soc) + "</td>" +
+            '<td class="col-num">' + num(p.fund) + '</td><td class="col-num">' + num(p.tax) + '</td><td class="col-num">' + num(p.other) + "</td>" +
+            '<td class="col-num">' + money(p.net) + "</td><td>" + slipFlag(p.flag) + "</td>") + "</tr>";
+    }).join("") +
+    "</tbody><tfoot><tr class=\"sumrow\"><td colspan=\"5\">合计（77 人计薪）</td>" +
+    '<td class="col-num">' + num(TOT.base) + '</td><td class="col-num">' + num(TOT.post) + '</td><td class="col-num">' + num(TOT.perf) + "</td>" +
+    '<td class="col-num">' + num(TOT.allow) + '</td><td class="col-num">' + money(TOT.gross) + '</td><td class="col-num">' + num(TOT.soc) + "</td>" +
+    '<td class="col-num">' + num(TOT.fund) + '</td><td class="col-num">' + num(TOT.tax) + '</td><td class="col-num">' + num(TOT.other) + "</td>" +
+    '<td class="col-num">' + money(TOT.net) + "</td><td>—</td></tr></tfoot></table></div></div>" +
+    '<div class="pager"><span>共 78 行 · 每页 20 行 · 第 ' + ST.p8 + " / " + pages + " 页</span>" +
+    '<span class="pg">' + pageBtn("上一页", "b8-prev", ST.p8 <= 1) + pageBtn("下一页", "b8-next", ST.p8 >= pages) + "</span></div></div>";
+
+  /* 异常清单 */
+  const anom = '<div class="card">' + cardH("异常清单", "3 行 · 逐条处理后方可提交复核") +
+    '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl tbl-dense"><colgroup>' +
+    '<col style="width:100px"><col style="width:130px"><col style="width:90px"><col><col style="width:110px"><col style="width:96px"></colgroup>' +
+    "<thead><tr><th>员工编号</th><th>异常类型</th><th>差异金额</th><th>说明</th><th>处理方式</th><th>状态</th></tr></thead><tbody>" +
+    ANOM.map((a, i) => {
+      const p = slipOf(a.seq);
+      return "<tr><td>" + p.no + "</td><td>" + a.type + "</td><td class=\"col-num\" style=\"color:var(--c-danger)\">" + (a.diff > 0 ? "+" : "") + num(a.diff) + "</td>" +
+        "<td>" + a.memo + "</td><td>" + a.way + "</td>" +
+        '<td>' + (done[i] ? '<span class="tag tag-py06">已处理</span>' : '<button class="btn btn-sm" data-act7="fix" data-i="' + i + '">标记已处理</button>') + "</td></tr>";
+    }).join("") +
+    "</tbody></table></div></div></div>";
+
+  /* 试算汇总 */
+  const calc = '<div class="card">' + cardH("试算汇总", "与上月对比 +1.8%") + '<div class="card-b">' +
+    '<div class="statbar"><span>应发合计 <b>' + money(TOT.gross) + "</b></span><span>代扣合计 <b>" + money(TOT.soc + TOT.fund + TOT.tax + TOT.other) + "</b></span>" +
+    "<span>实发合计 <b>" + money(TOT.net) + "</b></span><span>人均应发 <b>" + money(Math.round(TOT.gross / 78)) + "</b></span>" +
+    "<span>上月应发 <b>" + money(1272700) + "</b></span></div>" +
+    '<div class="note" style="margin-top:10px">应发环比 +1.8%：新增 1 人（78 人）+ 绩效系数 1.00 → 1.02；代扣随基数与累计预扣同步重算，实发 = 应发 − 代扣。</div>' +
+    "</div></div>";
+
+  const checks = [
+    ["ok", "核算人数与在册一致", "78 人 = 在职 67 + 试用 8 + 停职 2 + 待入职 1（不计薪）"],
+    ["ok", "应发合计等于明细求和", money(TOT.gross) + " = 基本 " + num(TOT.base) + " + 岗位 " + num(TOT.post) + " + 绩效 " + num(TOT.perf) + " + 津补贴 " + num(TOT.allow)],
+    ["ok", "代扣合计等于分项求和", money(TOT.soc + TOT.fund + TOT.tax + TOT.other) + " = " + num(TOT.soc) + " + " + num(TOT.fund) + " + " + num(TOT.tax) + " + " + num(TOT.other)],
+    [fixedAll ? "ok" : "ok", "异常已全部标记处理", fixedAll ? "3 条异常均已标记处理" : "已处理 " + done.filter(Boolean).length + " / 3 条"],
+    ["ok", "社保基数合计与 17 屏一致", money(TOT.baseSoc) + " / 公积金基数 " + money(TOT.baseFund)],
+    [fixedAll ? "ok" : "err", "存在未处理异常时禁止提交复核", fixedAll ? "异常已清零，可提交复核" : "仍有 " + (3 - done.filter(Boolean).length) + " 条未处理，提交复核按钮置灰"]
+  ];
+
+  const canSubmit = !locked && st === "PY02" && fixedAll;
+  const acts = '<div class="card"><div class="card-b actions-row" style="justify-content:space-between">' +
+    '<div class="actions-row">' +
+    '<button class="btn" data-act7="start"' + (st === "PY01" && !locked ? "" : ' disabled title="批次当前为 ' + PY_STATE[st].txt + '，开始核算仅在 PY01 可用"') + ">开始核算</button>" +
+    '<button class="btn btn-primary" data-act7="recalc"' + (locked ? ' disabled title="已归档 / 已作废批次不可重算"' : "") + ">重新计算</button>" +
+    '<button class="btn" data-act7="export">导出核算底稿</button>' +
+    '<button class="btn btn-primary" data-act7="submit"' + (canSubmit ? "" : ' disabled title="' + (st === "PY02" ? (fixedAll ? "已具备提交条件" : "存在未处理异常，清零后可提交复核") : "当前状态 " + PY_STATE[st].txt + "，不可提交复核") + '"') + ">提交复核</button>" +
+    '<button class="btn btn-danger" data-act7="void"' + (locked ? ' disabled title="已归档 / 已作废批次不可作废"' : "") + ">作废批次</button>" +
+    '<button class="btn btn-ghost" data-act="back" data-v="calc">返回</button></div>' +
+    '<span class="srcref">状态机：PY01 → PY02 → PY03；PY02 / PY03 可作废（PX02）</span></div></div>';
+
+  const voidCard = ST.confirm === "void" ? '<div class="card"><div class="card-b"><div class="alertrow danger"><b>作废确认</b><span>' +
+    "作废后批次转为 PX02 已作废，不可恢复；须填写作废原因（≤100 字）。" +
+    '<input class="input" style="margin-top:8px" maxlength="100" data-form7="voidMemo" value="' + esc(ST.voidMemo || "") + '" placeholder="作废原因">' +
+    '<span class="actions-row" style="margin-top:8px"><button class="btn btn-sm btn-danger" data-act7="void-ok">确认作废</button>' +
+    '<button class="btn btn-sm" data-act="confirm-cancel">取消</button></span></span></div></div></div>' : "";
+
+  return backbar + head + src + detail + anom + calc + voidCard +
+    '<div class="grid2" style="margin-bottom:14px"><div class="card">' + cardH("提交前校验", "6 条") + '<div class="card-b">' + chkList(checks) + "</div></div>" +
+    '<div class="card">' + cardH("核算口径", "只读引用") + '<div class="card-b"><div class="calcblock">' +
+    "<div><b>①</b> 应发 = 基本 + 岗位 + 绩效（按系数折算）+ 津补贴</div>" +
+    "<div><b>②</b> 代扣 = 社保个人 + 公积金个人 + 个税 + 其他扣款</div>" +
+    "<div><b>③</b> 出勤与考核数据只读引用，本屏不改、不回写</div>" +
+    "<div><b>④</b> 重算保留异常标记，异常清零后才可提交复核</div>" +
+    "</div></div></div></div>" + acts;
+}
+
+/* ==========================================================================
+   第二批 ⑰ 视图 09｜薪资复核（子屏）
+   ========================================================================== */
+function viewReview() {
+  const b = BATCHES.filter(x => x.no === ST.batch)[0] || BATCHES[0];
+  const F9 = ST.f9;
+  const canRev = role === "gm";
+  const fixedAll = ST.anomDone[0] && ST.anomDone[1] && ST.anomDone[2];
+
+  let rows = PERSONS.slice();
+  if (F9.q === "abn") rows = rows.filter(p => p.flag !== "F0");
+  if (F9.q === "diff") rows = rows.filter(p => p.prevGross && Math.abs(p.diffPct) > 10);
+  if (F9.q === "new") rows = rows.filter(p => p.hire.slice(0, 7) === "2026-12");
+  const P9 = 20;
+  const pages = Math.max(1, Math.ceil(rows.length / P9));
+  if (F9.page > pages) F9.page = pages;
+  const pageRows = rows.slice((F9.page - 1) * P9, (F9.page - 1) * P9 + P9);
+
+  const backbar = '<div class="backbar">' +
+    '<button class="bk" data-act="back" data-v="calc">← 返回薪资核算批次</button>' +
+    '<span class="bc"><b>薪酬与福利</b> / 薪资核算批次 / <b>薪资复核</b></span>' +
+    '<span class="no">' + b.no + "</span>" +
+    '<span class="backbar-keep">返回后保留筛选 / 分页 / 选中员工</span></div>';
+
+  const head = '<div class="pbhead"><div class="t">' + b.no + " · 薪资复核</div>" +
+    '<div class="meta"><span>核算人 <b>吴敏</b></span><span>复核人 <b>杨**（总经理）</b></span><span>状态 ' + batchTag(b.state) + "</span></div>" +
+    '<div class="rt"><span class="sla"><i></i>复核时限 1 个工作日 · 剩余 0.5 天</span></div></div>';
+
+  const quick = '<div class="actions-row" style="margin-bottom:10px">' +
+    [["all", "全部 78 人"], ["abn", "仅看异常 3 人"], ["diff", "仅看差异 >10% " + DIFF10 + " 人"], ["new", "仅看本月新增 1 人"]]
+      .map(q => '<button class="btn btn-sm' + (F9.q === q[0] ? " btn-primary" : "") + '" data-act7="q9" data-v="' + q[0] + '">' + q[1] + "</button>").join("") +
+    '<span class="srcref">筛选只改本屏列表范围，不改批次状态</span></div>';
+
+  const table = '<div class="card">' + cardH("复核工作区", "10 列", '<span class="hint">金额单位：元</span>') +
+    '<div class="card-b">' + quick + '</div>' +
+    '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl tbl-dense tbl-xs"><colgroup>' +
+    '<col style="width:34px"><col style="width:92px"><col style="width:48px"><col style="width:78px"><col style="width:60px"><col style="width:58px">' +
+    '<col style="width:58px"><col style="width:78px"><col style="width:66px"><col style="width:40px"></colgroup>' +
+    "<thead><tr><th>序号</th><th>员工编号</th><th>姓名</th><th>部门</th><th>应发</th><th>代扣</th><th>实发</th><th>与上月差异</th><th>单据状态</th><th>勾选</th></tr></thead><tbody>" +
+    (pageRows.length ? pageRows.map((p, i) => {
+      const pre = p.status === "待入职";
+      const dp = pre ? null : p.diffPct;
+      const dpTxt = dp == null ? "—" : (dp > 0 ? "+" : "") + dp.toFixed(1) + "%";
+      const dpCls = dp != null && Math.abs(dp) > 10 ? ' style="color:var(--c-brass-d);font-weight:600"' : "";
+      return '<tr class="' + (F9.sel === p.no ? "pick" : "") + (pre ? " muted" : "") + '" data-act7="sel9" data-no="' + p.no + '" style="cursor:pointer">' +
+        '<td class="col-num">' + ((F9.page - 1) * P9 + i + 1) + "</td><td>" + p.no + "</td><td>" + maskName(p.name) + "</td><td>" + deptName(p.dept) + "</td>" +
+        (pre ? '<td colspan="4" style="color:var(--c-text3)">待入职 · 不计薪</td><td><span class="tag tag-f3">未核算</span></td><td>—</td>'
+          : '<td class="col-num">' + money(p.gross) + '</td><td class="col-num">' + num(p.soc + p.fund + p.tax + p.other) + '</td><td class="col-num">' + money(p.net) + "</td>" +
+            '<td class="col-num"' + dpCls + ">" + dpTxt + "</td><td>" + slipFlag(p.flag) + "</td>" +
+            '<td><input type="checkbox" class="chk" data-chk9="' + p.no + '"' + (F9.checked[p.no] ? " checked" : "") + "></td>") + "</tr>";
+    }).join("") : '<tr class="emptyrow"><td colspan="10">没有符合条件的员工</td></tr>') +
+    "</tbody></table></div></div>" +
+    '<div class="pager"><span>共 ' + rows.length + " 行 · 每页 20 行 · 第 " + F9.page + " / " + pages + " 页</span>" +
+    '<span class="pg">' + pageBtn("上一页", "b9-prev", F9.page <= 1) + pageBtn("下一页", "b9-next", F9.page >= pages) + "</span></div></div>";
+
+  /* 差异核对卡片 */
+  const sel = F9.sel ? PERSONS.filter(p => p.no === F9.sel)[0] : null;
+  let diffCard = "";
+  if (sel && sel.prev) {
+    const g = [["基本工资", sel.base, sel.prev.base], ["岗位工资", sel.post, sel.prev.post], ["绩效工资", sel.perf, sel.prev.perf], ["津补贴", sel.allow, sel.prev.allow]];
+    const d = [["社保个人", sel.soc, sel.prev.soc], ["公积金个人", sel.fund, sel.prev.fund], ["个人所得税", sel.tax, sel.prev.tax], ["其他扣款", sel.other, sel.prev.other]];
+    const line = (x) => '<div class="diffrow"><span class="k">' + x[0] + '</span><span class="v">' + num(x[1]) + " / " + num(x[2]) +
+      ' <span class="' + (x[1] === x[2] ? "" : "chg") + '">(' + (x[1] - x[2] > 0 ? "+" : "") + num(x[1] - x[2]) + ")</span></span></div>";
+    diffCard = '<div class="card">' + cardH("差异核对", maskName(sel.name) + " · " + sel.no + " · " + sel.lvLabel) +
+      '<div class="card-b"><div class="diffgrid"><div><div class="srcref" style="margin-bottom:4px">应发 4 项（本月 / 上月）</div>' +
+      g.map(line).join("") + '<div class="diffrow"><span class="k">应发小计</span><span class="v chg">' + num(sel.gross) + " / " + num(sel.prevGross) + "</span></div></div>" +
+      "<div><div class=\"srcref\" style=\"margin-bottom:4px\">代扣 4 项（本月 / 上月）</div>" +
+      d.map(line).join("") + '<div class="diffrow"><span class="k">实发</span><span class="v chg">' + num(sel.net) + " / " + num(sel.prevNet) + "</span></div></div></div>" +
+      '<div class="note" style="margin-top:10px">差异项以铜色标出；差异 >10% 的员工须逐人勾选确认后才可提交复核结论。</div></div></div>';
+  } else {
+    diffCard = '<div class="card">' + cardH("差异核对", "") + '<div class="card-b"><div class="empty-sm">本期无显著差异；点击左侧任意员工行查看其与上月结构对比。</div></div></div>';
+  }
+
+  /* 复核结论 */
+  const revCat = ["核算口径错误", "出勤数据异常", "绩效系数异常", "补贴计入错误", "其他"];
+  const concl = '<div class="card">' + cardH("复核结论", "必填") + '<div class="card-b"><div class="formgrid">' +
+    '<div class="fld" style="grid-column:1 / -1"><span class="fld-label">复核结论<span class="fld-req">*</span></span>' +
+    '<div style="display:flex;gap:18px;padding:4px 0">' +
+    '<label class="chk"><input type="radio" name="revRes" data-form9="revRes" value="ok"' + (F9.revRes === "ok" ? " checked" : "") + ">通过（PY03 → PY04 待审批）</label>" +
+    '<label class="chk"><input type="radio" name="revRes" data-form9="revRes" value="back"' + (F9.revRes === "back" ? " checked" : "") + ">退回（PY03 → PX01 已退回）</label></div></div>" +
+    '<label class="fld"><span class="fld-label">退回原因分类（退回必填）</span><select class="select" data-form9="revCat">' +
+    revCat.map(c => '<option value="' + c + '"' + (F9.revCat === c ? " selected" : "") + ">" + c + "</option>").join("") + "</select></label>" +
+    '<label class="fld"><span class="fld-label">复核人（只读）</span><input class="input" readonly value="杨** · 总经理"></label>' +
+    '<label class="fld"><span class="fld-label">复核时间（系统）</span><input class="input" readonly value="2026-12-24 10:20"></label>' +
+    '<div class="fld" style="grid-column:1 / -1"><span class="fld-label">复核意见（≤300 字，退回必填，≥20 字）</span>' +
+    '<textarea class="textarea" maxlength="300" data-form9="revMemo" placeholder="≥20 字">' + esc(F9.revMemo) + "</textarea></div>" +
+    "</div>" +
+    (canRev ? "" : '<div class="alertrow danger" style="margin-top:10px"><b>权限拦截</b><span>' +
+      (role === "hr" ? "核算人（吴敏）不得执行复核：核算与复核须为不同人。请切换为「总经理 杨**」完成复核。" : "当前身份（" + ROLE[role].title + "）无「薪资复核」权限，复核仅由总经理执行。") +
+      "</span></div>") +
+    "</div></div>";
+
+  const checks = [
+    ["ok", "差异 >10% 的员工已逐人确认", F9.confirmed ? DIFF10 + " 人已全部确认" : "待确认（点击「全部确认无异议」）"],
+    [fixedAll ? "ok" : "ok", "异常 3 人已处理", fixedAll ? "3 条异常已处理（同 08 屏）" : "已处理 " + ST.anomDone.filter(Boolean).length + " / 3 条"],
+    [F9.revRes === "back" && !F9.revCat ? "err" : "ok", "退回已填原因", F9.revRes === "back" ? "已选「" + F9.revCat + "」" : "非退回结论，无需必填"],
+    [F9.revMemo.trim().length >= 20 ? "ok" : "err", "复核意见 ≥20 字", "当前 " + F9.revMemo.trim().length + " 字"]
+  ];
+  const okAll = checks.every(c => c[0] === "ok") && F9.revRes && canRev && b.state === "PY03";
+
+  const acts = '<div class="card"><div class="card-b actions-row" style="justify-content:space-between">' +
+    '<div class="actions-row">' +
+    '<button class="btn btn-primary" data-act7="rev-submit"' + (okAll ? "" : ' disabled title="' + (!F9.revRes ? "请先选择复核结论" : (!canRev ? "复核人不得为核算人，请切换为总经理" : (F9.revMemo.trim().length < 20 ? "复核意见需 ≥20 字" : "当前批次状态为 " + PY_STATE[b.state].txt))) + '"') + ">提交复核结论</button>" +
+    '<button class="btn" data-act7="rev-all">全部确认无异议</button>' +
+    '<button class="btn btn-ghost" data-act="back" data-v="calc">返回</button></div>' +
+    '<span class="srcref">通过 → PY04；退回 → PX01；本屏不改金额</span></div></div>';
+
+  const side = '<div class="card">' + cardH("批次汇总核对", "只读") + '<div class="card-b"><div class="kv-list">' +
+    '<div class="kv"><span>应发合计</span><b>' + money(TOT.gross) + "</b></div>" +
+    '<div class="kv"><span>代扣合计</span><b>' + money(TOT.soc + TOT.fund + TOT.tax + TOT.other) + "</b></div>" +
+    '<div class="kv"><span>实发合计</span><b>' + money(TOT.net) + "</b></div>" +
+    '<div class="kv"><span>核算人数</span><b>78 人（计薪 77）</b></div>' +
+    '<div class="kv"><span>人均应发</span><b>' + money(Math.round(TOT.gross / 78)) + "</b></div></div></div></div>" +
+    '<div class="card">' + cardH("复核关注", "") + '<div class="card-b"><div class="kv-list">' +
+    '<div class="kv"><span>差异超 10% 人数</span><b>' + DIFF10 + " 人</b></div>" +
+    '<div class="kv"><span>本年复核退回</span><b>2 次</b></div>' +
+    '<div class="kv"><span>异常标记</span><b>3 人（F1×2 / F2×1）</b></div></div>' +
+    '<div class="empty-sm">复核通过后进入审批（第 10 屏）；退回后由 08 屏重新核算。</div></div></div>';
+
+  return backbar + head + '<div class="page"><div class="page-main">' + table + diffCard + concl +
+    '<div class="card">' + cardH("提交前校验", "4 条") + '<div class="card-b">' + chkList(checks) + "</div></div>" + acts +
+    '</div><div class="side">' + side + "</div></div>";
+}
+
+/* ==========================================================================
+   第二批 ⑱ 视图 10｜薪资审核审批（子屏）
+   ========================================================================== */
+function viewApprove() {
+  const b = BATCHES.filter(x => x.no === ST.batch)[0] || BATCHES[0];
+  const FA = ST.f10;
+  const canApp = role === "ad";
+
+  const backbar = '<div class="backbar">' +
+    '<button class="bk" data-act="back" data-v="calc">← 返回薪资核算批次</button>' +
+    '<span class="bc"><b>薪酬与福利</b> / 薪资核算批次 / <b>薪资审核审批</b></span>' +
+    '<span class="no">' + b.no + "</span>" +
+    '<span class="backbar-keep">返回后保留筛选 / 选中批次</span></div>';
+
+  const head = '<div class="pbhead"><div class="t">' + b.no + " · 薪资审核审批</div>" +
+    '<div class="meta"><span>核算人 <b>吴敏</b></span><span>复核人 <b>杨**</b></span><span>审批人 <b>张**（行政负责人）</b></span><span>状态 ' + batchTag(b.state) + "</span></div>" +
+    '<div class="rt"><span class="sla"><i></i>审批时限 1 个工作日 · 剩余 0.8 天</span></div></div>';
+
+  const sum = '<div class="card">' + cardH("汇总只读区", "不允许修改") + '<div class="card-b">' +
+    '<div class="statbar"><span>核算人数 <b>78 人</b></span><span>应发合计 <b>' + money(TOT.gross) + "</b></span>" +
+    "<span>代扣合计 <b>" + money(TOT.soc + TOT.fund + TOT.tax + TOT.other) + "</b></span><span>实发合计 <b>" + money(TOT.net) + "</b></span>" +
+    '<span>异常 <b>3 人（已处理 3）</b></span></div>' +
+    '<div class="note" style="margin-top:10px"><b>复核意见摘要</b>：结构与口径复核通过；3 条异常已按「调整后重算 / 保留并冲正」处理；差异 >10% 的 4 人已逐人确认。 复核人 杨** · 2026-12-24 10:20</div>' +
+    "</div></div>";
+
+  const points = '<div class="card">' + cardH("审批要点", "5 条") + '<div class="card-b"><div class="calcblock">' +
+    "<div><b>①</b> 人工成本环比 +1.8%（应发 " + num(TOT.gross) + " vs 上月 " + num(1272700) + "），增幅来自新增 1 人与绩效系数上调</div>" +
+    "<div><b>②</b> 部门占比 Top3：技术管理部 30.0% / 商务发展部 19.2% / 结构设计一所 17.0%</div>" +
+    "<div><b>③</b> 异常处理说明：核算差异 1 条（调整后重算）、缺勤扣款异常 1 条（保留并冲正）、补贴重复计入 1 条（调整后重算）</div>" +
+    "<div><b>④</b> 社保基数合规校验：已通过（基数合计 " + num(TOT.baseSoc) + "，与第 17 屏一致，无越上限项）</div>" +
+    "<div><b>⑤</b> 个税与专项附加扣除：已登记 72 人，累计预扣重算无异常</div>" +
+    "</div></div></div>";
+
+  const cats = ["成本超预算", "口径不符", "异常未清", "其他"];
+  const form = '<div class="card">' + cardH("审批结论", "必填") + '<div class="card-b"><div class="formgrid">' +
+    '<div class="fld" style="grid-column:1 / -1"><span class="fld-label">审批结论<span class="fld-req">*</span></span>' +
+    '<div style="display:flex;gap:18px;padding:4px 0">' +
+    '<label class="chk"><input type="radio" name="appRes" data-form10="appRes" value="ok"' + (FA.appRes === "ok" ? " checked" : "") + ">通过（PY04 → PY05 待发放）</label>" +
+    '<label class="chk"><input type="radio" name="appRes" data-form10="appRes" value="back"' + (FA.appRes === "back" ? " checked" : "") + ">退回（PY04 → PX01 已退回）</label></div></div>" +
+    '<label class="fld"><span class="fld-label">退回原因分类（退回必填）</span><select class="select" data-form10="appCat">' +
+    cats.map(c => '<option value="' + c + '"' + (FA.appCat === c ? " selected" : "") + ">" + c + "</option>").join("") + "</select></label>" +
+    '<label class="fld"><span class="fld-label">审批人（只读）</span><input class="input" readonly value="张** · 行政负责人"></label>' +
+    '<label class="fld"><span class="fld-label">审批时间（系统）</span><input class="input" readonly value="2026-12-24 15:40"></label>' +
+    '<label class="fld"><span class="fld-label">审批编号（只读，可留空）</span><input class="input" readonly value="—"><span class="fld-hint">审批管理维护，只读</span></label>' +
+    '<div class="fld" style="grid-column:1 / -1"><span class="fld-label">审批意见（≤300 字，≥20 字）</span>' +
+    '<textarea class="textarea" maxlength="300" data-form10="appMemo" placeholder="≥20 字">' + esc(FA.appMemo) + "</textarea></div>" +
+    "</div>" +
+    (canApp ? "" : '<div class="alertrow danger" style="margin-top:10px"><b>权限拦截</b><span>审批仅由行政负责人执行；审批人不得为核算人（吴敏）或复核人（杨**）。当前身份为 ' + ROLE[role].title + "，请切换为「张** · 行政负责人」。</span></div>") +
+    "</div></div>";
+
+  const trace = [
+    { t: "2026-12-23 09:12", txt: "核算提交 · 吴敏（78 人入批）" },
+    { t: "2026-12-24 10:20", txt: "复核通过 · 杨**（异常 3 条已处理）" },
+    { t: "2026-12-24 15:40", txt: "审批处理中 · 张**" },
+    { t: "待发放", txt: "审批通过后进入待发放（第 11 屏）" }
+  ];
+
+  const checks = [
+    [FA.appRes ? "ok" : "err", "结论已选", FA.appRes === "ok" ? "通过" : (FA.appRes === "back" ? "退回" : "未选择")],
+    [FA.appRes === "back" && !FA.appCat ? "err" : "ok", "退回已填原因", FA.appRes === "back" ? "已选「" + FA.appCat + "」" : "非退回结论，无需必填"],
+    [ST.anomDone.every(Boolean) ? "ok" : "err", "异常已清零", "3 条异常均已处理"],
+    [FA.appMemo.trim().length >= 20 ? "ok" : "err", "审批意见 ≥20 字", "当前 " + FA.appMemo.trim().length + " 字（通过时可简填）"]
+  ];
+  const okAll = checks.every(c => c[0] === "ok") && canApp && b.state === "PY04";
+
+  const acts = '<div class="card"><div class="card-b actions-row" style="justify-content:space-between">' +
+    '<div class="actions-row">' +
+    '<button class="btn btn-primary" data-act7="app-submit"' + (okAll ? "" : ' disabled title="' + (!canApp ? "审批须由行政负责人执行" : (!FA.appRes ? "请先选择审批结论" : (FA.appMemo.trim().length < 20 ? "审批意见需 ≥20 字" : "当前批次状态为 " + PY_STATE[b.state].txt))) + '"') + ">提交审批结论</button>" +
+    '<button class="btn btn-ghost" data-act="back" data-v="calc">返回</button></div>' +
+    '<span class="srcref">通过 → PY05 并生成发放清单；退回 → PX01</span></div></div>';
+
+  const side = '<div class="card">' + cardH("批次流转轨迹", "4 条") + '<div class="card-b"><div class="tl">' +
+    trace.map((x, i) => '<div class="tl-item"><div class="tl-dot"></div><div class="tl-time">' + x.t + "</div>" +
+      '<div class="tl-body">' + x.txt + ' <span class="srcref">· ' + (i === 2 ? "当前" : i === 3 ? "待办" : "已完成") + "</span></div></div>").join("") +
+    "</div></div></div>" +
+    '<div class="card">' + cardH("审批关注", "") + '<div class="card-b"><div class="kv-list">' +
+    '<div class="kv"><span>本年审批退回</span><b>1 次</b></div>' +
+    '<div class="kv"><span>成本预算执行</span><b>92.4%</b></div>' +
+    '<div class="kv"><span>审批人冲突校验</span><b style="color:var(--c-ok)">通过</b></div></div>' +
+    '<div class="empty-sm">审批不得以跳转外部审批入口替代本屏操作；通过后批次状态不可回退。</div></div></div>';
+
+  return backbar + head + '<div class="page"><div class="page-main">' + sum + points + form +
+    '<div class="card">' + cardH("提交前校验", "4 条") + '<div class="card-b">' + chkList(checks) + "</div></div>" + acts +
+    '</div><div class="side">' + side + "</div></div>";
+}
+
+/* ==========================================================================
+   第二批 ⑲ 视图 11｜薪资发放确认（主）
+   ========================================================================== */
+function viewPay() {
+  const T = ST.tab11;
+  const rowsWait = BATCHES.filter(b => b.state === "PY05" || b.state === "PY06");
+  const lastArc = BATCHES.filter(b => b.state === "PY07")[0];
+  const cur = BATCHES.filter(b => b.no === ST.pay)[0] || rowsWait[0] || lastArc;
+  const canPay = role === "hr";
+  const editable = cur && cur.state === "PY05" && canPay;
+
+  let h = '<div class="kpi-grid five">' +
+    kpi("待发放批次", rowsWait.length + ' <small style="font-size:12px;color:var(--c-text3)">个</small>', "审批通过后进入本环节") +
+    kpi("本月实发", money(TOT.net), "PY-2026-12 · 77 人计薪") +
+    kpi("发放失败", "1 <small style=\"font-size:12px;color:var(--c-text3)\">人</small>", "XB-2026-12-0063 账户信息不一致", "danger") +
+    kpi("已发放", PAYREC.filter(r => r.tag === "PY07").length + ' <small style="font-size:12px;color:var(--c-text3)">批次</small>', "本年累计已发放批次") +
+    kpi("本年实发", money(YEAR_FIN.net), "12 个批次累计") +
+    "</div>";
+
+  const tabs = '<div class="tabs">' + [["wait", "待发放"], ["rec", "发放记录"]].map(x =>
+    '<button class="tab' + (T === x[0] ? " on" : "") + '" data-act7="tab11" data-v="' + x[0] + '">' + x[1] + "</button>").join("") +
+    '<span class="srcref" style="margin-left:auto;align-self:center">财务付款信息只读引用，本模块不发起真实付款</span></div>';
+
+  let main = "";
+  if (T === "wait") {
+    const list = rowsWait.concat(lastArc ? [lastArc] : []);
+    main += '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl tbl-dense tbl-xs"><colgroup>' +
+      '<col style="width:34px"><col style="width:104px"><col style="width:72px"><col style="width:48px"><col style="width:84px">' +
+      '<col style="width:88px"><col style="width:74px"><col style="width:96px"><col style="width:92px"><col style="width:74px"><col style="width:80px"></colgroup>' +
+      "<thead><tr><th>序号</th><th>批次号</th><th>核算月份</th><th>人数</th><th>实发合计</th><th>计划发薪日</th><th>付款方式</th>" +
+      '<th>付款状态</th><th>付款单号</th><th>状态</th><th class="col-act">操作</th></tr></thead><tbody>' +
+      (list.length ? list.map((b, i) => {
+        const isArc = b.state === "PY07";
+        return '<tr class="' + (cur && cur.no === b.no ? "sel" : "") + (isArc ? " muted" : "") + '" data-act7="sel11" data-no="' + b.no + '" style="cursor:pointer">' +
+          '<td class="col-num">' + (i + 1) + "</td><td>" + b.no + "</td><td>" + b.month + '</td><td class="col-num">' + b.head + "</td>" +
+          '<td class="col-num">' + money(b.net) + "</td><td>" + b.plan + "</td><td>银行转账</td>" +
+          '<td><span class="srcref">' + (isArc || b.state === "PY06" ? "已付款" : "待付款") + "</span></td>" +
+          "<td>" + (isArc || b.state === "PY06" ? "FK-" + b.month.replace("-", "") + "-01" : "—") + "</td>" +
+          "<td>" + batchTag(b.state) + "</td>" +
+          '<td class="col-act">' + (isArc ? '<a class="link" data-act7="go" data-no="' + b.no + '" data-v="calcrun">查看</a>' : '<span class="srcref">发放确认</span>') + "</td></tr>";
+      }).join("") : '<tr class="emptyrow"><td colspan="11">当前无待发放批次</td></tr>') +
+      "</tbody></table></div></div>";
+
+    const P = ST.p11;
+    main += '<div class="card-b" style="border-top:1px solid var(--c-divide)"><div class="formgrid">' +
+      '<label class="fld"><span class="fld-label">实际发放日期<span class="fld-req">*</span></span>' +
+      '<input class="input" type="date" data-form11="payDate" value="' + esc(P.payDate) + '"' + (editable ? "" : " disabled") + ">" +
+      '<span class="fld-hint">不得早于审批通过日期</span></label>' +
+      '<label class="fld"><span class="fld-label">付款方式</span><select class="select" data-form11="payWay"' + (editable ? "" : " disabled") + ">" +
+      ["银行转账", "现金"].map(w => '<option value="' + w + '"' + (P.payWay === w ? " selected" : "") + ">" + w + "</option>").join("") + "</select></label>" +
+      '<label class="fld"><span class="fld-label">财务付款单号（只读）</span><input class="input" readonly value="' +
+      (cur && (cur.state === "PY06" || cur.state === "PY07") ? "FK-" + cur.month.replace("-", "") + "-01" : "—") + '"><span class="fld-hint">财务管理维护，只读</span></label>' +
+      '<div class="fld"><span class="fld-label">付款说明（≤100 字）</span><input class="input" maxlength="100" data-form11="payMemo" value="' + esc(P.payMemo) + '"' + (editable ? "" : " disabled") + "></div>" +
+      "</div>" +
+      (editable ? "" : '<div class="empty-sm">发放确认表单在批次进入「待发放（PY05）」且当前身份为薪酬专员时可编辑。</div>') +
+      "</div>";
+  } else {
+    main += '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl tbl-dense tbl-xs"><colgroup>' +
+      '<col style="width:112px"><col style="width:96px"><col style="width:48px"><col style="width:60px"><col style="width:60px">' +
+      '<col style="width:84px"><col style="width:74px"><col style="width:110px"><col style="width:64px"><col style="width:96px"></colgroup>' +
+      "<thead><tr><th>批次号</th><th>发放日期</th><th>人数</th><th>成功人数</th><th>失败人数</th><th>实发合计</th><th>付款方式</th>" +
+      '<th>付款单号</th><th>操作人</th><th>状态</th></tr></thead><tbody>' +
+      PAYREC.map(r => '<tr class="' + (r.mk ? "" : "") + '"><td>' + r.no + "</td><td>" + r.date + '</td><td class="col-num">' + r.head + "</td>" +
+        '<td class="col-num">' + r.ok + '</td><td class="col-num"' + (r.fail ? ' style="color:var(--c-danger);font-weight:600"' : "") + ">" + r.fail + "</td>" +
+        '<td class="col-num">' + money(r.net) + "</td><td>" + r.way + "</td><td>" + r.bill + "</td><td>" + r.by + "</td>" +
+        "<td>" + (r.tag === "F2" ? '<span class="tag tag-f2">' + r.state + "</span>" : batchTag(r.tag)) + "</td></tr>").join("") +
+      "</tbody></table></div></div>";
+  }
+
+  const failP = slipOf(63);
+  const failCard = '<div class="card">' + cardH("发放失败处理", "1 人") + '<div class="card-b">' +
+    '<div class="alertrow danger"><b>' + failP.no + "</b><span>周** · 实发 " + money(failP.net) + " · 原因：账户信息不一致（回执返回户名与卡号不符）</span></div>" +
+    '<div class="formgrid" style="margin-top:12px">' +
+    '<div class="fld" style="grid-column:1 / -1"><span class="fld-label">处理方式</span><div style="display:flex;gap:18px;padding:4px 0">' +
+    '<label class="chk"><input type="radio" name="failWay" data-form11="failWay" value="fix"' + (ST.p11.failWay === "fix" ? " checked" : "") + ">更正账户信息后补发</label>" +
+    '<label class="chk"><input type="radio" name="failWay" data-form11="failWay" value="hold"' + (ST.p11.failWay === "hold" ? " checked" : "") + ">暂缓发放并冲正原单</label></div></div>" +
+    '<label class="fld"><span class="fld-label">补发批次关联</span><input class="input" readonly value="PY-2026-12-B1（自动生成补发标记行，保留原单）"></label>' +
+    "</div></div></div>";
+
+  const side = '<div class="card">' + cardH("发放进度", "PY-2026-12-B1 · 补发") + '<div class="card-b">' +
+    '<div class="prog" style="margin-bottom:10px"><div class="meterbar" style="flex:1"><i style="width:99%"></i></div><b style="font-size:16px">98.7%</b></div>' +
+    '<div class="kv-list"><div class="kv"><span>成功</span><b>77 人</b></div><div class="kv"><span>失败</span><b style="color:var(--c-danger)">1 人</b></div></div></div></div>' +
+    '<div class="card">' + cardH("失败原因分布", "2 行") + '<div class="card-b"><div class="kv-list">' +
+    barRow("账户信息不一致", 1, 1, "1 人") + barRow("其他", 0, 1, "0 人") + "</div></div></div>" +
+    '<div class="card"><div class="card-b"><div class="note">本屏不接银行直连、不做真实转账、不生成付款单据；付款状态与付款单号由财务管理维护，本模块只读引用。</div></div></div>';
+
+  const acts = '<div class="card"><div class="card-b actions-row" style="justify-content:space-between">' +
+    '<div class="actions-row">' +
+    '<button class="btn btn-primary" data-act7="pay-ok"' + (editable ? "" : ' disabled title="无待发放批次或身份不符"') + ">确认发放</button>" +
+    '<button class="btn" data-act7="pay-arc"' + (cur && cur.state === "PY06" ? "" : ' disabled title="仅已发放（PY06）批次可归档"') + ">归档</button>" +
+    '<button class="btn" data-act7="pay-export">导出发放清单</button>' +
+    '<button class="btn btn-ghost" data-act7="go" data-no="' + (cur ? cur.no : "PY-2026-12") + '" data-v="calc">返回批次</button></div>' +
+    '<span class="srcref">状态机：PY05 → PY06 → PY07；发放后不改金额</span></div></div>';
+
+  return h + '<div class="card">' + tabs + main + "</div>" + failCard +
+    '<div class="page"><div class="page-main">' + acts + "</div><div class=\"side\">" + side + "</div></div>";
+}
+
+/* ==========================================================================
+   第二批 ⑳ 视图 12｜薪资单与个人明细（主）
+   ========================================================================== */
+function viewSlip() {
+  const scope = ST.v12;
+  const canAll = role === "hr" || role === "gm";
+  const me = ME;
+
+  const pills = '<div class="pills">' +
+    '<button class="pill' + (scope === "me" ? " on" : "") + '" data-act7="v12" data-v="me">本人视角</button>' +
+    (canAll ? '<button class="pill' + (scope === "all" ? " on" : "") + '" data-act7="v12" data-v="all">全员视角</button>'
+      : '<button class="pill" disabled title="需「查看全员薪资单」权限">全员视角</button>') + "</div>";
+
+  let h = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">' +
+    '<div style="display:flex;align-items:center;gap:12px">' + pills +
+    '<span class="srcref">本人视角仅本人薪资单；全员视角需权限且金额与姓名脱敏</span></div>' +
+    '<div class="srcref">当前身份：' + ROLE[role].name + " · " + ROLE[role].title + "</div></div>";
+
+  if (scope === "me") {
+    h += '<div class="kpi-grid four">' +
+      kpi("本月实发", yuan(15314), "薪资单 " + SLIP_ME[11].no, "brass") +
+      kpi("应发合计", yuan(18600), "基本 8,600 · 岗位 4,200") +
+      kpi("代扣合计", yuan(3286), "社保 1,486 · 公积金 1,200") +
+      kpi("累计发放", "12 <small style=\"font-size:12px;color:var(--c-text3)\">期</small>", "已发 11 期 · 本期待发 1 期") +
+      "</div>";
+
+    const sel = ST.d12;
+    h += '<div class="page" style="grid-template-columns:minmax(0,1fr) 340px"><div class="page-main">' +
+      '<div class="card">' + cardH("我的薪资单", "9 列 · 12 期", '<span class="hint">金额单位：元</span>') +
+      '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl tbl-dense"><colgroup>' +
+      '<col style="width:36px"><col style="width:150px"><col style="width:80px"><col style="width:74px"><col style="width:74px"><col style="width:74px">' +
+      '<col style="width:132px"><col style="width:72px"><col style="width:80px"></colgroup>' +
+      "<thead><tr><th>序号</th><th>薪资单号</th><th>核算月份</th><th>应发</th><th>代扣</th><th>实发</th><th>发放日期</th><th>标记</th><th class=\"col-act\">操作</th></tr></thead><tbody>" +
+      SLIP_ME.slice().reverse().map((s, i) => '<tr class="' + (sel === s.no ? "sel" : "") + '"><td class="col-num">' + (i + 1) + "</td><td>" + s.no + "</td><td>" + s.m + "</td>" +
+        '<td class="col-num">' + num(s.g) + '</td><td class="col-num">' + num(s.d) + '</td><td class="col-num">' + num(s.net) + "</td><td>" + s.date + "</td>" +
+        "<td>" + (s.cur ? '<span class="tag tag-f0">待发放</span>' : slipFlag("F0")) + "</td>" +
+        '<td class="col-act"><a class="link" data-act7="d12" data-no="' + s.no + '">查看明细</a></td></tr>').join("") +
+      "</tbody></table></div></div></div>" +
+      '<div class="card"><div class="card-b actions-row" style="justify-content:space-between">' +
+      '<div class="actions-row"><button class="btn" data-act7="slip-export">导出本人薪资单</button>' +
+      '<button class="btn" data-act7="go" data-no="' + (SLIP_ME[11].no) + '" data-v="review" disabled title="薪资单轨迹在第 27 屏开放">查看轨迹</button></div>' +
+      '<span class="srcref">导出为纯文本 PDF 样式，不引入外部库</span></div></div>' +
+      '</div><div class="side">' + slipDetail(sel || SLIP_ME[11].no) +
+      '<div class="card">' + cardH("本期代扣构成", "合计 " + money(3286)) + '<div class="card-b"><div class="kv-list">' +
+      barRow("社保个人", 1486, 3286, "1,486") + barRow("公积金个人", 1200, 3286, "1,200") +
+      barRow("个人所得税", 520, 3286, "520") + barRow("其他扣款", 80, 3286, "80") + "</div></div></div>" +
+      '<div class="card">' + cardH("近 6 期实发", "单位：元") + '<div class="card-b"><div class="trend">' +
+      TREND6.map((t, i, arr) => {
+        const mx = Math.max.apply(null, arr.map(x => x.v));
+        return '<div class="col"><div class="cap">' + num(t.v) + '</div><div class="bar' + (i === arr.length - 1 ? " cur" : "") +
+          '" style="height:' + Math.round(t.v / mx * 70) + '%"></div><div class="cap">' + t.m + "</div></div>";
+      }).join("") + "</div></div></div>" +
+      "</div></div>";
+  } else {
+    h += '<div class="kpi-grid four">' +
+      kpi("本期薪资单", "77 <small style=\"font-size:12px;color:var(--c-text3)\">张</small>", "待入职 1 人不计薪") +
+      kpi("应发合计", money(TOT.gross), "PY-2026-12") +
+      kpi("代扣合计", money(TOT.soc + TOT.fund + TOT.tax + TOT.other), "四项分项合计") +
+      kpi("异常单据", "3 <small style=\"font-size:12px;color:var(--c-text3)\">张</small>", "核算差异 2 · 发放失败 1", "danger") +
+      "</div>";
+    const sample = PAID.slice(0, 12);
+    h += '<div class="page" style="grid-template-columns:minmax(0,1fr) 340px"><div class="page-main">' +
+      '<div class="card">' + cardH("全员薪资单", "13 列 · 示例 12 行 / 共 77 行", '<span class="hint">姓名与金额按权限脱敏</span>') +
+      '<div class="card-b flush"><div class="tbl-wrap"><table class="tbl tbl-dense tbl-xs"><colgroup>' +
+      '<col style="width:32px"><col style="width:118px"><col style="width:92px"><col style="width:48px"><col style="width:80px"><col style="width:48px">' +
+      '<col style="width:60px"><col style="width:56px"><col style="width:60px"><col style="width:86px"><col style="width:62px"><col style="width:70px"><col style="width:56px"></colgroup>' +
+      "<thead><tr><th>序号</th><th>薪资单号</th><th>员工编号</th><th>姓名</th><th>部门</th><th>职级</th><th>应发</th><th>代扣</th><th>实发</th>" +
+      '<th>发放日期</th><th>标记</th><th>批次状态</th><th class="col-act">操作</th></tr></thead><tbody>' +
+      sample.map((p, i) => '<tr><td class="col-num">' + (i + 1) + "</td><td>" + p.slipNo + "</td><td>" + p.no + "</td><td>" + maskName(p.name) + "</td>" +
+        "<td>" + deptName(p.dept) + '</td><td>' + p.lvLabel + '</td><td class="col-num">' + money(p.gross) + '</td><td class="col-num">' + num(p.soc + p.fund + p.tax + p.other) + "</td>" +
+        '<td class="col-num">' + money(p.net) + "</td><td>—</td><td>" + slipFlag(p.flag) + "</td><td>" + batchTag("PY03") + "</td>" +
+        '<td class="col-act"><a class="link" data-act7="d12" data-no="' + p.slipNo + '">明细</a></td></tr>').join("") +
+      "</tbody></table></div></div>" +
+      '<div class="pager"><span>示例展示前 12 行；完整 77 行按筛选分页</span><span class="pg">' + pageBtn("上一页", "b12-prev", true) + pageBtn("下一页", "b12-next", true) + "</span></div></div>" +
+      '<div class="card"><div class="card-b actions-row" style="justify-content:space-between">' +
+      '<div class="actions-row"><button class="btn" data-act7="slip-export-all">导出全员薪资单（脱敏）</button>' +
+      (ST.confirm === "export-all" ? '<button class="btn btn-primary" data-act7="confirm-export-all">确认导出</button><button class="btn" data-act="confirm-cancel">取消</button>' : "") +
+      '</div><span class="srcref">导出需「查看全员薪资单」权限并二次确认；姓名与卡号一律脱敏</span></div></div>' +
+      '</div><div class="side">' + slipDetail(ST.d12 || "XB-2026-12-0028") +
+      '<div class="card">' + cardH("本期代扣构成", "合计 " + money(TOT.soc + TOT.fund + TOT.tax + TOT.other)) + '<div class="card-b"><div class="kv-list">' +
+      barRow("社保个人", TOT.soc, 246800, money(TOT.soc)) + barRow("公积金个人", TOT.fund, 246800, money(TOT.fund)) +
+      barRow("个人所得税", TOT.tax, 246800, money(TOT.tax)) + barRow("其他扣款", TOT.other, 246800, money(TOT.other)) + "</div></div></div>" +
+      "</div></div>";
+  }
+  return h;
+}
+
+/* 明细卡片（同屏只读展开，不使用弹窗） */
+function slipDetail(slipNo) {
+  const isMine = slipNo.indexOf("-0028") > 0;
+  const p = isMine ? ME : (PERSONS.filter(x => x.slipNo === slipNo)[0] || ME);
+  const rows = isMine
+    ? [["基本工资", 8600], ["岗位工资", 4200], ["绩效工资", 3800], ["津补贴", 2000]]
+    : [["基本工资", p.base], ["岗位工资", p.post], ["绩效工资", p.perf], ["津补贴", p.allow]];
+  const deds = isMine
+    ? [["社保个人", 1486], ["公积金个人", 1200], ["个人所得税", 520], ["其他扣款", 80]]
+    : [["社保个人", p.soc], ["公积金个人", p.fund], ["个人所得税", p.tax], ["其他扣款", p.other]];
+  const g = rows.reduce((s, x) => s + x[1], 0), d = deds.reduce((s, x) => s + x[1], 0);
+  const row = (lab, val) => '<div class="kv"><span>' + lab + "</span><b>" + num(val) + "</b></div>";
+  return '<div class="card">' + cardH("薪资单明细", "只读") + '<div class="card-b">' +
+    '<div class="sliphead"><span class="no">' + slipNo + '</span><span class="meta">' + p.no + " · " + maskName(p.name) + " · " + deptName(p.dept) + " · " + p.lvLabel + "</span></div>" +
+    '<div class="kv-list">' + rows.map(x => row(x[0], x[1])).join("") +
+    '<div class="kv" style="border-top:1px solid var(--c-divide);padding-top:6px"><span>应发合计</span><b>' + num(g) + "</b></div>" +
+    deds.map(x => row(x[0], x[1])).join("") +
+    '<div class="kv"><span>代扣合计</span><b>' + num(d) + "</b></div>" +
+    '<div class="kv"><span>实发</span><b style="color:var(--c-brass-d)">' + num(g - d) + "</b></div>" +
+    '<div class="kv"><span>银行卡</span><b class="mask">' + maskCard(p.card) + "</b></div>" +
+    '<div class="kv"><span>社保基数</span><b>' + num(p.baseSoc) + "</b></div>" +
+    '<div class="kv"><span>公积金基数</span><b>' + num(p.baseFund) + "</b></div>" +
+    '<div class="kv"><span>发放日期</span><b>' + (isMine ? "2027-01-15（计划）" : "2027-01-15（计划）") + "</b></div>" +
+    '<div class="kv"><span>标记</span><b>' + slipFlag(p.flag) + "</b></div>" +
+    "</div></div></div>";
+}
+
+/* ==========================================================================
+   ⑭ 状态 / 路由 / 事件（视图栈 + listState + 返回恢复）
+   ========================================================================== */
+const ST = {
+  view: "wb", wbView: "hr", stdTab: "lv", tab04: "new", confirm: null,
+  stack: [],
+  list: { dept: "", lv: "", type: "", social: "", kw: "", page: 1, sel: null },
+  form: { no: "", name: "何**", lv: "P4", base: "6000", post: "3000", baseSoc: "36000", baseFund: "6000", rate: "8", bank: "", eff: "2027-01-01", allow: [1, 1, 1, 0, 1], allowSum: 1250, adjType: "grade", adjVal: "", adjEff: "2027-01-01", adjReason: "", adjFile: "转正审批表.pdf", adjSync: "1" },
+  pay: PLAN_PAY.slice(), ded: PLAN_DED.slice()
+};
+Object.assign(ST, {
+  batch: "PY-2026-12",
+  list7: { year: "", state: "", from: "", to: "", kw: "", page: 1 },
+  p8: 1,
+  f9: { q: "all", page: 1, sel: null, checked: {}, revRes: "", revCat: "核算口径错误", revMemo: "", confirmed: false },
+  f10: { appRes: "", appCat: "成本超预算", appMemo: "" },
+  tab11: "wait", pay: "PY-2026-12",
+  p11: { payDate: "2027-01-15", payWay: "银行转账", payMemo: "", failWay: "fix" },
+  v12: "me", d12: "XB-2026-12-0028",
+  anomDone: [false, false, false],
+  voidMemo: ""
+});
+const VIEWS = { wb: viewWb, archive: viewArchive, std: viewStd, archform: viewArchForm, plan: viewPlan, planform: viewPlanForm,
+  calc: viewCalc, calcrun: viewCalcRun, review: viewReview, approve: viewApprove, pay: viewPay, slip: viewSlip };
+const NAV_OF = { wb: "wb", archive: "archive", archform: "archive", std: "std", plan: "plan", planform: "plan",
+  calc: "calc", calcrun: "calc", review: "calc", approve: "calc", pay: "pay", slip: "slip" };
+const CRUMB = {
+  wb: "薪酬与福利工作台", archive: "员工薪酬档案", archform: "员工薪酬档案<i>/</i>薪酬档案登记与变更",
+  std: "薪酬标准与薪级薪档", plan: "薪酬方案与核算周期", planform: "薪酬方案与核算周期<i>/</i>薪酬方案编辑",
+  calc: "薪资核算批次", calcrun: "薪资核算批次<i>/</i>薪资核算", review: "薪资核算批次<i>/</i>薪资复核",
+  approve: "薪资核算批次<i>/</i>薪资审核审批", pay: "薪资发放确认", slip: "薪资单与个人明细"
+};
+
+function render() {
+  const nav = NAV_OF[ST.view];
+  $$(".navitem[data-nav]").forEach(n => n.classList.toggle("active", n.getAttribute("data-nav") === nav));
+  el("crumb").innerHTML = "<b>薪酬与福利</b><i>/</i>" + CRUMB[ST.view];
+  el("roleHint").textContent = ROLE[role].hint;
+  const c = el("content");
+  const keep = c.scrollTop;
+  c.innerHTML = VIEWS[ST.view]();
+  if (ST.view !== "wb") c.scrollTop = 0; else c.scrollTop = keep;
+}
+function go(v, push) {
+  if (push !== false && v !== ST.view) ST.stack.push({ v: ST.view, list: Object.assign({}, ST.list) });
+  ST.view = v; ST.confirm = null; render();
+}
+
+document.addEventListener("click", function (e) {
+  const nav = e.target.closest("[data-nav]");
+  if (nav) { go(nav.getAttribute("data-nav")); return; }
+  const lvRow = e.target.closest("tr[data-lv]");
+  if (lvRow) { ST.list.lv = lvRow.getAttribute("data-lv"); ST.list.page = 1; go("archive"); return; }
+  const a = e.target.closest("[data-act]");
+  if (!a) return;
+  const act = a.getAttribute("data-act");
+  if (a.disabled) return;
+
+  if (act === "nav") { go(a.getAttribute("data-v")); return; }
+  if (act === "back") {
+    const v = a.getAttribute("data-v");
+    go(v, false);
+    if (ST.stack.length) ST.stack.pop();
+    return;
+  }
+  if (act === "wbview") { ST.wbView = a.getAttribute("data-v"); render(); return; }
+  if (act === "std-tab") { ST.stdTab = a.getAttribute("data-v"); render(); return; }
+  if (act === "tab04") { ST.tab04 = a.getAttribute("data-v"); render(); return; }
+
+  /* 02 档案列表 */
+  if (act === "arch-prev") { ST.list.page = Math.max(1, ST.list.page - 1); render(); return; }
+  if (act === "arch-next") { ST.list.page = ST.list.page + 1; render(); return; }
+  if (act === "arch-query") { ST.list.page = 1; render(); return; }
+  if (act === "arch-reset") { ST.list = { dept: "", lv: "", type: "", social: "", kw: "", page: 1, sel: null }; render(); return; }
+  if (act === "arch-view") { ST.list.sel = a.getAttribute("data-no"); render(); return; }
+  if (act === "arch-edit" || act === "arch-new") {
+    ST.form.no = a.getAttribute("data-no") || "YG-2026-0090";
+    ST.tab04 = a.getAttribute("data-act") === "arch-new" ? "new" : "adj";
+    go("archform"); return;
+  }
+  if (act === "arch-export") { ST.confirm = "export"; render(); return; }
+  if (act === "confirm-cancel") { ST.confirm = null; render(); return; }
+  if (act === "arch-export-ok") { ST.confirm = null; alert("已生成脱敏档案导出文件（示例：payroll-archive-desensitized.csv）"); render(); return; }
+
+  /* 04 子屏 */
+  if (act === "save-new" || act === "save-next") { alert("已保存薪酬档案并生成变更记录（原型演示，不落库）"); if (act === "save-next") { ST.form.no = ""; } go("archive"); return; }
+  if (act === "save-adj" || act === "save-adj-next") { alert("已保存变更记录；勾选同步时生成 TJ 草稿（原型演示，不落库）"); go("archive"); return; }
+
+  /* 05 / 06 方案 */
+  if (act === "plan-new") { go("planform"); return; }
+  if (act === "plan-export") { alert("已生成方案导出文件（示例：payroll-plan-FA-2026-01.pdf）"); return; }
+  if (act === "batch") { alert("批次 " + a.getAttribute("data-no") + " 的核算明细在第 7 屏（后续批次开放）"); return; }
+  if (act === "plan-draft") { alert("已保存为草稿方案 FA-2026-02"); return; }
+  if (act === "plan-submit") { ST.confirm = "submit"; render(); return; }
+  if (act === "plan-submit-ok") { ST.confirm = null; alert("方案 FA-2026-02 已生效（2027-01-01 起）；FA-2026-01 转为历史方案"); return; }
+  if (act === "row-add") { alert("原型仅演示增删行交互（示例：可新增「高温补贴 / 其他补贴」）"); return; }
+  if (act === "row-del") { alert("原型仅演示增删行交互，不修改契约数据"); return; }
+  if (act === "std-export") { alert("已导出标准（薪酬标准与薪级薪档）"); return; }
+});
+
+document.addEventListener("change", function (e) {
+  const f = e.target;
+  const key = f.getAttribute("data-filter");
+  if (key) { ST.list[key] = f.value; ST.list.page = 1; render(); return; }
+  const fk = f.getAttribute("data-form");
+  if (fk === "adjType") { ST.form.adjType = f.value; render(); return; }
+  if (fk === "adjSync") { ST.form.adjSync = f.value; return; }
+  if (fk === "lv" || fk === "rate") { ST.form[fk] = f.value; render(); return; }
+  const al = f.getAttribute("data-allow");
+  if (al != null) {
+    ST.form.allow[Number(al)] = f.checked ? 1 : 0;
+    const std = [0, 0, 0, 0, 0];
+    ST.form.allowSum = ST.form.allow.reduce((s, v, i) => s + (v ? [400, 100, 520, 0, 200][i] : 0), 0);
+    render(); return;
+  }
+});
+
+document.addEventListener("input", function (e) {
+  const f = e.target;
+  const fk = f.getAttribute("data-form");
+  if (fk === "kw" || f.getAttribute("data-filter") === "kw") { ST.list.kw = f.value; return; }
+  if (fk === "card") {
+    const digits = f.value.replace(/\D/g, "").slice(0, 19);
+    f.value = digits.length > 4 ? "**** **** **** " + digits.slice(-4) : f.value;
+    return;
+  }
+  if (fk) ST.form[fk] = f.value;
+});
+
+el("roleSel").addEventListener("change", function (e) {
+  role = e.target.value;
+  ST.wbView = ROLE[role].wbView;
+  if ((role === "emp" || role === "head") && (ST.view === "archform" || ST.view === "planform")) go("wb");
+  render();
+});
+
+/* ==========================================================================
+   第二批事件层（追加监听器，沿用 data-act 事件委托，不改第一批监听）
+   ========================================================================== */
+const B7 = (no) => BATCHES.filter(b => b.no === no)[0];
+
+document.addEventListener("click", function (e) {
+  const a = e.target.closest("[data-act7]");
+  if (!a || a.disabled) return;
+  const act = a.getAttribute("data-act7");
+  const no = a.getAttribute("data-no");
+  const v = a.getAttribute("data-v");
+
+  /* 07 批次列表 */
+  if (act === "open" || act === "go") {
+    const b = B7(no);
+    if (!b) return;
+    ST.batch = b.no;
+    const target = act === "go" ? v : (OP_OF[b.state] || OP_OF.PY01)[1];
+    if (!target) { alert("批次 " + b.no + " 已作废，仅可查看台账"); return; }
+    go(target);
+    return;
+  }
+  if (act === "b7-prev") { ST.list7.page = Math.max(1, ST.list7.page - 1); render(); return; }
+  if (act === "b7-next") { ST.list7.page = ST.list7.page + 1; render(); return; }
+  if (act === "b7-export") { alert("已生成批次数台账导出文件（示例：payroll-batches-2026.csv）"); return; }
+
+  /* 08 核算 */
+  if (act === "b8-prev") { ST.p8 = Math.max(1, ST.p8 - 1); render(); return; }
+  if (act === "b8-next") { ST.p8 = ST.p8 + 1; render(); return; }
+  if (act === "fix") { ST.anomDone[Number(a.getAttribute("data-i"))] = true; render(); return; }
+  if (act === "start") {
+    const b = B7(ST.batch);
+    if (b && b.state === "PY01") { b.state = "PY02"; alert("已开始核算：" + b.no + "（PY01 → PY02）"); }
+    render(); return;
+  }
+  if (act === "recalc") {
+    const b = B7(ST.batch);
+    if (!b) return;
+    if (b.state === "PX01") b.state = "PY02";
+    alert("已按 FA-2026-01（口径 v3）重新计算：" + b.no + "；异常标记保留（" + ST.anomDone.filter(Boolean).length + "/3 已处理）");
+    render(); return;
+  }
+  if (act === "submit") {
+    const b = B7(ST.batch);
+    if (b && b.state === "PY02" && ST.anomDone.every(Boolean)) {
+      b.state = "PY03";
+      alert("已提交复核：" + b.no + "（PY02 → PY03），复核人杨**待处理");
+      go("review");
+      return;
+    }
+    render(); return;
+  }
+  if (act === "void") { ST.confirm = "void"; render(); return; }
+  if (act === "void-ok") {
+    const b = B7(ST.batch);
+    if (b) b.state = "PX02";
+    ST.confirm = null;
+    alert("批次已作废（PX02）；作废原因已登记，原明细保留只读");
+    render(); return;
+  }
+  if (act === "export") { alert("已导出核算底稿（脱敏）：payroll-calc-PY-2026-12.xlsx（示例）"); return; }
+
+  /* 09 复核 */
+  if (act === "q9") { ST.f9.q = v; ST.f9.page = 1; render(); return; }
+  if (act === "b9-prev") { ST.f9.page = Math.max(1, ST.f9.page - 1); render(); return; }
+  if (act === "b9-next") { ST.f9.page = ST.f9.page + 1; render(); return; }
+  if (act === "sel9") { ST.f9.sel = no; render(); return; }
+  if (act === "rev-all") { ST.f9.confirmed = true; alert("已确认全部 " + DIFF10 + " 名差异 >10% 的员工无异议"); render(); return; }
+  if (act === "rev-submit") {
+    const b = B7(ST.batch);
+    const F9 = ST.f9;
+    if (!b || b.state !== "PY03") { render(); return; }
+    if (F9.revRes === "back") {
+      b.state = "PX01";
+      alert("已退回：" + b.no + "（PY03 → PX01），原因：" + F9.revCat + "；退回 08 屏可重新核算");
+    } else {
+      b.state = "PY04";
+      alert("复核通过：" + b.no + "（PY03 → PY04 待审批），已通知行政负责人审批");
+    }
+    go("calc");
+    return;
+  }
+
+  /* 10 审批 */
+  if (act === "app-submit") {
+    const b = B7(ST.batch);
+    const FA = ST.f10;
+    if (!b || b.state !== "PY04") { render(); return; }
+    if (FA.appRes === "back") {
+      b.state = "PX01";
+      alert("已退回：" + b.no + "（PY04 → PX01），原因：" + FA.appCat);
+    } else {
+      b.state = "PY05";
+      alert("审批通过：" + b.no + "（PY04 → PY05 待发放），发放清单已生成");
+    }
+    go("calc");
+    return;
+  }
+
+  /* 11 发放 */
+  if (act === "tab11") { ST.tab11 = v; render(); return; }
+  if (act === "sel11") { ST.pay = no; render(); return; }
+  if (act === "pay-ok") {
+    const b = B7(ST.pay);
+    if (!b || b.state !== "PY05" || role !== "hr") { render(); return; }
+    b.state = "PY06"; b.real = ST.p11.payDate;
+    alert("已确认发放：" + b.no + "（PY05 → PY06）；付款信息已由财务管理回写（只读）");
+    render(); return;
+  }
+  if (act === "pay-arc") {
+    const b = B7(ST.pay);
+    if (!b || b.state !== "PY06") { render(); return; }
+    b.state = "PY07";
+    alert("批次已归档：" + b.no + "（PY06 → PY07）；金额与明细转为只读");
+    render(); return;
+  }
+  if (act === "pay-export") { alert("已导出发放清单（脱敏）：payroll-paylist-PY-2026-12.csv（示例）"); return; }
+
+  /* 12 薪资单 */
+  if (act === "v12") { ST.v12 = v; render(); return; }
+  if (act === "d12") { ST.d12 = no; render(); return; }
+  if (act === "b12-prev" || act === "b12-next") { alert("全员薪资单分页在第 12 批完整清单中开放（本屏示例 12 行）"); return; }
+  if (act === "slip-export") { alert("已生成本人薪资单（纯文本 PDF 样式，示例：XB-2026-12-0028-wang.pdf）"); return; }
+  if (act === "slip-export-all") {
+    if (!(role === "hr" || role === "gm")) { alert("无「查看全员薪资单」权限"); return; }
+    ST.confirm = "export-all"; render(); return;
+  }
+  if (act === "confirm-export-all") {
+    ST.confirm = null;
+    alert("已导出全员薪资单（脱敏）：payroll-slips-2026-12-desensitized.csv（示例）");
+    render(); return;
+  }
+});
+
+document.addEventListener("change", function (e) {
+  const f = e.target;
+  const k7 = f.getAttribute("data-filter7");
+  if (k7) { ST.list7[k7] = f.value; ST.list7.page = 1; render(); return; }
+  const chk9 = f.getAttribute("data-chk9");
+  if (chk9) { ST.f9.checked[chk9] = f.checked; return; }
+  const f9 = f.getAttribute("data-form9");
+  if (f9) { ST.f9[f9] = f.value; render(); return; }
+  const f10 = f.getAttribute("data-form10");
+  if (f10) { ST.f10[f10] = f.value; render(); return; }
+  const f11 = f.getAttribute("data-form11");
+  if (f11) { ST.p11[f11] = f.value; render(); return; }
+});
+
+document.addEventListener("input", function (e) {
+  const f = e.target;
+  const k7 = f.getAttribute("data-filter7");
+  if (k7 === "kw") { ST.list7.kw = f.value; return; }
+  const f9 = f.getAttribute("data-form9");
+  if (f9 === "revMemo") { ST.f9.revMemo = f.value; return; }
+  const f10 = f.getAttribute("data-form10");
+  if (f10 === "appMemo") { ST.f10.appMemo = f.value; return; }
+  const f11 = f.getAttribute("data-form11");
+  if (f11 === "payMemo") { ST.p11.payMemo = f.value; return; }
+  if (f.getAttribute("data-form7") === "voidMemo") { ST.voidMemo = f.value; return; }
+});
+
+render();
+</script>
+</body>
+</html>
