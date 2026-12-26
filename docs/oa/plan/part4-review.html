@@ -570,6 +570,8 @@ tr.qbad .inp{color:var(--c-bad)}
 .tpl-add{height:26px;margin-top:2px;padding:0 10px;border:1px dashed var(--c-line);border-radius:4px;background:#fff;color:var(--c-copper-d);font-size:12px;cursor:pointer}
 .tpl-add:hover{border-color:var(--c-copper)}
 .tpl-add:disabled{color:var(--c-off);border-color:var(--c-line-soft);cursor:not-allowed}
+  /* v-06 指标库 · 长文本收敛 */
+  #indBody>tr>td:nth-child(2),#indBody>tr>td:nth-child(6){overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -1153,7 +1155,7 @@ tr.qbad .inp{color:var(--c-bad)}
                         <th style="width:50px">操作</th>
                       </tr>
                     </thead>
-                    <tbody id="indBody">
+                    <tbody>
                       <tr data-split="1">
                         <td class="code">ZB-001</td><td>合同额</td><td><span class="tag">规模</span></td><td>万元</td>
                         <td class="money"><input class="inp" data-k="target" value="1,800.00"></td>
@@ -1624,23 +1626,23 @@ tr.qbad .inp{color:var(--c-bad)}
           <div class="tabpane" data-pane="b">
             <div class="frow">
               <div class="card grow">
-                <div class="card-h">指标库<span class="sub">10 项 · 取数来源外部模块</span></div>
+                <div class="card-h">指标库<span class="sub" id="indCount">10 项 · 取数来源外部模块</span><button class="btn sm ghost" id="indNew" type="button">+ 新增指标</button></div>
                 <div class="card-b tight">
                   <div class="tblwrap">
                     <table class="tbl fixed">
                       <thead>
                         <tr>
-                          <th style="width:70px">指标编码</th>
-                          <th style="width:104px">指标名称</th>
-                          <th style="width:48px">类型</th>
-                          <th style="width:42px">单位</th>
-                          <th style="width:100px">取数来源</th>
+                          <th style="width:66px">指标编码</th>
+                          <th style="width:130px">指标名称</th>
+                          <th style="width:44px">类型</th>
+                          <th style="width:38px">单位</th>
+                          <th style="width:96px">取数来源</th>
                           <th>计算公式</th>
-                          <th style="width:76px">是否启用</th>
-                          <th style="width:54px">操作</th>
+                          <th style="width:72px">是否启用</th>
+                          <th style="width:50px">操作</th>
                         </tr>
                       </thead>
-                      <tbody>
+                      <tbody id="indBody">
                         <tr class="sel"><td class="code">ZB-001</td><td>合同额</td><td><span class="tag">规模</span></td><td>万元</td><td>引用 合同管理</td><td>期间内合同签订金额合计</td><td><span class="badge ok">启用</span></td><td><span class="link">编辑</span></td></tr>
                         <tr><td class="code">ZB-002</td><td>产值</td><td><span class="tag">规模</span></td><td>万元</td><td>引用 产值管理</td><td>期间内确认产值合计</td><td><span class="badge ok">启用</span></td><td><span class="link">编辑</span></td></tr>
                         <tr><td class="code">ZB-003</td><td>回款额</td><td><span class="tag">规模</span></td><td>万元</td><td>引用 回款管理</td><td>期间内到账金额合计</td><td><span class="badge ok">启用</span></td><td><span class="link">编辑</span></td></tr>
@@ -1658,18 +1660,9 @@ tr.qbad .inp{color:var(--c-bad)}
               </div>
 
               <div class="card" style="width:340px;flex:0 0 340px">
-                <div class="card-h">指标详情<span class="sub">ZB-001</span></div>
+                <div class="card-h">指标详情<span class="sub" id="indDetailCode">ZB-001</span></div>
                 <div class="card-b" style="padding:4px 14px 14px">
-                  <div class="kv"><label>指标编码</label><div class="code">ZB-001</div></div>
-                  <div class="kv"><label>指标名称</label><div>合同额</div></div>
-                  <div class="kv"><label>指标类型</label><div><span class="tag">规模</span></div></div>
-                  <div class="kv"><label>单位</label><div>万元</div></div>
-                  <div class="kv"><label>取数来源</label><div>引用 合同管理</div></div>
-                  <div class="kv"><label>计算公式</label><div>期间内合同签订金额合计</div></div>
-                  <div class="kv"><label>取值口径</label><div>按合同签订日期归集 · 含税金额</div></div>
-                  <div class="kv"><label>统计周期</label><div>月度 · 累计至当期</div></div>
-                  <div class="kv"><label>责任人</label><div>赵敏 <span class="lock">（引用 人事管理）</span></div></div>
-                  <div class="kv"><label>启用状态</label><div><span class="badge ok">启用</span></div></div>
+                  <div id="indDetail"></div>
                 </div>
               </div>
             </div>
@@ -4894,8 +4887,24 @@ tr.qbad .inp{color:var(--c-bad)}
      zb:['ZB-001','ZB-002','ZB-003','ZB-004','ZB-005'],
      ts:[['个人月度目标确认','员工本人'],['个人任务清单编制','员工本人'],['个人计划提交','员工本人']]}
   ];
-  var APX_ZB={'ZB-001':'合同额','ZB-002':'产值','ZB-003':'回款额','ZB-004':'结算额','ZB-005':'新增客户数','ZB-006':'项目数','ZB-007':'审图通过率','ZB-008':'客户满意度','ZB-009':'人均产值','ZB-010':'应收账款周转天数'};
-  var APX_ZBOFF={'ZB-010':1};
+  var IND=[
+    {c:'ZB-001',n:'合同额',ty:'规模',u:'万元',src:'引用 合同管理',fml:'期间内合同签订金额合计',cal:'按合同签订日期归集 · 含税金额',cy:'月度',own:'赵敏',st:'on'},
+    {c:'ZB-002',n:'产值',ty:'规模',u:'万元',src:'引用 产值管理',fml:'期间内确认产值合计',cal:'按产值确认单归集 · 不含税',cy:'月度',own:'周敏',st:'on'},
+    {c:'ZB-003',n:'回款额',ty:'规模',u:'万元',src:'引用 回款管理',fml:'期间内到账金额合计',cal:'按银行到账日期归集',cy:'月度',own:'王敏',st:'on'},
+    {c:'ZB-004',n:'结算额',ty:'规模',u:'万元',src:'引用 结算管理',fml:'期间内结算确认金额合计',cal:'按结算单确认日期归集',cy:'月度',own:'王敏',st:'on'},
+    {c:'ZB-005',n:'新增客户数',ty:'客户',u:'家',src:'引用 客户管理',fml:'期间内新建客户数',cal:'按客户建档日期归集 · 去重',cy:'月度',own:'赵敏',st:'on'},
+    {c:'ZB-006',n:'项目数',ty:'运营',u:'个',src:'引用 生产管理',fml:'期间内立项项目数',cal:'按立项日期归集',cy:'月度',own:'周敏',st:'on'},
+    {c:'ZB-007',n:'审图通过率',ty:'效益',u:'%',src:'引用 生产管理',fml:'一次通过审图数 ÷ 审图总数',cal:'按审图批次统计 · 分母不含撤审',cy:'季度',own:'周敏',st:'on'},
+    {c:'ZB-008',n:'客户满意度',ty:'效益',u:'分',src:'引用 客户管理',fml:'满意度调查平均分',cal:'按季度回访样本均值 · 5 分制',cy:'季度',own:'赵敏',st:'on'},
+    {c:'ZB-009',n:'人均产值',ty:'效益',u:'万元',src:'引用 产值管理',fml:'产值合计 ÷ 在岗人数',cal:'产值取确认值 · 人数取期末在岗',cy:'季度',own:'王敏',st:'on'},
+    {c:'ZB-010',n:'应收账款周转天数',ty:'效益',u:'天',src:'引用 回款管理',fml:'平均应收 ÷ 期间回款 × 天数',cal:'平均应收 =（期初 + 期末）÷ 2',cy:'季度',own:'王敏',st:'off'}
+  ];
+  var APX_ZB={},APX_ZBOFF={};
+  function indSync(){
+    APX_ZB={};APX_ZBOFF={};
+    IND.forEach(function(x){APX_ZB[x.c]=x.n;if(x.st!=='on')APX_ZBOFF[x.c]=1;});
+  }
+  indSync();
   var APX_DEPT=['商务发展部','结构设计一所','结构设计二所','技术管理部','财务部','人事部','行政部'];
   var APX_OWNER=['李强','王强','周敏','赵敏','王敏','孙倩','陈静','李静'];
   var APX_EXIST={
@@ -5253,6 +5262,151 @@ tr.qbad .inp{color:var(--c-bad)}
     });
     tplCard(0);
   })();
+  /* ---------- 指标库 · 新增 / 编辑 ---------- */
+  var IND_TY=['规模','客户','运营','效益'];
+  var IND_U=['万元','家','个','%','分','天'];
+  var IND_SRC=['引用 合同管理','引用 产值管理','引用 回款管理','引用 结算管理','引用 客户管理','引用 生产管理','本模块取数'];
+  var IND_CY=['月度','季度'];
+  var IND_OWN=['赵敏','周敏','王敏','李强','孙倩','陈静','李静','杨乾维'];
+  var indMode='new',indIdx=-1,indShown=0;
+
+  function indRow(i){
+    var x=IND[i];
+    return '<td class="code">'+x.c+'</td><td title="'+x.n+'">'+x.n+'</td><td><span class="tag">'+x.ty+'</span></td><td>'+x.u+'</td>'
+      +'<td>'+x.src+'</td><td title="'+x.fml+'">'+x.fml+'</td>'
+      +'<td>'+(x.st==='on'?'<span class="badge ok">启用</span>':'<span class="badge off">停用</span>')+'</td>'
+      +'<td><span class="link" data-ind="'+i+'">编辑</span></td>';
+  }
+  function indRenderAll(){
+    var tb=document.getElementById('indBody');
+    if(!tb)return;
+    var h='';
+    IND.forEach(function(x,i){h+='<tr'+(i===indShown?' class="sel"':'')+'>'+indRow(i)+'</tr>';});
+    tb.innerHTML=h;
+    var n=document.getElementById('indCount');
+    if(n)n.textContent=IND.length+' 项 · 取数来源外部模块';
+  }
+  function indDetail(i){
+    if(typeof i==='number')indShown=i;
+    var box=document.getElementById('indDetail'),x=IND[indShown];
+    if(!box||!x)return;
+    var cd=document.getElementById('indDetailCode');
+    if(cd)cd.textContent=x.c;
+    box.innerHTML=
+       '<div class="kv"><label>指标编码</label><div class="code">'+x.c+'</div></div>'
+      +'<div class="kv"><label>指标名称</label><div>'+x.n+'</div></div>'
+      +'<div class="kv"><label>指标类型</label><div><span class="tag">'+x.ty+'</span></div></div>'
+      +'<div class="kv"><label>单位</label><div>'+x.u+'</div></div>'
+      +'<div class="kv"><label>取数来源</label><div>'+x.src+'</div></div>'
+      +'<div class="kv"><label>计算公式</label><div>'+x.fml+'</div></div>'
+      +'<div class="kv"><label>取值口径</label><div>'+(x.cal||'—')+'</div></div>'
+      +'<div class="kv"><label>统计周期</label><div>'+x.cy+' · 累计至当期</div></div>'
+      +'<div class="kv"><label>责任人</label><div>'+x.own+' <span class="lock">（引用 人事管理）</span></div></div>'
+      +'<div class="kv"><label>启用状态</label><div>'+(x.st==='on'?'<span class="badge ok">启用</span>':'<span class="badge off">停用</span>')+'</div></div>';
+  }
+  function indFill(sel,arr,val){
+    var el=document.getElementById(sel);
+    if(!el)return;
+    el.innerHTML=arr.map(function(x){return '<option>'+x+'</option>';}).join('');
+    if(val&&arr.indexOf(val)>=0)el.value=val;
+  }
+  function indDup(n){return IND.some(function(x,i){return i!==indIdx&&x.n===n;});}
+  function indCheck(){
+    var n=document.getElementById('indName').value.trim();
+    var f=document.getElementById('indFml').value.trim();
+    var ok=true,msg='';
+    if(!n){ok=false;msg='指标名称不能为空';}
+    else if(indDup(n)){ok=false;msg='指标名称已存在';}
+    else if(!f){ok=false;msg='计算公式不能为空';}
+    document.getElementById('indHint').textContent=ok?'保存后可在计划模板中预置该指标':msg;
+    document.getElementById('indHint').className='apx-hint'+(ok?'':' bad');
+    document.getElementById('indOk').disabled=!ok;
+    return ok;
+  }
+  function indOpen(mode,i){
+    indMode=mode;indIdx=(mode==='edit')?i:-1;
+    var x=(mode==='edit')?IND[i]:null;
+    document.getElementById('indTitle').textContent=(mode==='edit'?'编辑指标':'新增指标');
+    document.getElementById('indSub').textContent=(mode==='edit'
+      ?('指标编码 '+x.c+' · 改口径只影响之后取数，历史值不重算')
+      :'指标只定义口径与取数来源，实际值由来源模块提供');
+    var next=1;
+    IND.forEach(function(y){var v=parseInt(y.c.replace('ZB-',''),10);if(v>=next)next=v+1;});
+    document.getElementById('indCode').value=x?x.c:('ZB-'+('00'+next).slice(-3));
+    document.getElementById('indName').value=x?x.n:'';
+    document.getElementById('indFml').value=x?x.fml:'';
+    document.getElementById('indCal').value=x?(x.cal||''):'';
+    indFill('indTy',IND_TY,x?x.ty:'规模');
+    indFill('indU',IND_U,x?x.u:'万元');
+    indFill('indSrc',IND_SRC,x?x.src:'引用 合同管理');
+    indFill('indCy',IND_CY,x?x.cy:'月度');
+    indFill('indOwn',IND_OWN,x?x.own:'赵敏');
+    var st=x?x.st:'on';
+    document.querySelectorAll('#indState label').forEach(function(l){
+      var on=l.querySelector('input').value===st;
+      l.classList[on?'add':'remove']('on');
+      l.querySelector('input').checked=on;
+    });
+    indCheck();
+    document.getElementById('indMask').classList.add('on');
+  }
+  function indClose(){document.getElementById('indMask').classList.remove('on');}
+  function indSave(){
+    if(!indCheck())return;
+    var name=document.getElementById('indName').value.trim();
+    var fml=document.getElementById('indFml').value.trim();
+    var cal=document.getElementById('indCal').value.trim();
+    var ty=document.getElementById('indTy').value;
+    var u=document.getElementById('indU').value;
+    var src=document.getElementById('indSrc').value;
+    var cy=document.getElementById('indCy').value;
+    var own=document.getElementById('indOwn').value;
+    var st=document.querySelector('#indState input:checked').value;
+    if(indMode==='new'){
+      var code=document.getElementById('indCode').value;
+      IND.push({c:code,n:name,ty:ty,u:u,src:src,fml:fml,cal:cal,cy:cy,own:own,st:st});
+      indShown=IND.length-1;
+      toast('已新增指标「'+name+'」');
+    }else{
+      var x=IND[indIdx];
+      x.n=name;x.ty=ty;x.u=u;x.src=src;x.fml=fml;x.cal=cal;x.cy=cy;x.own=own;x.st=st;
+      indShown=indIdx;
+      toast('已保存指标「'+name+'」');
+    }
+    indSync();indRenderAll();indDetail(indShown);tplCard(tplShown);
+    var rb=document.getElementById('indBody');
+    if(rb&&rb.children[indShown])rb.children[indShown].scrollIntoView({block:'nearest'});
+    indClose();
+  }
+  (function(){
+    document.addEventListener('click',function(e){
+      var el=e.target;
+      if(!el||!el.closest)return;
+      if(el.id==='indNew'){indOpen('new');return;}
+      var ed=el.closest('[data-ind]');
+      if(ed){indOpen('edit',parseInt(ed.getAttribute('data-ind'),10));return;}
+      if(el.id==='indOk'){indSave();return;}
+      if(el.id==='indX'||el.id==='indCancel'||el.id==='indMask'){indClose();return;}
+      var lb=el.closest('#indState label');
+      if(lb){document.querySelectorAll('#indState label').forEach(function(x){x.classList.remove('on');});lb.classList.add('on');indCheck();return;}
+      var tr=el.closest('#v-06 .tabpane[data-pane="b"] tbody tr');
+      if(tr&&!el.closest('.link')){
+        var i=Array.prototype.indexOf.call(tr.parentNode.children,tr);
+        if(IND[i]){indShown=i;indRenderAll();indDetail(i);}
+      }
+    });
+    document.addEventListener('input',function(e){
+      var t=e.target;
+      if(!t||!t.id)return;
+      if(t.id==='indName'||t.id==='indFml')indCheck();
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key!=='Escape')return;
+      var m=document.getElementById('indMask');
+      if(m&&m.classList.contains('on'))indClose();
+    });
+    indRenderAll();indDetail(0);
+  })();
 
   /* ---------- 初始化 ---------- */
   calc03();
@@ -5364,6 +5518,43 @@ tr.qbad .inp{color:var(--c-bad)}
         <span class="apx-hint" id="tplHint"></span>
         <button class="btn ghost" id="tplCancel" type="button">取消</button>
         <button class="btn" id="tplOk" type="button">保存模板</button>
+      </div>
+    </div>
+  </div>
+  <!-- ================= 指标库 · 新增 / 编辑 ================= -->
+  <div class="apx-mask" id="indMask">
+    <div class="apx-modal" style="width:720px" role="dialog" aria-modal="true" aria-labelledby="indTitle">
+      <div class="apx-head">
+        <div>
+          <div class="apx-title" id="indTitle">新增指标</div>
+          <div class="apx-sub" id="indSub">指标只定义口径与取数来源，实际值由来源模块提供</div>
+        </div>
+        <button class="apx-x" id="indX" type="button" aria-label="关闭">×</button>
+      </div>
+      <div class="apx-body">
+        <div class="fgrid c2">
+          <div class="fld"><label>指标名称</label><input id="indName" maxlength="16" placeholder="如 合同变更额"></div>
+          <div class="fld"><label>指标编码</label><input id="indCode" readonly></div>
+          <div class="fld"><label>指标类型</label><select id="indTy"></select></div>
+          <div class="fld"><label>单位</label><select id="indU"></select></div>
+          <div class="fld"><label>取数来源</label><select id="indSrc"></select></div>
+          <div class="fld"><label>统计周期</label><select id="indCy"></select></div>
+          <div class="fld"><label>责任人</label><select id="indOwn"></select></div>
+          <div class="fld"><label>启用状态</label><div class="radios" id="indState" style="margin-top:4px">
+            <label class="on"><input type="radio" name="indState" value="on" checked>启用</label>
+            <label><input type="radio" name="indState" value="off">停用</label>
+          </div></div>
+          <div class="fld" style="grid-column:1/-1"><label>计算公式</label><input id="indFml" maxlength="40" placeholder="如 期间内合同变更金额合计"></div>
+          <div class="fld" style="grid-column:1/-1"><label>取值口径</label><input id="indCal" maxlength="40" placeholder="如 按变更单签署日期归集 · 含税金额"></div>
+        </div>
+        <div class="note" style="margin-top:14px">
+          <span>指标实际值由取数来源模块提供，本模块只读引用、不手工录入；停用指标在计划模板中不可预置，已被计划使用的指标停用后不再取数，历史值保留。</span>
+        </div>
+      </div>
+      <div class="apx-foot">
+        <span class="apx-hint" id="indHint"></span>
+        <button class="btn ghost" id="indCancel" type="button">取消</button>
+        <button class="btn" id="indOk" type="button">保存指标</button>
       </div>
     </div>
   </div>
