@@ -379,6 +379,23 @@ tr.qbad .inp{color:var(--c-bad)}
 .tpl-add:disabled{color:var(--c-off);border-color:var(--c-line-soft);cursor:not-allowed}
   /* v-06 指标库 · 长文本收敛 */
   #indBody>tr>td:nth-child(2),#indBody>tr>td:nth-child(6){overflow:hidden;text-overflow:ellipsis}
+  /* 视图 04 · 计划分解工作台 */
+  .sp4-bar{display:flex;align-items:flex-end;gap:10px;padding:10px 14px;border-top:1px solid var(--c-line-soft);flex-wrap:wrap}
+  .sp4-tip{font-size:12px;color:var(--c-mute);line-height:1.6}
+  .sp4-ck{display:flex;gap:7px;padding:5px 0;font-size:12.5px;color:var(--c-text2)}
+  .sp4-ck i{flex:0 0 14px;width:14px;height:14px;margin-top:1px;border:1px solid var(--c-ok);border-radius:50%;color:var(--c-ok);font-style:normal;font-size:10px;line-height:12px;text-align:center}
+  .sp4-ck.bad i{border-color:var(--c-bad);color:var(--c-bad)}
+  .sp4-ck>div{min-width:0}
+  .sp4-ck span{display:block}
+  .sp4-ck em{display:block;font-style:normal;font-size:11.5px;color:var(--c-mute);line-height:1.5;margin-top:1px}
+  .sp4-ck.bad em{color:var(--c-bad)}
+  .sp4-q{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .sp4-m{display:grid;grid-template-columns:repeat(12,1fr);gap:6px}
+  .sp4-m .mi{border:1px solid var(--c-line-soft);border-radius:4px;background:var(--bg-soft);padding:6px 3px;text-align:center;font-size:12px;color:var(--c-text2);font-variant-numeric:tabular-nums}
+  .sp4-m .mi b{display:block;font-size:10px;color:var(--c-mute);font-weight:400;margin-bottom:2px}
+#sp4Lgap{padding:7px 12px;border-top:0;background:var(--bg-soft);font-size:12px;text-align:left;white-space:normal}
+#sp4Lgap.red{color:var(--c-bad)}
+#sp4Lgap.ok{color:var(--c-ok)}
 </style>
 </head>
 <body>
@@ -1018,94 +1035,143 @@ tr.qbad .inp{color:var(--c-bad)}
 
       <!-- ================= 视图 04 计划分解 ================= -->
       <section class="view" id="v-04">
-        <div class="phead"><h1>计划分解</h1><span class="sub">JH-2026-0001 → 部门承接 · 上下对平</span></div>
+        <div class="phead"><h1>计划分解</h1><span class="sub">JH-2026-0001 · 6 项指标 → 7 个部门 · 年度对平后按季、按月落地</span></div>
 
-        <div class="frow">
-          <div class="card" style="width:380px;flex:0 0 380px">
-            <div class="card-h">上级指标<span class="sub">只读</span></div>
+        <div class="kgrid k4 mt">
+          <div class="kpi"><div class="label">上级目标指标</div><div class="value">6<i>项</i></div><div class="sub">JH-2026-0001 v1.2 · 已下达</div></div>
+          <div class="kpi"><div class="label">上下对平</div><div class="value" id="sp4K2">5<i>/ 6</i></div><div class="sub">差额 ≤ 0.01 视为对平</div></div>
+          <div class="kpi"><div class="label">待分配</div><div class="value" id="sp4K3">720.00<i>万</i></div><div class="sub" id="sp4K3s">合同额 · 1 项未对平</div></div>
+          <div class="kpi"><div class="label">承接记录</div><div class="value">7<i>部门</i></div><div class="sub">责任人 7 人 · 归口 4 项</div></div>
+        </div>
+
+        <div class="frow mt">
+          <div class="card" style="width:340px;flex:0 0 340px">
+            <div class="card-h">分解对象<span class="sub">按指标切换</span></div>
             <div class="card-b tight">
-              <table class="tbl">
-                <thead>
-                  <tr><th>指标</th><th class="money">目标值</th><th class="money">已分解</th><th style="width:86px">状态</th></tr>
-                </thead>
-                <tbody>
-                  <tr><td>合同额</td><td class="money">￥1,800.00 万</td><td class="money" id="up1">￥1,080.00 万</td><td><span class="badge bad" id="up1s">未对平</span></td></tr>
-                  <tr><td>产值</td><td class="money">￥1,620.00 万</td><td class="money">￥1,620.00 万</td><td><span class="badge ok">已对平</span></td></tr>
-                  <tr><td>回款额</td><td class="money">￥1,500.00 万</td><td class="money">￥1,500.00 万</td><td><span class="badge ok">已对平</span></td></tr>
-                  <tr><td>新增客户</td><td class="money">24 家</td><td class="money">24 家</td><td><span class="badge ok">已对平</span></td></tr>
-                </tbody>
+              <table class="tbl fixed tight ell dense">
+                <colgroup><col style="width:28%"><col style="width:22%"><col style="width:22%"><col style="width:28%"></colgroup>
+                <thead><tr><th>指标</th><th class="money">上级目标</th><th class="money">已承接</th><th>状态</th></tr></thead>
+                <tbody id="sp4IndBody"></tbody>
               </table>
             </div>
-          </div>
-
-          <div class="card grow" style="min-width:262px">
-            <div class="card-h">分解方式</div>
-            <div class="card-b">
-              <div class="radios" id="modeRadios">
-                <label data-mode="history"><input type="radio" name="fmode" value="history">按历史占比</label>
-                <label class="on" data-mode="capacity"><input type="radio" name="fmode" value="capacity" checked>按产能</label>
-                <label data-mode="headcount"><input type="radio" name="fmode" value="headcount">按人数</label>
-                <label data-mode="manual"><input type="radio" name="fmode" value="manual">手工调整</label>
-              </div>
-              <button class="btn ghost" id="btnTry" style="margin-top:12px">一键试算</button>
-              <div class="sep"></div>
-              <div class="kv"><label>参与分解</label><div>合同额 · 产值 · 回款额 · 新增客户</div></div>
-              <div class="kv"><label>分解层级</label><div>公司级 → 部门级</div></div>
-              <div class="kv"><label>取整精度</label><div>万元 · 保留两位小数</div></div>
+            <div class="card-b" style="padding:6px 14px 8px;border-top:1px solid var(--c-line-soft)">
+              <div class="kv"><label>分解层级</label><div>公司 → 部门 → 季度 / 月度</div></div>
+              <div class="kv"><label>取整精度</label><div>万元两位 · 家 / 个取整</div></div>
+              <div class="kv" style="border-bottom:none"><label>尾差规则</label><div>归入权重最大的承接部门</div></div>
             </div>
           </div>
 
-          <div class="card" style="width:320px;flex:0 0 320px">
-            <div class="card-h">分解校验</div>
-            <div class="card-b" style="padding:4px 14px 12px">
-              <div class="kv"><label>指标覆盖</label><div>4 / 4</div></div>
-              <div class="kv"><label>占比合计</label><div id="ckPct">合同额 60.0% ｜ 产值 100.0% ｜ 回款额 100.0% ｜ 客户 100.0%</div></div>
-              <div class="kv"><label>差额</label><div class="money" id="ckDiff" style="color:#A34A3A">−￥720.00 万</div></div>
-              <div class="kv"><label>校验结论</label><div><span class="badge bad" id="ckRes">不通过</span></div></div>
+          <div class="card grow">
+            <div class="card-h"><span id="sp4Title">合同额</span> 分解<span class="sub" id="sp4Hs">上级 1,800.00 万元 · 已承接 1,080.00 万元</span></div>
+            <div class="card-b tight">
+              <div class="tblwrap">
+                <table class="tbl fixed tight dense2" id="sp4Tbl" style="min-width:600px">
+                  <colgroup><col style="width:23%"><col style="width:11%"><col style="width:17%"><col style="width:10%"><col style="width:15%"><col style="width:11%"><col style="width:13%"></colgroup>
+                  <thead><tr><th>承接部门</th><th>责任人</th><th class="money" id="sp4Th">年度承接</th><th class="num">占比</th><th class="money">上年同期</th><th class="num">同比</th><th>分解依据</th></tr></thead>
+                  <tbody id="sp4Body"></tbody>
+                  <tfoot class="sumrow"><tr>
+                    <td colspan="2">合计</td>
+                    <td class="money" id="sp4Sum">1,080.00</td>
+                    <td class="num" id="sp4Pct">60.0%</td>
+                    <td class="money" id="sp4Last">1,760.00</td>
+                    <td class="num" id="sp4Yoy">+2.3%</td>
+                    <td class="num">—</td>
+                  </tr>
+                  <tr><td colspan="7" id="sp4Gap" style="height:34px;font-size:12.5px;color:var(--c-bad);border-bottom:none">上级 1,800.00 万元 ｜ 已承接 1,080.00 万元 ｜ 差额 −720.00 万元 · 未对平</td></tr></tfoot>
+                </table>
+              </div>
+            </div>
+            <div class="sp4-bar">
+              <div class="fld" style="width:126px;flex:0 0 126px"><label>试算口径</label>
+                <select id="sp4Mode"><option value="capacity">按产能</option><option value="order">按在手订单</option><option value="history">按历史占比</option><option value="headcount">按人数</option></select>
+              </div>
+              <button class="btn ghost sm" id="sp4Fill" type="button">分配待分配额</button>
+              <button class="btn ghost sm" id="sp4Round" type="button">尾差归最大承接</button>
+              <span class="sp4-tip">只分配未落地余额，已承接部分不动</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="frow mt">
+          <div class="card grow">
+            <div class="card-h">时间分解<span class="sub" id="sp4T">商务发展部 · 合同额</span>
+              <button class="btn ghost sm" id="sp4Season" type="button" style="margin-left:auto">按季节系数重置</button>
+            </div>
+            <div class="card-b">
+              <div class="sp4-q" id="sp4Q"></div>
+              <div class="sp4-m mt" id="sp4M"></div>
+              <div class="sp4-tip" id="sp4QNote" style="margin-top:10px">季度合计须等于年度承接；季度内按 3∶3∶4 展开到月，尾差归 12 月。</div>
+              <div class="sep"></div>
+              <div class="frow" style="gap:16px" id="sp4Base"></div>
+            </div>
+          </div>
+
+          <div class="card" style="width:330px;flex:0 0 330px">
+            <div class="card-h">分解校验<span class="sub" id="sp4CkSum">8 项 · 6 通过</span></div>
+            <div class="card-b" style="padding:6px 14px 10px">
+              <div id="sp4Ck"></div>
+              <div class="sep"></div>
+              <div class="kv" style="border-bottom:none"><label>校验结论</label><div><span class="badge bad" id="sp4CkRes">不通过</span></div></div>
+              <div class="sp4-tip" id="sp4CkWhy">存在未通过项，不允许下达。</div>
             </div>
           </div>
         </div>
 
         <div class="card mt">
-          <div class="card-h">分解表<span class="sub">7 条承接记录</span></div>
+          <div class="card-h">分解台账<span class="sub">部门 × 指标 · 可直接改数</span>
+            <button class="btn ghost sm" id="sp4Lock" type="button" style="margin-left:auto">锁定分解</button>
+            <button class="btn sm" id="sp4Issue" type="button">提交并下达</button>
+          </div>
           <div class="card-b tight">
             <div class="tblwrap">
-              <table class="tbl" id="splitTable" style="min-width:900px">
-                <thead>
-                  <tr>
-                    <th style="width:130px">承接部门</th>
-                    <th style="width:76px">责任人</th>
-                    <th style="width:104px">承接指标</th>
-                    <th class="money" style="width:126px">分解目标</th>
-                    <th class="num" style="width:78px">占比</th>
-                    <th style="width:120px">分解依据</th>
-                    <th style="width:92px">状态</th>
-                    <th style="width:76px">操作</th>
-                  </tr>
-                </thead>
-                <tbody id="splitBody">
-                  <tr data-r="0"><td>商务发展部</td><td>赵敏</td><td>合同额</td><td class="money" data-c="val">￥1,080.00 万</td><td class="num" data-c="pct">60.0%</td><td data-c="basis">按产能</td><td><span class="badge bad" data-c="st">未对平</span></td><td><span class="link">调整</span></td></tr>
-                  <tr data-r="1"><td>结构设计一所</td><td>王强</td><td>产值</td><td class="money" data-c="val">￥680.00 万</td><td class="num" data-c="pct">42.0%</td><td data-c="basis">按产能</td><td><span class="badge ok">已对平</span></td><td><span class="link">调整</span></td></tr>
-                  <tr data-r="2"><td>结构设计二所</td><td>李强</td><td>产值</td><td class="money" data-c="val">￥690.00 万</td><td class="num" data-c="pct">42.6%</td><td data-c="basis">按产能</td><td><span class="badge ok">已对平</span></td><td><span class="link">调整</span></td></tr>
-                  <tr data-r="3"><td>技术管理部</td><td>周敏</td><td>产值</td><td class="money" data-c="val">￥250.00 万</td><td class="num" data-c="pct">15.4%</td><td data-c="basis">按产能</td><td><span class="badge ok">已对平</span></td><td><span class="link">调整</span></td></tr>
-                  <tr data-r="4"><td>财务部</td><td>王敏</td><td>回款额</td><td class="money" data-c="val">￥1,500.00 万</td><td class="num" data-c="pct">100.0%</td><td data-c="basis">归口</td><td><span class="badge ok">已对平</span></td><td><span class="link">调整</span></td></tr>
-                  <tr data-r="5"><td>人事部</td><td>孙倩</td><td>人均产值</td><td class="money" data-c="val">32.0 万</td><td class="num" data-c="pct">100.0%</td><td data-c="basis">归口</td><td><span class="badge ok">已对平</span></td><td><span class="link">调整</span></td></tr>
-                  <tr data-r="6"><td>行政部</td><td>陈静</td><td>项目数</td><td class="money" data-c="val">86 个</td><td class="num" data-c="pct">100.0%</td><td data-c="basis">归口</td><td><span class="badge ok">已对平</span></td><td><span class="link">调整</span></td></tr>
-                  <tr class="sumrow">
-                    <td colspan="3">合同额分解合计 <b id="sumDecomp">￥1,080.00 万</b></td>
-                    <td class="money">上级目标 <b>￥1,800.00 万</b></td>
-                    <td colspan="2">差额 <b class="red" id="sumDiff">−￥720.00 万</b></td>
-                    <td colspan="2" class="red" id="sumState">未分解完</td>
-                  </tr>
-                </tbody>
+              <table class="tbl fixed tight dense2" id="sp4Ledger" style="min-width:940px">
+                <colgroup><col style="width:14%"><col style="width:8%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:10%"><col style="width:9%"><col style="width:11%"><col style="width:12%"></colgroup>
+                <thead><tr><th>部门</th><th>责任人</th><th class="money">合同额 万</th><th class="money">产值 万</th><th class="money">回款 万</th><th class="num">客户 家</th><th class="num">项目 个</th><th class="money">人均产值 万</th><th>承接方式</th></tr></thead>
+                <tbody id="sp4LedBody"></tbody>
+                <tfoot class="sumrow"><tr>
+                  <td colspan="2">合计</td><td class="money" id="sp4L1"></td><td class="money" id="sp4L2"></td><td class="money" id="sp4L3"></td><td class="num" id="sp4L4"></td><td class="num" id="sp4L5"></td><td class="money" id="sp4L6"></td>
+                </tr>
+                <tr><td colspan="9" id="sp4Lgap"></td></tr></tfoot>
               </table>
             </div>
           </div>
         </div>
 
-        <div class="note" id="splitNote">
+        <div class="frow mt">
+          <div class="card" style="width:340px;flex:0 0 340px">
+            <div class="card-h">版本与调整记录<span class="sub">只追加</span></div>
+            <div class="card-b tight">
+              <table class="tbl fixed tight ell dense">
+                <colgroup><col style="width:22%"><col style="width:20%"><col style="width:38%"><col style="width:20%"></colgroup>
+                <thead><tr><th>版本</th><th>时间</th><th>动作</th><th>经办</th></tr></thead>
+                <tbody>
+                  <tr><td>v3 草稿</td><td class="dt">12-10 10:20</td><td>合同额补分配 720.00</td><td>杨乾维</td></tr>
+                  <tr><td>v2 已锁定</td><td class="dt">12-08 16:40</td><td>技术部产值 −30.00</td><td>杨乾维</td></tr>
+                  <tr><td>v1 初稿</td><td class="dt">12-05 09:15</td><td>7 条承接录入</td><td>赵敏</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card grow">
+            <div class="card-h">下达前置条件<span class="sub">审批引用 审批管理</span></div>
+            <div class="card-b">
+              <div class="frow" style="gap:18px">
+                <div class="grow">
+                  <div class="kv"><label>上下对平</label><div id="sp4P1">6 项指标 · 5 项对平</div></div>
+                  <div class="kv" style="border-bottom:none"><label>校验通过</label><div id="sp4P2">8 条规则 · 6 条通过</div></div>
+                </div>
+                <div class="grow">
+                  <div class="kv"><label>审批</label><div>SP-2026-0049 已通过 · 总经理</div></div>
+                  <div class="kv" style="border-bottom:none"><label>下达结果</label><div id="sp4P4">生成 7 个部门级计划 JH-2026-0031…0037</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="note" id="sp4Note">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-          <span id="splitNoteTx">未分解完的目标不允许下达。</span>
+          <span id="sp4NoteTx">未对平的目标不允许下达；锁定后修改须走变更申请（引用 审批管理）；分解只拆目标值，实际值引用来源模块。</span>
         </div>
       </section>
 
@@ -1451,7 +1517,6 @@ tr.qbad .inp{color:var(--c-bad)}
     g.addEventListener('change',function(e){
       if(!e.target||e.target.type!=='radio')return;
       $$('label',g).forEach(function(l){l.classList.toggle('on',l.contains(e.target));});
-      if(g.id==='modeRadios'){applyMode(e.target.value);}
     });
   });
 
@@ -1537,58 +1602,360 @@ tr.qbad .inp{color:var(--c-bad)}
     });
   }
 
-  /* ---------- 视图 04：分解方式与差额重算 ---------- */
-  var MODE_LABEL={capacity:'按产能',history:'按历史占比',headcount:'按人数',manual:'手工调整'};
-  var R4=[
-    {ind:'合同额',unit:'money',base:1800,gui:false,v:{capacity:1080,history:1440,headcount:900}},
-    {ind:'产值',unit:'money',base:1620,gui:false,v:{capacity:680,history:540,headcount:480}},
-    {ind:'产值',unit:'money',base:1620,gui:false,v:{capacity:690,history:560,headcount:520}},
-    {ind:'产值',unit:'money',base:1620,gui:false,v:{capacity:250,history:520,headcount:620}},
-    {ind:'回款额',unit:'money',base:1500,gui:true,v:{capacity:1500,history:1500,headcount:1500}},
-    {ind:'人均产值',unit:'wan',base:32,gui:true,v:{capacity:32,history:32,headcount:32}},
-    {ind:'项目数',unit:'ge',base:86,gui:true,v:{capacity:86,history:86,headcount:86}}
+  /* ---------- 视图 04：计划分解工作台 ---------- */
+  var SP4_IND=[
+    {k:'amt',n:'合同额',u:'万元',dec:2,base:1800,gui:-1},
+    {k:'out',n:'产值',u:'万元',dec:2,base:1620,gui:-1},
+    {k:'rcv',n:'回款额',u:'万元',dec:2,base:1500,gui:4},
+    {k:'cus',n:'新增客户',u:'家',dec:0,base:24,gui:0},
+    {k:'prj',n:'项目数',u:'个',dec:0,base:86,gui:3},
+    {k:'ppp',n:'人均产值',u:'万元',dec:1,base:32,gui:5}
   ];
-  var cur4=R4.map(function(r){return r.v.capacity;});
-  var curMode='capacity';
-  function valText(r,v){
-    if(r.unit==='money')return '￥'+money(v)+' 万';
-    if(r.unit==='wan')return v.toFixed(1)+' 万';
-    return v+' 个';
+  var SP4_DEPT=[
+    {n:'商务发展部',o:'赵敏',cap:1180,hc:6,ord:5200,hist:30},
+    {n:'结构设计一所',o:'王强',cap:760,hc:22,ord:3600,hist:22},
+    {n:'结构设计二所',o:'李强',cap:820,hc:24,ord:4100,hist:24},
+    {n:'技术管理部',o:'周敏',cap:260,hc:8,ord:600,hist:10},
+    {n:'财务部',o:'王敏',cap:0,hc:5,ord:0,hist:6},
+    {n:'人事部',o:'孙倩',cap:0,hc:4,ord:0,hist:4},
+    {n:'行政部',o:'陈静',cap:0,hc:4,ord:0,hist:4}
+  ];
+  var SP4_VAL={
+    amt:[1080,0,0,0,0,0,0],
+    out:[0,680,690,250,0,0,0],
+    rcv:[0,0,0,0,1500,0,0],
+    cus:[24,0,0,0,0,0,0],
+    prj:[0,0,0,86,0,0,0],
+    ppp:[0,0,0,0,0,32,0]
+  };
+  var SP4_LAST={
+    amt:[1020,300,320,120,0,0,0],
+    out:[0,620,640,220,0,0,0],
+    rcv:[0,0,0,0,1380,0,0],
+    cus:[21,0,0,0,0,0,0],
+    prj:[0,0,0,78,0,0,0],
+    ppp:[0,0,0,0,0,29.5,0]
+  };
+  var SP4_BASIS={
+    amt:['历史承接','—','—','—','—','—','—'],
+    out:['—','产能','产能','产能','—','—','—'],
+    rcv:['—','—','—','—','归口','—','—'],
+    cus:['归口','—','—','—','—','—','—'],
+    prj:['—','—','—','归口','—','—','—'],
+    ppp:['—','—','—','—','—','归口','—']
+  };
+  var SP4_WAY=['主责','主责','主责','主责','归口','归口','归口'];
+  var SP4_LBL={capacity:'产能',order:'在手订单',history:'历史占比',headcount:'人数'};
+  var SP4_QD={};
+  SP4_DEPT.forEach(function(d,i){SP4_QD[i]=[0.22,0.24,0.26,0.28];});
+  var sp4Ind='amt',sp4Dep=0,sp4Locked=false,sp4Issued=false;
+
+  function sp4F(v,d){return (v||0).toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d});}
+  function sp4R(v,d){var p=Math.pow(10,d);return Math.round(v*p)/p;}
+  function sp4Sum(a){var s=0;a.forEach(function(x){s+=x;});return s;}
+  function sp4D(){var r=SP4_IND[0];SP4_IND.forEach(function(x){if(x.k===sp4Ind)r=x;});return r;}
+  function sp4M(k){var r=SP4_IND[0];SP4_IND.forEach(function(x){if(x.k===k)r=x;});return r;}
+  function sp4Tot(k){return sp4Sum(SP4_VAL[k]);}
+  function sp4Gap(k){var m=sp4M(k);return sp4R(m.base-sp4Tot(k),m.dec);}
+  function sp4On(k){var m=sp4M(k),g=sp4Gap(k);return m.dec===2?Math.abs(g)<=0.01:g===0;}
+
+  function sp4RowHtml(i){
+    var d=sp4D(),v=SP4_VAL[d.k][i],L=SP4_LAST[d.k][i];
+    var yoy=(L>0&&v>0)?((v/L-1)*100):null;
+    return '<tr'+(i===sp4Dep?' class="sel"':'')+' data-sd="'+i+'">'
+      +'<td>'+SP4_DEPT[i].n+'</td><td>'+SP4_DEPT[i].o+'</td>'
+      +'<td class="money"><input class="inp" data-di="'+i+'" value="'+sp4F(v,d.dec)+'"></td>'
+      +'<td class="num" data-pct="'+i+'">'+(v>0?(v/d.base*100).toFixed(1)+'%':'—')+'</td>'
+      +'<td class="money">'+(L>0?sp4F(L,d.dec):'—')+'</td>'
+      +'<td class="num" data-yoy="'+i+'">'+(yoy===null?'—':((yoy>=0?'+':'')+yoy.toFixed(1)+'%'))+'</td>'
+      +'<td>'+SP4_BASIS[d.k][i]+'</td></tr>';
   }
-  function applyMode(mode){
-    curMode=mode;
-    var basisTxt=(mode==='manual')?'手工调整':MODE_LABEL[mode];
-    R4.forEach(function(r,i){
-      var v=(mode==='manual')?cur4[i]:r.v[mode];
-      cur4[i]=v;
-      var tr=document.querySelector('#splitBody tr[data-r="'+i+'"]');
-      if(!tr)return;
-      tr.querySelector('[data-c="val"]').textContent=valText(r,v);
-      tr.querySelector('[data-c="pct"]').textContent=(v/r.base*100).toFixed(1)+'%';
-      tr.querySelector('[data-c="basis"]').textContent=r.gui?'归口':basisTxt;
+  function sp4QHtml(){
+    var d=sp4D(),v=SP4_VAL[d.k][sp4Dep],q=SP4_QD[sp4Dep],h='';
+    ['Q1','Q2','Q3','Q4'].forEach(function(n,j){
+      h+='<div class="fld"><label>'+n+' · '+(q[j]*100).toFixed(0)+'%</label>'
+        +'<input class="inp" data-q="'+j+'" value="'+sp4F(sp4R(v*q[j],d.dec),d.dec)+'" style="height:30px;border:1px solid var(--c-line);background:#fff;border-radius:4px;text-align:right"></div>';
     });
-    var csum=0,prod=0;
-    R4.forEach(function(r,i){if(r.ind==='合同额')csum+=cur4[i];if(r.ind==='产值')prod+=cur4[i];});
-    var diff=csum-1800;
-    var diffTx=(diff<0?'−￥'+money(Math.abs(diff)):'￥'+money(diff))+' 万';
-    var clr=(diff===0)?'#5B7C63':'#A34A3A';
-    setText('sumDecomp','￥'+money(csum)+' 万');
-    var sd=document.getElementById('sumDiff');sd.textContent=diffTx;sd.style.color=clr;
-    var ss=document.getElementById('sumState');
-    ss.textContent=(diff<0)?'未分解完':((diff>0)?'超出上级目标':'已对平');ss.style.color=clr;
-    setText('up1','￥'+money(csum)+' 万');
-    var ub=document.getElementById('up1s');
-    ub.textContent=(diff<0)?'未对平':((diff>0)?'超分解':'已对平');
-    ub.className='badge '+((diff===0)?'ok':'bad');
-    var cd=document.getElementById('ckDiff');cd.textContent=diffTx;cd.style.color=clr;
-    var cr=document.getElementById('ckRes');
-    cr.textContent=(diff<0)?'不通过':((diff>0)?'超出上级':'通过');
-    cr.className='badge '+((diff===0)?'ok':'bad');
-    setText('ckPct','合同额 '+(csum/1800*100).toFixed(1)+'% ｜ 产值 '+(prod/1620*100).toFixed(1)+'% ｜ 回款额 100.0% ｜ 客户 100.0%');
-    var note=document.getElementById('splitNote');
-    if(diff<0){note.classList.add('red');setText('splitNoteTx','未分解完的目标不允许下达：合同额差额 '+diffTx+'。');}
-    else{note.classList.remove('red');setText('splitNoteTx','合同额目标已对平，可提交下达。');}
+    return h;
   }
+  function sp4MHtml(){
+    var d=sp4D(),v=SP4_VAL[d.k][sp4Dep],q=SP4_QD[sp4Dep],mv=[];
+    for(var j=0;j<4;j++){
+      var qv=sp4R(v*q[j],d.dec);
+      var a=sp4R(qv*0.3,d.dec),b=sp4R(qv*0.3,d.dec),c=sp4R(qv-a-b,d.dec);
+      mv.push(a,b,c);
+    }
+    var gap=sp4R(v-sp4Sum(mv),d.dec);
+    if(gap!==0)mv[11]=sp4R(mv[11]+gap,d.dec);
+    var h='';
+    for(var m=0;m<12;m++){h+='<div class="mi"><b>'+(m+1)+' 月</b>'+sp4F(mv[m],d.dec)+'</div>';}
+    return h;
+  }
+
+  function sp4Checks(){
+    var res=[],d=sp4D();
+    res.push({t:'指标覆盖',v:'6 / 6 有承接部门与责任人',ok:true});
+    var bad=[];
+    SP4_IND.forEach(function(x){if(!sp4On(x.k))bad.push(x.n+' 差 '+sp4F(Math.abs(sp4Gap(x.k)),x.dec)+' '+x.u);});
+    res.push({t:'上下对平',v:bad.length?bad.join('；'):'6 项全部对平',ok:bad.length===0});
+    res.push({t:'尾差与精度',v:'万元两位 · 家 / 个取整 · 尾差归最大承接',ok:true});
+    var red=[];
+    SP4_IND.forEach(function(x){
+      SP4_VAL[x.k].forEach(function(v,i){
+        var L=SP4_LAST[x.k][i];
+        if(L>0&&v>0){var y=(v/L-1)*100;if(y>40||y<-30)red.push(x.n+'·'+SP4_DEPT[i].n+' '+(y>0?'+':'')+y.toFixed(1)+'%');}
+      });
+    });
+    res.push({t:'同比红线 +40% / −30%',v:red.length?red.join('；'):'无超阈值承接',ok:red.length===0});
+    var ov=[];
+    SP4_DEPT.forEach(function(x,i){
+      if(x.cap>0&&SP4_VAL.out[i]>x.cap)ov.push(x.n+' '+(SP4_VAL.out[i]/x.cap*100).toFixed(0)+'%');
+    });
+    res.push({t:'产能负荷 ≤ 100%（产值）',v:ov.length?ov.join('；'):'一所 89.5% · 二所 84.1% · 技术 96.2%',ok:ov.length===0});
+    var dv=SP4_VAL[d.k][sp4Dep],qs=0;
+    for(var j=0;j<4;j++){qs+=sp4R(dv*SP4_QD[sp4Dep][j],d.dec);}
+    var qg=sp4R(dv-qs,d.dec);
+    res.push({t:'时间分解 · '+SP4_DEPT[sp4Dep].n,v:'季度合计 '+sp4F(qs,d.dec)+' / 年度 '+sp4F(dv,d.dec)+(Math.abs(qg)<=0.02?' · 已对齐':' · 差 '+sp4F(qg,d.dec)),ok:Math.abs(qg)<=0.02});
+    res.push({t:'责任人确认',v:'7 / 7 已确认承接',ok:true});
+    res.push({t:'审批前置',v:'SP-2026-0049 已通过（引用 审批管理）',ok:true});
+    return res;
+  }
+
+  function sp4Draw(){
+    if(!document.getElementById('sp4Body'))return;
+    var d=sp4D();
+    document.getElementById('sp4Title').textContent=d.n;
+    document.getElementById('sp4Th').textContent='年度承接';
+    document.getElementById('sp4Body').innerHTML=SP4_DEPT.map(function(x,i){return sp4RowHtml(i);}).join('');
+    document.getElementById('sp4LedBody').innerHTML=SP4_DEPT.map(function(x,i){
+      var h='<tr data-ld="'+i+'"><td>'+x.n+'</td><td>'+x.o+'</td>';
+      SP4_IND.forEach(function(m){
+        h+='<td class="money"><input class="inp" data-li="'+m.k+'" data-ldi="'+i+'" value="'+sp4F(SP4_VAL[m.k][i],m.dec)+'"></td>';
+      });
+      return h+'<td>'+SP4_WAY[i]+'</td></tr>';
+    }).join('');
+    document.getElementById('sp4Q').innerHTML=sp4QHtml();
+    document.getElementById('sp4M').innerHTML=sp4MHtml();
+    document.getElementById('sp4T').textContent=SP4_DEPT[sp4Dep].n+' · '+d.n;
+    var dp=SP4_DEPT[sp4Dep],dlast=SP4_LAST[d.k][sp4Dep];
+    document.getElementById('sp4Base').innerHTML=
+      '<div class="grow"><div class="kv" style="border-bottom:none"><label style="white-space:nowrap">产能基数 万</label><div style="white-space:nowrap">'+(dp.cap?sp4F(dp.cap,0):'—')+'</div></div></div>'
+      +'<div class="grow"><div class="kv" style="border-bottom:none"><label style="white-space:nowrap">在岗人数</label><div style="white-space:nowrap">'+dp.hc+' 人</div></div></div>'
+      +'<div class="grow"><div class="kv" style="border-bottom:none"><label style="white-space:nowrap">在手订单 万</label><div style="white-space:nowrap">'+(dp.ord?sp4F(dp.ord,0):'—')+'</div></div></div>'
+      +'<div class="grow"><div class="kv" style="border-bottom:none"><label style="white-space:nowrap">上年完成</label><div style="white-space:nowrap">'+(dlast>0?sp4F(dlast,d.dec):'—')+'</div></div></div>';
+    sp4Calc();
+  }
+
+  function sp4Calc(){
+    if(!document.getElementById('sp4Body'))return;
+    var d=sp4D(),tot=sp4Tot(d.k),left=sp4Gap(d.k),on=sp4On(d.k);
+    SP4_DEPT.forEach(function(x,i){
+      var v=SP4_VAL[d.k][i],L=SP4_LAST[d.k][i];
+      var pc=document.querySelector('#sp4Body [data-pct="'+i+'"]');
+      if(pc)pc.textContent=v>0?(v/d.base*100).toFixed(1)+'%':'—';
+      var yc=document.querySelector('#sp4Body [data-yoy="'+i+'"]');
+      if(yc){
+        var y=(L>0&&v>0)?((v/L-1)*100):null;
+        yc.textContent=y===null?'—':((y>=0?'+':'')+y.toFixed(1)+'%');
+        yc.style.color=(y!==null&&(y>40||y<-30))?'var(--c-bad)':'';
+      }
+      var inp=document.querySelector('#sp4Body input[data-di="'+i+'"]');
+      if(inp&&inp!==document.activeElement)inp.value=sp4F(v,d.dec);
+    });
+    document.getElementById('sp4Sum').textContent=sp4F(tot,d.dec);
+    document.getElementById('sp4Pct').textContent=(tot/d.base*100).toFixed(1)+'%';
+    var Ls=sp4Sum(SP4_LAST[d.k]);
+    document.getElementById('sp4Last').textContent=Ls>0?sp4F(Ls,d.dec):'—';
+    var gy=Ls>0?((tot/Ls-1)*100):null;
+    document.getElementById('sp4Yoy').textContent=gy===null?'—':((gy>=0?'+':'')+gy.toFixed(1)+'%');
+    var gp=document.getElementById('sp4Gap');
+    gp.textContent='上级 '+sp4F(d.base,d.dec)+' '+d.u+' ｜ 已承接 '+sp4F(tot,d.dec)+' '+d.u+' ｜ 差额 '+(on?'0.00':((left>0?'−':'+')+sp4F(Math.abs(left),d.dec)))+' '+d.u+(on?' · 已对平':' · 未对平');
+    gp.style.color=on?'var(--c-ok)':'var(--c-bad)';
+    document.getElementById('sp4Hs').textContent='上级 '+sp4F(d.base,d.dec)+' '+d.u+' · 已承接 '+sp4F(tot,d.dec)+' '+d.u;
+
+    document.getElementById('sp4IndBody').innerHTML=SP4_IND.map(function(x){
+      var t=sp4Tot(x.k),ok=sp4On(x.k),g=sp4Gap(x.k);
+      return '<tr'+(x.k===sp4Ind?' class="sel"':'')+' data-si="'+x.k+'"><td>'+x.n+'</td>'
+        +'<td class="money">'+sp4F(x.base,x.dec)+'</td>'
+        +'<td class="money">'+sp4F(t,x.dec)+'</td>'
+        +'<td><span class="badge '+(ok?'ok':'bad')+'">'+(ok?'已对平':'差 '+sp4F(Math.abs(g),0))+'</span></td></tr>';
+    }).join('');
+
+    SP4_DEPT.forEach(function(x,i){
+      SP4_IND.forEach(function(m){
+        var inp=document.querySelector('#sp4LedBody input[data-li="'+m.k+'"][data-ldi="'+i+'"]');
+        if(inp&&inp!==document.activeElement)inp.value=sp4F(SP4_VAL[m.k][i],m.dec);
+      });
+      var st=document.querySelector('#sp4LedBody [data-lst="'+i+'"]');
+      if(st){
+        var any=false;
+        SP4_IND.forEach(function(m){if(SP4_VAL[m.k][i]>0)any=true;});
+        st.innerHTML='<span class="badge '+(any?'ok':'off')+'">'+(any?'已承接':'未承接')+'</span>';
+      }
+    });
+    SP4_IND.forEach(function(m,idx){
+      var cell=document.getElementById('sp4L'+(idx+1));
+      if(cell)cell.textContent=sp4F(sp4Tot(m.k),m.dec);
+    });
+    var lg=[];SP4_IND.forEach(function(m){var g=sp4Gap(m.k);if(!sp4On(m.k))lg.push(m.n+' '+sp4F(g,m.dec));});
+    var lgap=document.getElementById('sp4Lgap');
+    lgap.textContent=lg.length?('差额 '+lg.join(' · ')):'6 项指标全部对平';
+    lgap.className=lg.length?'red':'ok';
+
+    var cks=sp4Checks(),pass=0;
+    cks.forEach(function(c){if(c.ok)pass++;});
+    var okAll=pass===cks.length;
+    document.getElementById('sp4Ck').innerHTML=cks.map(function(c){
+      return '<div class="sp4-ck'+(c.ok?'':' bad')+'"><i>'+(c.ok?'✓':'!')+'</i><div><span>'+c.t+'</span><em>'+c.v+'</em></div></div>';
+    }).join('');
+    document.getElementById('sp4CkSum').textContent=cks.length+' 项 · '+pass+' 通过';
+    var rs=document.getElementById('sp4CkRes');
+    rs.textContent=okAll?(sp4Issued?'已下达':(sp4Locked?'已锁定':'通过')):'不通过';
+    rs.className='badge '+(okAll?'ok':'bad');
+    document.getElementById('sp4CkWhy').textContent=okAll
+      ? (sp4Issued?'已下达，分解只读；调整须走变更申请。':(sp4Locked?'分解已锁定，可提交下达。':'校验通过，可提交下达。'))
+      : '合同额等指标尚未对平，不允许下达。';
+
+    var onCnt=0;SP4_IND.forEach(function(x){if(sp4On(x.k))onCnt++;});
+    document.getElementById('sp4K2').innerHTML=onCnt+'<i>/ 6</i>';
+    var leftW=0;['amt','out','rcv','ppp'].forEach(function(k){var g=sp4Gap(k);if(g>0)leftW+=g;});
+    document.getElementById('sp4K3').innerHTML=sp4F(leftW,2)+'<i>万</i>';
+    var un=[];
+    SP4_IND.forEach(function(x){if(!sp4On(x.k))un.push(x.n);});
+    document.getElementById('sp4K3s').textContent=un.length?(un.join('、')+' 未对平'):'6 项指标全部对平';
+    document.getElementById('sp4P1').textContent='6 项指标 · '+onCnt+' 项对平';
+    document.getElementById('sp4P2').textContent=cks.length+' 条规则 · '+pass+' 条通过';
+
+    var iss=document.getElementById('sp4Issue');
+    if(iss){iss.disabled=!okAll||sp4Issued;}
+    var lk=document.getElementById('sp4Lock');
+    if(lk){lk.textContent=sp4Issued?'已下达':(sp4Locked?'解除锁定':'锁定分解');}
+    document.getElementById('sp4NoteTx').textContent=okAll
+      ? (sp4Issued?'已下达：7 个部门级计划 JH-2026-0031…0037 生效，后续调整走变更申请（引用 审批管理）。':'6 项指标已对平，可锁定并提交下达。')
+      : '未对平的目标不允许下达；锁定后修改须走变更申请（引用 审批管理）；分解只拆目标值，实际值引用来源模块。';
+  }
+
+  function sp4Trial(mode){
+    if(sp4Locked||sp4Issued){toast('分解已锁定，修改须提交变更申请');return;}
+    var d=sp4D(),arr=SP4_VAL[d.k];
+    if(d.gui>=0){
+      arr.forEach(function(_,i){arr[i]=0;});
+      arr[d.gui]=d.base;SP4_BASIS[d.k][d.gui]='归口';
+      sp4Draw();toast('归口指标整体落到 '+SP4_DEPT[d.gui].n);return;
+    }
+    var left=sp4R(d.base-sp4Sum(arr),d.dec);
+    if(left<=0){toast('「'+d.n+'」已对平，无可分配余额');return;}
+    var cand=[];
+    SP4_DEPT.forEach(function(x,i){
+      if(arr[i]>0)return;
+      var w=(mode==='capacity')?x.cap:(mode==='order'?x.ord:(mode==='history'?x.hist:x.hc));
+      if(w>0)cand.push({i:i,w:w});
+    });
+    if(!cand.length){toast('没有可承接的空余部门，请手工指定');return;}
+    var tw=0;cand.forEach(function(c){tw+=c.w;});
+    cand.forEach(function(c){arr[c.i]=sp4R(left*c.w/tw,d.dec);SP4_BASIS[d.k][c.i]=SP4_LBL[mode];});
+    var gap=sp4R(left-sp4Sum(cand.map(function(c){return arr[c.i];})),d.dec);
+    if(gap!==0){
+      var big=cand.slice().sort(function(a,b){return b.w-a.w;})[0];
+      arr[big.i]=sp4R(arr[big.i]+gap,d.dec);
+    }
+    sp4Draw();
+    toast('已按「'+SP4_LBL[mode]+'」分配 '+sp4F(left,d.dec)+' '+d.u+' 至 '+cand.length+' 个部门');
+  }
+  function sp4RoundFix(){
+    if(sp4Locked||sp4Issued){toast('分解已锁定，修改须提交变更申请');return;}
+    var d=sp4D(),arr=SP4_VAL[d.k],gap=sp4R(d.base-sp4Sum(arr),d.dec);
+    if(gap===0){toast('当前指标无尾差');return;}
+    var bi=0;arr.forEach(function(v,i){if(v>arr[bi])bi=i;});
+    arr[bi]=sp4R(arr[bi]+gap,d.dec);
+    if(SP4_BASIS[d.k][bi]==='—')SP4_BASIS[d.k][bi]='尾差调整';
+    sp4Draw();toast('尾差 '+sp4F(gap,d.dec)+' '+d.u+' 已归入 '+SP4_DEPT[bi].n);
+  }
+
+  (function(){
+    document.addEventListener('click',function(e){
+      var el=e.target;if(!el||!el.closest)return;
+      if(el.tagName==='INPUT'){
+        if(el.hasAttribute('data-di')){
+          var i2=parseInt(el.getAttribute('data-di'),10);
+          if(i2!==sp4Dep){
+            sp4Dep=i2;
+            document.getElementById('sp4Q').innerHTML=sp4QHtml();
+            document.getElementById('sp4M').innerHTML=sp4MHtml();
+            document.getElementById('sp4T').textContent=SP4_DEPT[sp4Dep].n+' · '+sp4D().n;
+            sp4Calc();
+          }
+        }
+        return;
+      }
+      if(el.tagName==='SELECT')return;
+      var si=el.closest('[data-si]');
+      if(si){sp4Ind=si.getAttribute('data-si');sp4Draw();return;}
+      var sd=el.closest('[data-sd]');
+      if(sd){sp4Dep=parseInt(sd.getAttribute('data-sd'),10);sp4Draw();return;}
+      if(el.id==='sp4Fill'){sp4Trial(document.getElementById('sp4Mode').value);return;}
+      if(el.id==='sp4Round'){sp4RoundFix();return;}
+      if(el.id==='sp4Season'){
+        SP4_QD[sp4Dep]=[0.22,0.24,0.26,0.28];
+        document.getElementById('sp4Q').innerHTML=sp4QHtml();
+        document.getElementById('sp4M').innerHTML=sp4MHtml();
+        sp4Calc();toast('已按 Q4 加权的季节系数重置季度分解');return;
+      }
+      if(el.id==='sp4Lock'){
+        if(sp4Issued){toast('已下达，调整须走变更申请');return;}
+        sp4Locked=!sp4Locked;sp4Draw();
+        toast(sp4Locked?'分解已锁定 · v3 · 修改须走变更申请（引用 审批管理）':'已解除锁定，可继续调整');return;
+      }
+      if(el.id==='sp4Issue'){
+        var cks=sp4Checks(),ok=true;
+        cks.forEach(function(c){if(!c.ok)ok=false;});
+        if(!ok){toast('存在未通过校验项，不允许下达');return;}
+        sp4Issued=true;sp4Locked=true;sp4Draw();
+        toast('已下达 · 7 个部门级计划 JH-2026-0031…0037 · 生效 2026-01-01');return;
+      }
+    });
+    document.addEventListener('input',function(e){
+      var t=e.target;if(!t||!t.hasAttribute)return;
+      if(t.hasAttribute('data-di')){
+        var i=parseInt(t.getAttribute('data-di'),10),d=sp4D();
+        var v=parseFloat(String(t.value).replace(/,/g,''));
+        if(isNaN(v))return;
+        if(v<0)v=0;
+        SP4_VAL[d.k][i]=sp4R(v,d.dec);
+        if(SP4_BASIS[d.k][i]==='—')SP4_BASIS[d.k][i]='手工';
+        sp4Calc();return;
+      }
+      if(t.hasAttribute('data-li')){
+        var k=t.getAttribute('data-li'),j=parseInt(t.getAttribute('data-ldi'),10);
+        var dv=parseFloat(String(t.value).replace(/,/g,''));
+        if(isNaN(dv))return;
+        if(dv<0)dv=0;
+        SP4_VAL[k][j]=sp4R(dv,sp4M(k).dec);
+        if(SP4_BASIS[k][j]==='—')SP4_BASIS[k][j]='手工';
+        sp4Calc();return;
+      }
+    });
+    document.addEventListener('change',function(e){
+      var t=e.target;if(!t||!t.hasAttribute)return;
+      if(t.hasAttribute('data-q')){
+        var j=parseInt(t.getAttribute('data-q'),10),d=sp4D(),v=SP4_VAL[d.k][sp4Dep];
+        var nv=parseFloat(String(t.value).replace(/,/g,''));
+        if(isNaN(nv)||v<=0)return;
+        SP4_QD[sp4Dep][j]=Math.max(0,nv)/v;
+        document.getElementById('sp4Q').innerHTML=sp4QHtml();
+        document.getElementById('sp4M').innerHTML=sp4MHtml();
+        sp4Calc();return;
+      }
+      if(t.hasAttribute('data-di')){
+        var i3=parseInt(t.getAttribute('data-di'),10);
+        t.value=sp4F(SP4_VAL[sp4D().k][i3],sp4D().dec);return;
+      }
+      if(t.hasAttribute('data-li')){
+        var k2=t.getAttribute('data-li'),j2=parseInt(t.getAttribute('data-ldi'),10);
+        t.value=sp4F(SP4_VAL[k2][j2],sp4M(k2).dec);return;
+      }
+    });
+  })();
 
   /* ---------- 视图 05：下达前置校验 ---------- */
   var planSel=document.getElementById('issuePlan');
@@ -1629,7 +1996,6 @@ tr.qbad .inp{color:var(--c-bad)}
     calc03();
     toast('已新增指标行 '+code+'，填写目标与权重后参与校验');
   });
-  on('btnTry',function(){applyMode(curMode);toast('已按'+MODE_LABEL[curMode]+'口径试算 7 条承接记录');});
   on('btnPass',function(){toast('审批意见已提交 · 结论 同意');});
   on('btnReject',function(){toast('已驳回至编制人 赵敏');});
   on('btnIssue',function(){toast('已下达 · 7 个部门 / 7 名责任人 · 生效 2026-12-01');});
@@ -2174,7 +2540,7 @@ tr.qbad .inp{color:var(--c-bad)}
 
   /* ---------- 初始化 ---------- */
   calc03();
-  applyMode('capacity');
+  sp4Draw();
   syncIssue();
   renderInfo('n1');
 })();
