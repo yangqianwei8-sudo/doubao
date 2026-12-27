@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>人事管理 · 首页（六屏合并版 · 第一 / 第二批）</title>
+<!--
+  ============================================================================
+  人事管理模块首页 · 第一批（part1-home.html）
+  交付范围：1 套壳层 + 1 套共享资产（令牌 / 组件 / 工具）+ 3 个主视图
+            视图 01 总览｜视图 02 待办中心｜视图 03 数据视图（含预警提醒区块）
+  第二批只追加子屏（待办明细 / 预警明细 / 指标明细清单）与合并入口，
+  不得新增 :root 色值、不得复制或改名本文件组件类、不得改动本文件任何内容。
+
+  【需假设项 · 数据快照】
+  1. 数据截至 2026-12-22 09:00，全公司数据范围，统计口径 2026 年度，当前登录 吴敏（人事专员）。
+  2. 员工档案 91 = 在岗 78（待入职 2 / 试用期 8 / 正式在职 62 / 待离职 3 / 停职 2 / 外派借调 1）
+     + 已离职 12 + 放弃入职 1；编制 92，缺编 14，使用率 84.8%。
+  3. 部门在岗 22/18/12/9/9/5/3（合计 78）；序列 管理 8 / 技术审图 34 / 咨询顾问 8 / 商务 19 / 职能 9；
+     司龄 14/32/21/11；学历 2/18/48/10；岗位 22 个。
+  4. 合同：有效 78（固定期限 62 / 无固定 16），60 日内到期 6，已到期未续签 0。
+     证书：注册类 26，90 日内到期 5，已过期 1，有效率 96.2%。
+  5. 异动 18 单（部门调动 6 / 岗位变更 4 / 职级晋升 5 / 职级下调 1 / 借调外派 1 / 复职返岗 1；
+     状态 草稿 2 / 审批中 3 / 待生效 2 / 已生效 9 / 已驳回 1 / 已撤销 1），平均生效时长 1.3 天。
+  6. 离职 12 人：主动辞职 9 / 合同到期不续 1 / 试用期不合格 1 / 协商解除 1 / 退休 0 / 其他 0。
+  7. 待办 22（待入职办理 2 / 待转正办理 3 / 合同续签 6 / 证书续期 5 / 异动审批 3 / 离职交接 3），
+     今日到期 3、逾期 1、本月已办 46、我发起 8；本周到期 5 条。
+  8. 生效预警 15（合同到期 6 / 证书到期 5 / 试用期到期 3 / 交接超期 1）。
+
+  【需假设项 · 口径计算】
+  1. 剩余天数 = 到期日 − 2026-12-22（负数表示逾期天数），由 daysLeft() 统一计算，不手写常量。
+  2. 占编使用率 = 在岗 ÷ 编制（保留 1 位小数）；缺编 = 编制 − 在岗（负值表示超编，meterbar 转红）。
+  3. 流失率 13.3% = 本年离职 12 ÷ 上年末在册 90；平均司龄 3.2 年、平均交接 9 天为全公司口径，
+     离职分析表内的平均交接天数按离职类型分别取数（合计 8.7 天，与全公司口径的差异来自未结案交接单）。
+  4. 近 12 月在岗存量为月末时点值；入职 / 离职为当月发生数，二者不做加总校验。
+  5. 岗位与编制表按编制降序展示主要岗位，合计行取全公司 92 / 78 / 14 / 84.8%，与在岗、编制总数一致。
+
+  【需假设项 · Tag 映射】
+  员工状态 statusTag()：待入职 #3D444A｜试用期 #8B6A3F｜正式在职 #5B7C63｜待离职 #B08A5A（虚线边）｜
+                        已离职 #8A8A82｜停职 #9CA3AF｜外派借调 #8B6A3F（左侧 3px）｜放弃入职 #A34A3A
+  合同 ctrTag()：有效 #5B7C63｜即将到期 #B08A5A（≤60 日）｜已到期 #A34A3A｜已续签 #5B7C63｜已解除 #8A8A82
+  证书 ceTag()：有效 #5B7C63｜即将到期 #B08A5A（≤90 日）｜已过期 #A34A3A｜已注销 #8A8A82
+  异动 dtTag()：草稿 #8A8A82｜审批中 #B08A5A｜待生效 #8B6A3F｜已生效 #5B7C63｜已驳回 #A34A3A｜已撤销 #9CA3AF
+  视图内禁止硬编码颜色与中文状态名，一律经上述函数输出。
+
+  【需假设项 · 第二批接缝】
+  1. drill(id, params) 为目标子屏的唯一入口：若 SUBVIEWS 已注册该 id（第二批调用 registerSubview 后），
+     点击即入栈并渲染子屏；未注册时渲染为 .drill.is-pending（置灰 + title「该视图由模块对应批次交付」），
+     第二批注册同名 id 后自动生效，本文件零改动。
+  2. 「员工花名册」快捷入口按需求不置灰，本批落到视图 03 的人员结构区块（只读汇总口径）。
+  3. 视图 02 待办清单按每页 20 条分页，第 1 页展示 20 条（含需求指定的 10 条示例行），共 2 页。
+
+  【需假设项 · 第二批（子屏）下钻参数与数据】
+  1. 下钻唯一入口 drill(id, params)：todo-detail { id }｜alert-detail { id | type }｜metric-detail { metric }；
+     metricDetail 为 metric-detail 的同义 id；未注册 id 仍渲染为 .drill.is-pending，无死链。
+  2. 批次一文件 part1-home.html 未改动；合并版对批次一仅做 6 处接线（均加注释）：
+     (1) 总览 4 张 KPI「查看明细」补 metric 参数（probation / ctr / ce）；
+     (2) 待办摘要行「明细」把 type 落到待办中心筛选项；
+     (3) 子屏入栈记录来源 nav（返回时恢复左侧高亮）；
+     (4) 主视图分支清空子屏栈与导出上下文；
+     (5) 无 data-k 的 .fb-sel 交由子屏监听处理；
+     (6) homeState 增 metric 段（指标 / 部门 / 序列 / 状态 / 关键字 / 页码）。
+  3. 待办明细按待办编号定位：办理要求 = 类型模板（TD_REQ）+ 单号覆盖（TD_X），关联记录 = 单号时间轴（TD_TL），
+     未覆盖单号回落到类型模板与两条通用记录，保证 22 条待办全部可下钻、无空落点。
+  4. 预警明细按预警类型成表（合同到期 6 / 证书到期 5 / 试用期到期 3 / 交接超期 1），行日期沿用批次一 ALERTS；
+     到期分布 2026-12 共 9 条 / 2027-01 共 3 条 / 2027-02 共 3 条为需求给定口径值（按到期月归集，
+     已过期与逾期并入最近月），与清单行日期不作加总校验。
+  5. 指标明细清单两种模式：人员清单（员工档案 / 在岗 / 试用期 / 正式在职 / 待入职 / 待离职 / 停职 /
+     外派借调 / 已离职 / 60 日内合同到期 / 90 日内证书到期）与岗位清单（编制 / 缺编）；
+     人员清单按 12 条示例行展示，摘要条当前值一律取数据快照口径值。
+  6. 子屏筛选与页码写入 homeState.metric；返回由 viewStack 弹栈恢复来源视图的页签、筛选、页码与滚动位置。
+  ============================================================================
+-->
+<style>
+/* ============================================================
+   ① 令牌层（唯一 :root，禁止新增十六进制色值）
+   ============================================================ */
+:root{
+  --c-shell:#EDE9E0; --c-page:#F5F2EC; --c-card:#FFFFFF; --c-card2:#FAF8F4;
+  --c-text:#22272B; --c-text2:#3D444A; --c-text3:#8A8A82; --c-disabled:#9CA3AF;
+  --c-brass:#B08A5A; --c-brass-d:#8B6A3F;
+  --c-border:#E3DDD1; --c-divide:#EDE9E0; --c-thead:#FAF8F4;
+  --c-ok:#5B7C63; --c-warn:#B08A5A; --c-todo:#3D444A; --c-danger:#A34A3A; --c-off:#9CA3AF;
+  --r-sm:4px; --r-md:6px; --sd-1:0 1px 2px rgba(34,39,43,.06);
+  --fs-title:16px; --fs-group:14px; --fs-body:13px; --fs-th:13px; --fs-aux:12px; --lh:1.6;
+}
+/* ============================================================
+   ② 基础
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--c-page);color:var(--c-text);
+  font-family:system-ui,-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  font-size:var(--fs-body);line-height:var(--lh);
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+h1,h2,h3,h4,p,ul,ol,li{margin:0;padding:0}
+ul,ol{list-style:none}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+svg{display:block}
+.red{color:var(--c-danger)}
+.brass{color:var(--c-brass-d)}
+.muted{color:var(--c-text3)}
+.nowrap{white-space:nowrap}
+
+/* ============================================================
+   ② 组件层 · 壳层
+   ============================================================ */
+.shell{display:flex;height:100vh;min-width:1280px;overflow:hidden}
+.sidenav{width:240px;flex:0 0 240px;background:var(--c-shell);border-right:1px solid var(--c-border);display:flex;flex-direction:column}
+.brand{height:56px;flex:0 0 56px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--c-border)}
+.brand-mark{width:28px;height:28px;border-radius:var(--r-sm);background:var(--c-brass);color:var(--c-card);display:grid;place-items:center;font-size:13px;font-weight:600}
+.brand-txt b{display:block;font-size:14px;line-height:1.3}
+.brand-txt span{display:block;font-size:11px;color:var(--c-text3);line-height:1.4}
+.navgroup{padding:10px 10px 0}
+.navgroup+.navgroup{margin-top:6px}
+.navgroup-title{padding:6px 8px;font-size:11px;color:var(--c-text3);letter-spacing:.5px}
+.navitem{display:flex;align-items:center;gap:8px;height:36px;padding:0 8px;border:1px solid transparent;border-radius:var(--r-sm);color:var(--c-text2);cursor:pointer;user-select:none}
+.navitem:hover{background:var(--c-card2)}
+.navitem.active{background:var(--c-card);border-color:var(--c-border);box-shadow:var(--sd-1);color:var(--c-text);font-weight:600}
+.navitem .ico{width:16px;height:16px;flex:0 0 16px;color:var(--c-text2)}
+.navitem.active .ico{color:var(--c-brass-d)}
+.navitem .badge{margin-left:auto;min-width:20px;height:16px;padding:0 5px;border:1px solid var(--c-border);border-radius:2px;background:var(--c-page);font-size:11px;line-height:14px;text-align:center;color:var(--c-text3);font-weight:400}
+.navitem.active .badge{background:var(--c-card2)}
+.navfoot{margin-top:auto;border-top:1px solid var(--c-border);padding:10px 16px;font-size:11px;color:var(--c-text3)}
+.navfoot div{display:flex;justify-content:space-between;padding:2px 0}
+.navfoot b{color:var(--c-text2);font-weight:600}
+.shellmain{flex:1;min-width:0;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.topbar{height:56px;flex:0 0 56px;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 20px;background:var(--c-card);border-bottom:1px solid var(--c-border)}
+.crumb{display:flex;align-items:center;gap:8px;font-size:var(--fs-aux);color:var(--c-text3);white-space:nowrap}
+.crumb b{font-size:var(--fs-group);color:var(--c-text)}
+.crumb .sep{color:var(--c-border)}
+.ro-flag{font-size:11px;line-height:16px;padding:0 5px;border:1px solid var(--c-brass);border-radius:2px;color:var(--c-brass-d);background:var(--c-card2)}
+.topinfo{display:flex;align-items:center;gap:10px;font-size:var(--fs-aux);color:var(--c-text3);white-space:nowrap}
+.topinfo b{color:var(--c-text2);font-weight:600}
+.topinfo .vsep{width:1px;height:14px;background:var(--c-border)}
+.content{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:16px 20px 24px}
+.view{display:none}
+.view.active{display:block}
+
+/* ============================================================
+   ② 组件层 · 按钮
+   ============================================================ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:30px;padding:0 12px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);color:var(--c-text2);font-size:var(--fs-aux);cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--c-brass);color:var(--c-brass-d)}
+.btn-primary{background:var(--c-brass);border-color:var(--c-brass);color:var(--c-card);font-weight:600}
+.btn-primary:hover{background:var(--c-brass-d);border-color:var(--c-brass-d);color:var(--c-card)}
+.btn-ghost{background:transparent;border-color:var(--c-brass);color:var(--c-brass-d)}
+.btn-ghost:hover{background:var(--c-card2)}
+.btn-sm{height:24px;padding:0 8px;font-size:11px;border-radius:3px}
+.btn[disabled],.btn[disabled]:hover{background:var(--c-card2);border-color:var(--c-border);color:var(--c-disabled);cursor:not-allowed}
+
+/* ============================================================
+   ② 组件层 · 页签 / 下钻 / 说明条
+   ============================================================ */
+.pillbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);color:var(--c-text2);font-size:var(--fs-aux);cursor:pointer;user-select:none}
+.pill:hover{border-color:var(--c-brass);color:var(--c-brass-d)}
+.pill.active{background:var(--c-brass);border-color:var(--c-brass);color:var(--c-card);font-weight:600}
+.pill .cnt{font-size:11px;color:var(--c-text3)}
+.pill.active .cnt{color:var(--c-card)}
+.drill{font-size:var(--fs-aux);color:var(--c-brass-d);text-decoration:underline;text-decoration-color:var(--c-brass);text-underline-offset:3px;cursor:pointer;white-space:nowrap}
+.drill:hover{color:var(--c-brass)}
+.drill.is-pending{color:var(--c-disabled);text-decoration-style:dashed;cursor:not-allowed}
+.srcnote{padding:6px 0 6px 10px;border-left:2px solid var(--c-border);font-size:var(--fs-aux);color:var(--c-text3);line-height:1.9}
+.srcnote b{color:var(--c-text2);font-weight:600}
+.mask{letter-spacing:.4px}
+
+/* ============================================================
+   ② 组件层 · KPI
+   ============================================================ */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.kpi{display:flex;flex-direction:column;gap:3px;min-width:0;padding:13px 16px 11px;background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-1)}
+.kpi-label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:var(--fs-aux);color:var(--c-text3)}
+.kpi-lg{font-size:26px;font-weight:600;line-height:1.18;letter-spacing:-.4px}
+.kpi-lg .kpi-unit{margin-left:3px;font-size:12px;font-weight:400;color:var(--c-text3);letter-spacing:0}
+.kpi-sub{min-height:19px;font-size:var(--fs-aux);color:var(--c-text2)}
+.kpi-sub .kpi-em{font-weight:600}
+.kpi-delta{display:inline-flex;align-items:center;height:18px;padding:0 5px;border:1px solid var(--c-border);border-radius:2px;background:var(--c-card2);font-size:11px;color:var(--c-warn);font-weight:400}
+.kpi .drill{margin-top:1px;align-self:flex-start}
+
+/* ============================================================
+   ② 组件层 · 区块卡与栅格
+   ============================================================ */
+.boardcard{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-1);overflow:hidden}
+.boardhead{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 16px;border-bottom:1px solid var(--c-divide)}
+.boardtitle{display:flex;align-items:center;gap:8px;font-size:var(--fs-group);font-weight:600;color:var(--c-text)}
+.boardtitle .sub{font-size:var(--fs-aux);font-weight:400;color:var(--c-text3)}
+.boardact{display:flex;align-items:center;gap:8px;font-size:var(--fs-aux);color:var(--c-text3)}
+.boardbody{padding:14px 16px}
+.boardbody.p0{padding:0}
+.boardbody.ptop0{padding-top:0}
+.homegrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
+.homegrid+.homegrid{margin-top:16px}
+.col-12{grid-column:span 12}
+.col-8{grid-column:span 8}
+.col-6{grid-column:span 6}
+.col-4{grid-column:span 4}
+.col-3{grid-column:span 3}
+.homegrid>.boardcard,.homegrid>.stack{align-self:start}
+.stack{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+/* ============================================================
+   ② 组件层 · Tag（状态）
+   ============================================================ */
+.tag,.ctrtag,.cetag,.dttag{display:inline-flex;align-items:center;height:20px;padding:0 6px;border:1px solid currentColor;border-radius:var(--r-sm);font-size:var(--fs-aux);line-height:1;white-space:nowrap}
+.tag-todo{color:var(--c-todo)}
+.tag-probation{color:var(--c-brass-d)}
+.tag-active{color:var(--c-ok)}
+.tag-exit{color:var(--c-brass);border-style:dashed}
+.tag-left{color:var(--c-text3)}
+.tag-hold{color:var(--c-off);border-color:var(--c-border)}
+.tag-out{color:var(--c-brass-d);border-left-width:3px;border-radius:0 var(--r-sm) var(--r-sm) 0}
+.tag-void{color:var(--c-danger)}
+.ctr-ok{color:var(--c-ok)}
+.ctr-soon{color:var(--c-brass)}
+.ctr-exp{color:var(--c-danger)}
+.ctr-renew{color:var(--c-ok)}
+.ctr-end{color:var(--c-text3)}
+.ce-ok{color:var(--c-ok)}
+.ce-soon{color:var(--c-brass)}
+.ce-exp{color:var(--c-danger)}
+.ce-cancel{color:var(--c-text3)}
+.dt-draft{color:var(--c-text3)}
+.dt-approving{color:var(--c-brass)}
+.dt-wait{color:var(--c-brass-d)}
+.dt-done{color:var(--c-ok)}
+.dt-reject{color:var(--c-danger)}
+.dt-cancel{color:var(--c-off);border-color:var(--c-border)}
+
+/* ============================================================
+   ② 组件层 · 条 / 计量 / 排行
+   ============================================================ */
+.bar{display:flex;align-items:center;gap:8px;min-width:0}
+.bar-track{flex:1;min-width:22px;height:6px;border-radius:3px;background:var(--c-divide);overflow:hidden}
+.bar-fill{display:block;height:100%;border-radius:3px;background:var(--c-brass)}
+.bar-fill-2{background:var(--c-todo)}
+.bar-val{flex:0 0 auto;min-width:36px;text-align:right;font-size:11px;color:var(--c-text3)}
+.meterbar{display:flex;align-items:center;gap:6px;min-width:0}
+.meterbar .bar-track{height:5px;min-width:34px}
+.meterbar .bar-val{min-width:40px;font-size:11px;color:var(--c-text2)}
+.meterbar[data-over="1"] .bar-fill{background:var(--c-danger)}
+.meterbar[data-over="1"] .bar-val{color:var(--c-danger)}
+.ranklist{display:flex;flex-direction:column;gap:7px}
+.ranklist-row{display:grid;grid-template-columns:14px minmax(0,1fr) 24px;grid-template-areas:"no name val" "no bar bar";gap:1px 6px;align-items:center;font-size:11.5px}
+.rankno{grid-area:no;font-size:11px;color:var(--c-text3);text-align:center}
+.ranklist-row:nth-child(-n+3) .rankno{color:var(--c-brass-d);font-weight:600}
+.rk-name{grid-area:name;color:var(--c-text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-val{grid-area:val;text-align:right;font-weight:600;color:var(--c-text)}
+.ranklist-row .bar{grid-area:bar}
+.ranklist-row .bar-track{height:4px}
+
+/* ============================================================
+   ② 组件层 · 柱状图（纯 CSS）
+   ============================================================ */
+.colchart{position:relative;padding-left:24px;padding-right:28px}
+.axis-y{position:absolute;left:0;top:0;width:20px;height:168px;display:flex;flex-direction:column;justify-content:space-between;font-size:10px;color:var(--c-text3);text-align:right;line-height:1}
+.axis-y.right{left:auto;right:0;width:26px;text-align:left}
+.plotbox{position:relative;height:168px;display:flex;align-items:flex-end;border-bottom:1px solid var(--c-border)}
+.grp{position:relative;flex:1;height:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px}
+.cbar{width:8px;border-radius:2px 2px 0 0;background:var(--c-brass);min-height:1px}
+.cbar.out{background:var(--c-danger)}
+.line-layer{position:absolute;inset:0;pointer-events:none}
+.line{position:absolute;height:0;border-top:1.5px solid var(--c-todo);transform-origin:0 0}
+.line-dot{position:absolute;width:5px;height:5px;border:1.5px solid var(--c-todo);border-radius:50%;background:var(--c-card);transform:translate(-50%,50%)}
+.line-tag{position:absolute;font-size:10px;color:var(--c-text3);transform:translate(-50%,-150%);white-space:nowrap}
+.colchart-x{display:flex;margin-top:5px;padding-left:24px;padding-right:28px}
+.colchart-x span{flex:1;text-align:center;font-size:10px;color:var(--c-text3)}
+.legend{display:flex;align-items:center;gap:14px;margin-top:10px;padding-left:24px;font-size:var(--fs-aux);color:var(--c-text2)}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.legend .sw-in{background:var(--c-brass)}
+.legend .sw-out{background:var(--c-danger)}
+.legend .sw-on{width:14px;height:0;border-top:1.5px solid var(--c-todo);border-radius:0;margin-bottom:2px}
+
+/* ============================================================
+   ② 组件层 · 时间轴 / 预警项 / 快捷入口
+   ============================================================ */
+.tl{position:relative;padding-left:15px}
+.tl::before{content:"";position:absolute;left:4px;top:6px;bottom:8px;width:1px;background:var(--c-border)}
+.tl-item{position:relative;padding-bottom:11px}
+.tl-item:last-child{padding-bottom:0}
+.tl-dot{position:absolute;left:-15px;top:5px;width:7px;height:7px;border:1.5px solid var(--c-brass);border-radius:50%;background:var(--c-card)}
+.tl-time{font-size:11px;color:var(--c-text3)}
+.tl-body{font-size:12.5px;color:var(--c-text2)}
+.tl-body b{color:var(--c-text);font-weight:600}
+.alertitem{display:grid;grid-template-columns:66px minmax(0,1fr) auto auto;align-items:center;gap:8px;padding:7px 10px;border-left:3px solid var(--c-brass);border-radius:0 var(--r-sm) var(--r-sm) 0;background:var(--c-card2);font-size:var(--fs-aux)}
+.alertitem+.alertitem{margin-top:6px}
+.alertitem .ai-type{color:var(--c-text2);white-space:nowrap}
+.alertitem .ai-name{color:var(--c-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alertitem .ai-name span{color:var(--c-text3);font-size:11px}
+.alertitem .ai-left{font-size:11px;color:var(--c-brass-d);white-space:nowrap;text-align:right}
+.alertitem[data-type="证书到期"]{border-left-color:var(--c-brass-d)}
+.alertitem[data-type="试用期到期"]{border-left-color:var(--c-ok)}
+.alertitem[data-type="交接超期"]{border-left-color:var(--c-danger)}
+.alertitem[data-over="1"] .ai-left{color:var(--c-danger)}
+.shortcut{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.shortcut-item{display:flex;align-items:center;gap:7px;padding:9px 10px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card2);font-size:var(--fs-aux);color:var(--c-text2);text-align:left;cursor:pointer;min-width:0}
+.shortcut-item:hover{border-color:var(--c-brass);background:var(--c-card)}
+.shortcut-item .ico{width:14px;height:14px;flex:0 0 14px;color:var(--c-brass-d)}
+.shortcut-item span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shortcut-item[disabled]{color:var(--c-disabled);cursor:not-allowed;background:var(--c-card2)}
+.shortcut-item[disabled] .ico{color:var(--c-disabled)}
+.shortcut-item[disabled]:hover{border-color:var(--c-border);background:var(--c-card2)}
+
+/* ============================================================
+   ② 组件层 · 表格
+   ============================================================ */
+.tbl{width:100%;border-collapse:collapse;font-size:var(--fs-aux);table-layout:fixed}
+.tbl thead th{padding:7px 8px;background:var(--c-thead);border-bottom:1px solid var(--c-border);font-size:var(--fs-aux);font-weight:600;color:var(--c-text2);text-align:left;white-space:nowrap}
+.tbl tbody td{padding:7px 8px;border-bottom:1px solid var(--c-divide);color:var(--c-text2);vertical-align:middle}
+.tbl tbody tr:hover td{background:var(--c-card2)}
+.tbl .col-num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl .col-act{text-align:right;white-space:nowrap}
+.tbl tbody tr.sumrow td{background:var(--c-card2);border-top:1px solid var(--c-border);font-weight:600;color:var(--c-text)}
+.tbl tbody tr.sumrow:hover td{background:var(--c-card2)}
+.tbl tbody tr.emptyrow td{padding:22px 8px;text-align:center;color:var(--c-text3)}
+.tbl-sm{font-size:11.5px}
+.tbl-sm thead th,.tbl-sm tbody td{padding:6px 6px}
+.tbl-todo thead th,.tbl-todo tbody td{padding:8px 8px;font-size:12px;white-space:nowrap}
+.tbl-todo td.wrap{white-space:normal;line-height:1.45;color:var(--c-text2);word-break:break-word}
+
+/* ============================================================
+   ② 组件层 · 空状态 / 返回条 / 分页
+   ============================================================ */
+.empty{padding:30px 16px;text-align:center;color:var(--c-text3)}
+.empty .ico{width:28px;height:28px;margin:0 auto 8px;color:var(--c-border)}
+.empty-main{font-size:var(--fs-body);color:var(--c-text2)}
+.empty-sub{margin-top:2px;font-size:var(--fs-aux);color:var(--c-text3)}
+.empty .btn{margin-top:10px}
+.empty-sm{padding:16px;text-align:center;font-size:var(--fs-aux);color:var(--c-text3)}
+.backbar{display:flex;align-items:center;gap:12px;padding:0 0 12px}
+.backbar-keep{margin-left:auto;font-size:var(--fs-aux);color:var(--c-text3)}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-top:1px solid var(--c-divide);font-size:var(--fs-aux);color:var(--c-text3)}
+.pager .pg-btns{display:flex;align-items:center;gap:6px}
+.pg-btn{height:24px;min-width:24px;padding:0 8px;border:1px solid var(--c-border);border-radius:3px;background:var(--c-card);font-size:11px;color:var(--c-text2);cursor:pointer}
+.pg-btn:hover:not([disabled]){border-color:var(--c-brass);color:var(--c-brass-d)}
+.pg-btn[disabled]{color:var(--c-disabled);cursor:not-allowed}
+.pg-btn.on{background:var(--c-brass);border-color:var(--c-brass);color:var(--c-card);font-weight:600}
+
+/* ============================================================
+   ② 组件层 · 三块并列 / 筛选条 / 小结构表
+   ============================================================ */
+.triple{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.subblock{min-width:0}
+.subblock h4{font-size:var(--fs-aux);color:var(--c-text3);font-weight:600;margin-bottom:9px;display:flex;justify-content:space-between;gap:6px}
+.subblock h4 em{font-style:normal;font-weight:400;color:var(--c-text3)}
+.meterrow{display:block;min-width:0;font-size:11.5px}
+.meterrow .mt-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.meterrow .mt-name{color:var(--c-text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.meterrow .mt-num{flex:0 0 auto;color:var(--c-text3);font-size:11px;white-space:nowrap}
+.meterrow .meterbar{margin-top:2px}
+.meterlist{display:flex;flex-direction:column;gap:8px}
+.filterbar{display:flex;align-items:center;gap:10px;overflow:hidden}
+.fb-label{font-size:var(--fs-aux);color:var(--c-text3);white-space:nowrap}
+.fb-chips{display:flex;gap:4px}
+.fb-chip{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 8px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);font-size:var(--fs-aux);color:var(--c-text2);cursor:pointer;white-space:nowrap}
+.fb-chip:hover{border-color:var(--c-brass);color:var(--c-brass-d)}
+.fb-chip.on{background:var(--c-brass);border-color:var(--c-brass);color:var(--c-card);font-weight:600}
+.fb-chip .n{font-size:11px;opacity:.8}
+.fb-sel{height:26px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);color:var(--c-text2);font:inherit;font-size:var(--fs-aux);padding:0 4px;max-width:104px}
+.fb-sel:focus{outline:none;border-color:var(--c-brass)}
+.fb-input{height:26px;width:150px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card);color:var(--c-text);font:inherit;font-size:var(--fs-aux);padding:0 8px}
+.fb-input::placeholder{color:var(--c-disabled)}
+.fb-input:focus{outline:none;border-color:var(--c-brass)}
+.vsep{width:1px;height:16px;background:var(--c-border);flex:0 0 1px}
+.structgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+.distrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;font-size:var(--fs-aux);color:var(--c-text2);border-bottom:1px solid var(--c-divide)}
+.distrow:last-child{border-bottom:0}
+.distrow .nm{display:flex;align-items:center;gap:6px;min-width:0}
+.distrow .nm span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.distrow .num{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.distrow .num b{font-weight:600;color:var(--c-text);min-width:20px;text-align:right}
+.distrow .drill{font-size:11px}
+.totbar{display:flex;align-items:center;justify-content:space-between;padding-top:9px;margin-top:9px;border-top:1px solid var(--c-border);font-size:var(--fs-aux)}
+.totbar b{font-size:15px;color:var(--c-brass-d)}
+.priline{position:relative;padding-left:8px}
+.priline::before{content:"";position:absolute;left:0;top:2px;bottom:2px;width:3px;border-radius:2px;background:var(--c-border)}
+.priline[data-pri="高"]::before{background:var(--c-danger)}
+.priline[data-pri="中"]::before{background:var(--c-brass)}
+.priline[data-pri="低"]::before{background:var(--c-todo)}
+.weeklist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.weekrow{display:grid;grid-template-columns:minmax(0,1fr) 66px 52px;gap:8px;align-items:center;font-size:11.5px;color:var(--c-text2)}
+.weekrow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.weekrow .dt{color:var(--c-text3);font-size:11px}
+.weekrow .lf{text-align:right;font-size:11px;color:var(--c-brass-d)}
+.weekrow .lf.hot{color:var(--c-danger)}
+.blockhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.blockhead h4{font-size:var(--fs-aux);font-weight:600;color:var(--c-text3);margin:0}
+.alertblock{scroll-margin-top:12px}
+
+/* ============================================================
+   ★ 第二批 · 子屏（视图 04–06）布局类
+   仅新增布局类：不改动第一批任何组件类，不新增十六进制色值（全部引用令牌）
+   ============================================================ */
+.subwrap{display:flex;flex-direction:column;gap:16px}
+.objbar{display:flex;flex-wrap:wrap;align-items:center;gap:7px 20px;padding:11px 16px;background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-1)}
+.objitem{display:inline-flex;align-items:baseline;gap:6px;font-size:var(--fs-aux);color:var(--c-text3);white-space:nowrap}
+.objitem b{font-weight:600;font-size:12.5px;color:var(--c-text)}
+.objtitle{font-size:13px;font-weight:600;color:var(--c-text);white-space:nowrap}
+.fieldgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 18px}
+.field{min-width:0}
+.field.w2{grid-column:span 2}
+.field .f-k{font-size:11px;color:var(--c-text3);margin-bottom:3px}
+.field .f-v{font-size:12.5px;color:var(--c-text2);line-height:1.55}
+.field .f-v li{position:relative;padding-left:11px}
+.field .f-v li::before{content:"";position:absolute;left:2px;top:7px;width:3px;height:3px;border-radius:50%;background:var(--c-brass)}
+.snapgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.kvrow{display:flex;align-items:baseline;gap:8px;padding:3px 0;border-bottom:1px solid var(--c-divide);font-size:11.5px}
+.kvrow:last-child{border-bottom:0}
+.kvrow span{flex:0 0 56px;color:var(--c-text3);white-space:nowrap}
+.kvrow b{font-weight:500;color:var(--c-text2);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.actbar{display:flex;align-items:center;gap:10px;padding-top:12px;border-top:1px solid var(--c-divide)}
+.actbar .ar{margin-left:auto;display:flex;align-items:center;gap:10px}
+.hint3{display:flex;flex-direction:column;gap:7px}
+.hint3 div{padding:7px 9px;border-left:2px solid var(--c-brass);background:var(--c-card2);font-size:11.5px;color:var(--c-text2);line-height:1.5}
+.tbl-sub{font-size:11px}
+.tbl-sub thead th,.tbl-sub tbody td{padding:7px 3px;line-height:1.4}
+.tbl-sub thead th{white-space:normal;font-size:10.5px;color:var(--c-text3)}
+.tbl-sub td .obj2{display:block;color:var(--c-text);white-space:normal;word-break:normal}
+.tbl-sub td .obj2 b{display:block;font-weight:500;color:var(--c-text2);font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ========== 侧栏（唯一壳层） ========== -->
+  <aside class="sidenav">
+    <div class="brand">
+      <div class="brand-mark">维</div>
+      <div class="brand-txt"><b>维海科技 · OA</b><span>内部智能化管理系统</span></div>
+    </div>
+    <div class="navgroup" data-group="home">
+      <div class="navgroup-title">人事管理 / 首页</div>
+      <div class="navitem active" data-nav="home" data-view="home">
+        <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2.5" width="5" height="5" rx="1"/><rect x="9" y="2.5" width="5" height="5" rx="1"/><rect x="2" y="8.5" width="5" height="5" rx="1"/><rect x="9" y="8.5" width="5" height="5" rx="1"/></svg>
+        <span>总览</span>
+      </div>
+      <div class="navitem" data-nav="todo" data-view="todo">
+        <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4.5h10M3 8h10M3 11.5h6"/><circle cx="12.5" cy="11.5" r="1.5"/></svg>
+        <span>待办中心</span><span class="badge">22</span>
+      </div>
+      <div class="navitem" data-nav="data" data-view="data">
+        <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 13.5V9M6 13.5V5.5M9.5 13.5V7.5M13 13.5V3"/></svg>
+        <span>数据视图</span>
+      </div>
+      <div class="navitem" data-nav="alert" data-view="data" data-focus="alert">
+        <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 2.5 14 13H2L8 2.5Z"/><path d="M8 6.5v3M8 11.2v.6"/></svg>
+        <span>预警提醒</span><span class="badge">15</span>
+      </div>
+    </div>
+    <div class="navfoot">
+      <div><span>模块</span><b>人事管理</b></div>
+      <div><span>数据范围</span><b>全公司</b></div>
+      <div><span>统计口径</span><b>2026 年度</b></div>
+      <div><span>数据截至</span><b>2026-12-22 09:00</b></div>
+    </div>
+  </aside>
+
+  <!-- ========== 主区 ========== -->
+  <main class="shellmain">
+    <header class="topbar">
+      <div class="crumb">
+        <b>人事管理</b><span class="sep">/</span><span>首页</span><span class="sep">/</span><span id="crumbLeaf">总览</span>
+        <span class="ro-flag">只读视图</span>
+      </div>
+      <div class="topinfo">
+        <span>当前登录 <b>吴敏（人事专员）</b></span><span class="vsep"></span>
+        <span>全公司数据范围</span><span class="vsep"></span>
+        <span>统计口径 <b>2026 年度</b></span><span class="vsep"></span>
+        <span>数据截至 <b>2026-12-22 09:00</b></span>
+      </div>
+    </header>
+
+    <div class="content" id="content">
+
+      <!-- ================= 视图 01 · 总览 ================= -->
+      <section class="view active" id="view-home">
+        <div class="pillbar" id="pillsHome"></div>
+        <div class="kpi-grid" id="kpiHome"></div>
+
+        <div class="homegrid" style="margin-top:16px">
+          <div class="col-8">
+            <div class="boardcard">
+              <div class="boardhead">
+                <div class="boardtitle">人员与编制结构 <span class="sub">在岗 78 · 编制 92 · 缺编 14</span></div>
+                <div class="boardact"><span>口径 2026-12-22</span></div>
+              </div>
+              <div class="boardbody">
+                <div class="triple">
+                  <div class="subblock">
+                    <h4>部门在岗分布 <em>7 个部门</em></h4>
+                    <div class="ranklist" id="rankDept"></div>
+                  </div>
+                  <div class="subblock">
+                    <h4>岗位序列分布 <em>5 类</em></h4>
+                    <div class="ranklist" id="rankSeries"></div>
+                  </div>
+                  <div class="subblock">
+                    <h4>编制使用 <em>7 个部门</em></h4>
+                    <div class="meterlist" id="meterDept"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="boardcard">
+              <div class="boardhead">
+                <div class="boardtitle">待办摘要 <span class="sub">按责任人：吴敏</span></div>
+                <div class="boardact"><span class="drill" data-drill="todo">待办中心</span></div>
+              </div>
+              <div class="boardbody" id="todoSummary"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="homegrid">
+          <div class="col-8">
+            <div class="boardcard">
+              <div class="boardhead">
+                <div class="boardtitle">近 12 月人员变动 <span class="sub">2025-12 至 2026-11</span></div>
+                <div class="boardact"><span>单位：人</span></div>
+              </div>
+              <div class="boardbody">
+                <div class="colchart">
+                  <div class="axis-y"><span>3</span><span>2</span><span>1</span><span>0</span></div>
+                  <div class="axis-y right"><span>82</span><span>78</span><span>70</span></div>
+                  <div class="plotbox" id="trendPlot">
+                    <div class="line-layer" id="trendLine"></div>
+                  </div>
+                </div>
+                <div class="colchart-x" id="trendX"></div>
+                <div class="legend">
+                  <span><i class="sw-in"></i>入职（人）</span>
+                  <span><i class="sw-out"></i>离职（人）</span>
+                  <span><i class="sw-on"></i>月末在岗（右轴，人）</span>
+                </div>
+                <div class="srcnote" style="margin-top:12px;border-left-color:var(--c-divide)">
+                  <div>峰值：5 月入职 2 人 · 8 月末在岗 81 人　｜　谷值：2 月末在岗 75 人</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="boardcard">
+              <div class="boardhead">
+                <div class="boardtitle">到期与预警 <span class="sub">生效 15 条</span></div>
+                <div class="boardact"><span class="drill" data-drill="data" data-focus="alert">查看全部 15 条</span></div>
+              </div>
+              <div class="boardbody" id="homeAlerts"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="homegrid">
+          <div class="col-8">
+            <div class="boardcard">
+              <div class="boardhead">
+                <div class="boardtitle">最近人事动态 <span class="sub">近 5 日</span></div>
+                <div class="boardact"><span>时间倒序</span></div>
+              </div>
+              <div class="boardbody"><div class="tl" id="homeTl"></div></div>
+            </div>
+          </div>
+          <div class="col-4">
+            <div class="boardcard">
+              <div class="boardhead">
+                <div class="boardtitle">快捷入口 <span class="sub">8 项</span></div>
+                <div class="boardact"><span>只读</span></div>
+              </div>
+              <div class="boardbody"><div class="shortcut" id="homeShortcut"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="srcnote" style="margin-top:16px">
+          <div><b>待办与预警口径：</b>待办按责任人过滤（吴敏，共 22 项），预警按全公司生效对象过滤（共 15 条），两者存在交集但不重复计数。</div>
+          <div><b>流失率口径：</b>本年流失率 = 本年离职人数 12 ÷ 上年末在册人数 90 = 13.3%，不含实习与劳务派遣。</div>
+          <div><b>在岗趋势口径：</b>在岗为月末时点存量，入职 / 离职为当月发生数，三者分属不同口径，不做加总校验。</div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 02 · 待办中心 ================= -->
+      <section class="view" id="view-todo">
+        <div class="pillbar" id="pillsTodo" style="margin-bottom:14px"></div>
+
+        <div class="homegrid">
+          <div class="col-8">
+            <div class="kpi-grid" id="kpiTodo" style="grid-template-columns:repeat(2,minmax(0,1fr));align-content:start"></div>
+          </div>
+          <div class="col-4">
+            <div class="boardcard">
+              <div class="boardhead">
+                <div class="boardtitle">待办分布 <span class="sub">6 类 / 22 项</span></div>
+                <div class="boardact"><span>最大 6 项</span></div>
+              </div>
+              <div class="boardbody" id="todoDist"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="boardcard" style="margin-top:16px">
+          <div class="boardbody" style="padding:11px 16px">
+            <div class="filterbar" id="todoFilter"></div>
+          </div>
+        </div>
+
+        <div class="homegrid" style="margin-top:16px">
+          <div class="col-12">
+            <div class="boardcard">
+              <div class="boardhead">
+                <div class="boardtitle">待办清单</div>
+                <div class="boardact">
+                  <div class="pillbar" id="todoTabs" style="gap:4px"></div>
+                </div>
+              </div>
+              <div class="boardbody p0" id="todoTableWrap"></div>
+              <div class="pager" id="todoPager"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="srcnote" style="margin-top:16px">
+          <div><b>待办口径：</b>待办按责任人过滤，与预警口径不同，两者存在交集；剩余天数 ≤0 显示逾期，≤9 天为临期。</div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 03 · 数据视图（含预警提醒） ================= -->
+      <section class="view" id="view-data">
+        <div class="pillbar" id="pillsData" style="margin-bottom:14px"></div>
+        <div class="kpi-grid" id="kpiData" style="grid-template-columns:repeat(6,minmax(0,1fr))"></div>
+
+        <div class="homegrid" style="margin-top:16px">
+          <div class="col-6" id="structCard">
+            <div class="boardcard">
+              <div class="boardhead">
+                <div class="boardtitle">人员结构 <span class="sub">在岗 78</span></div>
+                <div class="boardact"><span>四组维度</span></div>
+              </div>
+              <div class="boardbody"><div class="structgrid" id="structGrid"></div></div>
+            </div>
+          </div>
+          <div class="col-6" id="quotaCard">
+            <div class="boardcard">
+              <div class="boardhead">
+                <div class="boardtitle">岗位与编制 <span class="sub">合计 92 / 78 / 14</span></div>
+                <div class="boardact"><span>按编制降序</span></div>
+              </div>
+              <div class="boardbody p0">
+                <table class="tbl tbl-sm">
+                  <colgroup>
+                    <col style="width:22%"><col style="width:13%"><col style="width:18%">
+                    <col style="width:8%"><col style="width:8%"><col style="width:8%"><col style="width:23%">
+                  </colgroup>
+                  <thead>
+                    <tr><th>岗位名称</th><th>序列</th><th>归属部门</th><th class="col-num">编制</th><th class="col-num">在岗</th><th class="col-num">缺编</th><th>使用率</th></tr>
+                  </thead>
+                  <tbody id="postBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="homegrid">
+          <div class="col-6">
+            <div class="boardcard">
+              <div class="boardhead">
+                <div class="boardtitle">异动分析 <span class="sub">本年 18 单</span></div>
+                <div class="boardact"><span>平均生效 1.3 天</span></div>
+              </div>
+              <div class="boardbody p0">
+                <table class="tbl tbl-sm">
+                  <colgroup>
+                    <col style="width:26%"><col style="width:12%"><col style="width:14%"><col style="width:14%"><col style="width:14%"><col style="width:20%">
+                  </colgroup>
+                  <thead>
+                    <tr><th>异动类型</th><th class="col-num">单数</th><th class="col-num">已生效</th><th class="col-num">审批中</th><th class="col-num">待生效</th><th class="col-num">平均生效时长</th></tr>
+                  </thead>
+                  <tbody id="changeBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="boardcard">
+              <div class="boardhead">
+                <div class="boardtitle">离职分析 <span class="sub">本年 12 人</span></div>
+                <div class="boardact"><span>流失率 13.3%</span></div>
+              </div>
+              <div class="boardbody p0">
+                <table class="tbl tbl-sm">
+                  <colgroup>
+                    <col style="width:30%"><col style="width:14%"><col style="width:16%"><col style="width:20%"><col style="width:20%">
+                  </colgroup>
+                  <thead>
+                    <tr><th>离职类型</th><th class="col-num">人数</th><th class="col-num">占比</th><th class="col-num">平均司龄</th><th class="col-num">平均交接天数</th></tr>
+                  </thead>
+                  <tbody id="leaveBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="homegrid">
+          <div class="col-12">
+            <div class="boardcard alertblock" id="alertBlock">
+              <div class="boardhead">
+                <div class="boardtitle">预警提醒 <span class="sub">当前生效 15 条</span></div>
+                <div class="boardact">
+                  <button class="btn btn-ghost btn-sm" id="btnExport">导出当前视图（CSV）</button>
+                </div>
+              </div>
+              <div class="boardbody" style="padding:11px 16px 0">
+                <div class="pillbar" id="alertTabs"></div>
+              </div>
+              <div class="boardbody p0" style="margin-top:11px" id="alertTableWrap"></div>
+              <div class="boardbody" style="padding:9px 16px 12px">
+                <div class="srcnote" style="border-left-color:var(--c-divide)">
+                  <div>按到期紧急性排序，展示前 12 条（共 15 条）；页签筛选仅过滤本表。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="srcnote" style="margin-top:16px">
+          <div><b>使用率口径：</b>使用率 = 在岗 ÷ 编制，保留 1 位小数；缺编 = 编制 − 在岗，负数表示超编，条形转红。</div>
+          <div><b>预警口径：</b>合同到期 ≤60 日、证书到期 ≤90 日进入预警；交接超期按应完成日计算，逾期天数取负值显示。</div>
+        </div>
+      </section>
+
+      <!-- 第二批子屏容器（本批为空） -->
+      <div id="view-sub"></div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+/* ============================================================
+   ③ 工具层 · 工具函数区（唯一，第二批只允许引用）
+   ============================================================ */
+var ASOF = '2026-12-22';
+var ASOF_TIME = '2026-12-22 09:00';
+
+function fmtNum(n, dec) {
+  if (n === null || n === undefined || n === '') return '—';
+  var v = Number(n);
+  if (isNaN(v)) return String(n);
+  if (dec !== undefined && dec !== null) return v.toFixed(dec);
+  return v.toLocaleString('zh-CN');
+}
+function fmtDate(d) {
+  if (!d) return '—';
+  if (typeof d === 'string') return d;
+  var y = d.getFullYear(), m = d.getMonth() + 1, dd = d.getDate();
+  return y + '-' + (m < 10 ? '0' + m : m) + '-' + (dd < 10 ? '0' + dd : dd);
+}
+function _toDate(d) {
+  if (d instanceof Date) return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+  var p = String(d).split('-');
+  return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+}
+/* dateDiff(a,b) = a - b，单位天 */
+function dateDiff(a, b) {
+  var t1 = _toDate(a).getTime(), t2 = _toDate(b).getTime();
+  return Math.round((t1 - t2) / 86400000);
+}
+/* daysLeft(到期日) = 到期日 - 数据基准日 */
+function daysLeft(due) { return dateDiff(due, ASOF); }
+function pct(v, total, dec) {
+  if (!total) return '—';
+  return (Number(v) / Number(total) * 100).toFixed(dec === undefined ? 1 : dec) + '%';
+}
+function barWidth(v, max) {
+  if (!max) return '0%';
+  var w = Number(v) / Number(max) * 100;
+  if (w < 2 && v > 0) w = 2;
+  if (w > 100) w = 100;
+  return w.toFixed(1) + '%';
+}
+function pageSlice(arr, page, size) {
+  var p = Math.max(1, Number(page) || 1);
+  return arr.slice((p - 1) * size, p * size);
+}
+function emptyRow(cols, text) {
+  return '<tr class="emptyrow"><td colspan="' + cols + '">' + (text || '暂无数据') + '</td></tr>';
+}
+
+/* ============================================================
+   ③ 工具层 · Tag 映射区（唯一出口，视图内禁止硬编码颜色与中文状态名）
+   ============================================================ */
+var EMP_TAG = {
+  '待入职': ['tag-todo', '待入职'],
+  '试用期': ['tag-probation', '试用期'],
+  '正式在职': ['tag-active', '正式在职'],
+  '待离职': ['tag-exit', '待离职'],
+  '已离职': ['tag-left', '已离职'],
+  '停职': ['tag-hold', '停职'],
+  '外派借调': ['tag-out', '外派借调'],
+  '放弃入职': ['tag-void', '放弃入职']
+};
+var CTR_TAG = {
+  '有效': ['ctr-ok', '有效'],
+  '即将到期': ['ctr-soon', '即将到期'],
+  '已到期': ['ctr-exp', '已到期'],
+  '已续签': ['ctr-renew', '已续签'],
+  '已解除': ['ctr-end', '已解除']
+};
+var CE_TAG = {
+  '有效': ['ce-ok', '有效'],
+  '即将到期': ['ce-soon', '即将到期'],
+  '已过期': ['ce-exp', '已过期'],
+  '已注销': ['ce-cancel', '已注销']
+};
+var DT_TAG = {
+  '草稿': ['dt-draft', '草稿'],
+  '审批中': ['dt-approving', '审批中'],
+  '待生效': ['dt-wait', '待生效'],
+  '已生效': ['dt-done', '已生效'],
+  '已驳回': ['dt-reject', '已驳回'],
+  '已撤销': ['dt-cancel', '已撤销']
+};
+function _tag(map, cls, key) {
+  var m = map[key];
+  if (!m) return '<span class="' + cls + '">' + (key || '—') + '</span>';
+  return '<span class="' + cls + ' ' + m[0] + '">' + m[1] + '</span>';
+}
+function statusTag(s) { return _tag(EMP_TAG, 'tag', s); }
+function ctrTag(s) { return _tag(CTR_TAG, 'ctrtag', s); }
+function ceTag(s) { return _tag(CE_TAG, 'cetag', s); }
+function dtTag(s) { return _tag(DT_TAG, 'dttag', s); }
+
+/* ============================================================
+   ③ 工具层 · 数据快照区（与 README 数据快照表一一对应）
+   ============================================================ */
+var DATA = {
+  kpi: {
+    staff: 91, active: 78, left: 12, abandon: 1,
+    todo: 22, dueToday: 3, overdue: 1, doneMonth: 46, mine: 8,
+    alert: 15, ctr60: 6, ce90: 5, ceExpired: 1, probation: 3,
+    quota: 92, gap: 14, useRate: '84.8', turnover: '13.3',
+    hire: 14, leave: 12, avgTenure: '3.2', changeYear: 18
+  },
+  deptActive: [
+    ['技术管理部', 22], ['商务发展部', 18], ['结构设计一所', 12], ['财务管理部', 9],
+    ['结构设计二所', 9], ['人事行政部', 5], ['办公室', 3]
+  ],
+  series: [['技术审图', 34], ['商务', 19], ['职能', 9], ['管理', 8], ['咨询顾问', 8]],
+  tenure: [['1–3 年', 32], ['3–5 年', 21], ['<1 年', 14], ['5 年以上', 11]],
+  edu: [['本科', 48], ['硕士', 18], ['大专及以下', 10], ['博士', 2]],
+  quotaDept: [
+    ['技术管理部', 22, 28], ['商务发展部', 18, 21], ['财务管理部', 9, 11],
+    ['结构设计一所', 12, 13], ['结构设计二所', 9, 10], ['人事行政部', 5, 5], ['办公室', 3, 4]
+  ],
+  trend: {
+    hire: [1, 0, 2, 1, 2, 0, 2, 1, 2, 2, 0, 1],
+    leave: [1, 1, 0, 1, 0, 1, 1, 0, 2, 1, 2, 2],
+    onsite: [76, 75, 78, 78, 80, 79, 80, 81, 80, 81, 79, 78]
+  },
+  todoTypes: [['待入职办理', 2], ['待转正办理', 3], ['合同续签', 6], ['证书续期', 5], ['异动审批', 3], ['离职交接', 3]],
+  posts: [
+    ['审图工程师', '技术审图', '技术管理部', 18, 15, 3],
+    ['咨询顾问', '咨询顾问', '技术管理部', 8, 8, 0],
+    ['结构设计师', '技术审图', '结构设计一所', 7, 6, 1],
+    ['会计', '职能', '财务管理部', 8, 6, 2],
+    ['档案管理员', '职能', '办公室', 1, 1, 0],
+    ['商务专员', '商务', '商务发展部', 20, 17, 3],
+    ['行政专员', '职能', '人事行政部', 10, 8, 2],
+    ['项目负责人', '技术审图', '结构设计二所', 20, 17, 3]
+  ],
+  changes: [
+    ['部门调动', 6, 4, 1, 1, '1.4 天'],
+    ['岗位变更', 4, 2, 1, 1, '1.2 天'],
+    ['职级晋升', 5, 2, 1, 0, '1.1 天'],
+    ['职级下调', 1, 1, 0, 0, '0.8 天'],
+    ['借调外派', 1, 1, 0, 0, '2.0 天'],
+    ['复职返岗', 1, 0, 0, 0, '—']
+  ],
+  leaves: [
+    ['主动辞职', 9, '75.0%', '2.6 年', '8.6 天'],
+    ['合同到期不续', 1, '8.3%', '3.1 年', '10 天'],
+    ['试用期不合格', 1, '8.3%', '0.2 年', '5 天'],
+    ['协商解除', 1, '8.3%', '4.2 年', '12 天'],
+    ['退休', 0, '—', '—', '—'],
+    ['其他', 0, '—', '—', '—']
+  ]
+};
+
+/* 待办 22 条（含需求指定 10 条示例行） */
+var TODOS = [
+  { id: 'TD-0019', type: '证书续期', emp: 'YG-2024-0062', name: '刘洋', dept: '结构设计二所', item: '注册土木工程师（岩土）已过期', due: '2026-11-30', pri: '高', owner: '吴敏' },
+  { id: 'TD-0017', type: '异动审批', emp: 'YG-2026-0086', name: '吴敏', dept: '人事行政部', item: 'YD-2026-0013 职级晋升', due: '2026-12-22', pri: '高', owner: '吴敏' },
+  { id: 'TD-0025', type: '离职交接', emp: 'YG-2021-0047', name: '赵磊', dept: '财务管理部', item: '交接 2/4 项，最后工作日 2026-12-31', due: '2026-12-22', pri: '高', owner: '吴敏' },
+  { id: 'TD-0016', type: '证书续期', emp: 'YG-2017-0004', name: '孙建国', dept: '结构设计二所', item: '注册监理工程师今日到期', due: '2026-12-22', pri: '高', owner: '吴敏' },
+  { id: 'TD-0021', type: '异动审批', emp: 'YG-2025-0071', name: '黄丽', dept: '技术管理部', item: 'YD-2026-0012 岗位变更', due: '2026-12-24', pri: '高', owner: '吴敏' },
+  { id: 'TD-0023', type: '异动审批', emp: 'YG-2021-0028', name: '王敏', dept: '财务管理部', item: 'YD-2026-0014 岗位变更', due: '2026-12-27', pri: '中', owner: '吴敏' },
+  { id: 'TD-0012', type: '待转正办理', emp: 'YG-2026-0082', name: '郑洁', dept: '人事行政部', item: '试用期到期，待转正评估', due: '2026-12-31', pri: '高', owner: '吴敏' },
+  { id: 'TD-0006', type: '合同续签', emp: 'YG-2020-0012', name: '周敏', dept: '技术管理部', item: '劳动合同 2023-01-01 至 2026-12-31', due: '2026-12-31', pri: '高', owner: '吴敏' },
+  { id: 'TD-0018', type: '证书续期', emp: 'YG-2025-0068', name: '王强', dept: '结构设计一所', item: '一级注册结构工程师到期', due: '2026-12-31', pri: '高', owner: '吴敏' },
+  { id: 'TD-0001', type: '待入职办理', emp: 'YG-2026-0091', name: '何静', dept: '技术管理部', item: '资料 7/8，预计报到 2027-01-05', due: '2027-01-05', pri: '中', owner: '吴敏' },
+  { id: 'TD-0002', type: '待入职办理', emp: 'YG-2026-0092', name: '陈晨', dept: '结构设计二所', item: '资料 6/8，预计报到 2027-01-08', due: '2027-01-08', pri: '中', owner: '吴敏' },
+  { id: 'TD-0013', type: '待转正办理', emp: 'YG-2026-0084', name: '孙悦', dept: '商务发展部', item: '试用期到期，待转正评估', due: '2027-01-10', pri: '中', owner: '吴敏' },
+  { id: 'TD-0024', type: '离职交接', emp: 'YG-2022-0033', name: '陈静', dept: '结构设计二所', item: '交接 5/6 项，最后工作日 2027-01-10', due: '2027-01-10', pri: '中', owner: '吴敏' },
+  { id: 'TD-0007', type: '合同续签', emp: 'YG-2019-0007', name: '赵敏', dept: '商务发展部', item: '劳动合同 2024-01-16 至 2027-01-15', due: '2027-01-15', pri: '中', owner: '吴敏' },
+  { id: 'TD-0020', type: '证书续期', emp: 'YG-2026-0089', name: '李娜', dept: '技术管理部', item: '二级注册结构工程师到期', due: '2027-01-18', pri: '中', owner: '吴敏' },
+  { id: 'TD-0022', type: '离职交接', emp: 'YG-2025-0071', name: '黄丽', dept: '技术管理部', item: '交接 3/6 项，最后工作日 2027-01-19', due: '2027-01-19', pri: '中', owner: '吴敏' },
+  { id: 'TD-0008', type: '合同续签', emp: 'YG-2021-0028', name: '王敏', dept: '财务管理部', item: '劳动合同 2024-01-21 至 2027-01-20', due: '2027-01-20', pri: '中', owner: '吴敏' },
+  { id: 'TD-0014', type: '待转正办理', emp: 'YG-2026-0089', name: '李娜', dept: '技术管理部', item: '试用期到期，待转正评估', due: '2027-01-20', pri: '低', owner: '吴敏' },
+  { id: 'TD-0015', type: '证书续期', emp: 'YG-2020-0012', name: '周敏', dept: '技术管理部', item: '一级注册建造师到期', due: '2027-01-25', pri: '中', owner: '吴敏' },
+  { id: 'TD-0009', type: '合同续签', emp: 'YG-2023-0055', name: '张伟', dept: '商务发展部', item: '劳动合同 2024-02-06 至 2027-02-05', due: '2027-02-05', pri: '中', owner: '吴敏' },
+  { id: 'TD-0010', type: '合同续签', emp: 'YG-2019-0021', name: '周涛', dept: '结构设计一所', item: '劳动合同 2024-02-13 至 2027-02-12', due: '2027-02-12', pri: '低', owner: '吴敏' },
+  { id: 'TD-0011', type: '合同续签', emp: 'YG-2017-0004', name: '孙建国', dept: '结构设计二所', item: '劳动合同 2024-02-19 至 2027-02-18', due: '2027-02-18', pri: '低', owner: '吴敏' }
+];
+
+/* 本月已办（共 46 条，示例 8 条） */
+var DONES = [
+  { type: '合同续签', emp: 'YG-2018-0031', name: '何伟', dept: '财务管理部', item: '劳动合同已续签（2026-12-19 办结）', due: '2026-12-19', owner: '吴敏' },
+  { type: '证书续期', emp: 'YG-2019-0021', name: '周涛', dept: '结构设计一所', item: '证书有效期已更新（2026-12-18 办结）', due: '2026-12-18', owner: '吴敏' },
+  { type: '待转正办理', emp: 'YG-2026-0079', name: '王芳', dept: '商务发展部', item: '转正已生效（2026-12-17 办结）', due: '2026-12-17', owner: '吴敏' },
+  { type: '待入职办理', emp: 'YG-2026-0092', name: '陈晨', dept: '结构设计二所', item: '入职资料已建档 6/8（2026-12-16 办结）', due: '2026-12-16', owner: '吴敏' },
+  { type: '离职交接', emp: 'YG-2024-0058', name: '李强', dept: '结构设计一所', item: '交接 4/4 完成（2026-12-15 办结）', due: '2026-12-15', owner: '吴敏' },
+  { type: '异动审批', emp: 'YG-2023-0055', name: '张伟', dept: '商务发展部', item: 'YD-2026-0011 已生效（2026-12-12 办结）', due: '2026-12-12', owner: '吴敏' },
+  { type: '合同续签', emp: 'YG-2019-0042', name: '刘伟', dept: '技术管理部', item: '劳动合同已续签（2026-12-11 办结）', due: '2026-12-11', owner: '吴敏' },
+  { type: '证书续期', emp: 'YG-2022-0044', name: '杨帆', dept: '结构设计二所', item: '证书有效期已更新（2026-12-09 办结）', due: '2026-12-09', owner: '吴敏' }
+];
+
+/* 我发起的（共 8 条） */
+var MINES = [
+  { type: '待转正办理', emp: 'YG-2026-0082', name: '郑洁', dept: '人事行政部', item: '转正办理已提交，待审批', due: '2026-12-31', owner: '吴敏' },
+  { type: '合同续签', emp: 'YG-2020-0012', name: '周敏', dept: '技术管理部', item: '续签申请已提交，待审批', due: '2026-12-31', owner: '吴敏' },
+  { type: '证书续期', emp: 'YG-2025-0068', name: '王强', dept: '结构设计一所', item: '续期登记已提交，待审批', due: '2026-12-31', owner: '吴敏' },
+  { type: '异动审批', emp: 'YG-2025-0071', name: '黄丽', dept: '技术管理部', item: 'YD-2026-0012 岗位变更已提交', due: '2026-12-24', owner: '吴敏' },
+  { type: '离职交接', emp: 'YG-2021-0047', name: '赵磊', dept: '财务管理部', item: '交接清单已发起 2/4', due: '2026-12-22', owner: '吴敏' },
+  { type: '待入职办理', emp: 'YG-2026-0091', name: '何静', dept: '技术管理部', item: '入职办理已发起，资料 7/8', due: '2027-01-05', owner: '吴敏' },
+  { type: '证书续期', emp: 'YG-2024-0062', name: '刘洋', dept: '结构设计二所', item: '过期证书补办已提交', due: '2026-11-30', owner: '吴敏' },
+  { type: '异动审批', emp: 'YG-2026-0086', name: '吴敏', dept: '人事行政部', item: 'YD-2026-0013 职级晋升已提交', due: '2026-12-22', owner: '吴敏' }
+];
+
+/* 预警 15 条 */
+var ALERTS = [
+  { id: 'W-2026-0023', type: '证书到期', emp: 'YG-2024-0062', name: '刘洋', dept: '结构设计二所', obj: '注册土木工程师（岩土）', due: '2026-11-30' },
+  { id: 'W-2026-0030', type: '交接超期', emp: 'YG-2025-0071', name: '黄丽', dept: '技术管理部', obj: '交接清单 3/6 项，应完成 2026-12-21', due: '2026-12-21' },
+  { id: 'W-2026-0016', type: '合同到期', emp: 'YG-2020-0012', name: '周敏', dept: '技术管理部', obj: '劳动合同 2023-01-01 至 2026-12-31', due: '2026-12-31' },
+  { id: 'W-2026-0022', type: '证书到期', emp: 'YG-2025-0068', name: '王强', dept: '结构设计一所', obj: '一级注册结构工程师', due: '2026-12-31' },
+  { id: 'W-2026-0027', type: '试用期到期', emp: 'YG-2026-0082', name: '郑洁', dept: '人事行政部', obj: '试用期 2026-10-01 至 2026-12-31', due: '2026-12-31' },
+  { id: 'W-2026-0028', type: '试用期到期', emp: 'YG-2026-0084', name: '孙悦', dept: '商务发展部', obj: '试用期 2026-10-11 至 2027-01-10', due: '2027-01-10' },
+  { id: 'W-2026-0017', type: '合同到期', emp: 'YG-2019-0007', name: '赵敏', dept: '商务发展部', obj: '劳动合同 2024-01-16 至 2027-01-15', due: '2027-01-15' },
+  { id: 'W-2026-0024', type: '证书到期', emp: 'YG-2026-0089', name: '李娜', dept: '技术管理部', obj: '二级注册结构工程师', due: '2027-01-18' },
+  { id: 'W-2026-0018', type: '合同到期', emp: 'YG-2021-0028', name: '王敏', dept: '财务管理部', obj: '劳动合同 2024-01-21 至 2027-01-20', due: '2027-01-20' },
+  { id: 'W-2026-0029', type: '试用期到期', emp: 'YG-2026-0089', name: '李娜', dept: '技术管理部', obj: '试用期 2026-10-21 至 2027-01-20', due: '2027-01-20' },
+  { id: 'W-2026-0025', type: '证书到期', emp: 'YG-2020-0012', name: '周敏', dept: '技术管理部', obj: '一级注册建造师', due: '2027-01-25' },
+  { id: 'W-2026-0026', type: '证书到期', emp: 'YG-2017-0004', name: '孙建国', dept: '结构设计二所', obj: '注册监理工程师', due: '2027-02-02' },
+  { id: 'W-2026-0019', type: '合同到期', emp: 'YG-2023-0055', name: '张伟', dept: '商务发展部', obj: '劳动合同 2024-02-06 至 2027-02-05', due: '2027-02-05' },
+  { id: 'W-2026-0020', type: '合同到期', emp: 'YG-2019-0021', name: '周涛', dept: '结构设计一所', obj: '劳动合同 2024-02-13 至 2027-02-12', due: '2027-02-12' },
+  { id: 'W-2026-0021', type: '合同到期', emp: 'YG-2017-0004', name: '孙建国', dept: '结构设计二所', obj: '劳动合同 2024-02-19 至 2027-02-18', due: '2027-02-18' }
+];
+
+var TIMELINE = [
+  ['12-22 09:40', '吴敏', '提交', '郑洁', '转正办理'],
+  ['12-21 16:20', '吴敏', '登记', '王强', '证书续期'],
+  ['12-21 10:05', '杨乾维', '审批', '黄丽', '岗位变更异动'],
+  ['12-20 15:30', '黄丽', '提交', '', '离职申请'],
+  ['12-19 11:15', '吴敏', '更新', '张伟', '借调外派'],
+  ['12-18 14:20', '吴敏', '登记员工', '何静', '待入职']
+];
+
+var SHORTCUTS = [
+  ['员工花名册', false, 'roster'],
+  ['待入职', true, ''], ['试用期', true, ''], ['劳动合同', true, ''],
+  ['证书与资质', true, ''], ['人事异动', true, ''], ['离职申请', true, ''], ['人事统计', true, '']
+];
+
+/* ============================================================
+   ③ 工具层 · 视图栈与 homeState（唯一状态容器）
+   ============================================================ */
+var homeState = {
+  view: 'home',
+  nav: 'home',
+  tab: { home: 'home', todo: 'todo', data: 'data' },
+  todo: { type: [], dept: '', owner: '', range: '', pri: '', kw: '', tab: 'todo', page: 1 },
+  alert: { type: '', page: 1 },
+  /* 第二批：指标明细清单（人员 / 岗位模式）的筛选与页码 */
+  metric: { key: 'all', dept: '', series: '', status: '', kw: '', page: 1 },
+  sel: { todo: null, alert: null, emp: null },
+  scroll: { home: 0, todo: 0, data: 0 }
+};
+var viewStack = [];
+var SUBVIEWS = {};
+var MAIN_VIEW = { home: '总览', todo: '待办中心', data: '数据视图' };
+var PENDING_TITLE = '该视图由模块对应批次交付';
+
+function registerSubview(id, renderer) { SUBVIEWS[id] = renderer; }
+function canOpen(id) { return !!SUBVIEWS[id]; }
+
+function drillLink(text, id, params, extraCls) {
+  var cls = 'drill' + (extraCls ? ' ' + extraCls : '');
+  if (!canOpen(id) && !MAIN_VIEW[id] && id !== 'roster') {
+    return '<span class="' + cls + ' is-pending" title="' + PENDING_TITLE + '">' + text + '</span>';
+  }
+  return '<span class="' + cls + '" data-drill="' + id + '"' +
+    (params ? " data-params='" + JSON.stringify(params).replace(/'/g, '&#39;') + "'" : '') + '>' + text + '</span>';
+}
+
+function renderView(viewId, params) {
+  params = params || {};
+  var content = document.getElementById('content');
+  if (!MAIN_VIEW[viewId] && !SUBVIEWS[viewId]) viewId = 'home';
+
+  if (MAIN_VIEW[viewId]) {
+    if (homeState.view !== viewId) {
+      homeState.scroll[homeState.view] = content.scrollTop;
+    }
+    homeState.view = viewId;
+    homeState.tab[viewId] = viewId;
+    var sections = document.querySelectorAll('.view');
+    for (var i = 0; i < sections.length; i++) sections[i].classList.remove('active');
+    document.getElementById('view-' + viewId).classList.add('active');
+    document.getElementById('view-sub').innerHTML = '';
+    viewStack.length = 0; curSub = null; curExport = null;
+    document.getElementById('crumbLeaf').textContent = MAIN_VIEW[viewId];
+    homeState.nav = params.nav || viewId;
+    syncNav();
+    if (viewId === 'home') drawTrend();
+    if (viewId === 'todo' && params.type) {
+      /* 第二批接线：待办摘要「明细」携带类型 → 落到待办中心的类型筛选 */
+      homeState.todo.type = [params.type];
+      homeState.todo.tab = 'todo';
+      homeState.todo.page = 1;
+      renderTodo();
+    }
+    if (params.focus) {
+      var blk = document.getElementById(params.focus === 'alert' ? 'alertBlock' : 'structCard');
+      if (blk) { content.scrollTop = blk.offsetTop - 8; return; }
+    }
+    content.scrollTop = homeState.scroll[viewId] || 0;
+    return;
+  }
+
+  /* 第二批子屏：入栈 + 渲染到 #view-sub */
+  var html = SUBVIEWS[viewId](params);
+  curSub = { id: viewId, params: params || {} };
+  viewStack.push({ view: homeState.view, nav: homeState.nav, scroll: content.scrollTop, sel: homeState.sel });
+  document.getElementById('crumbLeaf').textContent = SUBTITLE[viewId] || MAIN_VIEW[homeState.view];
+  var sections2 = document.querySelectorAll('.view');
+  for (var j = 0; j < sections2.length; j++) sections2[j].classList.remove('active');
+  document.getElementById('view-sub').innerHTML = html;
+  content.scrollTop = 0;
+}
+
+function drill(id, params) {
+  if (id === 'home' || id === 'todo' || id === 'data') { renderView(id, params); return; }
+  if (id === 'roster') { renderView('data', { focus: 'struct', nav: 'data' }); return; }
+  if (canOpen(id)) { renderView(id, params); return; }
+}
+
+function syncNav() {
+  var items = document.querySelectorAll('.navitem');
+  for (var i = 0; i < items.length; i++) {
+    var it = items[i];
+    it.classList.toggle('active', it.getAttribute('data-nav') === homeState.nav);
+  }
+}
+
+/* ============================================================
+   ③ 工具层 · 通用渲染片段
+   ============================================================ */
+function pillsHTML(active) {
+  var items = [['home', '总览', ''], ['todo', '待办中心', '22'], ['data', '数据视图', '']];
+  return items.map(function (it) {
+    return '<span class="pill' + (active === it[0] ? ' active' : '') + '" data-view="' + it[0] + '">' +
+      it[1] + (it[2] ? ' <span class="cnt">' + it[2] + '</span>' : '') + '</span>';
+  }).join('');
+}
+function daysHTML(due) {
+  var d = daysLeft(due);
+  if (d < 0) return '<span class="red">逾期 ' + Math.abs(d) + ' 天</span>';
+  if (d === 0) return '<span class="red">今日到期</span>';
+  if (d <= 9) return '<span class="brass">' + d + ' 天</span>';
+  return '<span>' + d + ' 天</span>';
+}
+function priCell(p) {
+  return '<span class="priline" data-pri="' + p + '" style="padding-left:8px">' + p + '</span>';
+}
+function iconSvg(name) {
+  var paths = {
+    roster: '<path d="M3 3.5h10v9H3z"/><path d="M5.5 6h5M5.5 8.5h5"/>',
+    onboard: '<path d="M8 3v10M3.5 8h9"/>',
+    probation: '<circle cx="8" cy="8" r="5"/><path d="M8 5.5V8l2 1.2"/>',
+    contract: '<path d="M4 2.5h5l3 3v8H4z"/><path d="M9 2.5v3h3"/>',
+    cert: '<circle cx="8" cy="6.5" r="3.5"/><path d="M6 9.5 5 13.5l3-1.5 3 1.5-1-4"/>',
+    change: '<path d="M3 5h8l-2-2M13 11H5l2 2"/>',
+    leave: '<path d="M9 3.5H4v9h5"/><path d="M11.5 8H7M12 8l-2-2M12 8l-2 2"/>',
+    stat: '<path d="M3 13V8M6.5 13V5M10 13V9M13.5 13V3.5"/>'
+  };
+  return '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">' + (paths[name] || paths.stat) + '</svg>';
+}
+function emptyHTML(main, sub, btn) {
+  return '<div class="empty">' +
+    '<svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="2.5" width="10" height="11" rx="1.5"/><path d="M5.5 6h5M5.5 8.5h5M5.5 11h3"/></svg>' +
+    '<div class="empty-main">' + main + '</div>' +
+    (sub ? '<div class="empty-sub">' + sub + '</div>' : '') +
+    (btn ? btn : '') + '</div>';
+}
+
+/* ============================================================
+   ③ 工具层 · 视图 01 渲染
+   ============================================================ */
+function renderHome() {
+  document.getElementById('pillsHome').innerHTML = pillsHTML('home');
+
+  var k = DATA.kpi;
+  var cards = [
+    { label: '员工档案', value: k.staff, unit: '份', sub: '在岗 ' + k.active, sub2: '已离职 ' + k.left + ' · 放弃入职 ' + k.abandon },
+    { label: '我的待办', value: k.todo, unit: '项', sub: '今日到期 ' + k.dueToday + ' · 逾期 <b class="red">' + k.overdue + '</b>', drill: ['查看待办', 'todo'] },
+    { label: '到期与预警', value: k.alert, unit: '条', sub: '合同 6 · 证书 5 · 试用期 3 · 交接 1', drill: ['查看预警', 'data'], focus: 'alert' },
+    { label: '本月待转正', value: k.probation, unit: '人', sub: '<span class="kpi-delta">剩余 ≤9 天</span>', drill: ['查看明细', 'metric-detail'], m: 'probation' },
+    { label: '60 日内合同到期', value: k.ctr60, unit: '份', sub: '<span class="kpi-delta">最近 2026-12-31</span>', drill: ['查看明细', 'metric-detail'], m: 'ctr' },
+    { label: '90 日内证书到期', value: k.ce90, unit: '本', sub: '已过期 <b class="red">' + k.ceExpired + '</b>', drill: ['查看明细', 'metric-detail'], m: 'ce' },
+    { label: '编制使用率', value: k.useRate, unit: '%', sub: '编制 ' + k.quota + ' · 在岗 ' + k.active + ' · 缺编 ' + k.gap },
+    { label: '本年流失率', value: k.turnover, unit: '%', sub: '入职 ' + k.hire + ' · 离职 ' + k.left }
+  ];
+  document.getElementById('kpiHome').innerHTML = cards.map(function (c, i) {
+    var head = '<div class="kpi-label"><span>' + c.label + '</span></div>';
+    var val = '<div class="kpi-lg">' + c.value + '<span class="kpi-unit">' + c.unit + '</span></div>';
+    var sub = '<div class="kpi-sub">' + c.sub + '</div>' +
+      (c.sub2 ? '<div class="kpi-sub">' + c.sub2 + '</div>' : '<div class="kpi-sub"></div>');
+    var dl = c.drill ? drillLink(c.drill[0], c.drill[1], c.focus ? { focus: c.focus } : (c.m ? { metric: c.m } : null)) : '';
+    return '<div class="kpi">' + head + val + sub + (dl ? '<div>' + dl + '</div>' : '') + '</div>';
+  }).join('');
+
+  /* 部门在岗分布 */
+  var maxDept = Math.max.apply(null, DATA.deptActive.map(function (d) { return d[1]; }));
+  document.getElementById('rankDept').innerHTML = DATA.deptActive.map(function (d, i) {
+    return '<div class="ranklist-row">' +
+      '<span class="rankno">' + (i + 1) + '</span>' +
+      '<span class="rk-name" title="' + d[0] + '">' + d[0] + '</span>' +
+      '<span class="rk-val">' + d[1] + '</span>' +
+      '<div class="bar"><div class="bar-track"><i class="bar-fill" style="width:' + barWidth(d[1], maxDept) + '"></i></div></div>' +
+      '</div>';
+  }).join('');
+
+  /* 序列分布 */
+  var maxSer = Math.max.apply(null, DATA.series.map(function (d) { return d[1]; }));
+  document.getElementById('rankSeries').innerHTML = DATA.series.map(function (d, i) {
+    return '<div class="ranklist-row">' +
+      '<span class="rankno">' + (i + 1) + '</span>' +
+      '<span class="rk-name">' + d[0] + '</span>' +
+      '<span class="rk-val">' + d[1] + '</span>' +
+      '<div class="bar"><div class="bar-track"><i class="bar-fill-2 bar-fill" style="width:' + barWidth(d[1], maxSer) + '"></i></div></div>' +
+      '</div>';
+  }).join('');
+
+  /* 编制使用（meterbar） */
+  document.getElementById('meterDept').innerHTML = DATA.quotaDept.map(function (d) {
+    var rate = d[1] / d[2] * 100;
+    return '<div class="meterrow">' +
+      '<div class="mt-head"><span class="mt-name" title="' + d[0] + '">' + d[0] + '</span>' +
+      '<span class="mt-num">' + d[1] + '/' + d[2] + ' · ' + rate.toFixed(1) + '%</span></div>' +
+      '<span class="meterbar" data-over="' + (rate > 100 ? 1 : 0) + '">' +
+      '<span class="bar-track"><i class="bar-fill" style="width:' + barWidth(d[1], d[2]) + '"></i></span>' +
+      '</span>' +
+      '</div>';
+  }).join('');
+
+  /* 待办摘要 */
+  var total = 0;
+  var rows = DATA.todoTypes.map(function (t) {
+    total += t[1];
+    return '<div class="distrow">' +
+      '<span class="nm"><span>' + t[0] + '</span></span>' +
+      '<span class="num"><b>' + t[1] + '</b>' + drillLink('明细', 'todo', { type: t[0] }) + '</span>' +
+      '</div>';
+  }).join('');
+  document.getElementById('todoSummary').innerHTML = rows +
+    '<div class="totbar"><span class="muted">合计</span><span><b>' + total + '</b> <span class="muted">项</span></span></div>';
+
+  /* 到期与预警前 6 条 */
+  var pick = ['W-2026-0016', 'W-2026-0022', 'W-2026-0027', 'W-2026-0017', 'W-2026-0018', 'W-2026-0030'];
+  document.getElementById('homeAlerts').innerHTML = pick.map(function (id) {
+    var a = ALERTS.filter(function (x) { return x.id === id; })[0];
+    return alertItemHTML(a);
+  }).join('');
+
+  /* 人事动态 */
+  document.getElementById('homeTl').innerHTML = TIMELINE.map(function (t) {
+    return '<div class="tl-item"><span class="tl-dot"></span>' +
+      '<div class="tl-time">' + t[0] + '</div>' +
+      '<div class="tl-body"><b>' + t[1] + '</b> ' + t[2] + ' ' + (t[3] ? '<b>' + t[3] + '</b> ' : '') + t[4] + '</div>' +
+      '</div>';
+  }).join('');
+
+  /* 快捷入口 */
+  var icoKeys = ['roster', 'onboard', 'probation', 'contract', 'cert', 'change', 'leave', 'stat'];
+  document.getElementById('homeShortcut').innerHTML = SHORTCUTS.map(function (s, i) {
+    if (s[1]) {
+      return '<button class="shortcut-item" disabled title="' + PENDING_TITLE + '">' + iconSvg(icoKeys[i]) + '<span>' + s[0] + '</span></button>';
+    }
+    return '<button class="shortcut-item" data-drill="' + s[2] + '" title="查看员工花名册汇总">' + iconSvg(icoKeys[i]) + '<span>' + s[0] + '</span></button>';
+  }).join('');
+}
+
+function alertItemHTML(a) {
+  var d = daysLeft(a.due);
+  var left = d < 0 ? '逾期 ' + Math.abs(d) + ' 天' : (d === 0 ? '今日到期' : '剩余 ' + d + ' 天');
+  return '<div class="alertitem" data-type="' + a.type + '" data-over="' + (d < 0 ? 1 : 0) + '">' +
+    '<span class="ai-type">' + a.type + '</span>' +
+    '<span class="ai-name" title="' + a.obj + '">' + a.name + ' <span>' + a.dept + '</span></span>' +
+    '<span class="ai-left">' + left + '</span>' +
+    drillLink('明细', 'alert-detail', { id: a.id }) +
+    '</div>';
+}
+
+/* 纯 CSS 柱状图 + 折线段 */
+function drawTrend() {
+  var plot = document.getElementById('trendPlot');
+  if (!plot) return;
+  var groups = '';
+  for (var i = 0; i < 12; i++) {
+    var hIn = DATA.trend.hire[i] / 3 * 100;
+    var hOut = DATA.trend.leave[i] / 3 * 100;
+    groups += '<div class="grp">' +
+      '<i class="cbar" style="height:' + hIn + '%"></i>' +
+      '<i class="cbar out" style="height:' + hOut + '%"></i>' +
+      '</div>';
+  }
+  var layer = document.getElementById('trendLine');
+  plot.innerHTML = groups;
+  if (layer) plot.appendChild(layer);
+
+  var x = document.getElementById('trendX');
+  x.innerHTML = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(function (m) {
+    return '<span>' + m + ' 月</span>';
+  }).join('');
+
+  var w = plot.clientWidth, h = plot.clientHeight;
+  if (!w || !h) return;
+  var min = 70, max = 82;
+  var pts = DATA.trend.onsite.map(function (v, i) {
+    return { x: (i + 0.5) * w / 12, y: h - (v - min) / (max - min) * h, v: v };
+  });
+  var html = '';
+  for (var j = 0; j < pts.length - 1; j++) {
+    var p = pts[j], q = pts[j + 1];
+    var dx = q.x - p.x, dy = q.y - p.y;
+    var len = Math.sqrt(dx * dx + dy * dy);
+    var ang = Math.atan2(dy, dx) * 180 / Math.PI;
+    html += '<span class="line" style="left:' + p.x.toFixed(1) + 'px;top:' + p.y.toFixed(1) + 'px;width:' + len.toFixed(1) + 'px;transform:rotate(' + ang.toFixed(2) + 'deg)"></span>';
+  }
+  pts.forEach(function (p, i) {
+    if (i === 1 || i === 7) {
+      html += '<span class="line-dot" style="left:' + p.x.toFixed(1) + 'px;top:' + p.y.toFixed(1) + 'px"></span>';
+      html += '<span class="line-tag" style="left:' + p.x.toFixed(1) + 'px;top:' + p.y.toFixed(1) + 'px">' +
+        (i === 7 ? '峰 ' : '谷 ') + p.v + '</span>';
+    }
+  });
+  layer.innerHTML = html;
+}
+
+/* ============================================================
+   ③ 工具层 · 视图 02 渲染
+   ============================================================ */
+function todoRowsByTab() {
+  if (homeState.todo.tab === 'done') return DONES.map(function (d) {
+    return { type: d.type, emp: d.emp, name: d.name, dept: d.dept, item: d.item, due: d.due, days: null, pri: '', owner: d.owner, done: true };
+  });
+  if (homeState.todo.tab === 'mine') return MINES.map(function (d) {
+    return { type: d.type, emp: d.emp, name: d.name, dept: d.dept, item: d.item, due: d.due, days: daysLeft(d.due), pri: '', owner: d.owner };
+  });
+  return TODOS.map(function (t) {
+    return { type: t.type, emp: t.emp, name: t.name, dept: t.dept, item: t.item, due: t.due, days: daysLeft(t.due), pri: t.pri, owner: t.owner, id: t.id };
+  });
+}
+function filterTodos(rows) {
+  var s = homeState.todo;
+  return rows.filter(function (r) {
+    if (s.type.length && s.type.indexOf(r.type) < 0) return false;
+    if (s.dept && r.dept !== s.dept) return false;
+    if (s.owner && r.owner !== s.owner) return false;
+    if (s.pri && r.pri !== s.pri) return false;
+    if (s.range) {
+      if (r.days === null || r.days === undefined) return false;
+      if (s.range === '0' && r.days > 0) return false;
+      if (s.range === '7' && !(r.days >= 0 && r.days <= 7)) return false;
+      if (s.range === '30' && !(r.days >= 0 && r.days <= 30)) return false;
+      if (s.range === 'over' && r.days >= 0) return false;
+    }
+    if (s.kw) {
+      var kw = s.kw.toLowerCase();
+      var hay = (r.emp + r.name + r.item + r.type).toLowerCase();
+      if (hay.indexOf(kw) < 0) return false;
+    }
+    return true;
+  });
+}
+function todoTotal() {
+  if (homeState.todo.tab === 'done') return DATA.kpi.doneMonth;
+  if (homeState.todo.tab === 'mine') return DATA.kpi.mine;
+  return DATA.kpi.todo;
+}
+
+function renderTodo() {
+  document.getElementById('pillsTodo').innerHTML = pillsHTML('todo');
+  var k = DATA.kpi;
+  var cards = [
+    { label: '我的待办', value: k.todo, unit: '项', sub: '按责任人 吴敏' },
+    { label: '今日到期', value: k.dueToday, unit: '项', sub: '<span class="kpi-em brass">需当日处理</span>' },
+    { label: '逾期', value: k.overdue, unit: '项', sub: '<span class="kpi-em red">超期未办</span>' },
+    { label: '本月已办', value: k.doneMonth, unit: '项', sub: '2026-12-01 至 2026-12-22' }
+  ];
+  document.getElementById('kpiTodo').innerHTML = cards.map(function (c) {
+    return '<div class="kpi"><div class="kpi-label"><span>' + c.label + '</span></div>' +
+      '<div class="kpi-lg">' + c.value + '<span class="kpi-unit">' + c.unit + '</span></div>' +
+      '<div class="kpi-sub">' + c.sub + '</div><div class="kpi-sub"></div></div>';
+  }).join('');
+
+  /* 筛选条 */
+  var s = homeState.todo;
+  var chips = DATA.todoTypes.map(function (t) {
+    var on = s.type.indexOf(t[0]) >= 0;
+    return '<span class="fb-chip' + (on ? ' on' : '') + '" data-type="' + t[0] + '" title="' + t[0] + '">' +
+      t[0].replace('办理', '').replace('续签', '续签') + ' <span class="n">' + t[1] + '</span></span>';
+  }).join('');
+  var depts = ['', '技术管理部', '商务发展部', '财务管理部', '结构设计一所', '结构设计二所', '人事行政部', '办公室'];
+  var owners = ['', '吴敏'];
+  var ranges = [['', '全部到期区间'], ['7', '7 日内'], ['30', '30 日内'], ['over', '已逾期']];
+  var pris = ['', '高', '中', '低'];
+  document.getElementById('todoFilter').innerHTML =
+    '<span class="fb-label">待办类型</span><div class="fb-chips">' + chips + '</div>' +
+    '<span class="vsep"></span>' +
+    '<select class="fb-sel" data-k="dept">' + depts.map(function (d) {
+      return '<option value="' + d + '"' + (s.dept === d ? ' selected' : '') + '>' + (d || '全部部门') + '</option>';
+    }).join('') + '</select>' +
+    '<select class="fb-sel" data-k="owner">' + owners.map(function (d) {
+      return '<option value="' + d + '"' + (s.owner === d ? ' selected' : '') + '>' + (d || '全部责任人') + '</option>';
+    }).join('') + '</select>' +
+    '<select class="fb-sel" data-k="range">' + ranges.map(function (d) {
+      return '<option value="' + d[0] + '"' + (s.range === d[0] ? ' selected' : '') + '>' + d[1] + '</option>';
+    }).join('') + '</select>' +
+    '<select class="fb-sel" data-k="pri">' + pris.map(function (d) {
+      return '<option value="' + d + '"' + (s.pri === d ? ' selected' : '') + '>' + (d ? d + '优先级' : '全部优先级') + '</option>';
+    }).join('') + '</select>' +
+    '<input class="fb-input" id="todoKw" placeholder="工号 / 姓名 / 事项" value="' + (s.kw || '') + '">';
+
+  document.getElementById('todoTabs').innerHTML =
+    '<span class="pill' + (s.tab === 'todo' ? ' active' : '') + '" data-tab="todo">待办 <span class="cnt">' + DATA.kpi.todo + '</span></span>' +
+    '<span class="pill' + (s.tab === 'done' ? ' active' : '') + '" data-tab="done">已办 <span class="cnt">本月 ' + DATA.kpi.doneMonth + '</span></span>' +
+    '<span class="pill' + (s.tab === 'mine' ? ' active' : '') + '" data-tab="mine">我发起的 <span class="cnt">' + DATA.kpi.mine + '</span></span>';
+
+  renderTodoTable();
+  renderTodoDist();
+}
+
+function renderTodoTable() {
+  var rows = filterTodos(todoRowsByTab());
+  var size = 20;
+  var page = homeState.todo.page;
+  var s0 = homeState.todo;
+  var hasFilter = !!(s0.type.length || s0.dept || s0.owner || s0.pri || s0.range || s0.kw);
+  var total = hasFilter ? rows.length : todoTotal();
+  var pages = Math.max(1, Math.ceil(rows.length / size));
+  if (page > pages) { page = pages; homeState.todo.page = page; }
+  var view = pageSlice(rows, page, size);
+
+  var head = '<table class="tbl tbl-todo"><colgroup>' +
+    '<col style="width:38px"><col style="width:92px"><col style="width:94px"><col style="width:54px">' +
+    '<col style="width:92px"><col><col style="width:86px"><col style="width:78px">' +
+    '<col style="width:54px"><col style="width:56px"><col style="width:112px"></colgroup>' +
+    '<thead><tr><th class="col-num">序号</th><th>待办类型</th><th>工号</th><th>姓名</th><th>所属部门</th>' +
+    '<th>事项</th><th>到期日</th><th>剩余天数</th><th>优先级</th><th>责任人</th><th class="col-act">操作</th></tr></thead><tbody>';
+
+  var body = view.map(function (r, i) {
+    var no = (page - 1) * size + i + 1;
+    var left = r.days === null ? '<span class="muted">已办</span>' : daysHTML(r.due);
+    var pri = r.pri ? priCell(r.pri) : '<span class="muted">—</span>';
+    return '<tr>' +
+      '<td class="col-num">' + no + '</td>' +
+      '<td>' + r.type + '</td>' +
+      '<td class="muted">' + r.emp + '</td>' +
+      '<td>' + r.name + '</td>' +
+      '<td>' + r.dept + '</td>' +
+      '<td class="wrap">' + r.item + '</td>' +
+      '<td class="nowrap">' + r.due + '</td>' +
+      '<td class="nowrap">' + left + '</td>' +
+      '<td>' + pri + '</td>' +
+      '<td>' + r.owner + '</td>' +
+      '<td class="col-act">' +
+      drillLink('明细', 'todo-detail', { id: r.id || '' }) +
+      '<button class="btn btn-sm" disabled title="' + PENDING_TITLE + '" style="margin-left:6px">去处理</button>' +
+      '</td></tr>';
+  }).join('');
+
+  if (!view.length) {
+    if (homeState.todo.tab === 'todo') {
+      body = '<tr class="emptyrow"><td colspan="11">' +
+        emptyHTML('当前无待办事项', '可查看本月已办记录', '<button class="btn btn-sm" data-tab-jump="done">查看已办</button>') +
+        '</td></tr>';
+    } else if (homeState.todo.tab === 'done') {
+      body = emptyRow(11, '本月无已办记录');
+    } else {
+      body = emptyRow(11, '暂无我发起的记录');
+    }
+  }
+
+  document.getElementById('todoTableWrap').innerHTML = head + body + '</tbody></table>';
+
+  var pgBtns = '';
+  for (var p = 1; p <= pages; p++) {
+    pgBtns += '<button class="pg-btn' + (p === page ? ' on' : '') + '" data-page="' + p + '">' + p + '</button>';
+  }
+  document.getElementById('todoPager').innerHTML =
+    '<span>共 ' + total + ' 条 · 第 ' + page + ' / ' + pages + ' 页 · 每页 ' + size + ' 条</span>' +
+    '<span class="pg-btns">' +
+    '<button class="pg-btn" data-page="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>上一页</button>' +
+    pgBtns +
+    '<button class="pg-btn" data-page="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>下一页</button>' +
+    '</span>';
+}
+
+function renderTodoDist() {
+  var max = Math.max.apply(null, DATA.todoTypes.map(function (t) { return t[1]; }));
+  var body = DATA.todoTypes.map(function (t) {
+    return '<div class="meterrow" style="margin-bottom:6px">' +
+      '<div class="mt-head"><span class="mt-name">' + t[0] + '</span>' +
+      '<span class="mt-num">' + t[1] + ' 项</span></div>' +
+      '<span class="meterbar"><span class="bar-track"><i class="bar-fill" style="width:' + barWidth(t[1], max) + '"></i></span></span>' +
+      '</div>';
+  }).join('');
+
+  var week = TODOS.filter(function (t) {
+    var d = daysLeft(t.due);
+    return d >= 0 && d <= 5;
+  }).sort(function (a, b) { return daysLeft(a.due) - daysLeft(b.due); }).slice(0, 5);
+
+  var weekHtml = week.map(function (t) {
+    var d = daysLeft(t.due);
+    return '<div class="weekrow">' +
+      '<span class="nm" title="' + t.item + '">' + t.name + ' · ' + t.type + '</span>' +
+      '<span class="dt">' + t.due + '</span>' +
+      '<span class="lf' + (d < 0 ? ' hot' : '') + '">' + (d === 0 ? '今日' : d + ' 天') + '</span>' +
+      '</div>';
+  }).join('');
+
+  document.getElementById('todoDist').innerHTML = body +
+    '<div class="totbar"><span class="muted">合计待办</span><span><b>' + DATA.kpi.todo + '</b> <span class="muted">项</span></span></div>' +
+    '<div class="blockhead" style="margin:14px 0 0"><h4>本周到期 ' + week.length + ' 条</h4><span class="muted" style="font-size:11px">按到期日升序</span></div>' +
+    '<div class="weeklist">' + (weekHtml || '<div class="empty-sm">本周无到期事项</div>') + '</div>';
+}
+
+/* ============================================================
+   ③ 工具层 · 视图 03 渲染
+   ============================================================ */
+function renderData() {
+  document.getElementById('pillsData').innerHTML = pillsHTML('data');
+  var k = DATA.kpi;
+  var cards = [
+    ['在岗', k.active, '人', '含试用期 8 人'],
+    ['编制', k.quota, '个', '22 个岗位'],
+    ['缺编', k.gap, '个', '使用率 ' + k.useRate + '%'],
+    ['平均司龄', k.avgTenure, '年', '在岗口径'],
+    ['本年异动', k.changeYear, '单', '已生效 9 单'],
+    ['本年离职', k.left, '人', '流失率 ' + k.turnover + '%']
+  ];
+  document.getElementById('kpiData').innerHTML = cards.map(function (c) {
+    return '<div class="kpi" style="padding:11px 14px 10px"><div class="kpi-label"><span>' + c[0] + '</span></div>' +
+      '<div class="kpi-lg" style="font-size:23px">' + c[1] + '<span class="kpi-unit">' + c[2] + '</span></div>' +
+      '<div class="kpi-sub">' + c[3] + '</div></div>';
+  }).join('');
+
+  /* 人员结构四组 */
+  var groups = [
+    ['部门', DATA.deptActive], ['序列', DATA.series], ['司龄', DATA.tenure], ['学历', DATA.edu]
+  ];
+  document.getElementById('structGrid').innerHTML = groups.map(function (g) {
+    var max = Math.max.apply(null, g[1].map(function (x) { return x[1]; }));
+    var sum = g[1].reduce(function (a, b) { return a + b[1]; }, 0);
+    var rows = g[1].map(function (x) {
+      return '<div class="distrow">' +
+        '<span class="nm"><span>' + x[0] + '</span></span>' +
+        '<span class="num">' +
+        '<span class="bar" style="width:66px"><span class="bar-track"><i class="bar-fill" style="width:' + barWidth(x[1], max) + '"></i></span></span>' +
+        '<b>' + x[1] + '</b><span class="muted" style="font-size:11px;width:38px;text-align:right">' + pct(x[1], 78) + '</span>' +
+        '</span></div>';
+    }).join('');
+    return '<div><div class="blockhead"><h4>' + g[0] + '</h4><span class="muted" style="font-size:11px">合计 ' + sum + ' 人</span></div>' + rows + '</div>';
+  }).join('');
+
+  /* 岗位与编制 */
+  var sumC = 0, sumA = 0, sumG = 0;
+  var postRows = DATA.posts.map(function (p) {
+    sumC += p[3]; sumA += p[4]; sumG += p[5];
+    var rate = p[3] ? p[4] / p[3] * 100 : 0;
+    return '<tr>' +
+      '<td>' + p[0] + '</td><td class="muted">' + p[1] + '</td><td class="muted">' + p[2] + '</td>' +
+      '<td class="col-num">' + p[3] + '</td><td class="col-num">' + p[4] + '</td><td class="col-num">' + p[5] + '</td>' +
+      '<td><span class="meterbar" data-over="' + (rate > 100 ? 1 : 0) + '"><span class="bar-track"><i class="bar-fill" style="width:' + barWidth(p[4], p[3]) + '"></i></span>' +
+      '<span class="bar-val">' + rate.toFixed(1) + '%</span></span></td></tr>';
+  }).join('');
+  document.getElementById('postBody').innerHTML = postRows +
+    '<tr class="sumrow"><td>合计</td><td>—</td><td>—</td>' +
+    '<td class="col-num">' + sumC + '</td><td class="col-num">' + sumA + '</td><td class="col-num">' + sumG + '</td>' +
+    '<td><span class="meterbar"><span class="bar-track"><i class="bar-fill" style="width:' + barWidth(sumA, sumC) + '"></i></span>' +
+    '<span class="bar-val">' + (sumA / sumC * 100).toFixed(1) + '%</span></span></td></tr>';
+
+  /* 异动分析 */
+  var cS = 0, cD = 0, cA = 0, cW = 0;
+  document.getElementById('changeBody').innerHTML = DATA.changes.map(function (c) {
+    cS += c[1]; cD += c[2]; cA += c[3]; cW += c[4];
+    return '<tr><td>' + c[0] + '</td><td class="col-num">' + c[1] + '</td><td class="col-num">' + c[2] + '</td>' +
+      '<td class="col-num">' + c[3] + '</td><td class="col-num">' + c[4] + '</td><td class="col-num">' + c[5] + '</td></tr>';
+  }).join('') +
+    '<tr class="sumrow"><td>合计</td><td class="col-num">' + cS + '</td><td class="col-num">9</td>' +
+    '<td class="col-num">' + cA + '</td><td class="col-num">' + cW + '</td><td class="col-num">1.3 天</td></tr>';
+
+  /* 离职分析 */
+  document.getElementById('leaveBody').innerHTML = DATA.leaves.map(function (l) {
+    return '<tr><td>' + l[0] + '</td><td class="col-num">' + l[1] + '</td><td class="col-num">' + l[2] + '</td>' +
+      '<td class="col-num">' + l[3] + '</td><td class="col-num">' + l[4] + '</td></tr>';
+  }).join('');
+
+  /* 预警页签 + 表 */
+  var types = [['合同到期', '合同到期'], ['证书到期', '证书到期'], ['试用期到期', '试用期到期'], ['交接超期', '交接超期']];
+  document.getElementById('alertTabs').innerHTML =
+    '<span class="fb-label">' + (homeState.alert.type ? '当前类型' : '全部') + ' ' + alertRows().length + ' 条</span>' +
+    types.map(function (t) {
+      var n = ALERTS.filter(function (a) { return a.type === t[0]; }).length;
+      var on = homeState.alert.type === t[0];
+      return '<span class="pill' + (on ? ' active' : '') + '" data-atype="' + t[0] + '">' + t[1] + ' <span class="cnt">' + n + '</span></span>';
+    }).join('');
+
+  renderAlertTable();
+}
+
+function alertRows() {
+  var t = homeState.alert.type;
+  var rows = ALERTS.filter(function (a) { return !t || a.type === t; });
+  return rows.sort(function (a, b) { return daysLeft(a.due) - daysLeft(b.due); });
+}
+function renderAlertTable() {
+  var rows = alertRows();
+  var shown = rows.slice(0, 12);
+  var body = shown.map(function (a) {
+    var d = daysLeft(a.due);
+    var left = d < 0 ? '<span class="red">逾期 ' + Math.abs(d) + ' 天</span>' : (d === 0 ? '<span class="red">今日到期</span>' : (d <= 30 ? '<span class="brass">剩余 ' + d + ' 天</span>' : '<span>剩余 ' + d + ' 天</span>'));
+    return '<tr>' +
+      '<td class="col-num">' + (shown.indexOf(a) + 1) + '</td>' +
+      '<td>' + a.type + '</td>' +
+      '<td class="muted">' + a.emp + '</td>' +
+      '<td>' + a.name + '</td>' +
+      '<td>' + a.dept + '</td>' +
+      '<td class="wrap" style="white-space:normal">' + a.obj + '</td>' +
+      '<td class="nowrap">' + a.due + '</td>' +
+      '<td class="nowrap">' + left + '</td>' +
+      '<td>吴敏</td>' +
+      '<td class="col-act">' + drillLink('明细', 'alert-detail', { id: a.id }) + '</td>' +
+      '</tr>';
+  }).join('');
+  if (!shown.length) body = emptyRow(10, '该类型暂无预警');
+
+  document.getElementById('alertTableWrap').innerHTML =
+    '<table class="tbl"><colgroup>' +
+    '<col style="width:44px"><col style="width:86px"><col style="width:96px"><col style="width:58px">' +
+    '<col style="width:92px"><col><col style="width:88px"><col style="width:86px"><col style="width:58px"><col style="width:70px">' +
+    '</colgroup><thead><tr><th class="col-num">序号</th><th>预警类型</th><th>工号</th><th>姓名</th><th>部门</th>' +
+    '<th>预警对象</th><th>到期日</th><th>剩余天数</th><th>责任人</th><th class="col-act">操作</th></tr></thead>' +
+    '<tbody>' + body + '</tbody></table>';
+}
+
+/* 导出当前视图（纯前端 CSV，无网络请求） */
+function exportAlerts() {
+  var rows = alertRows();
+  var head = ['序号', '预警类型', '工号', '姓名', '部门', '预警对象', '到期日', '剩余天数', '责任人'];
+  var cell = function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; };
+  var lines = [head.map(cell).join(',')];
+  rows.forEach(function (a, i) {
+    var d = daysLeft(a.due);
+    lines.push([i + 1, a.type, a.emp, a.name, a.dept, a.obj, a.due, d < 0 ? '逾期 ' + Math.abs(d) + ' 天' : (d === 0 ? '今日到期' : '剩余 ' + d + ' 天'), '吴敏'].map(cell).join(','));
+  });
+  var csv = '\ufeff' + lines.join('\r\n');
+  var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = '人事管理-预警提醒-' + ASOF + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+}
+
+/* ============================================================
+   ③ 工具层 · 第二批子屏（视图 04 / 05 / 06）· 只读下钻
+   ------------------------------------------------------------
+   下钻参数（唯一入口 drill(id, params)）：
+     todo-detail   { id }                     → 视图 04 待办明细
+     alert-detail  { id } | { type }          → 视图 05 预警明细（按预警类型成表）
+     metric-detail { metric } | metricDetail  → 视图 06 指标明细清单（人员 / 岗位两种模式）
+   返回：viewStack 弹栈 → 恢复来源视图的页签 / 筛选 / 页码 / 滚动位置。
+   子屏状态：homeState.metric（指标清单筛选与页码），其余筛选由下钻参数带入。
+   ============================================================ */
+var SUBTITLE = { 'todo-detail': '待办明细', 'alert-detail': '预警明细', 'metric-detail': '指标明细', 'metricDetail': '指标明细' };
+var curSub = null;
+var curExport = null;
+
+/* ---------- 人员主档（字段只读，供三张子屏共用；与数据快照一致） ---------- */
+var EMP = {
+  'YG-2026-0082': { name: '郑洁', dept: '人事行政部', post: '人事专员', rank: 'P3', series: '职能', lead: '吴敏', join: '2026-10-08', tenure: '0.2 年', status: '试用期', ctrNo: 'HT-2026-0082', ctrType: '固定期限', ctrDue: '2029-10-07', cert: null, probDue: '2026-12-31', change: '无' },
+  'YG-2020-0012': { name: '周敏', dept: '技术管理部', post: '技术负责人', rank: 'P7', series: '技术审图', lead: '杨乾维', join: '2020-01-02', tenure: '6.0 年', status: '正式在职', ctrNo: 'HT-2023-0012', ctrType: '固定期限', ctrDue: '2026-12-31', cert: { name: '一级注册建造师', no: 'S-2020-0045', due: '2027-01-25' }, probDue: '', change: '无' },
+  'YG-2025-0068': { name: '王强', dept: '结构设计一所', post: '一级注册结构工程师', rank: 'P5', series: '技术审图', lead: '周敏', join: '2025-03-10', tenure: '1.8 年', status: '正式在职', ctrNo: 'HT-2025-0068', ctrType: '固定期限', ctrDue: '2028-03-09', cert: { name: '一级注册结构工程师', no: 'S-2019-0121', due: '2026-12-31' }, probDue: '', change: '无' },
+  'YG-2024-0062': { name: '刘洋', dept: '结构设计二所', post: '审图工程师', rank: 'P5', series: '技术审图', lead: '孙建国', join: '2024-05-06', tenure: '2.6 年', status: '停职', ctrNo: 'HT-2024-0062', ctrType: '固定期限', ctrDue: '2027-05-05', cert: { name: '注册土木工程师（岩土）', no: 'Y-2017-0033', due: '2026-11-30' }, probDue: '', change: '无' },
+  'YG-2025-0071': { name: '黄丽', dept: '技术管理部', post: '审图工程师', rank: 'P4', series: '技术审图', lead: '周敏', join: '2025-04-14', tenure: '1.7 年', status: '待离职', ctrNo: 'HT-2025-0071', ctrType: '固定期限', ctrDue: '2028-04-13', cert: { name: '二级注册结构工程师', no: 'S-2021-0071', due: '2028-06-30' }, probDue: '', change: '岗位变更（审批中）', lastDay: '2027-01-19' },
+  'YG-2023-0055': { name: '张伟', dept: '商务发展部', post: '商务经理', rank: 'P6', series: '商务', lead: '杨乾维', join: '2023-02-06', tenure: '3.9 年', status: '外派借调', ctrNo: 'HT-2024-0022', ctrType: '固定期限', ctrDue: '2027-02-05', cert: null, probDue: '', change: '借调外派（已生效）' },
+  'YG-2026-0091': { name: '何静', dept: '技术管理部', post: '审图工程师', rank: 'P4', series: '技术审图', lead: '周敏', join: '2027-01-05', tenure: '—', status: '待入职', ctrNo: '—', ctrType: '—', ctrDue: '—', cert: null, probDue: '', change: '无' },
+  'YG-2024-0058': { name: '李强', dept: '结构设计一所', post: '结构设计师', rank: 'P4', series: '技术审图', lead: '—', join: '2024-03-18', tenure: '2.6 年', status: '已离职', ctrNo: 'HT-2021-0058', ctrType: '固定期限', ctrDue: '2027-03-17', cert: null, probDue: '', change: '无', lastDay: '2026-11-30' },
+  'YG-2019-0007': { name: '赵敏', dept: '商务发展部', post: '商务专员', rank: 'P5', series: '商务', lead: '杨乾维', join: '2019-01-16', tenure: '7.9 年', status: '正式在职', ctrNo: 'HT-2024-0007', ctrType: '固定期限', ctrDue: '2027-01-15', cert: null, probDue: '', change: '无' },
+  'YG-2026-0084': { name: '孙悦', dept: '商务发展部', post: '商务专员', rank: 'P3', series: '商务', lead: '杨乾维', join: '2026-10-11', tenure: '0.2 年', status: '试用期', ctrNo: 'HT-2026-0084', ctrType: '固定期限', ctrDue: '2029-10-10', cert: null, probDue: '2027-01-10', change: '无' },
+  'YG-2017-0004': { name: '孙建国', dept: '结构设计二所', post: '项目负责人', rank: 'P7', series: '技术审图', lead: '杨乾维', join: '2017-02-19', tenure: '9.8 年', status: '正式在职', ctrNo: 'HT-2024-0019', ctrType: '固定期限', ctrDue: '2027-02-18', cert: { name: '注册监理工程师', no: 'S-2017-0061', due: '2027-02-02' }, probDue: '', change: '无' },
+  'YG-2026-0089': { name: '李娜', dept: '技术管理部', post: '审图工程师', rank: 'P4', series: '技术审图', lead: '周敏', join: '2026-10-21', tenure: '0.2 年', status: '试用期', ctrNo: 'HT-2026-0089', ctrType: '固定期限', ctrDue: '2029-10-20', cert: { name: '二级注册结构工程师', no: 'S-2026-0117', due: '2027-01-18' }, probDue: '2027-01-20', change: '无' },
+  'YG-2026-0086': { name: '吴敏', dept: '人事行政部', post: '行政专员', rank: 'P3', series: '职能', lead: '杨乾维', join: '2026-03-02', tenure: '0.8 年', status: '正式在职', ctrNo: 'HT-2026-0086', ctrType: '固定期限', ctrDue: '2029-03-01', cert: null, probDue: '', change: '职级晋升（审批中）' },
+  'YG-2021-0047': { name: '赵磊', dept: '财务管理部', post: '会计', rank: 'P4', series: '职能', lead: '王敏', join: '2021-08-16', tenure: '5.3 年', status: '待离职', ctrNo: 'HT-2021-0047', ctrType: '固定期限', ctrDue: '2027-08-15', cert: null, probDue: '', change: '无', lastDay: '2026-12-31' },
+  'YG-2022-0033': { name: '陈静', dept: '结构设计二所', post: '结构设计师', rank: 'P5', series: '技术审图', lead: '孙建国', join: '2022-03-07', tenure: '4.8 年', status: '待离职', ctrNo: 'HT-2022-0033', ctrType: '固定期限', ctrDue: '2027-03-06', cert: null, probDue: '', change: '无', lastDay: '2027-01-10' },
+  'YG-2026-0092': { name: '陈晨', dept: '结构设计二所', post: '审图工程师', rank: 'P4', series: '技术审图', lead: '孙建国', join: '2027-01-08', tenure: '—', status: '待入职', ctrNo: '—', ctrType: '—', ctrDue: '—', cert: null, probDue: '', change: '无' },
+  'YG-2021-0028': { name: '王敏', dept: '财务管理部', post: '会计', rank: 'P5', series: '职能', lead: '杨乾维', join: '2021-01-21', tenure: '5.9 年', status: '正式在职', ctrNo: 'HT-2024-0011', ctrType: '固定期限', ctrDue: '2027-01-20', cert: null, probDue: '', change: '无' },
+  'YG-2019-0021': { name: '周涛', dept: '结构设计一所', post: '结构设计师', rank: 'P5', series: '技术审图', lead: '周敏', join: '2019-02-13', tenure: '7.9 年', status: '正式在职', ctrNo: 'HT-2024-0015', ctrType: '固定期限', ctrDue: '2027-02-12', cert: null, probDue: '', change: '无' },
+  'YG-2016-0001': { name: '杨乾维', dept: '办公室', post: '总经理', rank: '—', series: '管理', lead: '—', join: '2016-01-04', tenure: '11.0 年', status: '正式在职', ctrNo: 'HT-2026-0001', ctrType: '无固定期限', ctrDue: '—', cert: null, probDue: '', change: '无' }
+};
+/* 人员清单（12 条示例行，含需求指定的 8 名对象） */
+var PEOPLE = ['YG-2026-0082', 'YG-2020-0012', 'YG-2025-0068', 'YG-2024-0062', 'YG-2025-0071', 'YG-2023-0055',
+  'YG-2026-0091', 'YG-2024-0058', 'YG-2019-0007', 'YG-2026-0084', 'YG-2017-0004', 'YG-2026-0089'];
+var ONJOB = ['待入职', '试用期', '正式在职', '待离职', '停职', '外派借调'];
+
+/* 合同 / 证书状态：唯一由日期与状态推导，视图内不手写 */
+function ctrStateOf(p) {
+  if (!p || !p.ctrNo || p.ctrNo === '—') return '—';
+  if (p.status === '已离职') return '已解除';
+  if (!p.ctrDue || p.ctrDue === '—') return '有效';
+  var l = daysLeft(p.ctrDue);
+  if (l < 0) return '已到期';
+  if (l <= 60) return '即将到期';
+  return '有效';
+}
+function ceStateOf(p) {
+  if (!p || !p.cert) return '—';
+  var l = daysLeft(p.cert.due);
+  if (l < 0) return '已过期';
+  if (l <= 90) return '即将到期';
+  return '有效';
+}
+
+/* 指标定义：[名称, 当前值, 单位, 模式, 口径, 过滤函数] */
+var METRICS = {
+  all: ['员工档案', 91, '份', 'people', '员工档案 91 = 在岗 78 + 已离职 12 + 放弃入职 1', function () { return true; }],
+  active: ['在岗', 78, '人', 'people', '在岗 = 待入职 + 试用期 + 正式在职 + 待离职 + 停职 + 外派借调', function (p) { return ONJOB.indexOf(p.status) >= 0; }],
+  probation: ['试用期', 8, '人', 'people', '试用期 = 员工状态为「试用期」的当前在册人员', function (p) { return p.status === '试用期'; }],
+  formal: ['正式在职', 62, '人', 'people', '正式在职 = 已完成转正的在册人员', function (p) { return p.status === '正式在职'; }],
+  pending: ['待入职', 2, '人', 'people', '待入职 = 报到日未到、尚未办理入职手续的人员', function (p) { return p.status === '待入职'; }],
+  exiting: ['待离职', 3, '人', 'people', '待离职 = 已提交离职申请、最后工作日未到的人员', function (p) { return p.status === '待离职'; }],
+  hold: ['停职', 2, '人', 'people', '停职 = 因故暂停在岗状态的人员', function (p) { return p.status === '停职'; }],
+  outsource: ['外派借调', 1, '人', 'people', '外派借调 = 借调至外部单位的人员', function (p) { return p.status === '外派借调'; }],
+  left: ['已离职', 12, '人', 'people', '已离职 = 本年办结离职手续的人员（含主动辞职 9 人）', function (p) { return p.status === '已离职'; }],
+  ctr: ['60 日内合同到期', 6, '份', 'people', '合同到期日距数据基准日 ≤60 日为即将到期', function (p) { return ctrStateOf(p) === '即将到期'; }],
+  ce: ['90 日内证书到期', 5, '本', 'people', '证书到期日距数据基准日 ≤90 日为即将到期，含已过期 1 本', function (p) { return ceStateOf(p) === '即将到期' || ceStateOf(p) === '已过期'; }],
+  quota: ['编制', 92, '个', 'posts', '编制 = 各岗位核定编制合计；使用率 = 在岗 ÷ 编制', null],
+  gap: ['缺编', 14, '个', 'posts', '缺编 = 编制 − 在岗，负数表示超编', null]
+};
+
+/* 待办办理要求模板（按待办类型） */
+var TD_REQ = {
+  '待入职办理': { basis: '《入职管理办法》第 2 条：报到前完成 8 项入职资料核验', docs: ['入职登记表', '学历与资格证书', '体检报告'], dept: '人事行政部', stage: '资料收集（第 1/3 环节）' },
+  '待转正办理': { basis: '《员工转正管理办法》第 3 条：试用期满前 15 日启动转正评估', docs: ['转正申请表', '试用期工作总结', '部门评估意见'], dept: '人事行政部', stage: '人事审核（第 2/3 环节）' },
+  '合同续签': { basis: '《劳动合同管理办法》第 5 条：合同到期前 60 日启动续签审批', docs: ['续签审批单', '原劳动合同', '岗位说明书'], dept: '人事行政部', stage: '人事审核（第 2/3 环节）' },
+  '证书续期': { basis: '《执业资格证书管理办法》第 4 条：到期前 90 日启动续期登记', docs: ['证书原件扫描件', '继续教育学时证明', '注册单位意见'], dept: '人事行政部', stage: '资料核验（第 1/3 环节）' },
+  '异动审批': { basis: '《人事异动管理办法》第 6 条：异动单生效前完成两级审批', docs: ['异动申请单', '部门意见', '岗位编制确认'], dept: '人事行政部', stage: '人事复核（第 2/3 环节）' },
+  '离职交接': { basis: '《离职管理办法》第 4 条：最后工作日前完成 6 项交接', docs: ['离职申请表', '交接清单', '工作交接确认单'], dept: '人事行政部', stage: '交接跟踪（第 4/6 项）' }
+};
+/* 单号级覆盖（事项说明 / 材料 / 发起时间 / 当前环节） */
+var TD_X = {
+  'TD-0012': { time: '2026-12-18 09:20', stage: '人事审核（第 2/3 环节）', docs: ['转正申请表（2026-12-18 已提交）', '试用期工作总结（已提交）', '部门评估意见：基本符合需改进'], desc: '试用期 2026-10-01 至 2026-12-31，部门已提交转正评估材料（基本符合需改进），待人事审核。' },
+  'TD-0006': { time: '2026-12-16 10:05', stage: '人事审核（第 2/3 环节）', desc: '劳动合同 2023-01-01 至 2026-12-31 到期，续签申请已提交，待人事审核。' },
+  'TD-0018': { time: '2026-12-21 16:20', stage: '资料核验（第 1/3 环节）', desc: '一级注册结构工程师 2026-12-31 到期，续期登记材料已提交，待资料核验。' },
+  'TD-0019': { time: '2026-12-10 09:40', stage: '资料核验（第 1/3 环节）', desc: '注册土木工程师（岩土）2026-11-30 已过期，补办材料待补齐（继续教育证明缺失）。' },
+  'TD-0021': { time: '2026-12-20 11:30', stage: '人事复核（第 2/3 环节）', desc: '异动单 YD-2026-0012 岗位变更，部门意见已提交，待人事复核后生效。' },
+  'TD-0022': { time: '2026-12-20 15:30', stage: '交接跟踪（第 3/6 项）', desc: '离职申请已提交，最后工作日 2027-01-19，交接清单完成 3/6 项。' },
+  'TD-0001': { time: '2026-12-18 14:20', stage: '资料收集（第 7/8 项）', desc: '预计报到 2027-01-05，入职资料已收 7/8 项，待补离职证明。' }
+};
+/* 关联办理记录（单号级时间轴；未覆盖单号回落到两条通用记录） */
+var TD_TL = {
+  'TD-0012': [
+    ['2026-10-08 09:00', '<b>吴敏</b> 入职报到，入职资料 8/8 已核验'],
+    ['2026-10-08 10:30', '签订劳动合同 <b>HT-2026-0082</b>（固定期限，试用期至 2026-12-31）'],
+    ['2026-12-18 09:20', '<b>吴敏</b> 提交转正办理，部门意见：基本符合需改进'],
+    ['2026-12-22 09:00', '当前待人事审核（第 2/3 环节）']
+  ],
+  'TD-0006': [
+    ['2026-12-01 09:10', '<b>吴敏</b> 发起合同续签，核对原合同条款'],
+    ['2026-12-16 10:05', '<b>吴敏</b> 提交续签审批单，岗位说明书已附'],
+    ['2026-12-22 09:00', '当前待人事审核（第 2/3 环节）']
+  ]
+};
+
+/* 预警到期分布（需求给定口径值：按到期月归集，已过期与逾期并入最近月） */
+var ALERT_DIST = [['2026-12', 9], ['2027-01', 3], ['2027-02', 3]];
+var ALERT_HINT = ['合同到期未续签将影响在岗手续合规', '证书过期不得在审图成果上签章', '试用期到期未办理转正影响用工合规'];
+
+/* ---------- 子屏公共片段 ---------- */
+function subBackLabel() {
+  var m = { home: '返回首页总览', todo: '返回待办中心', data: '返回数据视图' };
+  return m[homeState.view] || '返回首页总览';
+}
+function backBar(leaf, objTitle) {
+  return '<div class="backbar">' +
+    '<button class="btn btn-sm" data-back>← ' + subBackLabel() + '</button>' +
+    '<div class="crumb" style="flex:0 0 auto"><b>人事管理</b><span class="sep">/</span><span>首页</span>' +
+    '<span class="sep">/</span><span>' + (MAIN_VIEW[homeState.view] || '总览') + '</span>' +
+    '<span class="sep">/</span><span>' + leaf + '</span></div>' +
+    (objTitle ? '<span class="objtitle">' + objTitle + '</span>' : '') +
+    '<span class="backbar-keep">已保留来源页签与滚动位置</span></div>';
+}
+function objBar(items) {
+  return '<div class="objbar">' + items.map(function (it) {
+    return '<span class="objitem">' + it[0] + ' <b>' + it[1] + '</b></span>';
+  }).join('') + '</div>';
+}
+function kvRows(pairs) {
+  return pairs.map(function (p) {
+    return '<div class="kvrow"><span>' + p[0] + '</span><b title="' + String(p[1]).replace(/<[^>]+>/g, '') + '">' + p[1] + '</b></div>';
+  }).join('');
+}
+function subCard(title, sub, body, act, p0) {
+  return '<div class="boardcard"><div class="boardhead">' +
+    '<div class="boardtitle">' + title + (sub ? ' <span class="sub">' + sub + '</span>' : '') + '</div>' +
+    '<div class="boardact">' + (act || '') + '</div></div>' +
+    '<div class="boardbody' + (p0 ? ' p0' : '') + '">' + body + '</div></div>';
+}
+function daysText(due) {
+  var d = daysLeft(due);
+  if (d < 0) return '<span class="red">已过期 ' + Math.abs(d) + ' 天</span>';
+  if (d === 0) return '<span class="red">今日到期</span>';
+  return d <= 9 ? '<span class="brass">剩余 ' + d + ' 天</span>' : '<span>剩余 ' + d + ' 天</span>';
+}
+
+/* ---------- 视图 04 · 待办明细 ---------- */
+function renderTodoDetail(params) {
+  var id = params && params.id;
+  var t = null;
+  for (var i = 0; i < TODOS.length; i++) { if (TODOS[i].id === id) t = TODOS[i]; }
+  if (!t) { t = TODOS[0]; }
+  homeState.sel.todo = t.id;
+
+  var e = EMP[t.emp] || {};
+  var x = TD_X[t.id] || {};
+  var req = TD_REQ[t.type] || TD_REQ['待转正办理'];
+  var docs = x.docs || req.docs;
+  var stage = x.stage || req.stage;
+  var desc = x.desc || t.item;
+  var time = x.time || '2026-12-16 09:00';
+  var status = e.status || '待入职';
+
+  var tl = TD_TL[t.id] || [
+    [time, '<b>' + t.owner + '</b> 发起 ' + t.type],
+    ['2026-12-22 09:00', '当前环节：' + stage]
+  ];
+  var tlHtml = tl.map(function (r) {
+    return '<div class="tl-item"><span class="tl-dot"></span><div class="tl-time">' + r[0] + '</div>' +
+      '<div class="tl-body">' + r[1] + '</div></div>';
+  }).join('');
+
+  var fields =
+    '<div class="field w2"><div class="f-k">事项说明</div><div class="f-v">' + desc + '</div></div>' +
+    '<div class="field w2"><div class="f-k">办理依据</div><div class="f-v">' + req.basis + '</div></div>' +
+    '<div class="field w2"><div class="f-k">所需材料（' + docs.length + ' 项）</div><div class="f-v"><ul><li>' + docs.join('</li><li>') + '</li></ul></div></div>' +
+    '<div class="field"><div class="f-k">办理时限</div><div class="f-v">' + daysText(t.due) + '<span class="muted">（' + t.due + ' 前办结）</span></div></div>' +
+    '<div class="field"><div class="f-k">责任部门</div><div class="f-v">' + req.dept + '</div></div>' +
+    '<div class="field"><div class="f-k">责任人</div><div class="f-v">' + t.owner + '</div></div>' +
+    '<div class="field"><div class="f-k">发起时间</div><div class="f-v">' + time + '</div></div>' +
+    '<div class="field w2"><div class="f-k">当前环节</div><div class="f-v">' + stage + '</div></div>';
+
+  var chg = (e.change && e.change !== '无') ? e.change : '—';
+  var leftS = status === '待离职' ? '已提交，待交接' : (status === '已离职' ? '已办结' : '—');
+  var snap =
+    '<div class="subblock"><h4>任职信息 <em>只读</em></h4>' + kvRows([
+      ['部门', e.dept || '—'], ['岗位', e.post || '—'], ['职级', e.rank || '—'],
+      ['直接上级', e.lead || '—'], ['入职日', e.join || '—'], ['司龄', e.tenure || '—']
+    ]) + '</div>' +
+    '<div class="subblock"><h4>合同信息 <em>只读</em></h4>' + kvRows([
+      ['合同编号', e.ctrNo || '—'], ['合同类型', e.ctrType || '—'],
+      ['到期日', e.ctrDue || '—'], ['到期状态', ctrTag(ctrStateOf(e))]
+    ]) + '</div>' +
+    '<div class="subblock"><h4>证书信息 <em>只读</em></h4>' + kvRows([
+      ['证书名称', e.cert ? e.cert.name : '—'], ['证书编号', e.cert ? e.cert.no : '—'],
+      ['到期状态', e.cert ? ceTag(ceStateOf(e)) : '—']
+    ]) + '</div>' +
+    '<div class="subblock"><h4>异动与离职 <em>只读</em></h4>' + kvRows([
+      ['在办异动', chg], ['离职状态', leftS], ['最后工作日', e.lastDay || '—']
+    ]) + '</div>';
+
+  return '<div class="subwrap">' +
+    backBar('待办明细', t.type + ' · ' + t.emp + ' ' + t.name) +
+    objBar([
+      ['待办类型', t.type],
+      ['工号姓名', t.emp + ' ' + t.name],
+      ['所属部门', t.dept],
+      ['岗位', e.post || '—'],
+      ['当前状态', statusTag(status)],
+      ['到期日', t.due + '（' + daysText(t.due) + '）'],
+      ['优先级', t.pri],
+      ['责任人', t.owner]
+    ]) +
+    subCard('事项与办理要求', '只读 · 8 项 · ' + req.dept, '<div class="fieldgrid">' + fields + '</div>',
+      '<span>当前环节 ' + stage + '</span>') +
+    subCard('对象快照', '只读 · 4 块 / 16 字段', '<div class="snapgrid">' + snap + '</div>',
+      '<span>' + (e.dept || '—') + ' · ' + (e.post || '—') + '</span>') +
+    subCard('关联办理记录', tl.length + ' 条', '<div class="tl">' + tlHtml + '</div>', '<span>时间正序</span>') +
+    '<div class="actbar"><span class="muted" style="font-size:11.5px">本屏只读：不改变员工状态与待办状态</span>' +
+    '<span class="ar"><button class="btn btn-primary" disabled title="' + PENDING_TITLE + '">去处理</button>' +
+    '<button class="btn" data-back>返回</button></span></div>' +
+    '</div>';
+}
+
+/* ---------- 视图 05 · 预警明细 ---------- */
+function alertObjFull(a, e) {
+  if (a.type === '合同到期') return '劳动合同 · ' + (e.ctrNo || '—');
+  if (a.type === '证书到期') return (e.cert ? e.cert.name : '证书') + ' · ' + (e.cert ? e.cert.no : '—');
+  return a.obj;
+}
+function alertObjCell(a, e) {
+  if (a.type === '合同到期') return '<span class="obj2">劳动合同<b>' + (e.ctrNo || '—') + '</b></span>';
+  if (a.type === '证书到期') return '<span class="obj2">' + (e.cert ? e.cert.name : '证书') + '<b>' + (e.cert ? e.cert.no : '—') + '</b></span>';
+  if (a.type === '试用期到期') return '<span class="obj2">试用期<b>' + a.obj.replace('试用期 ', '') + '</b></span>';
+  return '<span class="obj2">交接清单<b>' + a.obj.replace('交接清单 ', '') + '</b></span>';
+}
+function alertStateTag(a) {
+  if (a.type === '证书到期') return ceTag(ceStateOf(EMP[a.emp] || {}));
+  if (a.type === '合同到期') return ctrTag(ctrStateOf(EMP[a.emp] || {}));
+  return ctrTag(daysLeft(a.due) < 0 ? '已到期' : '即将到期');
+}
+function alertHintOf(type) {
+  return ({ '合同到期': '合规风险', '证书到期': '签章受限', '试用期到期': '用工风险', '交接超期': '手续未闭环' })[type] || '需按期办结';
+}
+function renderAlertDetail(params) {
+  var type = params && params.type;
+  if (!type && params && params.id) {
+    for (var i = 0; i < ALERTS.length; i++) { if (ALERTS[i].id === params.id) type = ALERTS[i].type; }
+  }
+  if (!type) type = '合同到期';
+  homeState.sel.alert = (params && params.id) || null;
+
+  var all = ALERTS.filter(function (a) { return a.type === type; }).sort(function (a, b) {
+    return daysLeft(a.due) - daysLeft(b.due);
+  });
+  var total = all.length;
+  var minD = total ? daysLeft(all[0].due) : 0;
+  var minTxt = minD < 0 ? '<span class="red">已过期 ' + Math.abs(minD) + ' 天</span>'
+    : (minD === 0 ? '<span class="red">今日到期</span>' : '<span class="brass">剩余 ' + minD + ' 天</span>');
+
+  var body = all.map(function (a, i) {
+    var e = EMP[a.emp] || {};
+    var hit = homeState.sel.alert === a.id;
+    return '<tr' + (hit ? ' style="background:var(--c-card2)"' : '') + '>' +
+      '<td class="col-num">' + (i + 1) + '</td>' +
+      '<td class="muted nowrap">' + a.emp + '</td>' +
+      '<td>' + a.name + '</td>' +
+      '<td>' + a.dept + '</td>' +
+      '<td>' + (e.post || '—') + '</td>' +
+      '<td class="wrap">' + alertObjCell(a, e) + '</td>' +
+      '<td class="nowrap">' + a.due + '</td>' +
+      '<td class="nowrap">' + daysHTML(a.due) + '</td>' +
+      '<td>' + alertStateTag(a) + '</td>' +
+      '<td class="wrap">' + alertHintOf(a.type) + '</td>' +
+      '<td class="col-act"><button class="btn btn-sm" disabled title="' + PENDING_TITLE + '">查看对象</button></td>' +
+      '</tr>';
+  }).join('');
+  if (!all.length) {
+    body = '<tr class="emptyrow"><td colspan="11">' + emptyHTML('该类型暂无生效预警', '可返回数据视图查看全部 15 条') + '</td></tr>';
+  }
+
+  var table = '<table class="tbl tbl-sub"><colgroup>' +
+    '<col style="width:28px"><col style="width:76px"><col style="width:40px"><col style="width:72px">' +
+    '<col style="width:62px"><col><col style="width:64px"><col style="width:50px"><col style="width:68px">' +
+    '<col style="width:50px"><col style="width:66px"></colgroup>' +
+    '<thead><tr><th class="col-num">序号</th><th>工号</th><th>姓名</th><th>部门</th><th>岗位</th>' +
+    '<th>预警对象</th><th>到期日</th><th>剩余天数</th><th>到期状态</th><th>影响提示</th><th class="col-act">操作</th></tr></thead>' +
+    '<tbody>' + body + '</tbody></table>';
+
+  var maxD = Math.max.apply(null, ALERT_DIST.map(function (x) { return x[1]; }));
+  var distHtml = ALERT_DIST.map(function (x) {
+    return '<div class="meterrow" style="margin-bottom:9px">' +
+      '<div class="mt-head"><span class="mt-name">' + x[0] + '</span><span class="mt-num">' + x[1] + ' 条</span></div>' +
+      '<span class="meterbar"><span class="bar-track"><i class="bar-fill" style="width:' + barWidth(x[1], maxD) + '"></i></span></span>' +
+      '</div>';
+  }).join('');
+  var hintHtml = ALERT_HINT.map(function (h) { return '<div>' + h + '</div>'; }).join('');
+
+  curExport = {
+    name: '人事管理-预警明细-' + type + '-' + ASOF + '.csv',
+    head: ['序号', '工号', '姓名', '部门', '岗位', '预警对象', '到期日', '剩余天数', '到期状态', '影响提示', '责任人'],
+    rows: all.map(function (a, i) {
+      var e = EMP[a.emp] || {};
+      return [i + 1, a.emp, a.name, a.dept, e.post || '—', alertObjFull(a, e), a.due, daysText(a.due).replace(/<[^>]+>/g, ''),
+        alertStateTag(a).replace(/<[^>]+>/g, ''), alertHintOf(a.type), '吴敏'];
+    })
+  };
+
+  return '<div class="subwrap">' +
+    backBar('预警明细', type + ' · 当前生效 ' + total + ' 条') +
+    objBar([
+      ['预警类型', type],
+      ['生效条数', total + ' 条'],
+      ['最紧剩余', minTxt],
+      ['责任人', '吴敏'],
+      ['数据范围', '全公司'],
+      ['到期判定口径', type === '证书到期' ? '≤90 日为即将到期' : (type === '试用期到期' ? '试用期到期日为判定基准' : '≤60 日为即将到期')]
+    ]) +
+    '<div class="homegrid">' +
+    '<div class="col-8">' +
+    subCard('预警清单', type + ' · ' + total + ' 条', table,
+      '<span>' + (total ? '按到期紧急性排序' : '无生效对象') + '</span>', true) +
+    '<div class="srcnote" style="margin-top:12px"><div>行到期日沿用数据快照；到期状态与剩余天数由 daysLeft() 统一计算，负数显示为已过期 / 逾期。</div></div>' +
+    '</div>' +
+    '<div class="col-4"><div class="stack">' +
+    subCard('到期分布', '未来 3 个月 · 15 条', distHtml, '<span>按到期月归集</span>') +
+    subCard('影响提示', '3 条', '<div class="hint3">' + hintHtml + '</div>', '<span>只读</span>') +
+    '</div></div>' +
+    '</div>' +
+    '<div class="actbar"><span class="muted" style="font-size:11.5px">本屏只读：不续签、不续期、不办理转正</span>' +
+    '<span class="ar"><button class="btn btn-ghost" data-export="1">导出预警清单（CSV）</button>' +
+    '<button class="btn" data-back>返回</button></span></div>' +
+    '</div>';
+}
+
+/* ---------- 视图 06 · 指标明细清单（人员 / 岗位两种模式） ---------- */
+function fbSel(k, opts, cur, ph) {
+  return '<select class="fb-sel" data-subk="' + k + '">' + opts.map(function (o) {
+    return '<option value="' + o + '"' + (o === cur ? ' selected' : '') + '>' + (o || ph) + '</option>';
+  }).join('') + '</select>';
+}
+function renderMetricDetail(params) {
+  var key = (params && (params.metric || params.key)) || homeState.metric.key || 'all';
+  if (!METRICS[key]) key = 'all';
+  homeState.metric.key = key;
+  var m = METRICS[key];
+  var isPosts = m[3] === 'posts';
+  var s = homeState.metric;
+
+  var pills = Object.keys(METRICS).map(function (k) {
+    var mm = METRICS[k];
+    return '<span class="pill' + (k === key ? ' active' : '') + '" data-metric="' + k + '">' + mm[0] +
+      ' <span class="cnt">' + mm[1] + '</span></span>';
+  }).join('');
+
+  var filterHtml, headHtml, bodyHtml, total, page, pages, size = 20;
+
+  if (isPosts) {
+    var posts = DATA.posts.filter(function (p) {
+      if (s.dept && p[2] !== s.dept) return false;
+      if (s.kw && p[0].indexOf(s.kw) < 0) return false;
+      return true;
+    });
+    total = posts.length;
+    pages = Math.max(1, Math.ceil(posts.length / size));
+    page = Math.min(Math.max(1, s.page || 1), pages);
+    s.page = page;
+    var pv = pageSlice(posts, page, size);
+    var sumC = 0, sumA = 0, sumG = 0;
+    DATA.posts.forEach(function (p) { sumC += p[3]; sumA += p[4]; sumG += p[5]; });
+    bodyHtml = pv.map(function (p, i) {
+      var rate = p[3] ? p[4] / p[3] * 100 : 0;
+      return '<tr>' +
+        '<td class="col-num">' + ((page - 1) * size + i + 1) + '</td>' +
+        '<td>' + p[0] + '</td><td class="muted">' + p[1] + '</td><td class="muted">' + p[2] + '</td>' +
+        '<td class="col-num">' + p[3] + '</td><td class="col-num">' + p[4] + '</td><td class="col-num">' + p[5] + '</td>' +
+        '<td><span class="meterbar" data-over="' + (rate > 100 ? 1 : 0) + '">' +
+        '<span class="bar-track"><i class="bar-fill" style="width:' + barWidth(p[4], p[3]) + '"></i></span>' +
+        '<span class="bar-val">' + rate.toFixed(1) + '%</span></span></td></tr>';
+    }).join('');
+    if (!pv.length) { bodyHtml = emptyRow(8, '该指标下暂无数据'); }
+    bodyHtml += '<tr class="sumrow"><td>合计</td><td>—</td><td>—</td><td>—</td>' +
+      '<td class="col-num">' + sumC + '</td><td class="col-num">' + sumA + '</td><td class="col-num">' + sumG + '</td>' +
+      '<td><span class="meterbar"><span class="bar-track"><i class="bar-fill" style="width:' + barWidth(sumA, sumC) + '"></i></span>' +
+      '<span class="bar-val">' + (sumA / sumC * 100).toFixed(1) + '%</span></span></td></tr>';
+    headHtml = '<colgroup><col style="width:44px"><col style="width:24%"><col style="width:12%"><col style="width:16%">' +
+      '<col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:21%"></colgroup>' +
+      '<thead><tr><th class="col-num">序号</th><th>岗位名称</th><th>岗位序列</th><th>归属部门</th>' +
+      '<th class="col-num">编制</th><th class="col-num">在岗</th><th class="col-num">缺编</th><th>使用率</th></tr></thead>';
+    filterHtml =
+      '<span class="fb-label">部门</span>' +
+      fbSel('dept', [''].concat(['技术管理部', '商务发展部', '财务管理部', '结构设计一所', '结构设计二所', '人事行政部', '办公室']), s.dept, '全部部门') +
+      '<span class="vsep"></span>' +
+      '<input class="fb-input" id="metricKw" placeholder="岗位名称" value="' + (s.kw || '') + '">';
+    curExport = {
+      name: '人事管理-指标明细-' + m[0] + '-' + ASOF + '.csv',
+      head: ['序号', '岗位名称', '岗位序列', '归属部门', '编制', '在岗', '缺编', '使用率'],
+      rows: posts.map(function (p, i) {
+        return [i + 1, p[0], p[1], p[2], p[3], p[4], p[5], (p[4] / p[3] * 100).toFixed(1) + '%'];
+      })
+    };
+  } else {
+    /* 人员清单为统一示例档案 12 份：覆盖 8 类员工状态与全部 Tag 组合，
+       指标差异只体现在摘要条口径值；按指标再筛状态请用「员工状态」筛选器。 */
+    var rows = PEOPLE.filter(function (id) {
+      var p = EMP[id];
+      if (s.dept && p.dept !== s.dept) return false;
+      if (s.series && p.series !== s.series) return false;
+      if (s.status && p.status !== s.status) return false;
+      if (s.kw) {
+        var kw = s.kw.toLowerCase();
+        if ((id + p.name + p.post).toLowerCase().indexOf(kw) < 0) return false;
+      }
+      return true;
+    });
+    total = rows.length;
+    pages = Math.max(1, Math.ceil(rows.length / size));
+    page = Math.min(Math.max(1, s.page || 1), pages);
+    s.page = page;
+    var view = pageSlice(rows, page, size);
+    bodyHtml = view.map(function (id, i) {
+      var p = EMP[id];
+      var ctrS = ctrStateOf(p), ceS = ceStateOf(p);
+      return '<tr>' +
+        '<td class="col-num">' + ((page - 1) * size + i + 1) + '</td>' +
+        '<td class="muted">' + id + '</td>' +
+        '<td>' + p.name + '</td>' +
+        '<td>' + p.dept + '</td>' +
+        '<td>' + p.post + '</td>' +
+        '<td>' + p.rank + '</td>' +
+        '<td class="muted">' + p.series + '</td>' +
+        '<td class="nowrap">' + p.join + '</td>' +
+        '<td class="nowrap">' + p.tenure + '</td>' +
+        '<td>' + statusTag(p.status) + '</td>' +
+        '<td>' + (ctrS === '—' ? '<span class="muted">—</span>' : ctrTag(ctrS)) + '</td>' +
+        '<td>' + (ceS === '—' ? '<span class="muted">—</span>' : ceTag(ceS)) + '</td>' +
+        '</tr>';
+    }).join('');
+    if (!view.length) { bodyHtml = emptyRow(12, '该指标下暂无数据'); }
+    headHtml = '<colgroup><col style="width:38px"><col style="width:96px"><col style="width:54px"><col style="width:96px">' +
+      '<col style="width:110px"><col style="width:46px"><col style="width:76px"><col style="width:88px">' +
+      '<col style="width:54px"><col style="width:76px"><col style="width:82px"><col style="width:82px"></colgroup>' +
+      '<thead><tr><th class="col-num">序号</th><th>工号</th><th>姓名</th><th>部门</th><th>岗位</th><th>职级</th>' +
+      '<th>岗位序列</th><th>入职日期</th><th>司龄</th><th>员工状态</th><th>合同到期</th><th>证书状态</th></tr></thead>';
+    filterHtml =
+      '<span class="fb-label">部门</span>' +
+      fbSel('dept', [''].concat(['技术管理部', '商务发展部', '财务管理部', '结构设计一所', '结构设计二所', '人事行政部', '办公室']), s.dept, '全部部门') +
+      fbSel('series', [''].concat(['技术审图', '商务', '职能', '管理', '咨询顾问']), s.series, '全部序列') +
+      fbSel('status', [''].concat(['待入职', '试用期', '正式在职', '待离职', '停职', '外派借调', '已离职']), s.status, '全部状态') +
+      '<span class="vsep"></span>' +
+      '<input class="fb-input" id="metricKw" placeholder="工号 / 姓名" value="' + (s.kw || '') + '">';
+    curExport = {
+      name: '人事管理-指标明细-' + m[0] + '-' + ASOF + '.csv',
+      head: ['序号', '工号', '姓名', '部门', '岗位', '职级', '岗位序列', '入职日期', '司龄', '员工状态', '合同到期', '证书状态'],
+      rows: rows.map(function (id, i) {
+        var p = EMP[id];
+        return [i + 1, id, p.name, p.dept, p.post, p.rank, p.series, p.join, p.tenure, p.status, ctrStateOf(p), ceStateOf(p)];
+      })
+    };
+  }
+
+  var pgBtns = '';
+  for (var p2 = 1; p2 <= pages; p2++) {
+    pgBtns += '<button class="pg-btn' + (p2 === page ? ' on' : '') + '" data-subpg="' + p2 + '">' + p2 + '</button>';
+  }
+  var pager = '<div class="pager"><span>共 ' + total + ' 条 · 第 ' + page + ' / ' + pages + ' 页 · 每页 ' + size + ' 条</span>' +
+    '<span class="pg-btns">' +
+    '<button class="pg-btn" data-subpg="' + (page - 1) + '"' + (page <= 1 ? ' disabled' : '') + '>上一页</button>' +
+    pgBtns +
+    '<button class="pg-btn" data-subpg="' + (page + 1) + '"' + (page >= pages ? ' disabled' : '') + '>下一页</button>' +
+    '</span></div>';
+
+  return '<div class="subwrap">' +
+    backBar('指标明细', m[0] + ' ' + m[1] + ' ' + m[2]) +
+    objBar([
+      ['指标名', m[0]],
+      ['当前值', m[1] + ' ' + m[2]],
+      ['口径说明', m[4]],
+      ['数据截至', ASOF_TIME]
+    ]) +
+    '<div class="boardcard"><div class="boardbody" style="padding:11px 16px">' +
+    '<div class="pillbar" style="margin-bottom:10px">' + pills + '</div>' +
+    '<div class="filterbar">' + filterHtml + '</div>' +
+    '</div></div>' +
+    '<div class="boardcard">' +
+    '<div class="boardhead"><div class="boardtitle">' + (isPosts ? '岗位清单' : '人员清单') +
+    ' <span class="sub">' + m[0] + ' · ' + m[1] + ' ' + m[2] + '</span></div>' +
+    '<div class="boardact"><span>' + (isPosts ? '8 列 · 含合计行' : '12 列 · 只读') + '</span></div></div>' +
+    '<div class="boardbody p0"><table class="tbl">' + headHtml + '<tbody>' + bodyHtml + '</tbody></table></div>' +
+    pager + '</div>' +
+    '<div class="srcnote"><div>' + (isPosts ? '岗位清单按编制降序展示主要岗位，合计行取全公司 92 / 78 / 14 / 84.8%。'
+      : '人员清单为统一示例档案 12 份（覆盖 8 类员工状态与全部 Tag 组合），不代表指标全量；指标当前值与口径见摘要条（如 在岗 78 / 试用期 8），全量取数据快照。行内不可点击、不展开。') + '</div></div>' +
+    '<div class="actbar"><span class="muted" style="font-size:11.5px">本屏只读：不可行内编辑、不可跳转其他模块</span>' +
+    '<span class="ar"><button class="btn btn-ghost" data-export="2">导出清单（CSV）</button>' +
+    '<button class="btn" data-back>返回</button></span></div>' +
+    '</div>';
+}
+
+/* ---------- 返回 / 重渲染 / 导出 ---------- */
+function goBack() {
+  var f = viewStack.pop();
+  var c = document.getElementById('content');
+  document.getElementById('view-sub').innerHTML = '';
+  curSub = null; curExport = null;
+  if (!f) { renderView('home'); return; }
+  homeState.scroll[f.view] = f.scroll;
+  renderView(f.view, { nav: f.nav });
+  c.scrollTop = f.scroll;
+}
+function refreshSub() {
+  if (!curSub) return;
+  var c = document.getElementById('content');
+  var st = c.scrollTop;
+  var act = document.activeElement;
+  var wasKw = act && act.id === 'metricKw';
+  var caret = wasKw ? act.selectionStart : 0;
+  document.getElementById('view-sub').innerHTML = SUBVIEWS[curSub.id](curSub.params);
+  c.scrollTop = st;
+  if (wasKw) {
+    var el = document.getElementById('metricKw');
+    if (el) { el.focus(); try { el.setSelectionRange(caret, caret); } catch (err) {} }
+  }
+}
+function dlCSV(name, head, rows) {
+  var cell = function (v) { return '"' + String(v === null || v === undefined ? '' : v).replace(/"/g, '""') + '"'; };
+  var lines = [head.map(cell).join(',')];
+  rows.forEach(function (r) { lines.push(r.map(cell).join(',')); });
+  var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+}
+
+/* ---------- 子屏事件（返回 / 指标切换 / 子屏分页 / 子屏筛选 / 导出） ---------- */
+document.addEventListener('click', function (e) {
+  var t = e.target;
+  if (t.closest && t.closest('[data-back]')) { goBack(); return; }
+  var mt = t.closest ? t.closest('.pill[data-metric]') : null;
+  if (mt) {
+    var mk = mt.getAttribute('data-metric');
+    homeState.metric.key = mk;
+    homeState.metric.page = 1;
+    if (curSub) { curSub.params = { metric: mk }; }
+    refreshSub();
+    return;
+  }
+  var sp = t.closest ? t.closest('[data-subpg]') : null;
+  if (sp && !sp.hasAttribute('disabled')) {
+    homeState.metric.page = Number(sp.getAttribute('data-subpg'));
+    refreshSub();
+    return;
+  }
+  var ex = t.closest ? t.closest('[data-export]') : null;
+  if (ex) {
+    if (curExport) dlCSV(curExport.name, curExport.head, curExport.rows);
+    return;
+  }
+});
+document.addEventListener('change', function (e) {
+  var s = e.target;
+  if (s.classList && s.classList.contains('fb-sel') && s.getAttribute('data-subk')) {
+    homeState.metric[s.getAttribute('data-subk')] = s.value;
+    homeState.metric.page = 1;
+    refreshSub();
+  }
+});
+document.addEventListener('input', function (e) {
+  if (e.target.id === 'metricKw') {
+    homeState.metric.kw = e.target.value.trim();
+    homeState.metric.page = 1;
+    refreshSub();
+  }
+});
+
+/* ---------- 子屏注册（第二批接缝：注册后第一批所有 .drill 自动生效） ---------- */
+registerSubview('todo-detail', renderTodoDetail);
+registerSubview('alert-detail', renderAlertDetail);
+registerSubview('metric-detail', renderMetricDetail);
+registerSubview('metricDetail', renderMetricDetail);
+
+/* ============================================================
+   ③ 工具层 · 事件绑定
+   ============================================================ */
+document.addEventListener('click', function (e) {
+  var t = e.target;
+
+  var nav = t.closest ? t.closest('.navitem') : null;
+  if (nav) {
+    var view = nav.getAttribute('data-view');
+    var focus = nav.getAttribute('data-focus');
+    renderView(view, { nav: nav.getAttribute('data-nav'), focus: focus });
+    return;
+  }
+
+  var pill = t.closest ? t.closest('.pill[data-view]') : null;
+  if (pill) { renderView(pill.getAttribute('data-view')); return; }
+
+  var tabJump = t.closest ? t.closest('[data-tab-jump]') : null;
+  if (tabJump) {
+    homeState.todo.tab = tabJump.getAttribute('data-tab-jump');
+    homeState.todo.page = 1;
+    renderTodo();
+    return;
+  }
+
+  var tab = t.closest ? t.closest('.pill[data-tab]') : null;
+  if (tab) {
+    homeState.todo.tab = tab.getAttribute('data-tab');
+    homeState.todo.page = 1;
+    renderTodo();
+    return;
+  }
+
+  var chip = t.closest ? t.closest('.fb-chip') : null;
+  if (chip) {
+    var ty = chip.getAttribute('data-type');
+    var arr = homeState.todo.type;
+    var idx = arr.indexOf(ty);
+    if (idx >= 0) arr.splice(idx, 1); else arr.push(ty);
+    homeState.todo.page = 1;
+    renderTodo();
+    return;
+  }
+
+  var atype = t.closest ? t.closest('.pill[data-atype]') : null;
+  if (atype) {
+    var ty2 = atype.getAttribute('data-atype');
+    homeState.alert.type = (homeState.alert.type === ty2) ? '' : ty2;
+    renderData();
+    return;
+  }
+
+  var pg = t.closest ? t.closest('.pg-btn') : null;
+  if (pg && !pg.hasAttribute('disabled') && pg.getAttribute('data-page')) {
+    homeState.todo.page = Number(pg.getAttribute('data-page'));
+    renderTodoTable();
+    return;
+  }
+
+  var dr = t.closest ? t.closest('[data-drill]') : null;
+  if (dr) {
+    var params = null;
+    if (dr.getAttribute('data-params')) {
+      try { params = JSON.parse(dr.getAttribute('data-params')); } catch (err) { params = null; }
+    }
+    if (dr.getAttribute('data-kind') === 'todo-type') {
+      homeState.todo.type = [dr.getAttribute('data-type')];
+      homeState.todo.page = 1;
+      homeState.todo.tab = 'todo';
+      renderView('todo');
+      renderTodo();
+      return;
+    }
+    drill(dr.getAttribute('data-drill'), params);
+    return;
+  }
+
+  if (t.id === 'btnExport') { exportAlerts(); return; }
+});
+
+/* 筛选条：select / input 变更 */
+document.addEventListener('change', function (e) {
+  var sel = e.target;
+  if (sel.classList && sel.classList.contains('fb-sel')) {
+    if (!sel.getAttribute('data-k')) return; /* 第二批子屏选择器由子屏监听处理 */
+    homeState.todo[sel.getAttribute('data-k')] = sel.value;
+    homeState.todo.page = 1;
+    renderTodoTable();
+    renderTodoDist();
+  }
+});
+document.addEventListener('input', function (e) {
+  if (e.target.id === 'todoKw') {
+    homeState.todo.kw = e.target.value.trim();
+    homeState.todo.page = 1;
+    renderTodoTable();
+  }
+});
+
+window.addEventListener('resize', function () {
+  if (homeState.view === 'home') drawTrend();
+});
+
+/* ============================================================
+   ③ 工具层 · 初始化
+   ============================================================ */
+(function init() {
+  renderHome();
+  renderTodo();
+  renderData();
+  renderView('home');
+  setTimeout(drawTrend, 30);
+})();
+</script>
+</body>
+</html>
