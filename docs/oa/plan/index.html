@@ -10,6 +10,9 @@
   6. 计划完成率 = 已完成任务数 / 计划任务数，任务状态变化后实时回写计划（38 项 / 已完成 24 / 63.2%）。
   6a. 里程碑口径（视图 10）：节点来源二分——计划级节点由本模块登记并确认达成（须责任人 + 实际日期 + 证据编号，缺一不计达成）；项目 / 图纸节点引用生产管理、收付款节点引用回款管理、审批节点引用审批管理，只读不改。
       未达成且计划日期早于今日（2026-12-10）即计入逾期并进预警（YJ-2026-00xx），节点日期调整走变更申请（SP-2026-0049）；类型四分类（阶段成果 / 交付节点 / 审批节点 / 收款节点）为本模块标签。
+  6b. 项目计划口径（视图 31）：以项目为编制单元，按 合同 → 生产 → 结算 → 回款 四阶段编基准，每阶段节点、主责、工期分别设定；
+      每阶段至少 1 个里程碑并约定证据类型；合同工期自签订日起算只约束到计划交付，结算与回款在交付后顺延不占合同工期；
+      跨阶段 10 项校验不过则不可提交审核与下达；下达生成 PW-2026-00x 基准，节点写回生产管理 / 回款管理，调整走 SP-2026-0049。
 
   第三批：跟踪监控与变更（视图 13–18）
   口径与假设（本批统一按此实现，未在界面上单列说明）：
@@ -649,15 +652,20 @@ tr.qbad .inp{color:var(--c-bad)}
 #sp4StGap{padding:7px 12px;border-top:0;background:var(--bg-soft);font-size:12px;text-align:left;white-space:normal}
 #sp4StGap.red{color:var(--c-bad)}
 #sp4StGap.ok{color:var(--c-ok)}
-#v-10 .m-inp{width:100%;height:26px;border:1px solid var(--c-line);border-radius:4px;background:#fff;padding:0 8px;font-size:12.5px;color:var(--c-text);text-align:left}
-#v-10 .m-inp:disabled{background:var(--bg-soft);color:var(--c-mute);border-color:var(--c-line-soft)}
+
 #tbl10 tbody tr{cursor:pointer}
-#mTip.bad{color:var(--c-bad)}#sp4Lgap{padding:7px 12px;border-top:0;background:var(--bg-soft);font-size:12px;text-align:left;white-space:normal}
+#sp4Lgap{padding:7px 12px;border-top:0;background:var(--bg-soft);font-size:12px;text-align:left;white-space:normal}
 #sp4Lgap.red{color:var(--c-bad)}
 #sp4Lgap.ok{color:var(--c-ok)}
-#v-10 .m2{display:block;font-size:11px;line-height:1.3;color:var(--c-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#v-10 .m2.bad{color:var(--c-bad)}
-#tbl10 td{vertical-align:middle}</style>
+.m-inp{width:100%;height:26px;border:1px solid var(--c-line);border-radius:4px;background:#fff;padding:0 8px;font-size:12.5px;color:var(--c-text);text-align:left}
+.m-inp:disabled{background:var(--bg-soft);color:var(--c-mute);border-color:var(--c-line-soft)}
+.m2{display:block;font-size:11px;line-height:1.3;color:var(--c-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m2.bad{color:var(--c-bad)}
+#tbl10 td,#v-31 td{vertical-align:middle}
+#v-31 #tblP tbody tr,#v-31 [data-nid]{cursor:pointer}
+#v-31 tr.msp td{background:rgba(176,138,90,.05)}
+#v-31 tr.msp td:first-child{box-shadow:inset 2px 0 0 var(--c-copper)}
+#mTip.bad,#peTip.bad,#pTip.bad{color:var(--c-bad)}</style>
 </head>
 <body>
 <div class="app">
@@ -694,6 +702,10 @@ tr.qbad .inp{color:var(--c-bad)}
         <div class="nav-item" data-view="v-06" data-name="计划模板与指标库">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.5"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M3 13l9 5 9-5"/></svg>
           <span>计划模板与指标库</span>
+        </div>
+        <div class="nav-item" data-view="v-31" data-name="项目计划编制">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.5"><path d="M4 19V9l4-3 4 3 4-3 4 3v10"/><path d="M4 19h16M9 12v4M15 12v4"/></svg>
+          <span>项目计划编制</span>
         </div>
       </div>
       <div class="nav-group" data-group="exec" data-glabel="任务执行与协同">
@@ -805,7 +817,7 @@ tr.qbad .inp{color:var(--c-bad)}
         </div>
       </div>
     </nav>
-    <div class="side-foot"><span>计划管理 v1.2</span><span>2026-12-10</span></div>
+    <div class="side-foot"><span>计划管理 v1.3</span><span>2026-12-10</span></div>
   </aside>
 
   <!-- ============ 主区 ============ -->
@@ -1864,6 +1876,80 @@ tr.qbad .inp{color:var(--c-bad)}
         </div>
       </section>
 
+      <!-- ================= 视图 31 项目计划编制 ================= -->
+      <section class="view" id="v-31">
+        <div class="phead"><h1>项目计划编制</h1><span class="sub">按 合同 → 生产 → 结算 → 回款 四阶段编基准：阶段节点、主责、工期分别设定，里程碑挂证据</span></div>
+
+        <div class="kgrid k5 mt">
+          <div class="kpi"><div class="label">项目池</div><div class="value" id="pK1">4<i>个</i></div><div class="sub" id="pK1s">已编 2 · 未编 1 · 未立项 1</div></div>
+          <div class="kpi"><div class="label">已编项目</div><div class="value" id="pK2">2<i>个</i></div><div class="sub" id="pK2s">完整 1 · 部分 1</div></div>
+          <div class="kpi"><div class="label">未编 / 未立项</div><div class="value" id="pK3">2<i>个</i></div><div class="sub" id="pK3s">本月应编 3 · 截止 12-25</div></div>
+          <div class="kpi"><div class="label">可下达（校验全过）</div><div class="value" id="pK4">1<i>个</i></div><div class="sub" id="pK4s">10 项校验 · 1 个未过</div></div>
+          <div class="kpi"><div class="label">已编合同额</div><div class="value" id="pK5">554<i>万</i></div><div class="sub" id="pK5s">占年度 1,620 万 34.2%</div></div>
+        </div>
+
+        <div class="frow mt">
+          <div class="card grow">
+            <div class="card-h">项目池<span class="sub" id="pPoolSub">引用 生产管理 项目台账 · 只读接入</span></div>
+            <div class="card-b tight">
+              <table class="tbl fixed tight ell dense" id="tblP">
+                <colgroup><col style="width:17%"><col style="width:27%"><col style="width:14%"><col style="width:13%"><col style="width:8%"><col style="width:10%"><col style="width:11%"></colgroup>
+                <thead><tr><th>项目号</th><th>项目名称</th><th class="num">合同额/工期</th><th>合同交付</th><th>商务</th><th>编制状态</th><th>操作</th></tr></thead>
+                <tbody id="pPool"></tbody>
+              </table>
+            </div>
+            <div class="note" style="margin:0;border-top:1px solid var(--c-line-soft);border-bottom:none">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+              <span>项目号、合同额、合同工期、合同交付日取自生产管理项目台账；未完成立项的项目不可编计划，需先在生产管理立项。</span>
+            </div>
+          </div>
+
+          <div class="fcol" style="width:300px;flex:0 0 300px">
+            <div class="card">
+              <div class="card-h">四阶段工期<span class="sub" id="pDurSub">0 天</span></div>
+              <div class="card-b" style="padding:8px 14px 10px" id="pDur"></div>
+            </div>
+            <div class="card" style="flex:1">
+              <div class="card-h">交付与余量</div>
+              <div class="card-b" style="padding:6px 14px 10px" id="pDue"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt">
+          <div class="card-h">四阶段计划编制<span class="sub" id="pProjSub">—</span>
+            <span class="badge off" id="pState" style="margin-left:auto">草稿</span>
+          </div>
+          <div id="pStages" style="padding:0 0 4px"></div>
+        </div>
+
+        <div class="frow mt">
+          <div class="card grow">
+            <div class="card-h">跨阶段校验<span class="sub" id="pChkSub">10 项</span></div>
+            <div class="card-b" style="padding:6px 14px 10px">
+              <div id="pChecks"></div>
+              <div class="sep"></div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <button class="btn sm" id="pOk" type="button" disabled>提交审核</button>
+                <button class="btn ghost sm" id="pIssue" type="button" disabled>下达</button>
+                <button class="btn ghost sm" id="pGen" type="button">生成四阶段骨架</button>
+                <button class="btn ghost sm" id="pShift" type="button">按交付日倒排生产</button>
+                <span class="sp4-tip" id="pTip">校验未全过时不可提交审核，也不可下达。</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="width:360px;flex:0 0 360px">
+            <div class="card-h">节点编辑<span class="sub" id="pEditSub">选中节点</span></div>
+            <div class="card-b" style="padding:6px 14px 10px" id="pEdit"></div>
+          </div>
+        </div>
+
+        <div class="note" id="pNote">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+          <span id="pNoteTx">本模块只编基准（节点日期、责任人、证据类型）；工序、图纸、专业分工执行在生产管理，收付款执行在回款管理。</span>
+        </div>
+      </section>
       <!-- ================= 视图 07 任务中心 ================= -->
       <section class="view" id="v-07">
         <div class="phead"><h1>任务中心</h1><span class="sub">JH-2026-0012 12 月经营计划 · 38 项任务 · 数据截至 2026-12-10 09:30</span></div>
@@ -5960,6 +6046,406 @@ tr.qbad .inp{color:var(--c-bad)}
       toast('已提交变更申请 SP-2026-0049（引用 审批管理），通过后回写节点日期');
     });
     mDraw();
+  })();
+  /* ---------- 视图 31：项目计划编制 ---------- */
+  var P_TODAY='2026-12-10';
+  var P_STG=[
+    {k:'con',name:'合同阶段',who:'赵敏',dept:'商务发展部',ref:'投标与合同',tag:'copper'},
+    {k:'prd',name:'生产阶段',who:'李强',dept:'结构设计二所',ref:'专业分工与图纸节点（引用 生产管理）',tag:'copper'},
+    {k:'set',name:'结算阶段',who:'王敏',dept:'财务部',ref:'结算送审与审定',tag:'copper'},
+    {k:'rcv',name:'回款阶段',who:'刘洋',dept:'财务部（回款）',ref:'收款节点（引用 回款管理）',tag:'copper'}
+  ];
+  var P_PROJ=[
+    {id:'PD-2026-0071',nm:'世豪广场商业综合体（施工图审查）',amt:386,dur:265,sign:'2026-04-06',biz:'赵敏',pd:'2026-12-10',kind:'full',st:'draft'},
+    {id:'PD-2026-0064',nm:'某学校教学楼（方案+施工图）',amt:168,dur:180,sign:'2026-07-06',biz:'李强',pd:'2026-12-22',kind:'part',st:'draft'},
+    {id:'PD-2026-0082',nm:'某医院门诊楼（方案+初设）',amt:240,dur:150,sign:'2026-09-14',biz:'赵敏',pd:'2027-02-05',kind:'none',st:'draft'},
+    {id:'PD-2026-0057',nm:'某厂房改造（施工图）',amt:96,dur:120,sign:'2026-05-11',biz:'李强',pd:'',kind:'noproj',st:'lock'},
+    {id:'PD-2026-0090',nm:'某办公楼精装（室内）',amt:132,dur:140,sign:'2026-08-03',biz:'赵敏',pd:'',kind:'none',st:'draft'},
+    {id:'PD-2026-0104',nm:'某物流园（施工图）',amt:188,dur:160,sign:'2026-10-08',biz:'李强',pd:'',kind:'none',st:'draft'},
+    {id:'PD-2026-0117',nm:'某中学风雨操场（方案）',amt:64,dur:90,sign:'2026-11-16',biz:'赵敏',pd:'',kind:'none',st:'draft'},
+    {id:'PD-2026-0039',nm:'某安置房（施工图+审图）',amt:214,dur:210,sign:'2026-02-24',biz:'李强',pd:'',kind:'noproj',st:'lock'}
+  ];
+  var P_N={
+    'PD-2026-0071':{
+      con:[
+        {id:'C1',nm:'投标文件递交',ty:'资料',ms:0,f:'2026-03-02',t:'2026-03-06',who:'赵敏',pre:'',ev:'TB-2026-0019',evt:''},
+        {id:'C2',nm:'中标通知书',ty:'阶段',ms:1,f:'2026-03-16',t:'2026-03-16',who:'赵敏',pre:'C1',ev:'ZB-2026-0031',evt:'中标通知书'},
+        {id:'C3',nm:'合同评审通过',ty:'审批',ms:0,f:'2026-03-20',t:'2026-03-20',who:'赵敏',pre:'C2',ev:'SP-2026-0037',evt:''},
+        {id:'C4',nm:'合同签订',ty:'阶段',ms:1,f:'2026-04-06',t:'2026-04-06',who:'赵敏',pre:'C3',ev:'HT-2026-0071',evt:'合同文本'},
+        {id:'C5',nm:'预付款 30% 到账',ty:'收款',ms:0,f:'2026-04-10',t:'2026-04-10',who:'王敏',pre:'C4',ev:'HK-2026-0102',evt:''}
+      ],
+      prd:[
+        {id:'P1',nm:'方案深化',ty:'节点',ms:0,f:'2026-04-07',t:'2026-04-30',who:'李强',pre:'C4',ev:'',evt:''},
+        {id:'P2',nm:'初设评审通过',ty:'阶段',ms:1,f:'2026-05-15',t:'2026-05-15',who:'李强',pre:'P1',ev:'PS-2026-0018',evt:'评审纪要'},
+        {id:'P3',nm:'施工图建筑专业出图',ty:'节点',ms:0,f:'2026-05-16',t:'2026-07-31',who:'张伟',pre:'P2',ev:'',evt:''},
+        {id:'P4',nm:'施工图结构专业出图',ty:'节点',ms:0,f:'2026-05-16',t:'2026-08-10',who:'李强',pre:'P2',ev:'',evt:''},
+        {id:'P5',nm:'施工图机电专业出图',ty:'节点',ms:0,f:'2026-05-16',t:'2026-08-05',who:'陈静',pre:'P2',ev:'',evt:''},
+        {id:'P6',nm:'内部校审通过',ty:'阶段',ms:1,f:'2026-08-25',t:'2026-08-25',who:'周敏',pre:'P3、P4、P5',ev:'XS-2026-0044',evt:'校审记录'},
+        {id:'P7',nm:'施工图审查报审',ty:'节点',ms:0,f:'2026-08-26',t:'2026-09-10',who:'李强',pre:'P6',ev:'',evt:''},
+        {id:'P8',nm:'审查意见闭环',ty:'阶段',ms:1,f:'2026-09-11',t:'2026-12-05',who:'李强',pre:'P7',ev:'PD-2026-0071',evt:'审查意见单'},
+        {id:'P9',nm:'施工图交付',ty:'交付',ms:1,f:'2026-12-10',t:'2026-12-10',who:'李强',pre:'P8',ev:'JD-2026-0071',evt:'交付单'}
+      ],
+      set:[
+        {id:'S1',nm:'结算资料编制',ty:'节点',ms:0,f:'2026-12-11',t:'2026-12-25',who:'王敏',pre:'P9',ev:'',evt:''},
+        {id:'S2',nm:'结算送审',ty:'阶段',ms:1,f:'2026-12-26',t:'2026-12-26',who:'王敏',pre:'S1',ev:'JS-2026-0021',evt:'送审单'},
+        {id:'S3',nm:'对审完成',ty:'节点',ms:0,f:'2026-12-27',t:'2027-01-20',who:'王敏',pre:'S2',ev:'',evt:''},
+        {id:'S4',nm:'结算审定',ty:'阶段',ms:1,f:'2027-01-25',t:'2027-01-25',who:'王敏',pre:'S3',ev:'SD-2026-0009',evt:'审定单'},
+        {id:'S5',nm:'发票开具',ty:'节点',ms:0,f:'2027-01-26',t:'2027-01-28',who:'王敏',pre:'S4',ev:'FP-2026-0311',evt:''}
+      ],
+      rcv:[
+        {id:'R1',nm:'进度款 50% 到账',ty:'收款',ms:1,f:'2026-12-15',t:'2026-12-15',who:'刘洋',pre:'P9',ev:'HK-2026-0188',evt:'回款流水'},
+        {id:'R2',nm:'结算款 15% 到账',ty:'收款',ms:1,f:'2027-02-28',t:'2027-02-28',who:'刘洋',pre:'S4',ev:'',evt:'回款流水'},
+        {id:'R3',nm:'质保金 5% 退还',ty:'收款',ms:0,f:'2027-12-10',t:'2027-12-10',who:'刘洋',pre:'R2',ev:'',evt:''}
+      ]
+    },
+    'PD-2026-0064':{
+      con:[
+        {id:'C1',nm:'合同签订',ty:'阶段',ms:1,f:'2026-07-06',t:'2026-07-06',who:'李强',pre:'',ev:'HT-2026-0064',evt:'合同文本'}
+      ],
+      prd:[
+        {id:'P1',nm:'施工图设计',ty:'节点',ms:0,f:'2026-07-07',t:'2026-12-15',who:'李强',pre:'C1',ev:'',evt:''},
+        {id:'P2',nm:'施工图交付',ty:'交付',ms:1,f:'2026-12-22',t:'2026-12-22',who:'李强',pre:'P1',ev:'JD-2026-0064',evt:'交付单'}
+      ],
+      set:[],rcv:[]
+    },
+    'PD-2026-0082':{con:[],prd:[],set:[],rcv:[]}
+  };
+  var pSel='PD-2026-0071',pEdit=null;
+
+  function pU(s){var p=s.split('-');return Date.UTC(+p[0],+p[1]-1,+p[2]);}
+  function pFmt(u){var d=new Date(u);var m=d.getUTCMonth()+1,dd=d.getUTCDate();
+    return d.getUTCFullYear()+'-'+(m<10?'0':'')+m+'-'+(dd<10?'0':'')+dd;}
+  function pAdd(s,n){return pFmt(pU(s)+n*86400000);}
+  function pDiff(a,b){return Math.round((pU(a)-pU(b))/86400000);}
+  function pIncl(a,b){return pDiff(b,a)+1;}
+  function pProj(){for(var i=0;i<P_PROJ.length;i++)if(P_PROJ[i].id===pSel)return P_PROJ[i];return null;}
+  function pNodes(k){return P_N[pSel]?P_N[pSel][k]:[];}
+  function pSpan(arr){if(!arr.length)return null;var f=arr[0].f,t=arr[0].t;
+    arr.forEach(function(n){if(n.f<f)f=n.f;if(n.t>t)t=n.t;});return {f:f,t:t,d:pIncl(f,t)};}
+  function pMs(arr){var c=0;arr.forEach(function(n){if(n.ms)c++;});return c;}
+  function pSpanX(arr,ex){var a=[];arr.forEach(function(n){if(!(ex&&n.nm.indexOf(ex)>=0))a.push(n);});return pSpan(a);}
+  function pFind(id){var st=P_N[pSel];for(var k in st){for(var i=0;i<st[k].length;i++)if(st[k][i].id===id)return st[k][i];}return null;}
+
+  function pPoolDraw(){
+    var tb=document.getElementById('pPool');if(!tb)return;
+    var h='';
+    P_PROJ.forEach(function(p){
+      var lab={full:['ok','已编'],part:['wait','部分编'],none:['off','未编'],noproj:['bad','未立项']}[p.kind];
+      h+='<tr data-pid="'+p.id+'"'+(p.id===pSel?' class="sel"':'')+'>'
+        +'<td class="code">'+p.id+'</td>'
+        +'<td title="'+p.nm+'">'+p.nm+'</td>'
+        +'<td class="num" title="合同额 '+p.amt+' 万元 · 合同工期 '+p.dur+' 天">'+p.amt+'万/'+p.dur+'天</td>'
+        +'<td class="dt">'+pAdd(p.sign,p.dur)+'</td>'
+        +'<td>'+p.biz+'</td>'
+        +'<td><span class="badge '+lab[0]+'">'+lab[1]+'</span></td>'
+        +'<td><span class="link">'+(p.kind==='noproj'?'查看':'编制')+'</span></td></tr>';
+    });
+    tb.innerHTML=h;
+  }
+
+  function pStageDraw(){
+    var box=document.getElementById('pStages');if(!box)return;
+    var p=pProj(),lock=(p.kind==='noproj'||p.st==='issued'),h='';
+    P_STG.forEach(function(s,si){
+      var arr=pNodes(s.k),sp=(s.k==='rcv')?pSpanX(arr,'质保'):pSpan(arr);
+      h+='<div style="border-top:1px solid var(--c-line-soft)">'
+        +'<div style="display:flex;align-items:center;gap:8px;padding:9px 14px 4px">'
+        +'<b style="font-size:13px">'+s.name+'</b>'
+        +'<span class="tag copper">主责 '+s.who+' · '+s.dept+'</span>'
+        +'<span class="sub">'+s.ref+'</span>'
+        +'<span class="sub" style="margin-left:auto">'+(sp?(sp.d+' 天 · '+sp.f.slice(5)+' ~ '+sp.t.slice(5)+' · '):'')+arr.length+' 个节点 · 里程碑 '+pMs(arr)+'</span>'
+        +'</div>';
+      if(!arr.length){
+        h+='<div class="vnote" style="margin:2px 14px 8px">该阶段尚未编节点'+(s.k==='con'||s.k==='prd'?'，可点下方「生成四阶段骨架」或「＋ 加节点」补齐':'，结算与回款节点须在生产交付后按顺序设定')+'。</div>';
+      }else{
+        h+='<div style="padding:2px 14px 0"><table class="tbl fixed tight ell dense" style="margin:0">'
+          +'<colgroup><col style="width:21%"><col style="width:12%"><col style="width:12%"><col style="width:5%"><col style="width:9%"><col style="width:11%"><col style="width:21%"><col style="width:9%"></colgroup>'
+          +'<thead><tr><th>节点</th><th>计划起</th><th>计划止</th><th class="num">工期</th><th>责任人</th><th>前置</th><th>证据</th><th>操作</th></tr></thead><tbody>';
+        arr.forEach(function(n){
+          h+='<tr data-nk="'+s.k+'" data-nid="'+n.id+'"'+(n.ms?' class="msp"':'')+(pEdit&&pEdit.k===s.k&&pEdit.id===n.id?' class="sel"':'')+'>'
+            +'<td title="'+n.nm+'">'+n.nm+'<span class="m2">'+n.id+' · '+(n.ms?'里程碑 · ':'')+n.ty+'</span></td>'
+            +'<td class="dt">'+n.f+'</td><td class="dt">'+n.t+'</td>'
+            +'<td class="num">'+pIncl(n.f,n.t)+'</td>'
+            +'<td>'+n.who+'</td>'
+            +'<td title="'+(n.pre||'—')+'">'+(n.pre||'—')+'</td>'
+            +'<td title="'+(n.ev||n.evt||'—')+'">'+(n.ev||'<span class="m2">'+n.evt+'</span>')+'</td>'
+            +'<td><span class="link">编辑</span></td></tr>';
+        });
+        h+='</tbody></table></div>';
+      }
+      h+='<div style="padding:6px 14px 10px"><span class="link" data-add="'+s.k+'">＋ 加节点</span></div></div>';
+    });
+    box.innerHTML=h;
+  }
+
+  function pSumDraw(){
+    var p=pProj(),max=1,rows=[];
+    P_STG.forEach(function(s){
+      var arr=pNodes(s.k),sp=(s.k==='rcv')?pSpanX(arr,'质保'):pSpan(arr);
+      var d=sp?sp.d:0;if(d>max)max=d;
+      rows.push({s:s,d:d,sp:sp,n:arr.length,ms:pMs(arr)});
+    });
+    var tot=0;rows.forEach(function(r){tot+=r.d;});
+    var h='';
+    rows.forEach(function(r){
+      var pc=max?Math.round(r.d/max*100):0;
+      h+='<div class="mrow"><span class="ml" style="width:76px;flex:0 0 76px">'+r.s.name.replace('阶段','')+'</span>'
+        +'<div class="bar'+(r.d?'':' ')+'" style="flex:1"><i style="width:'+pc+'%"></i></div>'
+        +'<span class="mv">'+(r.d?r.d+' 天':'—')+'</span></div>';
+    });
+    h+='<div class="hintline">节点 '+rows.reduce(function(a,b){return a+b.n;},0)+' 个 · 里程碑 '+rows.reduce(function(a,b){return a+b.ms;},0)+' 个 · 阶段跨度合计 '+tot+' 天（含并行，非日历总工期）</div>';
+    document.getElementById('pDur').innerHTML=h;
+    document.getElementById('pDurSub').textContent='合计 '+tot+' 天 · 含并行';
+
+    var prd=pSpan(pNodes('prd')),con=pSpan(pNodes('con'));
+    var cdue=pAdd(p.sign,p.dur),rest=p.pd?pDiff(cdue,p.pd):null;
+    var dh='';
+    dh+='<div class="kv"><label>合同签订</label><div>'+p.sign+'</div></div>';
+    dh+='<div class="kv"><label>合同工期</label><div>'+p.dur+' 天</div></div>';
+    dh+='<div class="kv"><label>合同交付</label><div>'+cdue+'</div></div>';
+    dh+='<div class="kv"><label>计划交付</label><div><input class="inp m-inp" id="pDueDate" value="'+(p.pd||'')+'" placeholder="YYYY-MM-DD"></div></div>';
+    dh+='<div class="kv" style="border-bottom:none"><label>余量</label><div>'+(rest===null?'—':(rest+' 天'))+'</div></div>';
+    if(prd){
+      var pc2=Math.min(100,Math.round(prd.d/p.dur*100));
+      dh+='<div class="mrow" style="margin-top:6px"><span class="ml" style="width:56px;flex:0 0 56px">生产</span>'
+        +'<div class="bar'+(prd.d<=p.dur?' ok':'')+'" style="flex:1"><i style="width:'+pc2+'%"></i></div>'
+        +'<span class="mv">'+prd.d+'/'+p.dur+'</span></div>';
+    }
+    dh+='<div class="vnote" style="margin-top:8px">合同工期按签订日起算；结算与回款节点在交付之后顺延，不计入合同工期。</div>';
+    document.getElementById('pDue').innerHTML=dh;
+  }
+
+  function pChecks(){
+    var p=pProj(),out=[];
+    var con=pNodes('con'),prd=pNodes('prd'),set=pNodes('set'),rcv=pNodes('rcv');
+    var sc=pSpan(con),sp=pSpan(prd),ss=pSpan(set),sr=pSpan(rcv);
+    out.push({ok:con.length&&prd.length&&set.length&&rcv.length,
+      t:'四阶段均有节点',d:'合同 '+con.length+' · 生产 '+prd.length+' · 结算 '+set.length+' · 回款 '+rcv.length});
+    out.push({ok:pMs(con)&&pMs(prd)&&pMs(set)&&pMs(rcv),
+      t:'每阶段至少 1 个里程碑',d:'合同 '+pMs(con)+' · 生产 '+pMs(prd)+' · 结算 '+pMs(set)+' · 回款 '+pMs(rcv)});
+    out.push({ok:true,t:'每阶段主责已指定',
+      d:P_STG.map(function(s){return s.name.replace('阶段','')+' '+s.who;}).join(' · ')});
+    out.push({ok:!!(sp&&sc&&sp.f>=p.sign),t:'生产起始不早于合同签订',
+      d:sp?('生产起 '+sp.f+' vs 签订 '+p.sign):'生产阶段无节点'});
+    out.push({ok:!!(ss&&sp&&ss.f>=sp.t),t:'结算起始不早于计划交付',
+      d:(ss&&sp)?('结算起 '+ss.f+' vs 交付 '+sp.t):'结算或生产阶段缺节点'});
+    var s4=null;set.forEach(function(n){if(n.id==='S4'||n.nm.indexOf('审定')>=0)s4=n;});
+    var sR=null;rcv.forEach(function(n){if(n.nm.indexOf('结算款')>=0||n.nm.indexOf('尾款')>=0)sR=n;});
+    out.push({ok:!!(sR&&s4&&sR.f>=s4.f),t:'结算款不早于结算审定',
+      d:(sR&&s4)?('结算款 '+sR.f+' vs 审定 '+s4.f):'结算款节点或结算审定缺失'});
+    var cdue=pAdd(p.sign,p.dur);
+    out.push({ok:!!(p.pd&&pDiff(cdue,p.pd)>=0),t:'计划交付不晚于合同交付',
+      d:p.pd?('计划 '+p.pd+' vs 合同 '+cdue+'，余 '+pDiff(cdue,p.pd)+' 天'):'未填计划交付'});
+    var bad=[];
+    [con,prd,set,rcv].forEach(function(a){a.forEach(function(n){if(n.ms&&!n.evt)bad.push(n.id);});});
+    out.push({ok:!bad.length,t:'里程碑已约定证据类型',
+      d:bad.length?('缺证据类型：'+bad.join('、')):'阶段 / 交付 / 收款里程碑均挂证据类型'});
+    var bad2=[];
+    [con,prd,set,rcv].forEach(function(a){a.forEach(function(n){
+      (n.pre||'').split('、').forEach(function(c){
+        c=c.trim();if(!c)return;var q=pFind(c);
+        if(!q)bad2.push(n.id+'→'+c+' 不存在');
+        else if(q.t>n.f&&q.t>n.t)bad2.push(n.id+' 早于前置 '+c);
+      });
+    });});
+    out.push({ok:!bad2.length,t:'前置节点存在且时序正确',d:bad2.length?bad2.slice(0,3).join('；'):'前置链完整，无倒挂'});
+    var bad3=[];
+    [con,prd,set,rcv].forEach(function(a){a.forEach(function(n){if(n.t<n.f)bad3.push(n.id);});});
+    out.push({ok:!bad3.length,t:'节点止不早于起',d:bad3.length?('异常节点：'+bad3.join('、')):'日期区间均合法'});
+    return out;
+  }
+
+  function pChkDraw(){
+    var list=pChecks(),fail=0,h='';
+    list.forEach(function(c,i){
+      if(!c.ok)fail++;
+      h+='<div style="display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--c-line-soft)">'
+        +'<span class="badge '+(c.ok?'ok':'bad')+'" style="flex:0 0 auto">'+(c.ok?'通过':'不通过')+'</span>'
+        +'<div style="min-width:0"><div>'+(i+1)+'. '+c.t+'</div><div class="m2" style="white-space:normal">'+c.d+'</div></div></div>';
+    });
+    document.getElementById('pChecks').innerHTML=h;
+    document.getElementById('pChkSub').textContent=list.length+' 项 · 不通过 '+fail;
+    return fail;
+  }
+
+  function pEditDraw(){
+    var box=document.getElementById('pEdit');if(!box)return;
+    var p=pProj(),lock=(p.kind==='noproj'||p.st==='issued');
+    document.getElementById('pEditSub').textContent=pEdit?('节点 '+pEdit.id):'选中节点';
+    if(!pEdit){
+      box.innerHTML='<div class="vnote">在上方任一阶段的节点行点选，可改计划起止、责任人、前置与证据；里程碑须保留证据类型。</div>';
+      return;
+    }
+    var n=pFind(pEdit.id);if(!n){box.innerHTML='';return;}
+    var h='';
+    h+='<div class="kv"><label>节点</label><div>'+n.id+' · '+n.nm+'</div></div>';
+    h+='<div class="kv"><label>类型</label><div>'+(n.ms?'里程碑':'节点')+' · '+n.ty+'</div></div>';
+    h+='<div class="kv"><label>计划起</label><div><input class="inp m-inp" id="peF" value="'+n.f+'"'+(lock?' disabled':'')+'></div></div>';
+    h+='<div class="kv"><label>计划止</label><div><input class="inp m-inp" id="peT" value="'+n.t+'"'+(lock?' disabled':'')+'></div></div>';
+    h+='<div class="kv"><label>责任人</label><div><input class="inp m-inp" id="peW" value="'+n.who+'"'+(lock?' disabled':'')+'></div></div>';
+    h+='<div class="kv"><label>前置</label><div><input class="inp m-inp" id="peP" value="'+(n.pre||'')+'" placeholder="如 C4 或 P3、P4" '+(lock?' disabled':'')+'></div></div>';
+    h+='<div class="kv" style="border-bottom:none"><label>证据编号</label><div><input class="inp m-inp" id="peE" value="'+(n.ev||'')+'" placeholder="'+(n.evt||'达成时填写')+'" '+(lock?' disabled':'')+'></div></div>';
+    h+='<div class="sep"></div>';
+    h+='<div style="display:flex;gap:8px;align-items:center"><button class="btn sm" id="peSave" type="button"'+(lock?' disabled':'')+'>保存节点</button>'
+      +'<button class="btn ghost sm" id="peDel" type="button"'+(lock?' disabled':'')+'>删除</button></div>';
+    h+='<div class="sp4-tip" id="peTip">'+(lock?(p.kind==='noproj'?'项目未在生产管理立项，不可编计划。':'计划已下达，节点只读；调整走变更申请（引用 审批管理）。'):'工期按起止日含首尾计算；改动后阶段工期、校验与余量即时重算。')+'</div>';
+    box.innerHTML=h;
+  }
+
+  function pAllDraw(){
+    var p=pProj();
+    pPoolDraw();pStageDraw();pSumDraw();
+    var fail=pChkDraw();pEditDraw();
+    document.getElementById('pProjSub').textContent=p.id+' · '+p.nm+' · 合同额 '+p.amt+' 万';
+    var st=document.getElementById('pState');
+    var m={draft:['off','草稿'],review:['wait','待审核'],issued:['ok','已下达']}[p.st];
+    st.textContent=m[1];st.className='badge '+m[0];
+    var lock=(p.kind==='noproj'||p.st==='issued');
+    var ok=document.getElementById('pOk'),iss=document.getElementById('pIssue'),
+        gen=document.getElementById('pGen'),sh=document.getElementById('pShift'),tip=document.getElementById('pTip');
+    gen.disabled=(p.kind==='noproj'||p.st!=='draft');
+    sh.disabled=(p.kind==='noproj'||p.st!=='draft'||!pNodes('prd').length);
+    ok.disabled=(lock||fail>0||p.st!=='draft');
+    iss.disabled=(lock||fail>0||p.st!=='review');
+    if(p.kind==='noproj'){tip.className='sp4-tip bad';tip.textContent='项目未立项：请先在生产管理完成立项，本屏只读。';}
+    else if(fail>0){tip.className='sp4-tip bad';tip.textContent='校验有 '+fail+' 项未通过，提交审核与下达禁用。';}
+    else if(p.st==='draft'){tip.className='sp4-tip';tip.textContent='校验 10 项全过，可提交部门负责人审核。';}
+    else if(p.st==='review'){tip.className='sp4-tip';tip.textContent='审核中：通过后可下达，下达即生成本项目基准版本。';}
+    else{tip.className='sp4-tip';tip.textContent='已下达 '+p.pw+'：节点只读，调整走变更申请（SP-2026-0049）。';}
+    var nn=document.getElementById('pNoteTx');
+    nn.textContent=(p.kind==='noproj')
+      ? '项目未在生产管理立项，本屏不生成计划；立项完成后自动进入待编项目池。'
+      : ('四阶段跨度：合同 '+(pSpan(pNodes('con'))?pSpan(pNodes('con')).d:0)+' 天 · 生产 '+(pSpan(pNodes('prd'))?pSpan(pNodes('prd')).d:0)+' 天 · 结算 '+(pSpan(pNodes('set'))?pSpan(pNodes('set')).d:0)+' 天 · 回款至结算款 '+(pSpanX(pNodes('rcv'),'质保')?pSpanX(pNodes('rcv'),'质保').d:0)+' 天；里程碑证据类型与责任人随下达一并写回生产管理 / 回款管理，本模块保留基准用于变更比对。');
+    pKpiDraw();
+  }
+
+  function pKpiDraw(){
+    var full=0,part=0,none=0,nop=0,amt=0,pass=0;
+    P_PROJ.forEach(function(p){
+      if(p.kind==='full'){full++;amt+=p.amt;}
+      else if(p.kind==='part'){part++;amt+=p.amt;}
+      else if(p.kind==='none')none++;
+      else nop++;
+    });
+    document.getElementById('pK1').innerHTML=P_PROJ.length+'<i>个</i>';
+    document.getElementById('pK1s').textContent='已编 '+(full+part)+' · 未编 '+none+' · 未立项 '+nop;
+    document.getElementById('pK2').innerHTML=(full+part)+'<i>个</i>';
+    document.getElementById('pK2s').textContent='完整 '+full+' · 部分 '+part;
+    document.getElementById('pK3').innerHTML=(none+nop)+'<i>个</i>';
+    document.getElementById('pK3s').textContent='本月应编 3 · 截止 12-25';
+    var save=pSel,okn=0;
+    P_PROJ.forEach(function(p){
+      if(p.kind==='noproj'||p.kind==='none')return;
+      pSel=p.id;
+      var f=0;pChecks().forEach(function(c){if(!c.ok)f++;});
+      if(!f)okn++;
+    });
+    pSel=save;
+    document.getElementById('pK4').innerHTML=okn+'<i>个</i>';
+    document.getElementById('pK4s').textContent='10 项校验 · '+(full+part-okn)+' 个未过';
+    document.getElementById('pK5').innerHTML=amt+'<i>万</i>';
+    document.getElementById('pK5s').textContent='占年度 1,620 万 '+(amt/1620*100).toFixed(1)+'%';
+  }
+
+  function pGen(){
+    var p=pProj(),s=p.sign,cdue=pAdd(p.sign,p.dur);
+    P_N[p.id]={con:[],prd:[],set:[],rcv:[]};
+    P_N[p.id].con.push({id:'C1',nm:'合同签订',ty:'阶段',ms:1,f:s,t:s,who:'赵敏',pre:'',ev:'',evt:'合同文本'});
+    P_N[p.id].con.push({id:'C2',nm:'预付款 30% 到账',ty:'收款',ms:0,f:pAdd(s,4),t:pAdd(s,4),who:'王敏',pre:'C1',ev:'',evt:''});
+    P_N[p.id].prd.push({id:'P1',nm:'施工图设计',ty:'节点',ms:0,f:pAdd(s,1),t:pAdd(cdue,-16),who:'李强',pre:'C1',ev:'',evt:''});
+    P_N[p.id].prd.push({id:'P2',nm:'内部校审通过',ty:'阶段',ms:1,f:pAdd(cdue,-14),t:pAdd(cdue,-14),who:'周敏',pre:'P1',ev:'',evt:'校审记录'});
+    P_N[p.id].prd.push({id:'P3',nm:'施工图交付',ty:'交付',ms:1,f:pAdd(cdue,-12),t:pAdd(cdue,-12),who:'李强',pre:'P2',ev:'',evt:'交付单'});
+    P_N[p.id].set.push({id:'S1',nm:'结算资料编制',ty:'节点',ms:0,f:pAdd(cdue,-11),t:pAdd(cdue,5),who:'王敏',pre:'P3',ev:'',evt:''});
+    P_N[p.id].set.push({id:'S2',nm:'结算送审',ty:'阶段',ms:1,f:pAdd(cdue,6),t:pAdd(cdue,6),who:'王敏',pre:'S1',ev:'',evt:'送审单'});
+    P_N[p.id].set.push({id:'S3',nm:'结算审定',ty:'阶段',ms:1,f:pAdd(cdue,45),t:pAdd(cdue,45),who:'王敏',pre:'S2',ev:'',evt:'审定单'});
+    P_N[p.id].rcv.push({id:'R1',nm:'进度款到账',ty:'收款',ms:1,f:pAdd(cdue,-9),t:pAdd(cdue,-9),who:'刘洋',pre:'P3',ev:'',evt:'回款流水'});
+    P_N[p.id].rcv.push({id:'R2',nm:'结算款到账',ty:'收款',ms:1,f:pAdd(cdue,60),t:pAdd(cdue,60),who:'刘洋',pre:'S3',ev:'',evt:'回款流水'});
+    p.pd=p.pd||pAdd(cdue,-17);
+    p.kind='part';
+    pAllDraw();
+    toast('已生成四阶段骨架 10 个节点（合同 2 · 生产 3 · 结算 3 · 回款 2），请逐阶段补责任人、工期与证据');
+  }
+
+  function pShiftRun(){
+    var p=pProj(),prd=pNodes('prd');
+    if(!prd.length){toast('生产阶段无节点');return;}
+    var sp=pSpan(prd),target=p.pd||pAdd(p.sign,p.dur);
+    var delta=pDiff(target,sp.t);
+    prd.forEach(function(n){n.f=pAdd(n.f,delta);n.t=pAdd(n.t,delta);});
+    pAllDraw();
+    toast('已按计划交付 '+target+' 整体平移生产阶段 '+delta+' 天（保留专业并行与相对间隔）');
+  }
+
+  (function(){
+    var pool=document.getElementById('pPool');
+    if(!pool)return;
+    pool.addEventListener('click',function(e){
+      var el=e.target;if(!el||!el.closest)return;
+      var tr=el.closest('[data-pid]');
+      if(tr){pSel=tr.getAttribute('data-pid');pEdit=null;pAllDraw();}
+    });
+    var st=document.getElementById('pStages');
+    st.addEventListener('click',function(e){
+      var el=e.target;if(!el||!el.closest)return;
+      var add=el.closest('[data-add]');
+      if(add){
+        var k=add.getAttribute('data-add'),p=pProj();
+        if(p.kind==='noproj'||p.st!=='draft'){toast('当前项目不可编计划');return;}
+        var arr=pNodes(k),pre='';
+        var prefix={con:'C',prd:'P',set:'S',rcv:'R'}[k];
+        var idx=1;arr.forEach(function(n){var v=parseInt(n.id.slice(1),10);if(v>=idx)idx=v+1;});
+        var base=arr.length?arr[arr.length-1].t:/^\d/.test(p.pd)?p.pd:pAdd(p.sign,p.dur);
+        arr.push({id:prefix+idx,nm:'新节点',ty:'节点',ms:0,f:base,t:base,who:P_STG.filter(function(s){return s.k===k;})[0].who,pre:arr.length?arr[arr.length-1].id:'',ev:'',evt:''});
+        pEdit={k:k,id:prefix+idx};
+        pAllDraw();
+        toast('已加节点 '+prefix+idx+'，请在右侧填写名称口径与计划起止');
+        return;
+      }
+      var row=el.closest('[data-nid]');
+      if(row){pEdit={k:row.getAttribute('data-nk'),id:row.getAttribute('data-nid')};pStageDraw();pEditDraw();}
+    });
+    document.getElementById('pOk').addEventListener('click',function(){
+      var p=pProj();p.st='review';pAllDraw();toast('已提交部门负责人审核 · '+p.id);
+    });
+    document.getElementById('pIssue').addEventListener('click',function(){
+      var p=pProj();p.st='issued';p.pw='PW-2026-00'+(P_PROJ.indexOf(p)+7);pAllDraw();
+      toast('已下达 '+p.pw+'：节点写回生产管理 / 回款管理，本模块保留基准');
+    });
+    document.getElementById('pGen').addEventListener('click',function(){
+      var p=pProj();
+      if(p.kind==='noproj'){toast('项目未立项，不可生成计划');return;}
+      if(p.st!=='draft'){toast('已下达，不可重生成');return;}
+      pGen();
+    });
+    document.getElementById('pShift').addEventListener('click',pShiftRun);
+    document.getElementById('pDue').addEventListener('change',function(e){
+      if(e.target.id==='pDueDate'){
+        var v=e.target.value;var p=pProj();
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){toast('请填 YYYY-MM-DD');return;}
+        p.pd=v;pAllDraw();
+      }
+    });
+    document.getElementById('pEdit').addEventListener('click',function(e){
+      var el=e.target;if(!el||!el.closest)return;
+      if(el.id==='peSave'){
+        var n=pFind(pEdit.id);if(!n)return;
+        var f=document.getElementById('peF').value,t=document.getElementById('peT').value;
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(f)||!/^\d{4}-\d{2}-\d{2}$/.test(t)){toast('日期须为 YYYY-MM-DD');return;}
+        n.f=f;n.t=t;
+        n.who=document.getElementById('peW').value.trim()||n.who;
+        n.pre=document.getElementById('peP').value.trim();
+        n.ev=document.getElementById('peE').value.trim();
+        pAllDraw();toast('已保存节点 '+n.id+'，工期与校验已重算');
+        return;
+      }
+      if(el.id==='peDel'){
+        var st2=P_N[pSel];for(var k in st2){
+          var i=st2[k].indexOf(pFind(pEdit.id));
+          if(i>=0){var g=st2[k][i];st2[k].splice(i,1);pEdit=null;pAllDraw();toast('已删除节点 '+g.id);return;}
+        }
+      }
+    });
+    pAllDraw();
   })();
   /* ---------- 视图 12：临时待办状态流转 ---------- */
   var t12=document.getElementById('tbl12'),db88='exec';
