@@ -121,3 +121,5 @@
 | 禁令词 | 全屏无「排名 / 绩效评级 / 超载 / 超限预警」 |
 
 开发口径与逐屏字段说明见提示词库 `02_OA/工时管理/`（`00_全局` + 三批），本原型与提示词库同一套基线数字。
+
+交 Cursor 正式开发请用规格包 `cursor-kit-timesheet/`：四份提示词、本原型的快照（`spec/index.html`）、常驻规则（`.cursor/rules/timesheet.mdc`）与 8 张任务卡（`docs/tasks.md`）都在里面，`README.md` 讲了怎么喂与原型到生产的四处差异。
