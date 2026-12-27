@@ -8,6 +8,8 @@
   4. 任务验收通过后只输出完成情况（按期/完成率），绩效评定在人事管理；交付物归档引用档案管理。
   5. 延期、变更、验收争议走审批引擎（示例 SP-2026-0049，引用 审批管理）；人员、部门引用人事管理；项目排期与图纸进度引用生产管理，本模块不排产。
   6. 计划完成率 = 已完成任务数 / 计划任务数，任务状态变化后实时回写计划（38 项 / 已完成 24 / 63.2%）。
+  6a. 里程碑口径（视图 10）：节点来源二分——计划级节点由本模块登记并确认达成（须责任人 + 实际日期 + 证据编号，缺一不计达成）；项目 / 图纸节点引用生产管理、收付款节点引用回款管理、审批节点引用审批管理，只读不改。
+      未达成且计划日期早于今日（2026-12-10）即计入逾期并进预警（YJ-2026-00xx），节点日期调整走变更申请（SP-2026-0049）；类型四分类（阶段成果 / 交付节点 / 审批节点 / 收款节点）为本模块标签。
 -->
 <html lang="zh-CN">
 <head>
@@ -485,10 +487,15 @@ tr.qbad .inp{color:var(--c-bad)}
 #sp4StGap{padding:7px 12px;border-top:0;background:var(--bg-soft);font-size:12px;text-align:left;white-space:normal}
 #sp4StGap.red{color:var(--c-bad)}
 #sp4StGap.ok{color:var(--c-ok)}
-#sp4Lgap{padding:7px 12px;border-top:0;background:var(--bg-soft);font-size:12px;text-align:left;white-space:normal}
+#v-10 .m-inp{width:100%;height:26px;border:1px solid var(--c-line);border-radius:4px;background:#fff;padding:0 8px;font-size:12.5px;color:var(--c-text);text-align:left}
+#v-10 .m-inp:disabled{background:var(--bg-soft);color:var(--c-mute);border-color:var(--c-line-soft)}
+#tbl10 tbody tr{cursor:pointer}
+#mTip.bad{color:var(--c-bad)}#sp4Lgap{padding:7px 12px;border-top:0;background:var(--bg-soft);font-size:12px;text-align:left;white-space:normal}
 #sp4Lgap.red{color:var(--c-bad)}
 #sp4Lgap.ok{color:var(--c-ok)}
-</style>
+#v-10 .m2{display:block;font-size:11px;line-height:1.3;color:var(--c-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-10 .m2.bad{color:var(--c-bad)}
+#tbl10 td{vertical-align:middle}</style>
 </head>
 <body>
 <div class="app">
@@ -1971,103 +1978,110 @@ tr.qbad .inp{color:var(--c-bad)}
 
       <!-- ================= 视图 10 里程碑与关键节点 ================= -->
       <section class="view" id="v-10">
-        <div class="phead"><h1>里程碑与关键节点</h1><span class="sub">计划关键节点 · 12 个 · 达成情况同步至计划完成率</span></div>
+        <div class="phead"><h1>里程碑与关键节点</h1><span class="sub">计划级节点本模块登记并确认达成 · 项目 / 收付款 / 审批节点只读引用</span></div>
 
-        <div class="kgrid k5">
-          <div class="kpi"><div class="label">里程碑</div><div class="value">12<i>个</i></div><div class="sub">覆盖 4 个计划</div></div>
-          <div class="kpi"><div class="label">已达成</div><div class="value">8<i>个</i></div><div class="sub">按期 6 · 提前 2</div></div>
-          <div class="kpi"><div class="label">进行中</div><div class="value">2<i>个</i></div><div class="sub">含今日到期 1</div></div>
-          <div class="kpi"><div class="label">逾期</div><div class="value">2<i>个</i></div><div class="sub"><b>最长 5 天</b></div></div>
-          <div class="kpi"><div class="label">达成率</div><div class="value">66.7<i>%</i></div><div class="sub">8 ÷ 12</div></div>
+        <div class="kgrid k5 mt">
+          <div class="kpi"><div class="label">节点总数</div><div class="value" id="mK1">15<i>个</i></div><div class="sub" id="mK1s">计划级 10 · 引用 5</div></div>
+          <div class="kpi"><div class="label">已达成（有据）</div><div class="value" id="mK2">8<i>个</i></div><div class="sub" id="mK2s">计划级 6 · 引用 2</div></div>
+          <div class="kpi"><div class="label">待确认</div><div class="value" id="mK3">1<i>个</i></div><div class="sub" id="mK3s">已报完成 · 缺证据</div></div>
+          <div class="kpi"><div class="label">逾期进预警</div><div class="value" id="mK4">1<i>个</i></div><div class="sub" id="mK4s">最长 +5 天</div></div>
+          <div class="kpi"><div class="label">计划级达成率</div><div class="value" id="mK5">85.7<i>%</i></div><div class="sub" id="mK5s">6 ÷ 7 已到期</div></div>
         </div>
 
         <div class="frow mt">
-          <div class="grow fcol">
-            <div class="card">
-              <div class="card-h">里程碑清单<span class="sub">12 个 · 显示 10 个</span></div>
-              <div class="card-b tight">
-                <table class="tbl fixed tight ell dense" id="tbl10">
-                  <colgroup><col style="width:14.2%"><col style="width:10.6%"><col style="width:11%"><col style="width:14.8%"><col style="width:14.8%"><col style="width:8.4%"><col style="width:9%"><col style="width:10.4%"><col style="width:6.8%"></colgroup>
-                  <thead><tr><th>里程碑名称</th><th>所属计划</th><th>节点类型</th><th>计划日期</th><th>实际日期</th><th>偏差</th><th>负责人</th><th>状态</th><th>操作</th></tr></thead>
-                  <tbody>
-                    <tr class="due"><td>世豪广场施工图交付</td><td>12 月经营计划</td><td><span class="tag">交付节点</span></td><td class="dt">2026-12-10</td><td>—</td><td class="num">—</td><td>李强</td><td><span class="badge run">进行中</span></td><td><span class="link">查看</span></td></tr>
-                    <tr class="late"><td>某学校教学楼结算送审</td><td>12 月经营计划</td><td><span class="tag">审批节点</span></td><td>2026-11-28</td><td>2026-12-03</td><td class="num dt">+5 天</td><td>赵敏</td><td><span class="badge bad">逾期</span></td><td><span class="link">查看</span></td></tr>
-                    <tr><td>2026 年度经营目标中期复盘</td><td>年度经营计划</td><td><span class="tag">阶段成果</span></td><td>2026-09-30</td><td>2026-09-28</td><td class="num">−2 天</td><td>杨乾维</td><td><span class="badge ok">已达成</span></td><td><span class="link">查看</span></td></tr>
-                    <tr><td>Q4 合同额冲刺</td><td>年度经营计划</td><td><span class="tag">阶段成果</span></td><td>2026-12-25</td><td>—</td><td class="num">—</td><td>赵敏</td><td><span class="badge wait">未开始</span></td><td><span class="link">查看</span></td></tr>
-                    <tr><td>技术管理部年度培训计划完成</td><td>二所年度计划</td><td><span class="tag">阶段成果</span></td><td>2026-12-20</td><td>—</td><td class="num">—</td><td>周敏</td><td><span class="badge run">进行中</span></td><td><span class="link">查看</span></td></tr>
-                    <tr><td>2026 年度审计配合</td><td>年度经营计划</td><td><span class="tag">审批节点</span></td><td>2026-11-15</td><td>2026-11-14</td><td class="num">−1 天</td><td>王敏</td><td><span class="badge ok">已达成</span></td><td><span class="link">查看</span></td></tr>
-                    <tr><td>回款 1,000 万节点</td><td>12 月经营计划</td><td><span class="tag">收款节点</span></td><td>2026-12-15</td><td>—</td><td class="num">—</td><td>王敏</td><td><span class="badge wait">未开始</span></td><td><span class="link">查看</span></td></tr>
-                    <tr><td>Q4 季度计划评审</td><td>年度经营计划</td><td><span class="tag">审批节点</span></td><td>2026-12-28</td><td>—</td><td class="num">—</td><td>杨乾维</td><td><span class="badge wait">未开始</span></td><td><span class="link">查看</span></td></tr>
-                    <tr class="late"><td>世豪广场施工图审查意见闭环</td><td>12 月经营计划</td><td><span class="tag">交付节点</span></td><td>2026-12-05</td><td>2026-12-08</td><td class="num dt">+3 天</td><td>李强</td><td><span class="badge bad">逾期</span></td><td><span class="link">查看</span></td></tr>
-                    <tr><td>年度客户满意度调查完成</td><td>年度经营计划</td><td><span class="tag">阶段成果</span></td><td>2026-11-30</td><td>2026-11-29</td><td class="num">−1 天</td><td>赵敏</td><td><span class="badge ok">已达成</span></td><td><span class="link">查看</span></td></tr>
-                  </tbody>
-                </table>
+          <div class="card grow">
+            <div class="card-h">节点台账<span class="sub" id="mSum">15 个 · 逾期 1</span>
+              <div style="margin-left:auto;display:flex;gap:6px">
+                <span class="chip on" data-mf="all">全部 15</span>
+                <span class="chip" data-mf="plan">计划级 10</span>
+                <span class="chip" data-mf="ref">引用 5</span>
               </div>
             </div>
-
-            <div class="card">
-              <div class="card-h">里程碑卡片<span class="sub">世豪广场施工图交付 · 交付节点</span></div>
-              <div class="card-b">
-                <div class="fgrid c3">
-                  <div>
-                    <div class="kv"><label>里程碑名称</label><div>世豪广场施工图交付</div></div>
-                    <div class="kv"><label>所属计划</label><div>JH-2026-0012 12 月经营计划</div></div>
-                    <div class="kv"><label>节点类型</label><div><span class="tag">交付节点</span></div></div>
-                  </div>
-                  <div>
-                    <div class="kv"><label>计划日期</label><div>2026-12-10</div></div>
-                    <div class="kv"><label>实际日期</label><div>—</div></div>
-                    <div class="kv"><label>偏差</label><div>—</div></div>
-                  </div>
-                  <div>
-                    <div class="kv"><label>负责人</label><div>李强</div></div>
-                    <div class="kv"><label>状态</label><div><span class="badge run">进行中</span></div></div>
-                    <div class="kv"><label>达成条件</label><div>施工图通过内部审图且意见闭环</div></div>
-                  </div>
-                </div>
-                <div class="sep"></div>
-                <div style="font-size:12px;color:var(--c-mute);margin-bottom:4px">关联任务</div>
-                <div class="deplayer" style="padding-left:0"><span class="dp-lv">任务</span><span class="dp-n">T-2026-0236 世豪广场地下室审图复核</span><span class="dp-p">李强</span><span class="dp-d">2026-12-12</span><span class="badge run">进行中</span></div>
-                <div class="deplayer" style="padding-left:0"><span class="dp-lv">任务</span><span class="dp-n">T-2026-0250 审图问题整改跟踪</span><span class="dp-p">李强</span><span class="dp-d">2026-12-18</span><span class="badge wait">待开始</span></div>
-                <div class="deplayer" style="padding-left:0"><span class="dp-lv">任务</span><span class="dp-n">T-2026-0228 审图复核</span><span class="dp-p">王强</span><span class="dp-d">2026-12-05</span><span class="badge bad">延期</span></div>
-              </div>
+            <div class="card-b tight">
+              <table class="tbl fixed tight ell dense2" id="tbl10">
+                <colgroup><col style="width:25%"><col style="width:12%"><col style="width:8%"><col style="width:10%"><col style="width:8%"><col style="width:17%"><col style="width:10%"><col style="width:10%"></colgroup>
+                <thead><tr><th>节点名称 / 出处</th><th>来源</th><th>计划</th><th>实际</th><th>责任人</th><th>证据</th><th>状态</th><th>操作</th></tr></thead>
+                <tbody id="mBody"></tbody>
+              </table>
+            </div>
+            <div class="note" style="margin:0;border-top:1px solid var(--c-line-soft);border-bottom:none">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+              <span>计划级节点由本模块登记、确认达成；生产管理 / 回款管理 / 审批管理节点只读引用，日期与状态在来源模块维护，本模块不改。</span>
             </div>
           </div>
 
           <div class="fcol" style="width:300px;flex:0 0 300px">
             <div class="card">
-              <div class="card-h">达成率</div>
+              <div class="card-h">计划级达成率</div>
               <div class="card-b" style="display:flex;align-items:center;gap:16px">
-                <div class="donut" style="--p:66.7"><span>66.7%</span></div>
+                <div class="donut" id="mDonut" style="--p:85.7"><span id="mDonutTx">85.7%</span></div>
                 <div style="min-width:0">
-                  <div class="dk-t">12 个里程碑</div>
-                  <div class="dk-s" style="line-height:1.7">已达成 8 个<br>进行中 2 个 · 逾期 2 个</div>
+                  <div class="dk-t" id="mDonutT">计划级 10 个</div>
+                  <div class="dk-s" id="mDonutS" style="line-height:1.7">已达成 6 · 待确认 1<br>逾期 1 · 未到期 2</div>
                   <div class="dk-s" style="margin-top:4px">截至 2026-12-10</div>
                 </div>
               </div>
             </div>
             <div class="card">
-              <div class="card-h">按计划分布<span class="sub">已达成 / 总数</span></div>
-              <div class="card-b" style="padding:8px 14px 14px">
-                <div class="mrow"><span class="ml" style="width:96px;flex:0 0 96px">年度经营计划</span><div class="bar" style="flex:1"><i style="width:60%"></i></div><span class="mv">3/5</span></div>
-                <div class="mrow"><span class="ml" style="width:96px;flex:0 0 96px">12 月经营计划</span><div class="bar" style="flex:1"><i style="width:66.7%"></i></div><span class="mv">2/3</span></div>
-                <div class="mrow"><span class="ml" style="width:96px;flex:0 0 96px">二所年度计划</span><div class="bar ok" style="flex:1"><i style="width:100%"></i></div><span class="mv">2/2</span></div>
-                <div class="mrow"><span class="ml" style="width:96px;flex:0 0 96px">技术管理部计划</span><div class="bar" style="flex:1"><i style="width:50%"></i></div><span class="mv">1/2</span></div>
-                <div class="hintline">节点类型：阶段成果 6 · 交付节点 3 · 审批节点 2 · 收款节点 1</div>
-              </div>
+              <div class="card-h">按来源分布<span class="sub">已达成 / 总数</span></div>
+              <div class="card-b" style="padding:8px 14px 12px" id="mPool"></div>
             </div>
             <div class="card" style="flex:1">
-              <div class="card-h">逾期节点<span class="sub">2 个</span></div>
-              <div class="card-b" style="padding:4px 14px 10px">
-                <div class="warn-item"><i class="light r"></i><div style="min-width:0"><div class="wt">某学校教学楼结算送审</div><div class="wd">计划 2026-11-28 · 实际 2026-12-03 · 偏差 +5 天</div></div></div>
-                <div class="warn-item"><i class="light r"></i><div style="min-width:0"><div class="wt">世豪广场施工图审查意见闭环</div><div class="wd">计划 2026-12-05 · 实际 2026-12-08 · 偏差 +3 天</div></div></div>
-                <div class="vnote" style="margin-top:10px">逾期节点由计划责任人发起调整或说明，调整走 审批管理 SP-2026-0049。</div>
-              </div>
+              <div class="card-h">逾期与今日到期<span class="sub" id="mAlertSub">2 条</span></div>
+              <div class="card-b" style="padding:4px 14px 10px" id="mAlert"></div>
             </div>
           </div>
         </div>
-      </section>
 
+        <div class="frow mt">
+          <div class="card grow">
+            <div class="card-h">达成确认<span class="sub" id="mConfSub">某学校教学楼结算送审报批</span>
+              <span class="badge ok" id="mConfSrc" style="margin-left:auto">计划级 · 本模块维护</span>
+            </div>
+            <div class="card-b">
+              <div class="fgrid c3">
+                <div>
+                  <div class="kv"><label>节点</label><div id="mC1">—</div></div>
+                  <div class="kv"><label>归属计划</label><div id="mC2">—</div></div>
+                  <div class="kv" style="border-bottom:none"><label>计划日期</label><div id="mC3">—</div></div>
+                </div>
+                <div>
+                  <div class="kv"><label>责任人</label><div id="mC4">—</div></div>
+                  <div class="kv"><label>实际日期</label><div><input class="inp m-inp" id="mDate" value="2026-12-10"></div></div>
+                  <div class="kv" style="border-bottom:none"><label>确认人</label><div>杨乾维 · 总经理</div></div>
+                </div>
+                <div>
+                  <div class="kv"><label>证据类型</label><div><select id="mEvType" class="m-inp"><option>审批单号</option><option>交付物编号</option><option>回款流水号</option><option>会议纪要</option></select></div></div>
+                  <div class="kv"><label>证据编号</label><div><input class="inp m-inp" id="mEv" placeholder="必填"></div></div>
+                  <div class="kv" style="border-bottom:none"><label>当前状态</label><div><span class="badge wait" id="mC5">待确认</span></div></div>
+                </div>
+              </div>
+              <div class="sep"></div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <button class="btn sm" id="mOk" type="button" disabled>确认达成</button>
+                <button class="btn ghost sm" id="mAdj" type="button">调整日期（走变更）</button>
+                <span class="sp4-tip" id="mTip">须有实际日期与证据编号才算达成，缺一不计。</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="width:360px;flex:0 0 360px">
+            <div class="card-h">达成与调整留痕<span class="sub">只追加</span></div>
+            <div class="card-b tight">
+              <table class="tbl fixed tight ell dense">
+                <colgroup><col style="width:26%"><col style="width:26%"><col style="width:32%"><col style="width:16%"></colgroup>
+                <thead><tr><th>时间</th><th>节点 · 动作</th><th>证据</th><th>经办</th></tr></thead>
+                <tbody id="mLog"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="note" id="mNote">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+          <span id="mNoteTx">计划级节点达成须有实际日期与证据编号，缺一不计达成；节点日期调整走变更申请（引用 审批管理）。</span>
+        </div>
+      </section>
       <!-- ================= 视图 11 任务协作与依赖 ================= -->
       <section class="view" id="v-11">
         <div class="phead"><h1>任务协作与依赖</h1><span class="sub">依赖关系约束执行顺序 · 协作请求跨部门流转</span></div>
@@ -3194,6 +3208,229 @@ tr.qbad .inp{color:var(--c-bad)}
   });
   on('btn9accept',function(){toast('已提交验收 · 验收人 周敏 · 任务锁定');});
 
+  /* ---------- 视图 10：里程碑与关键节点 ---------- */
+  var M_TODAY='2026-12-10';
+  var M_SRC={plan:'计划级',prod:'生产管理',rcv:'回款管理',appr:'审批管理'};
+  var M_SH={plan:'计划',prod:'生产',rcv:'回款',appr:'审批'};
+  var MILE=[
+    {id:'MS-001',n:'2026 年度经营计划下达',src:'plan',ty:'阶段成果',rel:'JH-2026-0001 年度经营计划',d:'2026-01-05',a:'2026-01-05',who:'杨乾维',ev:'SP-2026-0012',st:'done'},
+    {id:'MS-002',n:'上半年经营复盘',src:'plan',ty:'阶段成果',rel:'JH-2026-0001 年度经营计划',d:'2026-06-30',a:'2026-07-02',who:'杨乾维',ev:'FH-2026-0007',st:'done'},
+    {id:'MS-003',n:'年度经营目标中期复盘',src:'plan',ty:'阶段成果',rel:'JH-2026-0001 年度经营计划',d:'2026-09-30',a:'2026-09-28',who:'杨乾维',ev:'SP-2026-0031',st:'done'},
+    {id:'MS-004',n:'Q4 季度计划评审',src:'plan',ty:'审批节点',rel:'JH-2026-0001 年度经营计划',d:'2026-12-28',a:'',who:'杨乾维',ev:'',st:'prog'},
+    {id:'MS-005',n:'12 月经营计划下达',src:'plan',ty:'阶段成果',rel:'JH-2026-0012 12 月经营计划',d:'2026-12-02',a:'2026-12-02',who:'赵敏',ev:'SP-2026-0044',st:'done'},
+    {id:'MS-006',n:'二所年度计划评审',src:'plan',ty:'审批节点',rel:'JH-2026-0032 二所年度计划',d:'2026-11-20',a:'2026-11-19',who:'李强',ev:'SP-2026-0041',st:'done'},
+    {id:'MS-007',n:'技术管理部年度培训计划完成',src:'plan',ty:'阶段成果',rel:'JH-2026-0034 技术管理部计划',d:'2026-12-20',a:'',who:'周敏',ev:'',st:'prog'},
+    {id:'MS-008',n:'年度客户满意度调查完成',src:'plan',ty:'阶段成果',rel:'JH-2026-0001 年度经营计划',d:'2026-11-30',a:'2026-11-29',who:'赵敏',ev:'KH-2026-0021',st:'done'},
+    {id:'MS-009',n:'某学校教学楼结算送审报批',src:'plan',ty:'审批节点',rel:'JH-2026-0012 12 月经营计划',d:'2026-11-28',a:'2026-12-03',who:'赵敏',ev:'',st:'pending'},
+    {id:'MS-010',n:'2027 年度计划编制启动',src:'plan',ty:'阶段成果',rel:'JH-2026-0001 年度经营计划',d:'2026-12-15',a:'',who:'杨乾维',ev:'',st:'prog'},
+    {id:'MS-011',n:'世豪广场施工图交付',src:'prod',ty:'交付节点',rel:'PD-2026-0071 世豪广场',d:'2026-12-10',a:'',who:'李强',ev:'PD-2026-0071',st:'prog'},
+    {id:'MS-012',n:'世豪广场审查意见闭环',src:'prod',ty:'交付节点',rel:'PD-2026-0071 世豪广场',d:'2026-12-05',a:'2026-12-08',who:'李强',ev:'PD-2026-0071',st:'done'},
+    {id:'MS-013',n:'回款 1,000 万节点',src:'rcv',ty:'收款节点',rel:'HK-2026-0188 回款计划',d:'2026-12-15',a:'',who:'王敏',ev:'HK-2026-0188',st:'wait'},
+    {id:'MS-014',n:'Q4 结构专业审图任务批',src:'prod',ty:'交付节点',rel:'PD-2026-0064 某学校教学楼',d:'2026-12-22',a:'',who:'王强',ev:'PD-2026-0064',st:'wait'},
+    {id:'MS-015',n:'2026 年度审计配合',src:'appr',ty:'审批节点',rel:'SP-2026-0028 年度审计',d:'2026-11-15',a:'2026-11-14',who:'王敏',ev:'SP-2026-0028',st:'done'}
+  ];
+  var M_LOG=[
+    {t:'12-10 09:20',n:'世豪广场审查意见闭环 · 引用侧逾期同步',ev:'PD-2026-0071',who:'系统'},
+    {t:'12-09 16:05',n:'某学校结算送审 · 报完成待证据',ev:'—',who:'赵敏'},
+    {t:'12-02 10:15',n:'12 月经营计划下达 · 确认达成',ev:'SP-2026-0044',who:'杨乾维'},
+    {t:'11-20 17:40',n:'二所年度计划评审 · 确认达成',ev:'SP-2026-0041',who:'李强'}
+  ];
+  var mSel=8,mFil='all',mBindIx=-1;
+
+  function mU(s){var p=s.split('-');return Date.UTC(+p[0],+p[1]-1,+p[2]);}
+  function mDiff(a,b){return Math.round((mU(a)-mU(b))/86400000);}
+  function mSt(m){
+    if(m.st==='done')return 'done';
+    if(m.st==='pending')return 'pending';
+    if(m.d===M_TODAY)return 'due';
+    if(m.d<M_TODAY)return 'late';
+    return m.st;
+  }
+  function mBd(s){
+    var map={done:['ok','已达成'],pending:['wait','待确认'],due:['run','今日到期'],late:['bad','逾期'],prog:['run','进行中'],wait:['off','未开始']};
+    return map[s]||['off','—'];
+  }
+  function mDev(m){
+    if(m.a){var dv=mDiff(m.a,m.d);return dv===0?'0 天':((dv>0?'+':'')+dv+' 天');}
+    if(m.d<M_TODAY)return '+'+mDiff(M_TODAY,m.d)+' 天';
+    return '—';
+  }
+  function mSet(id,v,u){var e=document.getElementById(id);if(e)e.innerHTML=v+'<i>'+(u||'')+'</i>';}
+  function mNow(){var t=new Date();var p=function(n){return (n<10?'0':'')+n;};return p(t.getHours())+':'+p(t.getMinutes());}
+
+  function mRow(m,i){
+    var s=mSt(m),dv=mDev(m);
+    var red=(s==='late'||s==='pending'||s==='due')||(m.a&&mDiff(m.a,m.d)>0);
+    var op=(m.src==='plan'&&s!=='done')?'确认':'查看';
+    var tag='<span class="tag'+(m.src==='plan'?' copper':' mute')+'">'+M_SH[m.src]+'</span><span class="m2">'+m.ty+'</span>';
+    return '<tr data-mi="'+i+'"'+(i===mSel?' class="sel"':'')+'>'
+      +'<td title="'+m.n+'">'+m.n+'<span class="m2">'+m.rel+'</span></td>'
+      +'<td>'+tag+'</td>'
+      +'<td class="dt" title="'+m.d+'">'+m.d.slice(5)+'</td>'
+      +'<td class="dt" title="'+(m.a||'未报完成')+'">'+(m.a?m.a.slice(5):'—')+'<span class="m2'+(red?' bad':'')+'">'+dv+'</span></td>'
+      +'<td>'+m.who+'</td>'
+      +'<td title="'+(m.ev||'缺')+'">'+(m.ev||'<span class="m2 bad" style="display:inline">缺</span>')+'</td>'
+      +'<td>'+mBadgeHtml(s)+'</td>'
+      +'<td><span class="link">'+op+'</span></td></tr>';
+  }
+  function mBadgeHtml(s){var v=mBd(s);return '<span class="badge '+v[0]+'">'+v[1]+'</span>';}
+
+  function mDraw(){
+    var tb=document.getElementById('mBody');if(!tb)return;
+    var rows=[];
+    MILE.forEach(function(m,i){
+      if(mFil==='plan'&&m.src!=='plan')return;
+      if(mFil==='ref'&&m.src==='plan')return;
+      rows.push(mRow(m,i));
+    });
+    tb.innerHTML=rows.join('');
+    if(mBindIx!==mSel){
+      var mm=MILE[mSel],di=document.getElementById('mDate'),ei=document.getElementById('mEv');
+      if(di)di.value=mm.a||(mm.src==='plan'?M_TODAY:mm.d);
+      if(ei)ei.value=mm.ev||'';
+      mBindIx=mSel;
+    }
+    mSync();
+  }
+
+  function mSync(){
+    var done=0,doneP=0,planTot=0,planDue=0,pend=0,late=[],due=[];
+    MILE.forEach(function(m){
+      var s=mSt(m);
+      if(s==='done'){done++;if(m.src==='plan')doneP++;}
+      if(m.src==='plan'){planTot++;if(m.d<=M_TODAY)planDue++;}
+      if(s==='pending')pend++;
+      if(s!=='done'&&m.d<M_TODAY)late.push(m);
+      if(s==='due')due.push(m);
+    });
+    mSet('mK1',MILE.length,'个');
+    document.getElementById('mK1s').textContent='计划级 '+(MILE.length-5)+' · 引用 5';
+    mSet('mK2',done,'个');
+    document.getElementById('mK2s').textContent='计划级 '+doneP+' · 引用 '+(done-doneP);
+    mSet('mK3',pend,'个');
+    document.getElementById('mK3s').textContent=pend?'已报完成 · 缺证据':'无待确认节点';
+    mSet('mK4',late.length,'个');
+    document.getElementById('mK4s').textContent=late.length?('最长 +'+mDiff(M_TODAY,late[0].d)+' 天 · YJ-2026-0039'):'无逾期节点';
+    var rate=planDue?(doneP/planDue*100):0;
+    mSet('mK5',rate.toFixed(1),'%');
+    document.getElementById('mK5s').textContent=doneP+' ÷ '+planDue+' 已到期';
+    document.getElementById('mSum').textContent=MILE.length+' 个 · 逾期 '+late.length+' · 2026 年';
+    var dn=document.getElementById('mDonut');
+    if(dn){dn.style.setProperty('--p',rate.toFixed(1));document.getElementById('mDonutTx').textContent=rate.toFixed(1)+'%';}
+    document.getElementById('mDonutT').textContent='计划级 '+planTot+' 个';
+    document.getElementById('mDonutS').innerHTML='已达成 '+doneP+' · 待确认 '+pend+'<br>逾期 '+late.length+' · 未到期 '+(planTot-doneP-pend-late.length);
+
+    var pool='';
+    ['plan','prod','rcv','appr'].forEach(function(k){
+      var t=0,c=0;
+      MILE.forEach(function(m){if(m.src!==k)return;t++;if(mSt(m)==='done')c++;});
+      var pc=t?Math.round(c/t*100):0;
+      pool+='<div class="mrow"><span class="ml" style="width:78px;flex:0 0 78px">'+M_SRC[k]+'</span>'
+        +'<div class="bar'+(pc===100?' ok':'')+'" style="flex:1"><i style="width:'+pc+'%"></i></div>'
+        +'<span class="mv">'+c+'/'+t+'</span></div>';
+    });
+    pool+='<div class="hintline">类型：阶段成果 5 · 交付节点 3 · 审批节点 4 · 收款节点 1</div>';
+    document.getElementById('mPool').innerHTML=pool;
+
+    var al='';
+    late.forEach(function(m,i){
+      var tail=mSt(m)==='pending'?('已报完成 '+m.a+' 待证据 · 至今未确认达成 '+mDiff(M_TODAY,m.d)+' 天'):('逾期 '+mDiff(M_TODAY,m.d)+' 天 · 待报完成或发起调整');
+      al+='<div class="warn-item"><i class="light r"></i><div style="min-width:0"><div class="wt">'+m.n+'</div>'
+        +'<div class="wd">计划 '+m.d+' · '+tail+' · YJ-2026-00'+(39+i)+' 严重</div></div></div>';
+    });
+    due.forEach(function(m){
+      al+='<div class="warn-item"><i class="light y"></i><div style="min-width:0"><div class="wt">'+m.n+'</div>'
+        +'<div class="wd">计划 '+m.d+' · 今日到期 · 待责任人报完成</div></div></div>';
+    });
+    if(!al)al='<div class="vnote">当前无逾期与今日到期节点。</div>';
+    al+='<div class="vnote" style="margin-top:10px">逾期节点由责任人报完成或发起调整，调整走 审批管理 SP-2026-0049。</div>';
+    document.getElementById('mAlert').innerHTML=al;
+    document.getElementById('mAlertSub').textContent=(late.length+due.length)+' 条';
+
+    var m=MILE[mSel],s=mSt(m),plan=(m.src==='plan');
+    document.getElementById('mConfSub').textContent=m.n;
+    var src=document.getElementById('mConfSrc');
+    src.textContent=plan?'计划级 · 本模块维护':'引用 '+M_SRC[m.src]+' · 只读';
+    src.className='badge '+(plan?'ok':'off');
+    document.getElementById('mC1').textContent=m.id;
+    document.getElementById('mC2').textContent=m.rel;
+    document.getElementById('mC3').textContent=m.d;
+    document.getElementById('mC4').textContent=m.who;
+    var c5=document.getElementById('mC5'),bv=mBd(s);
+    c5.textContent=bv[1];c5.className='badge '+bv[0];
+
+    var dv=document.getElementById('mDate'),ev=document.getElementById('mEv'),et=document.getElementById('mEvType');
+    var ok=document.getElementById('mOk'),adj=document.getElementById('mAdj'),tip=document.getElementById('mTip');
+    if(plan&&s!=='done'){
+      dv.disabled=false;ev.disabled=false;et.disabled=false;adj.disabled=false;
+
+      var hasEv=String(ev.value||'').replace(/\s/g,'')!=='';
+      var hasDt=/^\d{4}-\d{2}-\d{2}$/.test(dv.value);
+      ok.disabled=!(hasEv&&hasDt);
+      tip.className='sp4-tip'+(ok.disabled?' bad':'');
+      tip.textContent=ok.disabled?'缺证据编号或实际日期不合法，不允许确认达成。':'日期与证据齐备，可确认达成并写入留痕。';
+    }else{
+      dv.disabled=true;ev.disabled=true;et.disabled=true;adj.disabled=true;ok.disabled=true;
+      tip.className='sp4-tip';
+      tip.textContent=plan?'节点已达成，调整走变更申请（引用 审批管理）。':('引用 '+M_SRC[m.src]+'：日期、证据与达成状态在来源模块维护，本模块只读。');
+
+    }
+
+    document.getElementById('mLog').innerHTML=M_LOG.map(function(l){
+      return '<tr><td class="dt">'+l.t+'</td><td title="'+l.n+'">'+l.n+'</td><td title="'+l.ev+'">'+l.ev+'</td><td>'+l.who+'</td></tr>';
+    }).join('');
+
+    document.getElementById('mNoteTx').textContent=late.length
+      ? ('逾期 '+late.length+' 个已进预警（'+late[0].n+' +'+mDiff(M_TODAY,late[0].d)+' 天，YJ-2026-0039 严重）；节点日期只能在来源模块或经变更申请调整，本模块不改日期。')
+      : '当前无逾期节点；计划级节点达成须有实际日期与证据编号，缺一不计达成。';
+  }
+
+  (function(){
+    var tb=document.getElementById('mBody');if(!tb)return;
+    tb.addEventListener('click',function(e){
+      var el=e.target;if(!el||!el.closest)return;
+      var tr=el.closest('[data-mi]');if(!tr)return;
+      mSel=parseInt(tr.getAttribute('data-mi'),10);
+      mDraw();
+      if(el.className&&String(el.className).indexOf('link')>=0&&MILE[mSel].src==='plan'&&mSt(MILE[mSel])!=='done'){
+        toast('已定位达成确认：填实际日期与证据编号后确认');
+      }
+    });
+    var chips=document.querySelectorAll('#v-10 .chip[data-mf]');
+    for(var i=0;i<chips.length;i++){
+      (function(c){
+        c.addEventListener('click',function(){
+          mFil=c.getAttribute('data-mf');
+          for(var j=0;j<chips.length;j++)chips[j].className='chip'+(chips[j]===c?' on':'');
+          mDraw();
+        });
+      })(chips[i]);
+    }
+    var ev=document.getElementById('mEv');
+    if(ev)ev.addEventListener('input',function(){mSync();});
+    var dv=document.getElementById('mDate');
+    if(dv)dv.addEventListener('change',function(){mSync();});
+    var ok=document.getElementById('mOk');
+    if(ok)ok.addEventListener('click',function(){
+      var m=MILE[mSel];if(!m||m.src!=='plan')return;
+      var evv=String(document.getElementById('mEv').value||'').replace(/\s/g,'');
+      var dt=document.getElementById('mDate').value;
+      if(!evv||!/^\d{4}-\d{2}-\d{2}$/.test(dt)){toast('须填实际日期与证据编号');return;}
+      m.a=dt;m.ev=evv;m.st='done';mBindIx=-1;
+      M_LOG.unshift({t:'12-10 '+mNow(),n:m.n+' · 确认达成',ev:evv,who:'杨乾维'});
+      mDraw();
+      toast('已确认达成 · '+m.n+' · 证据 '+evv);
+    });
+    var adj=document.getElementById('mAdj');
+    if(adj)adj.addEventListener('click',function(){
+      var m=MILE[mSel];if(!m)return;
+      if(m.src!=='plan'){toast('引用节点请在 '+M_SRC[m.src]+' 调整日期');return;}
+      M_LOG.unshift({t:'12-10 '+mNow(),n:m.n+' · 调整申请提交',ev:'SP-2026-0049',who:'杨乾维'});
+      mDraw();
+      toast('已提交变更申请 SP-2026-0049（引用 审批管理），通过后回写节点日期');
+    });
+    mDraw();
+  })();
   /* ---------- 视图 12：临时待办状态流转 ---------- */
   var t12=document.getElementById('tbl12'),db88='exec';
   function f12(){
