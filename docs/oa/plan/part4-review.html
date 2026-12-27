@@ -13,6 +13,10 @@
   6b. 项目计划口径（视图 31）：以项目为编制单元，按 合同 → 生产 → 结算 → 回款 四阶段编基准，每阶段节点、主责、工期分别设定；
       每阶段至少 1 个里程碑并约定证据类型；合同工期自签订日起算只约束到计划交付，结算与回款在交付后顺延不占合同工期；
       跨阶段 10 项校验不过则不可提交审核与下达；下达生成 PW-2026-00x 基准，节点写回生产管理 / 回款管理，调整走 SP-2026-0049。
+  6c. 销售计划口径（视图 32）：以商机为对象编签约前「拿下」动作（拜访 → 技术交流 → 需求确认 → 方案汇报 → 资审 → 投标 → 谈判 → 中标 → 签约），
+      动作须有责任人与计划日，里程碑（投标递交 / 中标 / 签约）须约定证据类型；加权合同额 = 预计额 × 赢率，加权覆盖率低于 50% 不可提交审核；
+      中标后转立项（生产管理），立项通过才进项目计划编制；下发后动作写回任务中心，调整走 SP-2026-0049。
+  6d. 项目承接口径（视图 04 增补）：部门承接值须落到具体项目与商机，商机未签约前只作储备、不计入部门承接值；项目承接合计与部门口径的差额须在卡内说明。
 
   第三批：跟踪监控与变更（视图 13–18）
   口径与假设（本批统一按此实现，未在界面上单列说明）：
@@ -608,7 +612,12 @@ tr.qbad .inp{color:var(--c-bad)}
 #v-31 #tblP tbody tr,#v-31 [data-nid]{cursor:pointer}
 #v-31 tr.msp td{background:rgba(176,138,90,.05)}
 #v-31 tr.msp td:first-child{box-shadow:inset 2px 0 0 var(--c-copper)}
-#mTip.bad,#peTip.bad,#pTip.bad{color:var(--c-bad)}</style>
+#mTip.bad,#peTip.bad,#pTip.bad{color:var(--c-bad)}
+#v-32 td{vertical-align:middle}
+#v-32 #sPool tbody tr,#v-32 [data-aid]{cursor:pointer}
+#v-32 tr.msp td{background:rgba(176,138,90,.05)}
+#v-32 tr.msp td:first-child{box-shadow:inset 2px 0 0 var(--c-copper)}
+#sInTip.bad,#sTip.bad{color:var(--c-bad)}</style>
 </head>
 <body>
 <div class="app">
@@ -650,6 +659,11 @@ tr.qbad .inp{color:var(--c-bad)}
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.5"><path d="M4 19V9l4-3 4 3 4-3 4 3v10"/><path d="M4 19h16M9 12v4M15 12v4"/></svg>
           <span>项目计划编制</span>
         </div>
+        <div class="nav-item" data-view="v-32" data-name="销售计划编制">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.5"><path d="M3 20V10M9 20V4M15 20v-7M21 20v-4"/><path d="M3 20h18"/></svg>
+          <span>销售计划编制</span>
+        </div>
+
       </div>
       <div class="nav-group" data-group="exec" data-glabel="任务执行与协同">
         <div class="nav-glabel">任务执行与协同</div>
@@ -733,7 +747,7 @@ tr.qbad .inp{color:var(--c-bad)}
         </div>
       </div>
     </nav>
-    <div class="side-foot"><span>计划管理 v1.3</span><span>2026-12-10</span></div>
+    <div class="side-foot"><span>计划管理 v1.4</span><span>2026-12-10</span></div>
   </aside>
 
   <!-- ============ 主区 ============ -->
@@ -1462,7 +1476,37 @@ tr.qbad .inp{color:var(--c-bad)}
           </div>
         </div>
 
-        <div class="frow mt">
+        <div class="card mt" id="sp4ProjCard">
+          <div class="card-h">项目承接分解<span class="sub">指标落到具体项目与销售动作 · 引用 销售计划编制（v-32）</span>
+            <span class="link" data-gov32="1" style="margin-left:auto">到销售计划编制 →</span>
+          </div>
+          <div class="card-b tight">
+            <div class="tblwrap">
+              <table class="tbl fixed tight dense2" id="sp4Proj" style="min-width:900px">
+                <colgroup><col style="width:12%"><col style="width:18%"><col style="width:11%"><col style="width:12%"><col style="width:7%"><col style="width:9%"><col style="width:16%"><col style="width:15%"></colgroup>
+                <thead><tr><th>项目 / 商机号</th><th>项目名称</th><th>类型</th><th>承接部门</th><th>负责人</th><th class="money">合同额 万</th><th>指标归集</th><th>依据</th></tr></thead>
+                <tbody>
+                  <tr><td>OP-2026-0107</td><td title="世豪广场商业综合体">世豪广场商业综合体</td><td><span class="tag copper">已签</span></td><td>商务发展部</td><td>赵敏</td><td class="money">386.00</td><td>合同额 · 产值 · 回款</td><td>v-31 已编四阶段</td></tr>
+                  <tr><td>OP-2026-0094</td><td title="某学校教学楼">某学校教学楼</td><td><span class="tag copper">已签</span></td><td>商务发展部</td><td>陈露</td><td class="money">168.00</td><td>合同额 · 产值 · 回款</td><td>v-31 部分编制</td></tr>
+                  <tr><td>PD-2026-0039</td><td title="城发集团安置房">城发集团安置房</td><td><span class="tag">已中标待立项</span></td><td>结构设计二所</td><td>李强</td><td class="money">214.00</td><td>合同额 · 产值 · 回款</td><td>立项后进项目池</td></tr>
+                  <tr><td>PD-2026-0057</td><td title="宏远机械厂房改造">宏远机械厂房改造</td><td><span class="tag">已中标待立项</span></td><td>结构设计二所</td><td>李强</td><td class="money">96.00</td><td>合同额 · 产值</td><td>立项后进项目池</td></tr>
+                  <tr><td>OP-2026-0105</td><td title="科创投产业园">科创投产业园</td><td><span class="tag mute">商机 · 投标</span></td><td>商务发展部</td><td>陈露</td><td class="money">260.00</td><td>合同额</td><td>赢率 50% · 加权 130.00</td></tr>
+                  <tr><td>OP-2026-0102</td><td title="蜀通物流园">蜀通物流园</td><td><span class="tag mute">商机 · 方案</span></td><td>商务发展部</td><td>赵敏</td><td class="money">188.00</td><td>合同额</td><td>赢率 40% · 加权 75.20</td></tr>
+                  <tr><td>OP-2026-0101</td><td title="成都城投办公楼精装">成都城投办公楼精装</td><td><span class="tag mute">商机 · 投标</span></td><td>商务发展部</td><td>赵敏</td><td class="money">132.00</td><td>合同额</td><td>赢率 60% · 加权 79.20</td></tr>
+                  <tr><td>OP-2026-0103</td><td title="区教育局风雨操场">区教育局风雨操场</td><td><span class="tag mute">商机 · 商机</span></td><td>商务发展部</td><td>陈露</td><td class="money">64.00</td><td>合同额</td><td>赢率 20% · 加权 12.80</td></tr>
+                </tbody>
+                <tfoot class="sumrow"><tr>
+                  <td colspan="5">合计 · 6 个项目</td>
+                  <td class="money">1,508.00</td>
+                  <td colspan="2">已签 554.00 · 已中标 310.00 · 商机 644.00（加权 297.20）</td>
+                </tr></tfoot>
+              </table>
+            </div>
+          </div>
+          <div class="card-b" style="padding:2px 14px 10px;border-top:1px solid var(--c-line-soft)">
+            <div class="sp4-tip">已签 554.00 ＋ 已中标待立项 310.00 = 864.00 万元，占商务承接 1,080.00 万元的 80.0%；商机储备 644.00 万元按赢率加权 297.20 万元，用于补齐 216.00 万元缺口。商机未签约前只作储备，不计入部门承接值；未立项项目须在生产管理立项后才进项目计划编制。</div>
+          </div>
+        </div>        <div class="frow mt">
           <div class="card" style="width:340px;flex:0 0 340px">
             <div class="card-h">版本与调整记录<span class="sub">只追加</span></div>
             <div class="card-b tight">
@@ -1866,6 +1910,79 @@ tr.qbad .inp{color:var(--c-bad)}
           <span id="pNoteTx">本模块只编基准（节点日期、责任人、证据类型）；工序、图纸、专业分工执行在生产管理，收付款执行在回款管理。</span>
         </div>
       </section>
+<!-- ================= 视图 32 销售计划编制 ================= -->
+      <section class="view" id="v-32">
+        <div class="phead"><h1>销售计划编制</h1><span class="sub">签订合同前的「拿下」阶段：按商机编销售动作、按赢率加权对年度目标，中标后转立项再进项目计划编制</span></div>
+
+        <div class="kgrid k5 mt">
+          <div class="kpi"><div class="label">年度合同额目标</div><div class="value">1,620<i>万</i></div><div class="sub">JH-2026-0001 v1.2 · 已下达</div></div>
+          <div class="kpi"><div class="label">已签合同</div><div class="value" id="sK2">554<i>万</i></div><div class="sub" id="sK2s">占目标 34.2%</div></div>
+          <div class="kpi"><div class="label">在手商机</div><div class="value" id="sK3">8<i>个</i></div><div class="sub" id="sK3s">预计 1,422 万 · 含已中标 2</div></div>
+          <div class="kpi"><div class="label">加权合同额</div><div class="value" id="sK4">740<i>万</i></div><div class="sub" id="sK4s">预计额 × 赢率 · 不含已签</div></div>
+          <div class="kpi"><div class="label">目标缺口</div><div class="value" id="sK5">326<i>万</i></div><div class="sub" id="sK5s">已签＋加权 79.9%</div></div>
+        </div>
+
+        <div class="frow mt">
+          <div class="card grow">
+            <div class="card-h">商机池<span class="sub" id="sPoolSub">已签 2 · 在手 8</span></div>
+            <div class="card-b tight">
+              <table class="tbl fixed tight ell dense" id="tblS">
+                <colgroup><col style="width:16%"><col style="width:21%"><col style="width:11%"><col style="width:8%"><col style="width:10%"><col style="width:9%"><col style="width:15%"><col style="width:10%"></colgroup>
+                <thead><tr><th>商机号</th><th>项目 / 客户</th><th class="money">金额</th><th class="money">加权</th><th>预计签约</th><th>阶段</th><th>下一步动作</th><th>操作</th></tr></thead>
+                <tbody id="sPool"></tbody>
+              </table>
+            </div>
+            <div class="note" style="margin:0;border-top:1px solid var(--c-line-soft);border-bottom:none">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+              <span>商机只在本模块编「拿下」阶段动作；立项在生产管理，合同签订后由项目计划编制（v-31）编四阶段基准，本模块不复制其界面。</span>
+            </div>
+          </div>
+
+          <div class="fcol" style="width:300px;flex:0 0 300px">
+            <div class="card">
+              <div class="card-h">阶段漏斗<span class="sub" id="sFunnelSub">10 条</span></div>
+              <div class="card-b" style="padding:8px 14px 10px" id="sFunnel"></div>
+            </div>
+            <div class="card" style="flex:1">
+              <div class="card-h">覆盖测算</div>
+              <div class="card-b" style="padding:6px 14px 10px" id="sCov"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt">
+          <div class="card-h">销售动作计划<span class="sub" id="sSub">—</span><span class="badge off" id="sState" style="margin-left:auto">草稿</span></div>
+          <div id="sActs" style="padding:0 0 4px"></div>
+        </div>
+
+        <div class="frow mt">
+          <div class="card grow">
+            <div class="card-h">编制校验<span class="sub" id="sChkSub">8 项</span></div>
+            <div class="card-b" style="padding:6px 14px 10px">
+              <div id="sChecks"></div>
+              <div class="sep"></div>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                <button class="btn sm" id="sOk" type="button" disabled>提交审核</button>
+                <button class="btn ghost sm" id="sPlan" type="button" disabled>下发销售任务</button>
+                <button class="btn ghost sm" id="sGen" type="button">生成动作骨架</button>
+                <button class="btn ghost sm" id="sFill" type="button">登记补量商机</button>
+                <span class="sp4-tip" id="sTip">校验未全过时不可提交审核。</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="width:360px;flex:0 0 360px">
+            <div class="card-h">动作编辑<span class="sub" id="sEditSub">选中动作</span></div>
+            <div class="card-b" style="padding:6px 14px 10px" id="sEdit"></div>
+          </div>
+        </div>
+
+        <div class="note" id="sNote">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+          <span id="sNoteTx">销售动作只覆盖签约前；中标后须在生产管理立项，合同签订后才进项目计划编制四阶段；下发后动作写回任务中心作为周计划来源，调整走变更申请（引用 审批管理）。</span>
+        </div>
+      </section>
+
       <!-- ================= 视图 07 任务中心 ================= -->
       <section class="view" id="v-07">
         <div class="phead"><h1>任务中心</h1><span class="sub">JH-2026-0012 12 月经营计划 · 38 项任务 · 数据截至 2026-12-10 09:30</span></div>
@@ -5705,6 +5822,316 @@ tr.qbad .inp{color:var(--c-bad)}
     });
     pAllDraw();
   })();
+/* ---------- 视图 32：销售计划编制 ---------- */
+  var S_ORDER=['线索','商机','方案','投标','中标','签约'];
+  var S_LIM={'线索':[10,30],'商机':[20,40],'方案':[30,50],'投标':[40,70],'中标':[100,100],'签约':[100,100]};
+  var S_TODAY='2026-12-27', S_Q1='2027-03-31', S_GOAL=1620;
+  var S_OP=[
+    {id:'OP-2026-0094',nm:'某学校教学楼',cus:'区教育局',amt:168,win:100,st:'签约',pd:'2026-07-06',own:'赵敏',nx:'合同已签订 07-06',proj:'PD-2026-0064',lk:true},
+    {id:'OP-2026-0107',nm:'世豪广场商业综合体',cus:'恒泰置业',amt:386,win:100,st:'签约',pd:'2026-04-06',own:'赵敏',nx:'合同已签订 04-06',proj:'PD-2026-0071',lk:true},
+    {id:'OP-2026-0096',nm:'宏远机械厂房改造',cus:'宏远机械',amt:96,win:100,st:'中标',pd:'2027-01-05',own:'李强',nx:'合同评审 01-05',proj:'PD-2026-0057'},
+    {id:'OP-2026-0092',nm:'城发集团安置房',cus:'城发集团',amt:214,win:100,st:'中标',pd:'2027-01-06',own:'李强',nx:'合同签订 01-06',proj:'PD-2026-0039'},
+    {id:'OP-2026-0101',nm:'成都城投办公楼精装',cus:'成都城投',amt:132,win:60,st:'投标',pd:'2027-02-10',own:'赵敏',nx:'递交投标文件 12-30',proj:'PD-2026-0090'},
+    {id:'OP-2026-0105',nm:'科创投产业园',cus:'科创投',amt:260,win:50,st:'投标',pd:'2027-03-20',own:'陈露',nx:'提交资格预审 01-15'},
+    {id:'OP-2026-0102',nm:'蜀通物流园',cus:'蜀通物流',amt:188,win:40,st:'方案',pd:'2027-03-05',own:'赵敏',nx:'方案汇报 01-08',proj:'PD-2026-0104'},
+    {id:'OP-2026-0103',nm:'区教育局风雨操场',cus:'区教育局',amt:64,win:20,st:'商机',pd:'2027-03-12',own:'陈露',nx:'初次拜访 12-29',proj:'PD-2026-0117'},
+    {id:'OP-2026-0106',nm:'区教育局宿舍楼',cus:'区教育局',amt:148,win:25,st:'商机',pd:'2027-03-25',own:'陈露',nx:'现场踏勘 01-18'},
+    {id:'OP-2026-0108',nm:'市卫健委医院二期',cus:'市卫健委',amt:320,win:30,st:'线索',pd:'2027-04-10',own:'陈露',nx:'需求摸底 01-12'}
+  ];
+  var S_ACT={
+    'OP-2026-0101':[
+      {id:'A1',nm:'客户初次拜访',stg:'商机',f:'2026-09-08',who:'赵敏',dl:'拜访纪要',ev:'客户确认',st:'done'},
+      {id:'A2',nm:'技术交流',stg:'商机',f:'2026-09-25',who:'李强',dl:'技术交流纪要',ev:'客户确认',st:'done'},
+      {id:'A3',nm:'需求确认 · 现场踏勘',stg:'方案',f:'2026-10-12',who:'赵敏',dl:'需求确认单',ev:'客户确认',st:'done'},
+      {id:'A4',nm:'资格预审提交',stg:'投标',f:'2026-11-10',who:'赵敏',dl:'资审材料',ev:'招标平台回执',st:'done'},
+      {id:'A5',nm:'方案汇报',stg:'方案',f:'2026-11-28',who:'张伟',dl:'方案文本',ev:'汇报纪要',st:'done'},
+      {id:'A6',nm:'投标文件递交',stg:'投标',f:'2026-12-30',who:'赵敏',dl:'投标文件',ev:'招标平台回执',st:'todo',ms:true},
+      {id:'A7',nm:'商务谈判',stg:'投标',f:'2027-01-15',who:'赵敏',dl:'谈判纪要',ev:'会议纪要',st:'wait'},
+      {id:'A8',nm:'中标通知书',stg:'中标',f:'2027-01-22',who:'赵敏',dl:'—',ev:'中标通知书',st:'wait',ms:true},
+      {id:'A9',nm:'合同签订',stg:'签约',f:'2027-02-10',who:'赵敏',dl:'合同文本',ev:'合同文本',st:'wait',ms:true}
+    ],
+    'OP-2026-0102':[
+      {id:'A1',nm:'客户初次拜访',stg:'商机',f:'2026-10-20',who:'赵敏',dl:'拜访纪要',ev:'客户确认',st:'done'},
+      {id:'A2',nm:'技术交流',stg:'商机',f:'2026-11-15',who:'张伟',dl:'技术交流纪要',ev:'客户确认',st:'done'},
+      {id:'A3',nm:'方案汇报',stg:'方案',f:'2027-01-08',who:'赵敏',dl:'方案文本',ev:'汇报纪要',st:'todo'}
+    ],
+    'OP-2026-0096':[
+      {id:'A1',nm:'合同评审',stg:'签约',f:'2027-01-05',who:'李强',dl:'评审纪要',ev:'评审纪要',st:'todo'},
+      {id:'A2',nm:'合同签订',stg:'签约',f:'2027-01-06',who:'李强',dl:'合同文本',ev:'合同文本',st:'wait',ms:true}
+    ],
+    'OP-2026-0092':[
+      {id:'A1',nm:'合同评审',stg:'签约',f:'2027-01-04',who:'李强',dl:'评审纪要',ev:'评审纪要',st:'done'},
+      {id:'A2',nm:'合同签订',stg:'签约',f:'2027-01-06',who:'李强',dl:'合同文本',ev:'合同文本',st:'todo',ms:true}
+    ],
+    'OP-2026-0107':[
+      {id:'A1',nm:'客户初次拜访',stg:'商机',f:'2025-10-16',who:'赵敏',dl:'拜访纪要',ev:'客户确认',st:'done'},
+      {id:'A2',nm:'投标文件递交',stg:'投标',f:'2026-02-18',who:'赵敏',dl:'投标文件',ev:'招标平台回执',st:'done',ms:true},
+      {id:'A3',nm:'中标通知书',stg:'中标',f:'2026-03-10',who:'赵敏',dl:'—',ev:'ZB-2026-0031',st:'done',ms:true},
+      {id:'A4',nm:'合同签订',stg:'签约',f:'2026-04-06',who:'赵敏',dl:'合同文本',ev:'HT-2026-0071',st:'done',ms:true}
+    ],
+    'OP-2026-0094':[
+      {id:'A1',nm:'客户初次拜访',stg:'商机',f:'2026-01-20',who:'陈露',dl:'拜访纪要',ev:'客户确认',st:'done'},
+      {id:'A2',nm:'投标文件递交',stg:'投标',f:'2026-05-12',who:'陈露',dl:'投标文件',ev:'招标平台回执',st:'done',ms:true},
+      {id:'A3',nm:'合同签订',stg:'签约',f:'2026-07-06',who:'赵敏',dl:'合同文本',ev:'HT-2026-0064',st:'done',ms:true}
+    ],
+    'OP-2026-0105':[],
+    'OP-2026-0103':[],
+    'OP-2026-0106':[],
+    'OP-2026-0108':[]
+  };
+  var sSel='OP-2026-0101', sEdit=null, sSt='draft';
+
+  function sFind(id){for(var i=0;i<S_OP.length;i++){if(S_OP[i].id===id)return S_OP[i];}return null;}
+  function sCur(){return sFind(sSel)||S_OP[0];}
+  function sWin(o){return o.amt*o.win/100;}
+  function sAcc(id){if(!S_ACT[id])S_ACT[id]=[];return S_ACT[id];}
+  function sNum(v,d){var p=Math.pow(10,(d===0?0:(d||1)));var r=Math.round(v*p)/p;return r.toFixed(d===0?0:(d||1));}
+  function sAdd(d,n){var p=d.split('-');var t=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]));t.setUTCDate(t.getUTCDate()+n);return t.toISOString().slice(0,10);}
+  function sSigned(){var s=0;S_OP.forEach(function(o){if(o.st==='签约')s+=o.amt;});return s;}
+  function sPipe(){var a=0;S_OP.forEach(function(o){if(o.st!=='签约')a+=o.amt;});return a;}
+  function sWeighted(){var a=0;S_OP.forEach(function(o){if(o.st!=='签约')a+=sWin(o);});return a;}
+
+  function sChecks(){
+    var o=sCur(),arr=sAcc(o.id),list=[];
+    var need={'线索':[],'商机':[],'方案':['商机'],'投标':['商机','方案'],'中标':['商机','方案','投标'],'签约':['商机','方案','投标','中标']};
+    var nd=need[o.st]||[];
+    var miss=nd.filter(function(k){return !arr.some(function(a){return a.stg===k&&a.st==='done';});});
+    list.push({t:'动作序列与阶段匹配',ok:!miss.length,d:miss.length?('阶段「'+o.st+'」缺已完成动作：'+miss.join(' / ')):('阶段「'+o.st+'」所需前序动作已完成 '+nd.length+' 类')});
+    var bad2=arr.filter(function(a){return !a.who||!a.f||!a.dl;});
+    list.push({t:'每个动作有责任人、计划日、交付物',ok:arr.length>0&&!bad2.length,d:!arr.length?'该商机尚未编动作':(bad2.length?bad2.map(function(a){return a.id;}).join('、')+' 缺字段':arr.length+' 个动作字段齐备')});
+    var tbd=arr.filter(function(a){return a.st!=='done';}).sort(function(x,y){return x.f<y.f?-1:1;});
+    var nx=tbd.length?tbd[0]:null;
+    list.push({t:'下一步动作不早于今日（'+S_TODAY+'）',ok:!!nx&&nx.f>=S_TODAY,d:nx?(nx.id+' '+nx.nm+' · '+nx.f):'无可执行动作，需补动作'});
+    var lim=S_LIM[o.st];
+    list.push({t:'赢率与阶段区间一致',ok:o.win>=lim[0]&&o.win<=lim[1],d:'阶段「'+o.st+'」允许 '+lim[0]+'%–'+lim[1]+'%，当前 '+o.win+'%'});
+    list.push({t:'预计签约日不超跨年滚动窗口（≤ '+S_Q1+'）',ok:o.pd<=S_Q1,d:'预计签约 '+o.pd});
+    var msbad=arr.filter(function(a){return a.ms&&!a.ev;});
+    var msc=arr.filter(function(a){return a.ms;}).length;
+    list.push({t:'里程碑动作挂证据类型',ok:!msbad.length,d:msbad.length?msbad.map(function(a){return a.id;}).join('、')+' 未填证据类型':('里程碑 '+msc+' 个 · 均约定证据')});
+    var lost=(o.st==='输单'||o.st==='搁置');
+    list.push({t:'输单 / 搁置须填原因',ok:!lost,d:lost?('原因：'+(o.why||'未填')):'当前阶段非输单 / 搁置'});
+    var cv=sWeighted()/S_GOAL*100;
+    list.push({t:'加权覆盖率 ≥ 50%（已签＋加权 / 年度目标）',ok:cv>=50,d:'加权 '+sNum(sWeighted(),1)+' 万 / 目标 '+sNum(S_GOAL,0)+' 万 = '+sNum(cv,1)+'% · 已签＋加权合计 '+sNum((sSigned()+sWeighted())/S_GOAL*100,1)+'%'});
+    return list;
+  }
+
+  function sPoolDraw(){
+    var h='';
+    S_OP.forEach(function(o){
+      var btns=(o.st==='签约')?'<span class="link" data-go31="1">看计划</span>'
+        :(o.st==='中标')?'<span class="link" data-lx="'+o.id+'">转立项</span>'
+        :'<span class="link" data-sel="'+o.id+'">编动作</span>';
+      h+='<tr data-sid="'+o.id+'"'+(o.id===sSel?' class="sel"':'')+'>'
+        +'<td>'+o.id+'</td>'
+        +'<td title="'+o.nm+'">'+o.nm+'<span class="m2">'+o.cus+' · '+o.own+'</span></td>'
+        +'<td class="money" style="white-space:nowrap">'+sNum(o.amt,0)+'<span class="m2">赢率'+o.win+'%</span></td>'
+        +'<td class="money">'+sNum(sWin(o),1)+'</td>'
+        +'<td class="dt" style="white-space:nowrap">'+o.pd.slice(5)+'<span class="m2">'+o.pd.slice(0,4)+'</span></td>'
+        +'<td><span class="tag'+(o.st==='签约'?' copper':'')+'" style="padding:0 4px">'+o.st+'</span></td>'
+        +'<td title="'+o.nx+'">'+o.nx+'</td>'
+        +'<td>'+btns+'</td></tr>';
+    });
+    document.getElementById('sPool').innerHTML=h;
+    document.getElementById('sPoolSub').textContent='共 '+S_OP.length+' 条 · 已签 '+S_OP.filter(function(o){return o.st==='签约';}).length+' · 在手 '+S_OP.filter(function(o){return o.st!=='签约';}).length+' · 合计 '+sNum(sPipe()+sSigned(),0)+' 万';
+  }
+
+  function sFunnelDraw(){
+    var rows=[],max=1;
+    S_ORDER.forEach(function(k){
+      var n=0,a=0;
+      S_OP.forEach(function(o){if(o.st===k){n++;a+=o.amt;}});
+      if(a>max)max=a;
+      rows.push({k:k,n:n,a:a});
+    });
+    var h='';
+    rows.forEach(function(r){
+      var pc=max?Math.round(r.a/max*100):0;
+      h+='<div class="mrow"><span class="ml" style="width:44px;flex:0 0 44px">'+r.k+'</span>'
+        +'<div class="bar" style="flex:1"><i style="width:'+pc+'%"></i></div>'
+        +'<span class="mv" style="width:auto;flex:0 0 auto">'+r.n+' 个 · '+sNum(r.a,0)+' 万</span></div>';
+    });
+    document.getElementById('sFunnel').innerHTML=h;
+    document.getElementById('sFunnelSub').textContent=S_OP.length+' 条 · '+sNum(sPipe()+sSigned(),0)+' 万';
+  }
+
+  function sCovDraw(){
+    var sg=sSigned(),wt=sWeighted(),gap=S_GOAL-sg-wt,cv=(sg+wt)/S_GOAL*100;
+    var ratio=gap>0?sPipe()/gap:9.99;
+    var h='';
+    h+='<div class="kv"><label>年度目标</label><div>'+sNum(S_GOAL,0)+' 万元</div></div>';
+    h+='<div class="kv"><label>已签合同</label><div>'+sNum(sg,1)+' 万元 · '+sNum(sg/S_GOAL*100,1)+'%</div></div>';
+    h+='<div class="kv"><label>加权在手</label><div>'+sNum(wt,1)+' 万元 · '+sNum(wt/S_GOAL*100,1)+'%</div></div>';
+    h+='<div class="kv"><label>合计达成</label><div>'+sNum(sg+wt,1)+' 万元 · '+sNum(cv,1)+'%</div></div>';
+    h+='<div class="kv"><label>缺口</label><div'+(gap>0?' style="color:var(--c-bad)"':'')+'>'+sNum(gap,1)+' 万元</div></div>';
+    h+='<div class="kv"><label>商机覆盖倍数</label><div>'+sNum(ratio,2)+' 倍 · '+(ratio>=3?'健康':'低于 3 倍，须补量')+'</div></div>';
+    h+='<div class="sep"></div>';
+    h+='<div class="mrow"><span class="ml" style="width:40px;flex:0 0 40px">已签</span><div class="bar" style="flex:1"><i style="width:'+Math.min(100,Math.round(sg/S_GOAL*100))+'%"></i></div><span class="mv">'+sNum(sg/S_GOAL*100,0)+'%</span></div>';
+    h+='<div class="mrow"><span class="ml" style="width:40px;flex:0 0 40px">加权</span><div class="bar" style="flex:1"><i style="width:'+Math.min(100,Math.round(wt/S_GOAL*100))+'%"></i></div><span class="mv">'+sNum(wt/S_GOAL*100,0)+'%</span></div>';
+    h+='<div class="sp4-tip" style="margin-top:8px">加权覆盖率（加权在手 / 年度目标）低于 50% 不允许提交审核；补量商机只补商机池与加权，不改已签口径。</div>';
+    document.getElementById('sCov').innerHTML=h;
+  }
+
+  function sActsDraw(){
+    var o=sCur(),arr=sAcc(o.id),lock=(o.lk||sSt==='issued'),h='';
+    h+='<div style="display:flex;align-items:center;gap:8px;padding:9px 14px 4px;flex-wrap:wrap">'
+      +'<b style="font-size:13px">'+o.nm+'</b>'
+      +'<span class="tag copper">'+o.st+'</span>'
+      +'<span class="sub">'+o.id+' · '+o.cus+' · 销售 '+o.own+' · 预计 '+sNum(o.amt,0)+' 万 · 赢率 '+o.win+'% · 加权 '+sNum(sWin(o),1)+' 万</span>'
+      +'<span class="sub" style="margin-left:auto">'+arr.length+' 个动作 · 里程碑 '+arr.filter(function(a){return a.ms;}).length+'</span></div>';
+    if(!arr.length){
+      h+='<div class="vnote" style="margin:2px 14px 8px">该商机尚未编销售动作，可点「生成动作骨架」按 拜访 → 技术交流 → 需求确认 → 方案汇报 → 资审 → 投标 → 谈判 → 中标 → 签约 补齐。</div>';
+    }else{
+      h+='<div style="padding:2px 14px 0"><table class="tbl fixed tight ell dense" style="margin:0">'
+        +'<colgroup><col style="width:26%"><col style="width:9%"><col style="width:11%"><col style="width:8%"><col style="width:16%"><col style="width:14%"><col style="width:8%"><col style="width:8%"></colgroup>'
+        +'<thead><tr><th>动作</th><th>阶段</th><th>计划日</th><th>责任人</th><th>交付物</th><th>证据类型</th><th>状态</th><th>操作</th></tr></thead><tbody>';
+      arr.forEach(function(a){
+        var bm={done:['ok','已完成'],todo:['wait','待执行'],wait:['off','未开始']}[a.st]||['off','未开始'];
+        h+='<tr data-aid="'+a.id+'"'+(a.ms?' class="msp"':'')+'>'
+          +'<td title="'+a.nm+'">'+a.nm+'<span class="m2">'+a.id+(a.ms?' · 里程碑':'')+' · '+a.stg+'</span></td>'
+          +'<td>'+a.stg+'</td><td class="dt">'+a.f+'</td><td>'+a.who+'</td>'
+          +'<td title="'+a.dl+'">'+a.dl+'</td>'
+          +'<td title="'+(a.ev||'未约定')+'">'+(a.ev||'<span class="m2">未约定</span>')+'</td>'
+          +'<td><span class="badge '+bm[0]+'">'+bm[1]+'</span></td>'
+          +'<td><span class="link">编辑</span></td></tr>';
+      });
+      h+='</tbody></table></div>';
+    }
+    h+='<div style="padding:6px 14px 10px"><span class="sp4-tip">'+(lock?(o.lk&&o.st==='签约'?'合同已签订，动作序列只读留档。':'已下发销售任务，动作只读；调整走变更申请（引用 审批管理）。'):'动作日按自然日；里程碑（投标递交 / 中标 / 签约）须约定证据类型。')+'</span></div>';
+    document.getElementById('sActs').innerHTML=h;
+    document.getElementById('sSub').textContent=o.id+' · '+o.nm;
+    var m={draft:['off','草稿'],review:['wait','待审核'],issued:['ok','已下发']}[sSt];
+    var st=document.getElementById('sState');st.textContent=m[1];st.className='badge '+m[0];
+  }
+
+  function sEditDraw(){
+    var box=document.getElementById('sEdit');if(!box)return;
+    var o=sCur(),lock=(o.lk||sSt==='issued');
+    document.getElementById('sEditSub').textContent=sEdit?('动作 '+sEdit):'选中动作';
+    if(!sEdit){box.innerHTML='<div class="vnote">在上方动作行点选，可改计划日、责任人、交付物与证据类型；里程碑须保留证据类型。</div>';return;}
+    var a=null;
+    sAcc(o.id).forEach(function(x){if(x.id===sEdit)a=x;});
+    if(!a){box.innerHTML='';return;}
+    var h='';
+    h+='<div class="kv"><label>动作</label><div>'+a.id+' · '+(a.ms?'里程碑':'动作')+'</div></div>';
+    h+='<div class="kv"><label>名称</label><div><input class="inp m-inp" id="sInName" value="'+a.nm+'"'+(lock?' disabled':'')+'></div></div>';
+    h+='<div class="kv"><label>阶段</label><div><select class="inp m-inp" id="sInStage"'+(lock?' disabled':'')+'>'+S_ORDER.map(function(k){return '<option'+(k===a.stg?' selected':'')+'>'+k+'</option>';}).join('')+'</select></div></div>';
+    h+='<div class="kv"><label>计划日</label><div><input class="inp m-inp" id="sInDate" value="'+a.f+'"'+(lock?' disabled':'')+'></div></div>';
+    h+='<div class="kv"><label>责任人</label><div><input class="inp m-inp" id="sInOwn" value="'+a.who+'"'+(lock?' disabled':'')+'></div></div>';
+    h+='<div class="kv"><label>交付物</label><div><input class="inp m-inp" id="sInDel" value="'+a.dl+'"'+(lock?' disabled':'')+'></div></div>';
+    h+='<div class="kv"><label>证据类型</label><div><input class="inp m-inp" id="sInEv" value="'+(a.ev||'')+'" placeholder="如 招标平台回执" '+(lock?' disabled':'')+'></div></div>';
+    h+='<div class="kv" style="border-bottom:none"><label>状态</label><div><select class="inp m-inp" id="sInSt"'+(lock?' disabled':'')+'>'
+      +[['done','已完成'],['todo','待执行'],['wait','未开始']].map(function(p){return '<option value="'+p[0]+'"'+(p[0]===a.st?' selected':'')+'>'+p[1]+'</option>';}).join('')+'</select></div></div>';
+    h+='<div class="sep"></div>';
+    h+='<div style="display:flex;gap:8px;align-items:center"><button class="btn sm" id="sSave" type="button"'+(lock?' disabled':'')+'>保存动作</button><button class="btn ghost sm" id="sDel" type="button"'+(lock?' disabled':'')+'>删除</button></div>';
+    h+='<div class="sp4-tip" id="sInTip">'+(lock?'当前商机只读。':'改动后动作数、下一步动作与 8 项校验即时重算。')+'</div>';
+    box.innerHTML=h;
+  }
+
+  function sKpiDraw(){
+    var sg=sSigned(),wt=sWeighted(),cv=(sg+wt)/S_GOAL*100,gap=S_GOAL-sg-wt,pipeN=0,pipeA=0;
+    S_OP.forEach(function(o){if(o.st!=='签约'){pipeN++;pipeA+=o.amt;}});
+    document.getElementById('sK2').innerHTML=sNum(sg,0)+'<i>万</i>';
+    document.getElementById('sK2s').textContent='占目标 '+sNum(sg/S_GOAL*100,1)+'%';
+    document.getElementById('sK3').innerHTML=pipeN+'<i>个</i>';
+    document.getElementById('sK3s').textContent='预计 '+sNum(pipeA,0)+' 万 · 含已中标 '+S_OP.filter(function(o){return o.st==='中标';}).length;
+    document.getElementById('sK4').innerHTML=sNum(wt,0)+'<i>万</i>';
+    document.getElementById('sK4s').textContent='预计额 × 赢率 · 不含已签';
+    document.getElementById('sK5').innerHTML=sNum(gap,0)+'<i>万</i>';
+    document.getElementById('sK5s').textContent='已签＋加权 '+sNum(cv,1)+'% · 加权覆盖 '+sNum(wt/S_GOAL*100,1)+'%'+((wt/S_GOAL*100>=50)?'':' · 需补量');
+  }
+
+  function sAllDraw(){
+    var o=sCur(),fail=0;
+    sKpiDraw();sPoolDraw();sFunnelDraw();sCovDraw();sActsDraw();
+    var list=sChecks(),h='';
+    list.forEach(function(c,i){
+      if(!c.ok)fail++;
+      h+='<div style="display:flex;gap:8px;align-items:flex-start;padding:5px 0;border-bottom:1px solid var(--c-line-soft)">'
+        +'<span class="badge '+(c.ok?'ok':'bad')+'" style="flex:0 0 auto">'+(c.ok?'通过':'不通过')+'</span>'
+        +'<div style="min-width:0"><div>'+(i+1)+'. '+c.t+'</div><div class="m2" style="white-space:normal">'+c.d+'</div></div></div>';
+    });
+    document.getElementById('sChecks').innerHTML=h;
+    document.getElementById('sChkSub').textContent=list.length+' 项 · 不通过 '+fail;
+    sEditDraw();
+    var lock=(o.lk||sSt==='issued');
+    var ok=document.getElementById('sOk'),pl=document.getElementById('sPlan'),gen=document.getElementById('sGen');
+    ok.disabled=(lock||fail>0||sSt!=='draft');
+    pl.disabled=(lock||sSt!=='review');
+    gen.disabled=(lock||sSt!=='draft');
+    var tip=document.getElementById('sTip');
+    tip.textContent=lock?((o.lk&&o.st==='签约')?'合同已签订，只作留档。':'已下发销售任务，动作只读；调整走变更申请（引用 审批管理）。'):(fail>0?'校验未全过（'+fail+' 项不通过），不可提交审核。':'校验全过，可提交审核 → 下发销售任务。');
+    tip.className='sp4-tip'+(fail>0?' bad':'');
+  }
+
+  (function(){
+    var pool=document.getElementById('sPool');if(!pool)return;
+    pool.addEventListener('click',function(e){
+      var el=e.target;if(!el||!el.closest)return;
+      var sel=el.closest('[data-sel]'),lx=el.closest('[data-lx]'),g31=el.closest('[data-go31]'),tr=el.closest('[data-sid]');
+      if(sel){sSel=sel.getAttribute('data-sel');sEdit=null;sAllDraw();return;}
+      if(lx){var o=sFind(lx.getAttribute('data-lx'));toast('已提交立项申请 LX-2026-0'+(S_OP.indexOf(o)+11)+' 至生产管理：立项通过后该项目进入项目计划编制项目池');return;}
+      if(g31){var nv=document.querySelector('[data-view="v-31"]');if(nv)nv.click();toast('已跳转 项目计划编制（v-31），该商机合同已签订并可编四阶段基准');return;}
+      if(tr){sSel=tr.getAttribute('data-sid');sEdit=null;sAllDraw();}
+    });
+    document.getElementById('sActs').addEventListener('click',function(e){
+      var el=e.target;if(!el||!el.closest)return;
+      var tr=el.closest('[data-aid]');if(!tr)return;
+      sEdit=tr.getAttribute('data-aid');sAllDraw();
+    });
+    document.getElementById('sOk').addEventListener('click',function(){sSt='review';sAllDraw();toast('已提交销售分管审核 · 年度销售计划 SJ-2026-0002 v1.0');});
+    document.getElementById('sPlan').addEventListener('click',function(){sSt='issued';sAllDraw();toast('已下发销售任务：动作写回 任务中心（v-07）作为周计划来源');});
+    document.getElementById('sGen').addEventListener('click',function(){
+      var o=sCur();
+      if(sAcc(o.id).length){toast('该商机已有动作，骨架只用于空商机');return;}
+      var sk=[['客户初次拜访','商机',-60,'拜访纪要','客户确认'],['技术交流','商机',-40,'技术交流纪要','客户确认'],['需求确认 · 现场踏勘','方案',-25,'需求确认单','客户确认'],['方案汇报','方案',-10,'方案文本','汇报纪要'],['资格预审提交','投标',5,'资审材料','招标平台回执'],['投标文件递交','投标',25,'投标文件','招标平台回执'],['商务谈判','投标',45,'谈判纪要','会议纪要'],['中标通知书','中标',60,'—','中标通知书'],['合同签订','签约',80,'合同文本','合同文本']];
+      var arr=[];
+      sk.forEach(function(r,i){
+        arr.push({id:'A'+(i+1),nm:r[0],stg:r[1],f:sAdd(S_TODAY,r[2]),who:o.own,dl:r[3],ev:r[4],st:(r[2]<0?'done':'wait'),ms:(i===5||i===7||i===8)});
+      });
+      S_ACT[o.id]=arr;sEdit=null;sAllDraw();
+      toast('已生成动作骨架 9 个动作（含 投标递交 / 中标 / 签约 三个里程碑），请补责任人、日期与证据');
+    });
+    document.getElementById('sFill').addEventListener('click',function(){
+      if(sFind('OP-2026-0109')){sSel='OP-2026-0109';sAllDraw();toast('补量商机 OP-2026-0109 已在商机池');return;}
+      S_OP.push({id:'OP-2026-0109',nm:'某数据中心机房',cus:'云谷数据',amt:320,win:30,st:'线索',pd:'2027-03-28',own:'陈露',nx:'需求摸底 01-20'});
+      S_ACT['OP-2026-0109']=[
+        {id:'A1',nm:'需求摸底',stg:'线索',f:'2027-01-20',who:'陈露',dl:'需求清单',ev:'客户确认',st:'todo'},
+        {id:'A2',nm:'立项可行性评估',stg:'线索',f:'2027-02-15',who:'赵敏',dl:'评估意见',ev:'会议纪要',st:'wait'}
+      ];
+      sSel='OP-2026-0109';sEdit=null;sAllDraw();
+      toast('已登记补量商机 OP-2026-0109（320 万 · 赢率 30% · 加权 96.0 万），加权覆盖率升至 51.6%');
+    });
+    document.getElementById('sEdit').addEventListener('click',function(e){
+      var el=e.target;if(!el||!el.id)return;
+      var o=sCur(),arr=sAcc(o.id),a=null;
+      arr.forEach(function(x){if(x.id===sEdit)a=x;});
+      if(!a)return;
+      if(el.id==='sSave'){
+        a.nm=document.getElementById('sInName').value.trim()||a.nm;
+        a.stg=document.getElementById('sInStage').value;
+        a.f=document.getElementById('sInDate').value.trim();
+        a.who=document.getElementById('sInOwn').value.trim();
+        a.dl=document.getElementById('sInDel').value.trim();
+        a.ev=document.getElementById('sInEv').value.trim();
+        a.st=document.getElementById('sInSt').value;
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(a.f)){toast('计划日请填 YYYY-MM-DD');return;}
+        sAllDraw();toast('已保存动作 '+a.id+'，下一步动作与校验已重算');return;
+      }
+      if(el.id==='sDel'){
+        var i=arr.indexOf(a);
+        if(i>=0){arr.splice(i,1);sEdit=null;sAllDraw();toast('已删除动作 '+a.id);}
+      }
+    });
+    document.addEventListener('click',function(e){
+      var el=e.target;
+      if(el&&el.getAttribute&&el.getAttribute('data-gov32')){
+        var nv=document.querySelector('.nav-item[data-view="v-32"]');
+        if(nv)nv.click();toast('已跳转 销售计划编制（v-32）');
+      }
+    });
+    sAllDraw();
+  })();
+
   /* ---------- 视图 12：临时待办状态流转 ---------- */
   var t12=document.getElementById('tbl12'),db88='exec';
   function f12(){
