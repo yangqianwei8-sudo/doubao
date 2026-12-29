@@ -576,3 +576,81 @@ body.masked{overflow:hidden}/* 合同起草工作台（v-09 新建合同，全�
 
 #v-01 > .card:not(.wb-pipe){margin-bottom:16px}
 #v-01 .wb-docs{width:100%}
+/* ===== v2.11：采购分类三级树（v-19 重做）与分类弹窗（#ccMask） ===== */
+/* ===== v-19 采购分类（三级分类 · 全系统取数源） ===== */
+#v-19 .cc-search{position:relative;display:flex;align-items:center}
+#v-19 .cc-search input{height:32px;width:216px;padding:0 28px 0 10px;border:1px solid var(--line);border-radius:4px;background:#fff;font-size:12.5px;font-family:inherit;color:var(--ink);box-sizing:border-box}
+#v-19 .cc-search input::placeholder{color:var(--muted)}
+#v-19 .cc-search input:focus{outline:none;border-color:var(--copper)}
+#v-19 .cc-sx{position:absolute;right:4px;width:22px;height:22px;border:0;background:none;color:var(--muted);font-size:14px;cursor:pointer;line-height:1}
+#v-19 .vh-meta b{font-weight:600;color:var(--ink2);font-variant-numeric:tabular-nums}
+
+#v-19 .cc-wrap{display:grid;grid-template-columns:322px minmax(0,1fr);gap:16px;align-items:start}
+#v-19 .cc-tree-card{position:sticky;top:0}
+#v-19 .cc-tb{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--divide);background:var(--card2)}
+#v-19 .cc-tb .btn{height:26px;padding:0 9px;font-size:12px}
+#v-19 .cc-tb .mini{margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+
+#v-19 .cc-tree{max-height:564px;overflow:auto;padding:4px 0 8px}
+#v-19 .cc-ul{list-style:none;margin:0;padding:0}
+#v-19 .cc-ul .cc-ul{margin-left:13px;border-left:1px solid var(--divide)}
+#v-19 .cc-row{display:flex;align-items:center;gap:5px;height:30px;padding:0 8px 0 6px;border-left:2px solid transparent;font-size:12.5px;color:var(--ink2);cursor:pointer;white-space:nowrap;min-width:0}
+#v-19 .cc-row:hover{background:var(--card2)}
+#v-19 .cc-row.on{background:#fff;border-left-color:var(--copper);color:var(--ink);font-weight:600}
+#v-19 .cc-row.off{color:var(--disabled)}
+#v-19 .cc-row.off .cc-nm{text-decoration:line-through}
+#v-19 .cc-car{flex:none;width:0;height:0;border-left:4px solid var(--muted);border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;transform:rotate(90deg);transition:transform .12s ease;margin-right:1px;cursor:pointer}
+#v-19 .cc-car.cl{transform:rotate(0)}
+#v-19 .cc-car.none{visibility:hidden}
+#v-19 .cc-nm{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#v-19 .cc-lv{flex:0 0 auto;font-size:10px;line-height:14px;height:14px;padding:0 3px;border:1px solid var(--line);border-radius:2px;color:var(--muted);background:#fff}
+#v-19 .cc-lv.l1{color:var(--copper-d);border-color:#E3D5C0;background:#FBF7F1}
+#v-19 .cc-cnt{flex:0 0 auto;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:22px;text-align:right}
+#v-19 .cc-act{display:none;flex:0 0 auto;align-items:center;gap:3px}
+#v-19 .cc-row:hover .cc-act{display:flex}
+#v-19 .cc-act button{width:22px;height:20px;padding:0;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink2);font-size:11px;line-height:18px;cursor:pointer;font-family:inherit}
+#v-19 .cc-act button:hover{border-color:var(--copper);color:var(--copper-d);background:#FBF7F1}
+#v-19 .cc-act button:disabled{color:#C8C1B2;border-color:var(--divide);cursor:not-allowed;background:#FAF9F7}
+
+#v-19 .cc-detail{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px 14px;padding:14px 16px}
+#v-19 .cc-f{min-width:0}
+#v-19 .cc-f dt{font-size:11.5px;color:var(--muted)}
+#v-19 .cc-f dd{margin:3px 0 0;font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-19 .cc-path{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+#v-19 .cc-path i{color:#C8C1B2;font-style:normal}
+#v-19 .cc-path b{font-weight:600;color:var(--ink)}
+#v-19 .cc-ib{border:1px solid var(--divide);border-radius:3px;padding:1px 5px;font-size:11px;color:var(--ink2);background:var(--card2)}
+#v-19 .cc-sbtb{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--divide);background:var(--card2)}
+#v-19 .cc-sbtb .cc-search input{height:28px;width:180px;font-size:12px}
+#v-19 .cc-sbtb .btn{height:26px;padding:0 9px;font-size:12px}
+#v-19 .cc-sbtb .mini{margin-left:auto;white-space:nowrap}
+
+/* 全系统取数矩阵 */
+#v-19 .cc-mx td:first-child{font-size:12px}
+#v-19 .cc-mx .cc-mod{font-weight:600;color:var(--ink)}
+#v-19 .cc-mx .cc-ro{display:inline-block;padding:0 5px;border:1px solid #DCC3BD;border-radius:2px;background:#FBF4F2;color:var(--bad);font-size:10.5px}
+#v-19 .cc-mx .cc-ok{color:var(--ok)}
+
+/* 分类变更对比 */
+#v-19 .cmp .diff{background:#FBF4F2;color:var(--bad);font-weight:600}
+#v-19 .cmp .diff0{color:var(--ok)}
+
+/* 弹窗：新增 / 编辑分类 */
+#ccMask .dlg{width:972px}
+#ccMask .cc-mbd{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:16px;padding:14px 18px 16px;overflow:auto;max-height:calc(100vh - 200px)}
+#ccMask .cc-side{display:flex;flex-direction:column;gap:12px}
+#ccMask .cc-side .card{border:1px solid var(--line);border-radius:4px;background:var(--card2)}
+#ccMask .cc-side .cc-sh{padding:9px 12px;border-bottom:1px solid var(--divide);font-size:12.5px;font-weight:600;color:var(--ink)}
+#ccMask .cc-side .cc-sb{padding:10px 12px}
+#ccMask .cc-prev{font-size:15px;font-weight:600;color:var(--copper-d);font-variant-numeric:tabular-nums;letter-spacing:.4px}
+#ccMask .cc-chk{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--ink2)}
+#ccMask .cc-chk span{display:flex;align-items:flex-start;gap:6px;line-height:1.4}
+#ccMask .cc-chk i{flex:none;width:12px;font-style:normal;font-weight:700}
+#ccMask .cc-chk .ok i{color:var(--ok)}
+#ccMask .cc-chk .bad i{color:var(--bad)}
+#ccMask .cc-chk .bad{color:var(--bad)}
+#ccMask .cc-imp{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--ink2)}
+#ccMask .cc-imp div{display:flex;justify-content:space-between;gap:8px}
+#ccMask .cc-imp b{font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+#ccMask .cc-lock{display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border:1px solid var(--line);border-radius:4px;background:var(--card2);font-size:13px;color:var(--ink2)}
+#ccMask .cc-lock .mini{color:var(--muted)}
