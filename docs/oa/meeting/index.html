@@ -1155,7 +1155,8 @@ details.md2-pts[open] summary:before{content:'▾ '}
 .md2-vers summary:before{content:"▸ ";color:var(--c-ink-4)}
 .md2-vers[open] summary:before{content:"▾ "}#v-25 .cols,#v-25 .cols2{align-items:start}
 #v-25 .ag2-t .ag2-ch{margin-left:auto}
-#v-25 .ag2-t .ag2-ch .ch2{font-size:10.5px;padding:0 5px;height:17px;line-height:17px}
+#v-25 .ag2-t .ag2-ch .ch2{font-size:10.5px;padding:0 5px;height:17px;line-height:17px}#v-25 .md2-step{margin:0 0 13px}
+#v-25 .md2-sum{padding-top:1px}
 </style>
 </head>
 <body>
@@ -4179,7 +4180,7 @@ details.md2-pts[open] summary:before{content:'▾ '}
         </div>
       </section>
 
-                                                            <!-- ================= 视图 25 会议详情 ================= -->
+                                                                  <!-- ================= 视图 25 会议详情 ================= -->
       <section class="view" id="v-25">
         <div class="vhead">
           <div>
@@ -4206,9 +4207,10 @@ details.md2-pts[open] summary:before{content:'▾ '}
           
         </div>
 
+        <div class="md2-step" id="mdStep"></div>
+
         <!-- 页签 1 概览 -->
         <div class="pane on" data-pane="ov">
-          <div class="md2-step" id="mdStep"></div>
           <div class="md2-sum" id="mdTail"></div>
           <div class="card">
             <div class="card-h">
@@ -4448,6 +4450,7 @@ details.md2-pts[open] summary:before{content:'▾ '}
           </div>
         </div>
       </section>
+
 
 
 
@@ -8450,8 +8453,6 @@ function renderMeetDetail(){
     c4c=(sig&&missed.length)?' warn':'';
     tailEl.innerHTML=
       '<span class="si" data-goto="v-09" title="'+esc(c1t)+'"><b>议程</b>'+c1v+'</span>'+
-      '<span class="si'+(resPending.length?' red':'')+'" data-goto="v-13" title="'+esc(c2t)+'"><b>决议</b>'+c2v+'</span>'+
-      '<span class="si'+c3c+'" data-goto="'+(rev?'v-11':'v-22')+'" title="'+esc(c3t)+'"><b>纪要</b>'+c3v+'</span>'+
       '<span class="si'+c4c+'" data-goto="v-07" title="'+esc(c4t)+'"><b>签到</b>'+c4v+'</span>';
   }
 
@@ -8782,6 +8783,7 @@ document.addEventListener('click',function(ev){
   var d=ev.target.closest('[data-mdet]');
   if(d){ ev.preventDefault(); openMeetDetail(d.getAttribute('data-mdet')); }
 });
+
 
 
 
