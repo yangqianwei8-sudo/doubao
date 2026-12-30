@@ -248,7 +248,7 @@ button,input,select{font-family:inherit}
 .tbl .sub.cu{color:var(--c-copper-d)}
 .sumrow td{background:#F3EFE6!important;font-weight:600;font-size:11.5px;color:var(--c-ink-2);border-top:1px solid var(--c-line-2);border-bottom:0}
 .sumrow .sep{color:var(--c-ink-4);font-weight:400;padding:0 5px}
-/* 密集表格（会议列表 / 资源清单 / 通知记录） */
+/* 密集表格（会议台账 / 资源清单 / 通知记录） */
 .tbl.dense{table-layout:fixed;min-width:820px}
 .tbl.dense th{padding:6px 8px;font-size:11px;letter-spacing:0}
 .tbl.dense td{padding:6px 8px;font-size:12px;overflow:hidden}
@@ -983,6 +983,47 @@ select.mini-sel{
 #v-24 .chart .b1{width:16px}
 #v-24 .chart .b2{width:8px}
 
+/* ---------- 视图 02 会议台账 ---------- */
+.m2views{display:flex;gap:6px;flex-wrap:wrap}
+.m2v{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border:1px solid var(--c-line-2);background:var(--c-surface);border-radius:6px;font-size:11.5px;color:var(--c-ink-3);cursor:pointer;transition:.12s}
+.m2v b{font-weight:600;color:var(--c-ink-4);font-variant-numeric:tabular-nums}
+.m2v:hover{border-color:var(--c-copper);color:var(--c-ink-2)}
+.m2v.on{background:var(--c-copper-l);border-color:#E2D0B4;color:var(--c-copper-d)}
+.m2v.on b{color:var(--c-copper-d)}
+.m2-filters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px 10px;margin-top:10px}
+.m2-period{font-size:11px;color:var(--c-ink-2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.m2-period em{font-style:normal;display:block;font-size:10px;color:var(--c-ink-4)}
+.m2-who{font-size:11.5px;color:var(--c-ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m2-who em{font-style:normal;display:block;font-size:10px;color:var(--c-ink-4)}
+.m2-node{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--c-ink-2)}
+.m2-node em{font-style:normal;color:var(--c-ink-4)}
+.m2-node.late{color:var(--c-red)}
+.m2-node.late em{color:var(--c-red)}
+.m2-prog{display:flex;align-items:center;gap:5px}
+.m2-prog .bar{flex:1;min-width:20px;height:5px}
+.m2-prog .pv{font-size:10px;width:26px;text-align:right;color:var(--c-ink-3);font-variant-numeric:tabular-nums;flex:none}
+.m2-na{color:var(--c-ink-4);font-size:11px}
+.m2empty{padding:24px 0;text-align:center;color:var(--c-ink-4);font-size:12px}
+.m2rule{margin:0;padding-left:14px;font-size:11.5px;color:var(--c-ink-3);line-height:1.8}
+.m2rule li{margin-bottom:4px}
+#v-02 th.m2-x{font-size:10px;white-space:nowrap}
+#v-02 .m2-node b{display:block;font-size:11px;font-weight:500;color:inherit}
+#v-02 .m2-node em{display:block;font-size:10px;color:var(--c-ink-4);margin-top:1px}
+#v-02 .m2-node.late em{color:var(--c-red)}
+#v-02 .m2-sub{font-size:10px;color:var(--c-ink-4);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-02 td .sub{display:block;margin-top:2px;font-size:10px}
+#v-02 .ops .lnk{font-size:11.5px}
+@media (max-width:1599px){#v-02 .m2-att{display:none}}
+@media (max-width:1439px){
+  #v-02 .cols{grid-template-columns:minmax(0,1fr)}
+  #v-02 .colside{display:grid;grid-template-columns:1fr 1fr}
+}
+.m2-bl{font-size:11.5px;color:var(--c-ink-3);width:82px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m2rule b{color:var(--c-ink-2);font-weight:600}
+#v-02 .sub.cu{background:none;border:0;padding:0;color:var(--c-ink-4)}
+@media (max-width:1599px){
+  .m2-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
 </style>
 </head>
 <body>
@@ -1005,7 +1046,7 @@ select.mini-sel{
       </a>
       <a class="nav-i" data-view="v-02">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>
-        会议列表
+        会议台账
       </a>
       <a class="nav-i" data-view="v-03">
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M12 9v7M8.5 12.5h7"/></svg>
@@ -1129,7 +1170,7 @@ select.mini-sel{
             <p class="vsub">2026-12-14 周一 · 今日 3 场 · 待出纪要 2 场（1 场超期） · 决议未闭环 26 条</p>
           </div>
           <div class="vact">
-            <button class="btn" data-goto="v-02">会议列表</button>
+            <button class="btn" data-goto="v-02">会议台账</button>
             <button class="btn btn-p" data-goto="v-03">新建会议</button>
           </div>
         </div>
@@ -1220,7 +1261,7 @@ select.mini-sel{
             <div class="card">
               <div class="card-h">
                 <div class="card-t">近期会议<span class="cnt">6 场</span></div>
-                <div class="card-a"><button class="lnk" data-goto="v-02">会议列表</button></div>
+                <div class="card-a"><button class="lnk" data-goto="v-02">会议台账</button></div>
               </div>
               <div class="tblwrap">
                 <table class="tbl dense">
@@ -1322,12 +1363,12 @@ select.mini-sel{
         </div>
       </section>
 
-      <!-- ================= 视图 02 会议列表 ================= -->
+      <!-- ================= 视图 02 会议台账 ================= -->
       <section class="view" id="v-02">
         <div class="vhead">
           <div>
-            <h1>会议列表</h1>
-            <p class="vsub">全部会议记录 · 本月 22 场 · 已归档 14 场</p>
+            <h1>会议台账</h1>
+            <p class="vsub">全部会议的唯一总账 · 建档即入册 · 号段按年连续、取消不复用 · 当前 <b id="m2All">11</b> 场</p>
           </div>
           <div class="vact">
             <button class="btn" data-goto="v-06">通知记录</button>
@@ -1339,76 +1380,45 @@ select.mini-sel{
           <div class="colmain">
             <div class="card">
               <div class="card-b" style="padding:11px 14px">
-                <div class="formgrid g4" style="gap:9px 12px">
-                  <div><label class="flabel">会议编号</label><input class="inp" placeholder="HY-2026-"></div>
-                  <div><label class="flabel">会议主题</label><input class="inp" placeholder="输入关键词"></div>
-                  <div><label class="flabel">会议类型</label>
-                    <select class="inp"><option>全部</option><option>例会</option><option>专题会</option><option>经营会</option><option>外部会</option><option>临时会</option></select>
-                  </div>
-                  <div><label class="flabel">状态</label>
-                    <select class="inp"><option>全部</option><option>草稿</option><option>待审批</option><option>已批准</option><option>已通知</option><option>进行中</option><option>已结束待纪要</option><option>已归档</option><option>已取消</option></select>
-                  </div>
-                  <div><label class="flabel">主持人</label>
-                    <select class="inp"><option>全部</option><option>杨乾维</option><option>周敏</option><option>王强</option><option>赵敏</option></select>
-                  </div>
-                  <div><label class="flabel">时间区间</label>
-                    <select class="inp"><option>本月</option><option>本周</option><option>本年</option><option>自定义</option></select>
-                  </div>
-                  <div><label class="flabel">会议室</label>
-                    <select class="inp"><option>全部</option><option>会议室 A</option><option>会议室 B</option><option>会议室 C</option><option>会议室 D</option><option>会议室 E</option></select>
-                  </div>
-                  <div><label class="flabel">参会部门</label>
-                    <select class="inp"><option>全部</option><option>技术管理部</option><option>结构设计一所</option><option>结构设计二所</option><option>机电设计所</option><option>建筑设计所</option><option>商务发展部</option><option>财务部</option><option>信息管理部</option></select>
-                  </div>
+                <div class="m2views" id="m2Views"></div>
+                <div class="m2-filters">
+                  <div><label class="flabel">编号 / 主题</label><input class="inp" id="m2Kw" placeholder="HY-2026- 或关键词"></div>
+                  <div><label class="flabel">会议类型</label><select class="inp" id="m2Type"><option value="">全部</option><option value="例会">例会</option><option value="专题会">专题会</option><option value="经营会">经营会</option><option value="外部会">外部会</option><option value="临时会">临时会</option></select></div>
+                  <div><label class="flabel">状态</label><select class="inp" id="m2St"><option value="">全部</option><option value="草稿">草稿</option><option value="待审批">待审批</option><option value="已批准">已批准</option><option value="已通知">已通知</option><option value="进行中">进行中</option><option value="已结束待纪要">已结束待纪要</option><option value="已归档">已归档</option><option value="已取消">已取消</option></select></div>
+                  <div><label class="flabel">主持 / 责任</label><select class="inp" id="m2Host"><option value="">全部</option><option value="杨乾维">杨乾维</option><option value="周敏">周敏</option><option value="王强">王强</option><option value="李强">李强</option><option value="赵敏">赵敏</option></select></div>
+                  <div><label class="flabel">承办部门</label><select class="inp" id="m2Own"><option value="">全部</option><option value="技术管理部">技术管理部</option><option value="结构设计一所">结构设计一所</option><option value="结构设计二所">结构设计二所</option><option value="建筑设计所">建筑设计所</option><option value="机电设计所">机电设计所</option><option value="商务发展部">商务发展部</option><option value="经营层">经营层</option></select></div>
+                  <div><label class="flabel">时间区间</label><select class="inp" id="m2Range"><option value="year">本年度</option><option value="month">本月</option><option value="">全部</option></select></div>
                 </div>
-                <div class="btns" style="margin-top:10px">
-                  <button class="btn btn-p btn-s" style="height:28px;padding:0 12px">查询</button>
-                  <button class="btn btn-s" style="height:28px;padding:0 12px">重置</button>
-                  <span class="muted" style="font-size:11px;margin-left:4px">共 11 条 · 按开始时间倒序</span>
+                <div class="btns" style="margin-top:9px">
+                  <button class="btn btn-s" id="m2Reset" style="height:28px;padding:0 12px">清空筛选</button>
+                  <span class="muted" style="font-size:11px;margin-left:4px" id="m2Hint"></span>
                 </div>
               </div>
             </div>
 
             <div class="card">
               <div class="card-h">
-                <div class="card-t">会议记录<span class="cnt">11 条</span></div>
-                <div class="card-a"><button class="lnk">导出</button></div>
+                <div class="card-t">台账明细<span class="cnt" id="m2Cnt">11 场</span></div>
+                <div class="card-a"><button class="lnk" data-goto="v-24">产能与卡点</button><button class="lnk" data-goto="v-06">通知记录</button></div>
               </div>
               <div class="tblwrap">
                 <table class="tbl dense">
-                  <colgroup>
-                    <col style="width:92px"><col><col style="width:52px"><col style="width:98px"><col style="width:42px">
-                    <col style="width:42px"><col style="width:54px"><col style="width:38px"><col style="width:34px"><col style="width:34px">
-                    <col style="width:88px"><col style="width:120px">
-                  </colgroup>
                   <thead>
                     <tr>
-                      <th>会议编号</th>
+                      <th style="width:82px">会议编号</th>
                       <th>会议主题</th>
-                      <th>类型</th>
-                      <th>开始时间</th>
-                      <th class="num">时长</th>
-                      <th>会议室</th>
-                      <th>主持人</th>
-                      <th class="num">参会</th>
-                      <th class="num">议题</th>
-                      <th class="num">决议</th>
-                      <th>状态</th>
-                      <th>操作</th>
+                      <th style="width:104px">期间</th>
+                      <th style="width:74px">主持 / 记录</th>
+                      <th style="width:54px" class="num m2-att">参会</th>
+                      <th style="width:84px">状态</th>
+                      <th style="width:54px" class="num m2-x">议题/决议</th>
+                      <th style="width:64px">完成率</th>
+                      <th style="width:92px">下一节点</th>
+                      <th style="width:76px">操作</th>
                     </tr>
                   </thead>
                   <tbody id="tblMeet"></tbody>
-                  <tfoot>
-                    <tr class="sumrow">
-                      <td colspan="4">本月 22 场<span class="sep">/</span>例 10<span class="sep">/</span>专题 8<span class="sep">/</span>经营 2<span class="sep">/</span>外部 2</td>
-                      <td class="num">均 1.6h</td>
-                      <td colspan="2">参会 186 人次</td>
-                      <td class="num">186</td>
-                      <td class="num">38</td>
-                      <td class="num">38</td>
-                      <td colspan="2">归档 14 · 待纪要 2 · 待开 8</td>
-                    </tr>
-                  </tfoot>
+                  <tfoot id="m2Foot"></tfoot>
                 </table>
               </div>
             </div>
@@ -1416,18 +1426,20 @@ select.mini-sel{
 
           <aside class="colside">
             <div class="card">
-              <div class="card-h"><div class="card-t">状态分布</div><div class="card-a"><span class="muted">本月 22 场</span></div></div>
+              <div class="card-h"><div class="card-t">台账口径</div><div class="card-a"><span class="tag">只登记与调度</span></div></div>
               <div class="card-b">
-                <div class="kv"><span>草稿</span><b class="num">2</b></div>
-                <div class="kv"><span>待审批</span><b class="num">1</b></div>
-                <div class="kv"><span>已批准</span><b class="num">2</b></div>
-                <div class="kv"><span>已通知</span><b class="num">5</b></div>
-                <div class="kv"><span>进行中</span><b class="num">1</b></div>
-                <div class="kv"><span>已结束待纪要</span><b class="num">2</b></div>
-                <div class="kv"><span>已归档</span><b class="num">14</b></div>
-                <div class="kv"><span>已取消</span><b class="num">1</b></div>
-                <div class="note" style="margin-top:10px">会议编号按年连续，取消后号段不复用；已归档不可修改。</div>
+                <ul class="m2rule">
+                  <li>会议在 <b>v-03 建档提交</b> 即入册，草稿也占号；号段按年连续，取消后不复用。</li>
+                  <li>台账只做登记与调度，<b>不复制</b>审批、通知、纪要、决议的表单。</li>
+                  <li>行内动作按状态给出，全部落到已建屏：建档/审批 v-03、占用 v-04、改期 v-05、通知 v-06、签到 v-07、会前资料 v-08、会中台 v-19、转写 v-20、纪要 v-22、决议 v-13。</li>
+                  <li>完成率 = 已进行议题 ÷ 议题总数；未开始的会议显示「—」。</li>
+                  <li>逾期 = 下一节点日期早于基准日 2026-12-14 且未结项；台账不提供就地改期。</li>
+                </ul>
               </div>
+            </div>
+            <div class="card">
+              <div class="card-h"><div class="card-t">状态分布</div><div class="card-a"><span class="muted" id="m2Scope">本年度</span></div></div>
+              <div class="card-b" id="m2Dist"></div>
             </div>
           </aside>
         </div>
@@ -1847,7 +1859,7 @@ select.mini-sel{
       <section class="view" id="v-06">
         <div class="vhead">
           <div><h1>通知与参会确认</h1><p class="vsub">HY-2026-0188 · 8 人应到 · 已确认 4 人 · 未响应 4 人</p></div>
-          <div class="vact"><button class="btn" data-goto="v-02">会议列表</button></div>
+          <div class="vact"><button class="btn" data-goto="v-02">会议台账</button></div>
         </div>
 
         <div class="cols">
@@ -1991,7 +2003,7 @@ select.mini-sel{
             <p class="vsub">签到开放 08:30-11:45 · 扫码为主 · 补签须主持人确认</p>
           </div>
           <div class="vact">
-            <button class="btn" data-goto="v-02">会议列表</button>
+            <button class="btn" data-goto="v-02">会议台账</button>
             <button class="btn btn-p" data-goto="v-09">进入会议记录</button>
           </div>
         </div>
@@ -2110,7 +2122,7 @@ select.mini-sel{
             <p class="vsub">会前 1 个工作日截止 · 决策议题无方案不得表决 · 资料随会议归档</p>
           </div>
           <div class="vact">
-            <button class="btn" data-goto="v-02">会议列表</button>
+            <button class="btn" data-goto="v-02">会议台账</button>
             <button class="btn btn-p" data-goto="v-09">进入会议记录</button>
           </div>
         </div>
@@ -4235,7 +4247,7 @@ var D={
 /* ============================================================
    应用层
    ============================================================ */
-var NAV_TITLE={'v-01':'会议工作台','v-02':'会议列表','v-03':'会议申请','v-04':'会议室资源','v-05':'会议室预定','v-06':'通知与参会确认','v-07':'会议签到','v-08':'会前资料','v-09':'会议记录','v-10':'纪要编制','v-11':'纪要审核','v-12':'纪要签收','v-13':'决议台账','v-14':'决议跟踪','v-15':'决议闭环','v-16':'会议分析','v-17':'配置中心','v-18':'日志与归档','v-19':'会中执行台','v-20':'转写与校准','v-21':'结论与决议提炼','v-22':'纪要生成','v-23':'跟踪清单生成','v-24':'生产流水线与产能'};
+var NAV_TITLE={'v-01':'会议工作台','v-02':'会议台账','v-03':'会议申请','v-04':'会议室资源','v-05':'会议室预定','v-06':'通知与参会确认','v-07':'会议签到','v-08':'会前资料','v-09':'会议记录','v-10':'纪要编制','v-11':'纪要审核','v-12':'纪要签收','v-13':'决议台账','v-14':'决议跟踪','v-15':'决议闭环','v-16':'会议分析','v-17':'配置中心','v-18':'日志与归档','v-19':'会中执行台','v-20':'转写与校准','v-21':'结论与决议提炼','v-22':'纪要生成','v-23':'跟踪清单生成','v-24':'生产流水线与产能'};
 var state={room:'A',selRoom:'A',selDate:'2026-12-15',mode:'week',filter:'ALL'};
 
 function $(s,c){return (c||document).querySelector(s);}
@@ -4304,25 +4316,166 @@ function renderTypeTable(){
   }).join('');
 }
 
-/* ---------- 视图 02 会议列表 ---------- */
+/* ---------- 视图 02 会议台账 ---------- */
+var M2_BASE='2026-12-14';
+var M2_ME='杨乾维';
+var M2_LED={
+  'HY-2026-0186':{own:'技术管理部',rec:'孙倩',ver:'v1',agDone:3,nextN:'出纪要',nextD:'2026-12-14',late:1,lateTxt:'超 1 天'},
+  'HY-2026-0188':{own:'结构设计一所',rec:'周敏',ver:'—',agDone:0,nextN:'召开',nextD:'2026-12-15'},
+  'HY-2026-0190':{own:'建筑设计所',rec:'王强',ver:'—',agDone:0,nextN:'召开',nextD:'2026-12-16'},
+  'HY-2026-0189':{own:'结构设计二所',rec:'王敏',ver:'—',agDone:0,nextN:'召开',nextD:'2026-12-15'},
+  'HY-2026-0185':{own:'机电设计所',rec:'李强',ver:'v2',agDone:3,nextN:'',nextD:''},
+  'HY-2026-0184':{own:'商务发展部',rec:'赵敏',ver:'v1',agDone:2,nextN:'',nextD:''},
+  'HY-2026-0182':{own:'经营层',rec:'孙倩',ver:'v1',agDone:3,nextN:'',nextD:''},
+  'HY-2026-0187':{own:'商务发展部',rec:'陈静',ver:'v1',agDone:2,nextN:'',nextD:''},
+  'HY-2026-0191':{own:'商务发展部',rec:'赵敏',ver:'—',agDone:0,nextN:'审批',nextD:'2026-12-16'},
+  'HY-2026-0192':{own:'技术管理部',rec:'周敏',ver:'—',agDone:0,nextN:'审批',nextD:'2026-12-16',late:1,lateTxt:'超 1 天'},
+  'HY-2026-0180':{own:'商务发展部',rec:'赵敏',ver:'—',agDone:0,nextN:'',nextD:''}
+};
+var M2V=[{k:'all',n:'全部'},{k:'mine',n:'我主持的'},{k:'appr',n:'待我审批'},{k:'todo',n:'待召开'},{k:'min',n:'待出纪要'},{k:'arch',n:'已归档'},{k:'risk',n:'逾期与风险'}];
+var M2={view:'all',kw:'',type:'',st:'',host:'',own:'',range:'year'};
+function m2Led(m){ return M2_LED[m.no]||{own:'—',rec:'—',ver:'—',agDone:0,nextN:'',nextD:''}; }
+function m2Prog(m){ var L=m2Led(m); return m.ag?Math.round(L.agDone/m.ag*100):0; }
+function m2Started(m){ return m.st==='进行中'||m.st==='已结束待纪要'||m.st==='已归档'; }
+function m2Late(m){ var L=m2Led(m); if(L.late) return L.lateTxt||'逾期'; if(L.nextD && L.nextD<M2_BASE) return '逾期'; return ''; }
+function m2InView(m,k){
+  var L=m2Led(m);
+  if(k==='mine') return m.host===M2_ME;
+  if(k==='appr') return m.st==='待审批';
+  if(k==='todo') return m.st==='已批准'||m.st==='已通知';
+  if(k==='min')  return m.st==='已结束待纪要';
+  if(k==='arch') return m.st==='已归档';
+  if(k==='risk') return !!m2Late(m)||m.subCls==='bad';
+  return true;
+}
+function m2Pass(m){
+  if(!m2InView(m,M2.view)) return false;
+  var L=m2Led(m);
+  if(M2.kw){ var k=M2.kw.toUpperCase(); if((m.no+' '+m.title+' '+m.host).toUpperCase().indexOf(k)<0) return false; }
+  if(M2.type && m.type!==M2.type) return false;
+  if(M2.st && m.st!==M2.st) return false;
+  if(M2.host && m.host!==M2.host) return false;
+  if(M2.own && L.own!==M2.own) return false;
+  if(M2.range==='month' && m.date.slice(0,7)!==M2_BASE.slice(0,7)) return false;
+  if(M2.range==='year' && m.date.slice(0,4)!==M2_BASE.slice(0,4)) return false;
+  return true;
+}
+function m2Ops(m){
+  if(m.st==='草稿') return [['建档','v-03'],['占用','v-04']];
+  if(m.st==='待审批') return [['审批','v-03'],['占用','v-04']];
+  if(m.st==='已批准') return [['通知','v-06'],['材料','v-08']];
+  if(m.st==='已通知') return [['签到','v-07'],['材料','v-08']];
+  if(m.st==='进行中') return [['会中','v-19'],['记录','v-09']];
+  if(m.st==='已结束待纪要') return [['加工','v-20'],['纪要','v-22']];
+  if(m.st==='已归档') return [['纪要','v-10'],['决议','v-13']];
+  return [['重发','v-03'],['改期','v-05']];
+}
+function m2StShort(st){ return st==='已结束待纪要'?'待纪要':st; }
+function m2Badge(m){ return '<span class="badge '+statusClass(m.st)+'" title="'+esc(m.st)+'">'+esc(m2StShort(m.st))+'</span>'; }
+function m2StatusDist(){
+  var order=['草稿','待审批','已批准','已通知','进行中','已结束待纪要','已归档','已取消'];
+  var map={}; D.meetings.forEach(function(m){ map[m.st]=(map[m.st]||0)+1; });
+  var tot=D.meetings.length||1, h='';
+  order.forEach(function(s){
+    var n=map[s]||0; if(!n) return;
+    h+='<div class="bar-row"><span class="m2-bl">'+s+'</span><div class="bar '+(s==='已取消'?'gray':(s==='已结束待纪要'?'bad':(s==='已归档'?'ok':'')))+'"><i style="width:'+Math.round(n/tot*100)+'%"></i></div><span class="pv">'+n+'</span></div>';
+  });
+  var el=document.getElementById('m2Dist'); if(el) el.innerHTML=h||'<div class="m2empty">暂无数据</div>';
+}
 function renderMeetTable(){
-  $('#tblMeet').innerHTML=D.meetings.map(function(m){
+  var rows=D.meetings.slice().sort(function(a,b){
+    var x=a.date+' '+a.s, y=b.date+' '+b.s; return x<y?1:(x>y?-1:0);
+  }).filter(m2Pass);
+  var tb=document.getElementById('tblMeet'); if(!tb) return;
+  tb.innerHTML=rows.length?rows.map(function(m){
+    var L=m2Led(m), pg=m2Prog(m), lt=m2Late(m);
+    var sub=(m.sub&&m.sub!=='待召开')?'<span class="sub '+(m.subCls||'')+'">'+esc(m.sub)+'</span>':'';
+    var node=L.nextN?(L.nextD?('<div class="m2-node'+(lt?' late':'')+'"><b>'+esc(L.nextN)+'</b><em>'+L.nextD.slice(5)+(lt?' · '+esc(lt):'')+'</em></div>'):'<div class="m2-node"><b>'+esc(L.nextN)+'</b></div>'):'<div class="m2-node muted">'+(m.st==='已取消'?'已终止':'已结项')+'</div>';
+    var prog=m2Started(m)?('<div class="m2-prog"><div class="bar '+(pg>=100?'ok':(pg<50?'bad':''))+'"><i style="width:'+pg+'%"></i></div><span class="pv">'+pg+'%</span></div>'):'<span class="m2-na">—</span>';
     return '<tr class="'+(m.flag||'')+'">'+
       '<td class="code">'+esc(m.no)+'</td>'+
-      '<td><div class="mtit" title="'+esc(m.title)+'">'+esc(m.title)+'</div></td>'+
-      '<td>'+esc(m.type)+'</td>'+
-      '<td class="mono">'+m.date+' '+fmtTime(m.s)+'</td>'+
-      '<td class="num">'+durText(m.e-m.s)+'</td>'+
-      '<td>'+esc(m.room)+'</td>'+
-      '<td>'+esc(m.host)+'</td>'+
-      '<td class="num">'+m.n+'</td>'+
-      '<td class="num">'+m.ag+'</td>'+
-      '<td class="num">'+(m.jy==null?'—':m.jy)+'</td>'+
-      '<td>'+badge(m.st)+(m.sub?'<span class="sub '+(m.subCls||'')+'">'+esc(m.sub)+'</span>':'')+'</td>'+
-      '<td class="ops"><button class="lnk" data-goto="v-03">查看</button><button class="lnk" data-goto="v-06">纪要</button><button class="lnk mut">取消</button></td>'+
+      '<td><div class="mtit" title="'+esc(m.title)+'">'+esc(m.title)+'</div><div class="m2-sub">'+esc(m.type)+' · '+esc(L.own)+'</div></td>'+
+      '<td><div class="m2-period">'+m.date.slice(5)+' '+fmtTime(m.s)+'–'+fmtTime(m.e)+'<em>'+durText(m.e-m.s)+' · '+esc(m.room)+'</em></div></td>'+
+      '<td><div class="m2-who">'+esc(m.host)+'<em>记 '+esc(L.rec)+'</em></div></td>'+
+      '<td class="num m2-att">'+m.n+'</td>'+
+      '<td>'+m2Badge(m)+sub+'</td>'+
+      '<td class="num">'+m.ag+' / '+(m.jy==null?'—':m.jy)+'</td>'+
+      '<td>'+prog+'</td>'+
+      '<td>'+node+'</td>'+
+      '<td class="ops">'+m2Ops(m).map(function(o){ return '<button class="lnk" data-goto="'+o[1]+'">'+o[0]+'</button>'; }).join('')+'</td>'+
     '</tr>';
+  }).join(''):'<tr><td colspan="10"><div class="m2empty">当前视图没有会议。换一个视图，或清掉筛选条件。</div></td></tr>';
+
+  var ag=0, jy=0, min=0, people=0, dur=0, arch=0, lateN=0, progSum=0, progN=0;
+  rows.forEach(function(m){
+    ag+=m.ag||0; jy+=(m.jy||0); people+=(m.n||0); dur+=(m.e-m.s);
+    if(m.st==='已结束待纪要') min++;
+    if(m.st==='已归档') arch++;
+    if(m2Late(m)) lateN++;
+    if(m2Started(m)){ progSum+=m2Prog(m); progN++; }
+  });
+  var typeCount={}; rows.forEach(function(m){ typeCount[m.type]=(typeCount[m.type]||0)+1; });
+  var tline=Object.keys(typeCount).map(function(k){ return k+' '+typeCount[k]; }).join(' / ');
+  var ft=document.getElementById('m2Foot');
+  if(ft) ft.innerHTML=rows.length?('<tr class="sumrow">'+
+    '<td>合计</td>'+
+    '<td>共 '+rows.length+' 场 · 归档 '+arch+' · 待纪要 '+min+' · '+(lateN?('逾期 '+lateN+' 场'):'无逾期')+'</td>'+
+    '<td>'+(dur?((dur/rows.length/60).toFixed(1)+'h 均'):'—')+'</td>'+
+    '<td>'+people+' 人次</td>'+
+    '<td class="num m2-att">'+Object.keys((function(){var o={};rows.forEach(function(m){o[m2Led(m).own]=1;});return o;})()).length+' 部门</td>'+
+    '<td></td>'+
+    '<td class="num">'+ag+' / '+jy+'</td>'+
+    '<td>'+(progN?Math.round(progSum/progN)+'% 均':'—')+'</td>'+
+    '<td></td><td></td>'+
+    '</tr>'):'';
+
+  var box=document.getElementById('m2Views');
+  if(box) box.innerHTML=M2V.map(function(v){
+    var n=D.meetings.filter(function(m){ return m2InView(m,v.k); }).length;
+    return '<button class="m2v'+(M2.view===v.k?' on':'')+'" data-m2view="'+v.k+'">'+v.n+'<b>'+n+'</b></button>';
   }).join('');
+  var all=document.getElementById('m2All'); if(all) all.textContent=D.meetings.length;
+  var cnt=document.getElementById('m2Cnt'); if(cnt) cnt.textContent=rows.length+' 场';
+  var hint=document.getElementById('m2Hint');
+  if(hint) hint.textContent='共 '+D.meetings.length+' 场 · 按开始时间倒序 · 逾期与风险 '+D.meetings.filter(function(m){ return m2InView(m,'risk'); }).length+' 场 · 台账合计 '+rows.length+' 场';
+  var sc=document.getElementById('m2Scope');
+  if(sc) sc.textContent=M2.range==='month'?'本月':(M2.range==='year'?'本年度':'全部');
+  m2StatusDist();
 }
+(function m2Bind(){
+  var box=document.getElementById('m2Views');
+  if(box && !box._m2b){
+    box._m2b=1;
+    box.addEventListener('click',function(e){
+      var b=e.target.closest?e.target.closest('[data-m2view]'):null;
+      if(!b) return;
+      M2.view=b.getAttribute('data-m2view');
+      renderMeetTable();
+    });
+  }
+  ['m2Kw','m2Type','m2St','m2Host','m2Own','m2Range'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(!el||el._m2b) return;
+    el._m2b=1;
+    el.addEventListener(el.tagName==='INPUT'?'input':'change',function(){
+      var g=function(i){ var e2=document.getElementById(i); return e2?e2.value:''; };
+      M2.kw=(g('m2Kw')||'').trim(); M2.type=g('m2Type'); M2.st=g('m2St');
+      M2.host=g('m2Host'); M2.own=g('m2Own'); M2.range=g('m2Range');
+      renderMeetTable();
+    });
+  });
+  var rs=document.getElementById('m2Reset');
+  if(rs && !rs._m2b){
+    rs._m2b=1;
+    rs.addEventListener('click',function(){
+      ['m2Type','m2St','m2Host','m2Own'].forEach(function(i){ var e2=document.getElementById(i); if(e2) e2.value=''; });
+      var kw=document.getElementById('m2Kw'); if(kw) kw.value='';
+      var rg=document.getElementById('m2Range'); if(rg) rg.value='year';
+      M2.kw=''; M2.type=''; M2.st=''; M2.host=''; M2.own=''; M2.range='year'; M2.view='all';
+      renderMeetTable();
+    });
+  }
+})();
 
 /* ---------- 视图 03 议题 ---------- */
 function renderAgenda(){
