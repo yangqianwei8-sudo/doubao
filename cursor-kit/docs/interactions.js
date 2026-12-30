@@ -246,132 +246,638 @@
   });
 
   recalc();
-  /* 新增目录条目：弹窗 + 三级分类联动 + 编码预览 + 提交进「新增与变更申请」 */
-  var niMask=document.getElementById('niMask');
-  if(niMask){
-    var CAT={
-      WL:[['01','办公设备',[['02','计算机设备'],['03','机房设施'],['04','设备配件']]],
-          ['02','办公耗材',[['01','纸张耗材'],['02','打印耗材'],['03','文具用品']]],
-          ['03','办公家具',[]],
-          ['04','劳保用品',[]]],
-      FW:[['01','设备维保',[['01','办公设备维保'],['02','机电空调维保']]],
-          ['02','软件与信息服务',[]],
-          ['03','后勤服务',[]],
-          ['04','专业咨询',[]]]
-    };
-    var SUM={ 'WL-01-02':'022','WL-01-03':'013','WL-01-04':'017','WL-02-01':'015','WL-02-02':'018','WL-02-03':'008','WL-03':'017','WL-04':'013',
-              'FW-01-01':'009','FW-01-02':'007','FW-02':'013','FW-03':'011','FW-04':'009' };
-    var niKind=document.getElementById('niKind'), niL1=document.getElementById('niL1'), niL2=document.getElementById('niL2'),
-        niName=document.getElementById('niName'), niSpec=document.getElementById('niSpec'), niUnit=document.getElementById('niUnit'),
-        niPrice=document.getElementById('niPrice'), niBudget=document.getElementById('niBudget'), niAsset=document.getElementById('niAsset'),
-        niCode=document.getElementById('niCode'), niMemo=document.getElementById('niMemo'), niErr=document.getElementById('niErr'),
-        niSeq=0, clSeq=22;
+  /* ===== v-19 采购分类：三级分类树 + 新增/修改/停用分类 + 全系统取数 ===== */
+(function(){
+  "use strict";
+  var v=document.getElementById('v-19'); if(!v)return;
 
-    function fillL1(){
-      var g=CAT[niKind.value]; niL1.innerHTML='';
-      g.forEach(function(it){ niL1.innerHTML+='<option value="'+it[0]+'">'+it[0]+' '+it[1]+'</option>'; });
-      /* 默认预算科目随大类：货物类=设备购置费，服务类=服务类科目 */
-      var kd=niKind.value, bopts=niBudget.querySelectorAll('option'), shown=0;
-      for(var i=0;i<bopts.length;i++){
-        var ok=bopts[i].getAttribute('data-k')===kd;
-        bopts[i].hidden=!ok; bopts[i].disabled=!ok;
-        if(ok&&!shown){ shown=1; niBudget.value=bopts[i].value; }
+  /* ---------- 数据：类型 → 一级 → 二级 → 三级 → 条目（q=真实条目数，it=展示样例） ---------- */
+  var CAT=[
+    {t:'WL',n:'货物类',subj:'—',asset:0,tax:'13%',c:[
+      {n:'办公设备',subj:'设备购置费',asset:1,tax:'13%',c:[
+        {n:'计算机设备',u:'台',c:[
+          {n:'结构计算工作站',q:6,u:'台',it:[
+            ['结构计算工作站 64 核','塔式 64 核 256G',42000,2],
+            ['结构计算工作站 32 核','塔式 32 核 128G',26000,3],
+            ['图形计算节点','双路 48 核 192G',38000,0],
+            ['算力扩展卡组','GPU 24G ×2',18000,1,1]]},
+          {n:'图形工作站',q:7,u:'台',it:[
+            ['图形工作站（单路）','16 核 64G',18600,1],
+            ['图形工作站（双路）','32 核 128G',29800,2],
+            ['移动图形工作站','15.6 寸 16 核 32G',21500,1]]},
+          {n:'显示与外设',q:5,u:'台',it:[
+            ['显示器 27 寸 4K','IPS 3840×2160',2480,6],
+            ['显示器 32 寸 2K','VA 2560×1440',1980,3],
+            ['键鼠套装','无线 静音',260,12,1]]}]},
+        {n:'机房设施',u:'套',c:[
+          {n:'机柜与布线',q:5,u:'套',it:[['机柜 42U','600×1000 含理线',3200,2],['配线架 24 口','Cat6 含模块',860,4]]},
+          {n:'供配电与 UPS',q:4,u:'套',it:[['不间断电源 3kVA','在线式 2h 备电',5200,2],['蓄电池组','12V 100Ah ×8',6800,1]]},
+          {n:'机房空调与监控',q:3,u:'套',it:[['精密空调 5.5kW','恒温恒湿 含安装',26000,1],['温湿度监控','8 探头 含告警',4200,1]]}]},
+        {n:'设备配件',u:'套',c:[
+          {n:'绘图仪配件',q:9,u:'套',it:[['进纸辊组件','适配 44 寸机型',4200,2],['硒鼓组件 黑色','高容量 12000 页',1680,5]]},          {n:'打印设备配件',q:4,u:'套',it:[['定影单元','适配 A3 复合机',2400,1],['搓纸轮组','3 件套',320,3]]},
+          {n:'通用配件',q:3,u:'个',it:[['电源适配器 19V','90W 原厂',180,4,1],['数据线缆','Type-C 2m',96,8]]}]}]},
+      {n:'办公耗材',subj:'办公耗材',asset:0,tax:'13%',c:[
+        {n:'工程图纸纸',u:'卷',c:[
+          {n:'工程图纸卷纸',q:6,u:'卷',it:[['工程复印纸 A0','80g 卷装 50m',260,20],['描图纸 A1','90g 卷装 50m',320,6,1]]},
+          {n:'复印纸',q:5,u:'包',it:[['复印纸 A4','80g 500 张/包',24,120],['复印纸 A3','80g 500 张/包',46,40]]},
+          {n:'特种纸',q:3,u:'包',it:[['彩喷纸 A2','120g 100 张/包',88,10,1]]}]},
+        {n:'打印耗材',u:'支',c:[
+          {n:'墨盒与墨粉',q:9,u:'支',it:[['墨粉盒 黑色','适配复合机 高容量',380,24],['彩色墨盒套装','四色 一套',460,12,1]]},
+          {n:'硒鼓',q:5,u:'支',it:[['硒鼓 黑色','高容量 12000 页',680,8]]},
+          {n:'绘图仪墨水',q:3,u:'套',it:[['绘图仪墨水 四色','130ml ×4',780,6]]}]},
+        {n:'文具用品',u:'盒',c:[
+          {n:'书写文具',q:4,u:'盒',it:[['中性笔 0.5','12 支/盒',36,30]]},
+          {n:'装订用品',q:3,u:'盒',it:[['装订夹条 A4','10 支/盒',28,20,1]]}]}]},
+      {n:'办公家具',subj:'办公家具',asset:1,tax:'13%',c:[
+        {n:'办公桌椅',u:'套',c:[
+          {n:'工位与桌椅',q:5,u:'套',it:[['员工工位 1.4m','屏风 含活动柜',1680,6],['人体工学椅','网布 可调节',980,10]]},
+          {n:'会议桌椅',q:4,u:'套',it:[['会议桌 3.6m','12 人位 含线盒',4200,1,1]]}]},
+        {n:'储物与收纳',u:'个',c:[
+          {n:'文件柜',q:4,u:'个',it:[['钢制文件柜','四门 1.8m',860,8]]},
+          {n:'货架与推车',q:3,u:'个',it:[['层板货架','4 层 2m 承重 200kg',520,4]]}]}]},
+      {n:'劳保用品',subj:'劳保用品',asset:0,tax:'13%',c:[
+        {n:'防护用品',u:'件',c:[
+          {n:'安全帽与护具',q:4,u:'件',it:[['安全帽','ABS 带下颏带',46,20],['反光背心','均码 高亮',38,15,1]]},
+          {n:'劳保鞋服',q:3,u:'双',it:[['劳保鞋','防砸防刺穿',180,12]]}]},
+        {n:'清洁用品',u:'瓶',c:[
+          {n:'清洁剂',q:3,u:'瓶',it:[['多效清洁剂','5L',68,10]]},
+          {n:'清洁工具',q:2,u:'套',it:[['尘推套装','60cm 含替换头',96,6]]}]}]}]},
+    {t:'FW',n:'服务类',subj:'—',asset:0,tax:'6%',c:[
+      {n:'设备维保',subj:'设备维保费',asset:0,tax:'6%',c:[
+        {n:'办公设备维保',u:'年',c:[
+          {n:'绘图仪维保',q:4,u:'年',it:[['绘图仪年度维保','4 次保养 + 不限次故障',36000,1]]},
+          {n:'打印复印设备维保',q:4,u:'年',it:[['复合机年度维保','季度保养 4 次',12000,2]]}]},
+        {n:'机电空调维保',u:'年',c:[
+          {n:'空调维保',q:4,u:'年',it:[['空调维保（多联机）','季度保养 2 次',18000,1]]},
+          {n:'电梯与配电维保',q:2,u:'年',it:[['配电房巡检','月度 12 次',9600,1]]}]}]},
+      {n:'软件与信息服务',subj:'软件与信息服务费',asset:0,tax:'6%',c:[
+        {n:'软件授权',u:'年',c:[
+          {n:'设计软件授权',q:4,u:'年',it:[['审图软件年度授权','50 节点',81500,1],['BIM 协同平台授权','20 并发',68000,1]]},
+          {n:'办公软件与协作',q:3,u:'年',it:[['办公套件订阅','50 席 一年',12800,1]]}]},
+        {n:'数据与云服务',u:'年',c:[
+          {n:'云主机与存储',q:3,u:'年',it:[['云主机 8C32G','3 台 年付',21600,1]]},
+          {n:'数据与接口服务',q:2,u:'年',it:[['图纸存储扩容','2TB 年付',4800,1]]}]}]},
+      {n:'后勤服务',subj:'后勤服务费',asset:0,tax:'6%',c:[
+        {n:'物业与绿植',u:'年',c:[
+          {n:'绿植养护',q:3,u:'年',it:[['办公区绿植养护','月度 1 次 42 盆',9600,1]]},
+          {n:'保洁与保安',q:3,u:'年',it:[['办公区保洁','日 2 次',42000,1]]}]},
+        {n:'印刷与装订',u:'次',c:[
+          {n:'标书装订',q:2,u:'次',it:[['标书装订','每套 3 册',260,12]]},
+          {n:'晒图与复印',q:2,u:'张',it:[['工程图晒图','A0 每张',8,800]]}]}]},
+      {n:'专业咨询',subj:'专业咨询费',asset:0,tax:'6%',c:[
+        {n:'审图与咨询',u:'项',c:[
+          {n:'精细化审图',q:3,u:'项',it:[['精细化审图（建筑）','按建筑面积计价',6,12]]},
+          {n:'设计优化咨询',q:2,u:'项',it:[['结构设计优化','按项目 含意见书',48000,1]]}]},
+        {n:'检测与认证',u:'项',c:[
+          {n:'材料与结构检测',q:2,u:'项',it:[['材料检测','每批次 含报告',3200,3]]},
+          {n:'体系认证',q:1,u:'项',it:[['质量体系认证','ISO 9001 三年',28000,1]]}]}]}]}
+  ];
+
+  /* ---------- 索引：编码 / 上级 / 层级 / 条目编码 ---------- */
+  var IDX={}, ROOT=[];
+  function p2(n){return n<10?'0'+n:''+n;}
+  function p3(n){return n<10?'00'+n:n<100?'0'+n:''+n;}
+  function walk(list,parent,type,lv){
+    list.forEach(function(nd,i){
+      nd.p=parent; nd.type=type; nd.lv=lv;
+      nd.code=(parent? parent.code+'-' : type.t+'-')+p2(i+1);
+      nd.seq=i+1;
+      if(lv<3){
+        nd.items=[];
+        walk(nd.c,nd,type,lv+1);
+      }else{
+        nd.items=(nd.it||[]).map(function(r,k){
+          return {code:nd.code+'-'+p3(k+1),n:r[0],s:r[1],p:r[2],used:r[3],off:r[4]||0};
+        });
       }
-      fillL2();
-    }
-    function fillL2(){
-      var g=CAT[niKind.value], l1=null;
-      g.forEach(function(it){ if(it[0]===niL1.value) l1=it; });
-      niL2.innerHTML='';
-      if(!l1||!l1[2].length){ niL2.innerHTML+='<option value="--">（该一级分类下不再分级）</option>'; }
-      else { l1[2].forEach(function(it){ niL2.innerHTML+='<option value="'+it[0]+'">'+it[0]+' '+it[1]+'</option>'; }); }
-      updateCode();
-
-      /* 资产登记默认随分类：计算机设备 / 机房设施 / 设备配件 / 办公家具 需登记 */
-      var akey=niKind.value+'-'+niL1.value+(niL2.value==='--'?'':'-'+niL2.value);
-      niAsset.classList.toggle('on',['WL-01-02','WL-01-03','WL-01-04','WL-03'].indexOf(akey)>=0);
-    }
-   function updateCode(){
-      var key=niKind.value+'-'+niL1.value+(niL2.value==='--'?'':'-'+niL2.value);
-      var base=SUM[key]||'001';
-      var n=parseInt(base,10)+niSeq;
-      niCode.textContent=key+'-'+String(n).padStart(3,'0');
-    }
-    niKind.addEventListener('change',function(){ niSeq=0; fillL1(); });
-    niL1.addEventListener('change',fillL2);
-    niL2.addEventListener('change',updateCode);
-    niAsset.addEventListener('click',function(){ niAsset.classList.toggle('on'); });
-
-    /* 年用量单位随计量单位（一次性绑定） */
-    niUnit.addEventListener('change',function(){
-      var qu=document.getElementById('niQtyU');
-      if(qu) qu.textContent=(niUnit.value||'件')+' / 年';
-    });
-
-    var niOpenBtn=document.getElementById('niOpen');
-    if(niOpenBtn) niOpenBtn.addEventListener('click',function(){ niOpen(); });
-
-    function niOpen(){
-      niErr.textContent='';
-      if(niMask.hidden){
-        niMask.hidden=false; document.body.classList.add('masked');
-        fillL1();
-      }
-    }
-    function niClose(){ niMask.hidden=true; document.body.classList.remove('masked'); }
-
-    [].forEach.call(document.querySelectorAll('[data-ni-close]'),function(b){ b.addEventListener('click',niClose); });
-    niMask.addEventListener('click',function(e){ if(e.target===niMask) niClose(); });
-    document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!niMask.hidden) niClose(); });
-
-    var niTbl=document.querySelector('#v-19 .pane[data-pane="c2"] table tbody');
-    document.getElementById('niSubmit').addEventListener('click',function(){
-      var name=niName.value.trim(), spec=niSpec.value.trim(), price=parseFloat(niPrice.value);
-      if(!name){ niErr.textContent='请填写条目名称'; niName.focus(); return; }
-      if(!spec){ niErr.textContent='请填写规格型号'; niSpec.focus(); return; }
-      if(!(price>0)){ niErr.textContent='请填写大于 0 的参考单价'; niPrice.focus(); return; }
-      var no='CL-2026-'+String(clSeq++).padStart(4,'0');
-      var money='￥'+price.toLocaleString('en-US');
-      var tr=document.createElement('tr');
-      tr.className='rownew';
-      tr.innerHTML='<td class="td-code">'+no+'</td><td><span class="tag">新增</span></td><td>'+name+'</td>'+
-        '<td class="voc mini">'+spec+' / '+money+'</td><td class="voc">行政管理部</td><td>王敏</td>'+
-        '<td><span class="badge wait">待审批</span></td><td><button class="lk">处理</button></td>';
-      if(niTbl) niTbl.insertBefore(tr,niTbl.firstElementChild);
-      var hd=document.querySelector('#v-19 .pane[data-pane="c2"] .card-hd .hd-r');
-      if(hd){ var m=hd.textContent.match(/\d+/); if(m){ hd.textContent='待审 '+(parseInt(m[0],10)+1); } }
-      niSeq++;
-      niName.value=''; niSpec.value=''; niPrice.value=''; niMemo.value=''; niErr.textContent='';
-      /* 右侧面板切到新单：对比表转为「新增」口径，审批流回到采购主管审核 */
-      var paneC2=document.querySelector('#v-19 .pane[data-pane="c2"]');
-      var cmpT=paneC2.querySelector('table.tbl.cmp tbody');
-      if(cmpT){
-        var memo=niMemo.value.trim()||'新增目录条目，用于日常采购选用';
-        var rows=[['条目名称','—（新增）',name],['规格型号','—（新增）',spec],['参考单价','—（新增）',money],
-                  ['默认预算科目','—（新增）',niBudget.value],['生效方式','',memo+'；发布后新单据生效，历史单据按原快照保留']];
-        cmpT.innerHTML=rows.map(function(r,i){
-          return i===4 ? '<tr><td>'+r[0]+'</td><td colspan="2" class="diff0">'+r[2]+'</td></tr>'
-                       : '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td class="diff">'+r[2]+'</td></tr>';
-        }).join('');
-        var cmpR=cmpT.closest('.card').querySelector('.card-hd .hd-r');
-        if(cmpR) cmpR.textContent=no+' · '+name+' · 新增';
-      }
-      var tl=paneC2.querySelector('.aside .tl');
-      if(tl){
-        tl.innerHTML='<div class="tl-it done"><span class="tl-dot"></span><div class="tl-t">提交申请</div><div class="tl-m">王敏 · 2026-12-09 10:20</div></div>'+
-          '<div class="tl-it cur"><span class="tl-dot"></span><div class="tl-t">采购主管审核</div><div class="tl-m">待处理 · 赵敏</div></div>'+
-          '<div class="tl-it wait"><span class="tl-dot"></span><div class="tl-t">系统管理员发布</div><div class="tl-m">审核通过后发布入目录</div></div>'+
-          '<div class="tl-it wait"><span class="tl-dot"></span><div class="tl-t">生效</div><div class="tl-m">新单据可选，历史单据不变</div></div>';
-        var tlR=paneC2.querySelector('.aside .card-hd .hd-r');
-        if(tlR) tlR.textContent=no;
-      }
-      niClose();
-      var tab=document.querySelector('#v-19 .tab[data-tab="c2"]');
-      if(tab) tab.click();
+      IDX[nd.code]=nd;
     });
   }
+  CAT.forEach(function(t){ t.lv=0; t.code=t.t; t.p=null; IDX[t.t]=t; walk(t.c,t,t,1); });
 
-  /* ===== 新增供应商（v-07 页头 → 弹窗 → 准入申请） ===== */
+  function sub(nd){          /* 子树条目数 */
+    if(nd.lv===3) return nd.q;
+    if(nd.lv===0) return nd.c.reduce(function(a,x){return a+sub(x);},0);
+    return nd.c.reduce(function(a,x){return a+sub(x);},0);
+  }
+  var DOCW={'WL-01':9,'WL-02':12,'WL-03':3,'WL-04':2,'FW-01':2,'FW-02':2,'FW-03':1,'FW-04':1};
+  function rootOf(nd){while(nd.lv>1)nd=nd.p;return nd;}
+  function docs(nd){var r=rootOf(nd),w=DOCW[r.code]||1;return Math.max(0,Math.round(w*sub(nd)/sub(r)));}
+  function effOff(nd){       /* 节点自身或任一祖先被停用 */
+    var x=nd;
+    while(x){ if(x.off) return true; x=x.p; }
+    return false;
+  }
+  function itemOff(x,l3){return !!x.off||effOff(l3);}
+  function cnt(nd){
+    if(nd.lv===3){var on=nd.items.filter(function(x){return !itemOff(x,nd);}).length;return {on:on,off:nd.items.length-on,q:nd.q};}
+    var offC=0;
+    (function rec(n){(n.c||[]).forEach(function(x){if(x.lv===3){offC+=x.items.filter(function(y){return itemOff(y,x);}).length;}else rec(x);});})(nd);
+    return {q:sub(nd),off:offC};
+  }
+
+  var sel='WL-01-01', open={'WL':1,'WL-01':1}, allOpen=false, q='', iq='';
+  var toastEl=null, tt=null;
+  function toast(m){
+    if(!toastEl){toastEl=document.createElement('div');toastEl.className='pl-toast';toastEl.id='ccToast';document.body.appendChild(toastEl);}
+    toastEl.innerHTML=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(function(){toastEl.classList.remove('on');},3000);
+  }
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+  function money(n){return '￥'+Number(n).toLocaleString('en-US');}
+
+  /* ---------- 树 ---------- */
+  function hit(nd){
+    if(!q) return true;
+    if((nd.n+' '+nd.code).toLowerCase().indexOf(q)>=0) return true;
+    if(nd.lv===3) return nd.items.some(function(x){return (x.n+' '+x.s+' '+x.code).toLowerCase().indexOf(q)>=0;});
+    return (nd.c||[]).some(hit);
+  }
+  function rowsHtml(list){
+    var h='';
+    list.forEach(function(nd){
+      if(!hit(nd)) return;
+      var kids=nd.c&&nd.c.length, op=q?true:!!open[nd.code];
+      var c=cnt(nd);
+      h+='<li><div class="cc-row'+(sel===nd.code?' on':'')+((nd.off||nd.status===0)?' off':'')+'" data-c="'+nd.code+'">'
+        +'<i class="cc-car'+(kids?(op?'':' cl'):' none')+'"></i>'
+        +'<span class="cc-nm">'+esc(nd.n)+'</span>'
+        +'<span class="cc-lv'+(nd.lv===1?' l1':'')+'">'+(nd.lv===0?'类':nd.lv===1?'一':nd.lv===2?'二':'三')+'</span>'
+        +'<span class="cc-cnt">'+(nd.lv===3?nd.q:kids)+'</span>'
+        +'<span class="cc-act">'
+        +(nd.lv<3?'<button data-x="add" title="新增下级分类">＋</button>':'')
+        +'<button data-x="edit" title="编辑分类">改</button>'
+        +'<button data-x="off" title="停用 / 启用">'+(nd.off?'启':'停')+'</button>'
+        +'</span></div>';
+      if(kids) h+='<ul class="cc-ul"'+(op?'':' hidden')+'>'+rowsHtml(nd.c)+'</ul>';
+      h+='</li>';
+    });
+    return h;
+  }
+  function renderTree(){
+    var h='<ul class="cc-ul">', any=false;
+    CAT.forEach(function(t){ if(hit(t)){ h+=rowsHtml([t]); any=true; } });
+    h+='</ul>';
+    if(!any) h='<div style="padding:18px 16px;color:#8A8478;font-size:12px;line-height:1.7">没有匹配的分类或条目<br>可换关键词，或清空搜索后从头浏览</div>';
+    var box=document.getElementById('ccTree'); if(box) box.innerHTML=h;
+    var cl=document.getElementById('ccSearchClear'); if(cl) cl.hidden=!q;
+  }
+
+  /* ---------- 详情 ---------- */
+  function kv(dt,dd){return '<div class="cc-f"><dt>'+dt+'</dt><dd title="'+esc(dd)+'">'+esc(dd)+'</dd></div>';}
+  function pathHtml(nd){
+    var a=[],x=nd;
+    while(x){a.unshift(x);x=x.p;}
+    return a.map(function(n,i){return (i===a.length-1?'<b>'+esc(n.n)+'</b>':esc(n.n))+(i<a.length-1?'<i>/</i>':'');}).join('');
+  }
+  function minors(){
+    var nd=IDX[sel]||IDX['WL-01-01'];
+    document.getElementById('ccDetTitle').textContent=(nd.p?nd.p.n+' / ':'')+nd.n;
+    var lvTxt=nd.lv===0?'类型':nd.lv===1?'一级分类':nd.lv===2?'二级分类':'三级分类';
+    var badge=document.getElementById('ccDetBadge');
+    badge.textContent=nd.off?'已停用':'启用';badge.className='badge '+(nd.off?'off':'ok');
+    var c=cnt(nd),offNum=nd.off?1:0;
+    var h='';
+    h+=kv('分类编码',nd.code);
+    h+=kv('层级',lvTxt+(nd.lv<3?'（下设 '+(nd.c?nd.c.length:0)+' 个'+(nd.lv===0?'一级':nd.lv===1?'二级':'三级')+'）':'（挂条目）'));
+    h+=kv('上级分类',nd.p?nd.p.n+(nd.p.p?' / '+nd.p.p.n:''):'—');
+    h+=kv('类型',nd.type.n+'（'+nd.type.t+'）');
+    h+=kv('默认预算科目',subjOf(nd)+(nd.subj?'':'（继承上级）'));
+    h+=kv('默认计量单位',unitOf(nd)+(nd.u?'':'（继承上级）'));
+    h+=kv('默认税率',nd.tax||nd.type.tax||'13%');
+    h+=kv('资产登记',nd.lv===0?'—':(assetOf(nd)?'需登记（验收建卡）':'不需登记（直接费用化）'));
+    h+=kv('目录条目',c.q+' 条'+(nd.lv===3?(c.off?'（停用 '+c.off+' 条）':''):'（含下级）'));
+    h+=kv('引用单据',docs(nd)+' 单');
+    h+=kv('最近变更',nd.chg||'2026-11-20 发布');
+    h+=kv('状态',nd.off?'已停用 · 不出现在下拉':'启用 · 参与取数');
+    document.getElementById('ccDetail').innerHTML='<div style="grid-column:1 / -1" class="cc-path">'+pathHtml(nd)+'</div>'+h;
+    /* 子表 */
+    var hd=document.getElementById('ccSubHd'), hdr=document.getElementById('ccSubHdR'), sub=document.getElementById('ccSub');
+    if(nd.lv<3){
+      hd.textContent=nd.lv===0?'一级分类':'下级分类';
+      hdr.textContent=nd.c.length+' 个'+(nd.lv===0?'一级':nd.lv===1?'二级':'三级')+' · 共 '+sub0(nd)+' 条条目'+(cnt(nd).off?' · 停用 '+cnt(nd).off+' 条':'');
+      var s='<div class="card-bd flush"><div class="tblwrap"><table class="tbl dense" style="table-layout:fixed">'
+        +'<colgroup><col style="width:132px"><col><col style="width:52px"><col style="width:64px"><col style="width:120px"><col style="width:54px"><col style="width:60px"><col style="width:110px"></colgroup>'
+        +'<thead><tr><th>编码</th><th>名称</th><th class="num">下级</th><th class="num">条目</th><th>默认预算科目</th><th>资产</th><th>状态</th><th>操作</th></tr></thead><tbody>';
+      nd.c.forEach(function(x){
+        var cc=cnt(x);
+        s+='<tr><td class="td-code">'+x.code+'</td><td>'+esc(x.n)+'</td><td class="num">'+(x.lv<3?x.c.length:0)+'</td><td class="num">'+cc.q+'</td><td class="voc">'+esc(subjOf(x))+'</td><td>'+(assetOf(x)?'是':'否')+'</td><td><span class="badge '+(x.off?'off':'ok')+'">'+(x.off?'停用':'启用')+'</span></td><td><button class="lk" data-go-c="'+x.code+'">进入</button><button class="lk" data-ed-c="'+x.code+'">编辑</button></td></tr>';
+      });
+      s+='</tbody></table></div></div><div class="matnote">一级改科目会级联到全部下级与新单据；停用会级联下级与条目，历史单据按快照保留</div>';
+      sub.innerHTML=s;
+    }else{
+      hd.textContent='目录条目';
+      var list=nd.items.filter(function(x){return !iq||(x.n+' '+x.s+' '+x.code).toLowerCase().indexOf(iq)>=0;});
+      var onN=nd.items.filter(function(x){return !itemOff(x,nd);}).length;
+      hdr.textContent='共 '+nd.q+' 条 · 显示 '+nd.items.length+' 条 · 在用 '+onN+' / 停用 '+(nd.items.length-onN);
+      var t='<div class="cc-sbtb"><div class="cc-search"><input type="text" id="ccItemQ" placeholder="搜条目名称 / 编码" value="'+esc(iq)+'"></div><button class="btn sm" data-x="additem">＋ 新增条目</button><span class="mini">共 '+list.length+' 条显示 · 全部只读带出到采购单据</span></div>'
+        +'<div class="tblwrap"><table class="tbl dense cat" style="table-layout:fixed">'
+        +'<colgroup><col style="width:140px"><col><col style="width:24%"><col style="width:44px"><col style="width:86px"><col style="width:64px"><col style="width:60px"><col style="width:86px"></colgroup>'
+        +'<thead><tr><th>编码</th><th>条目名称</th><th>规格型号</th><th>单位</th><th class="money">参考单价</th><th class="num">年度选用</th><th>状态</th><th>操作</th></tr></thead><tbody>';
+      if(!list.length) t+='<tr><td colspan="8" class="mini" style="text-align:center;height:60px">无匹配条目</td></tr>';
+      list.forEach(function(x){
+        var of=itemOff(x,nd);
+        t+='<tr><td class="td-code">'+x.code+'</td><td>'+esc(x.n)+'</td><td class="voc">'+esc(x.s)+'</td><td class="voc">'+esc(x.u||nd.u||'')+'</td><td class="money">'+money(x.p)+'</td><td class="num">'+x.used+'</td><td><span class="badge '+(of?'off':'ok')+'">'+(of?'停用':'在用')+'</span></td><td><button class="lk" data-ed-i="'+x.code+'">编辑</button><button class="lk '+(of?'':'bad')+'" data-og-i="'+x.code+'">'+(of?'启用':'停用')+'</button></td></tr>';
+      });
+      t+='</tbody></table></div><div class="matnote">共 '+nd.q+' 条，显示 '+list.length+' 条；停用条目不出现在需求、询价、订单、零星采购的下拉中，已引用单据按原快照保留</div>';
+      sub.innerHTML=t;
+      var box=document.getElementById('ccItemQ');
+      if(box){box.addEventListener('input',function(){iq=box.value.trim().toLowerCase();minors();var b2=document.getElementById('ccItemQ');if(b2){b2.focus();b2.setSelectionRange(b2.value.length,b2.value.length);}});}
+    }
+    document.getElementById('ccDetAdd').disabled=nd.lv>=3;
+    document.getElementById('ccDetOff').textContent=nd.off?'启用':'停用';
+  }
+  function sub0(nd){return sub(nd);}
+  function subjOf(nd){
+    var x=nd;
+    while(x){ if(x.subj&&x.subj!=='—') return x.subj; x=x.p; }
+    return nd.type.subj&&nd.type.subj!=='—'?nd.type.subj:'未设科目';
+  }
+  function unitOf(nd){
+    var x=nd;
+    while(x){ if(x.u) return x.u; x=x.p; }
+    return '按条目';
+  }
+  function assetOf(nd){
+    var x=nd;
+    while(x){ if(typeof x.asset==='number') return x.asset; x=x.p; }
+    return 0;
+  }
+
+  /* ---------- KPI ---------- */
+  function kpis(){
+    var l1=0,l2=0,l3=0,it=0,off=0;
+    CAT.forEach(function(t){
+      l1+=t.c.length;
+      t.c.forEach(function(a){
+        l2+=a.c.length;
+        a.c.forEach(function(b){
+          l3+=b.c.length;
+          b.c.forEach(function(c3){
+            it+=c3.q;
+            off+=c3.items.filter(function(x){return itemOff(x,c3);}).length;
+          });
+        });
+      });
+    });
+    var set=function(id,x){var e=document.getElementById(id);if(e)e.textContent=x;};
+    set('ccK1',l1);set('ccK2',l2);set('ccK3',l3);set('ccK4',it);set('ccK5',off);
+    set('ccKpItems',it);set('ccKpOn',it-off);set('ccKpOff',off);
+    set('ccKpCat',l3);set('ccKpL1',l1);set('ccKpL2',l2);
+  }
+
+  /* ---------- 渲染入口 ---------- */
+  function render(){renderTree();minors();kpis();}
+
+  /* ---------- 树交互 ---------- */
+  document.getElementById('ccTree').addEventListener('click',function(e){
+    var row=e.target.closest('.cc-row'); if(!row) return;
+    var code=row.getAttribute('data-c'), nd=IDX[code]; if(!nd) return;
+    var b=e.target.closest('button');
+    if(b){
+      e.stopPropagation();
+      var x=b.getAttribute('data-x');
+      if(x==='add'){ccOpen('new',null,nd);return;}
+      if(x==='edit'){ccOpen('edit',nd,null);return;}
+      if(x==='off'){toggleOff(nd);return;}
+      return;
+    }
+    if(e.target.classList.contains('cc-car')){
+      if(!(nd.c&&nd.c.length)) return;
+      open[code]=!open[code];
+      renderTree();
+      return;
+    }
+    sel=code;iq='';render();
+  });
+
+  function toggleOff(nd){
+    var on=!nd.off;
+    nd.off=on?1:0;
+    nd.chg=today()+' '+nowHM()+' · '+(on?'停用':'启用');
+    bump(on?'停用':'启用',nd);
+    render();syncCl();
+    toast((on?'已停用':'已启用')+' <b>'+esc(nd.n)+'</b>（'+nd.code+'）· 该分类'+(on?'及其下级、条目不再出现在任何下拉':'及其下级、条目恢复取数'));
+  }
+
+  /* ---------- 分类弹窗 ---------- */
+  var ccMask=document.getElementById('ccMask'), modal={mode:'new',node:null,parent:null,lv:1};
+  var ccParent=document.getElementById('ccParent'), ccKind=document.getElementById('ccKind');
+  function pad2(n){return n<10?'0'+n:''+n;}
+  function today(){var d=new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+  function nowHM(){var d=new Date();return pad2(d.getHours())+':'+pad2(d.getMinutes());}
+
+  function fillParents(presetParent){
+    var h='<option value="">— 作为一级分类 —</option>';
+    CAT.forEach(function(t){
+      t.c.forEach(function(a){
+        h+='<option value="'+a.code+'">'+t.n+' / '+a.n+'（一级）</option>';
+        a.c.forEach(function(b){
+          h+='<option value="'+b.code+'">'+t.n+' / '+a.n+' / '+b.n+'（二级）</option>';
+        });
+      });
+    });
+    ccParent.innerHTML=h;
+    ccParent.value=presetParent||'';
+  }
+  function lvOfParent(code){
+    if(!code) return 1;
+    var p=IDX[code]; return p?p.lv+1:1;
+  }
+  function nextCode(parentCode,lv){
+    var parent=parentCode?IDX[parentCode]:null;
+    var list=parent?parent.c:CAT[0].c; // 仅用于取序号长度；下面按真实类型取
+    var type=parent?parent.type:(ccKind.value==='FW'?CAT[1]:CAT[0]);
+    list=parent?parent.c:type.c;
+    var seq=list.length+1;
+    var base=parent?parent.code:type.t;
+    return {code:base+'-'+pad2(seq),seq:seq};
+  }
+  function ccMode(){
+    var parentCode=ccParent.value;
+    var lv=modal.mode==='edit'?modal.node.lv:lvOfParent(parentCode);
+    var parent=parentCode?IDX[parentCode]:(modal.mode==='edit'?modal.node.p:null);
+    var type=modal.mode==='edit'?modal.node.type:(parent?parent.type:(ccKind.value==='FW'?CAT[1]:CAT[0]));
+    var codeInfo=modal.mode==='edit'?{code:modal.node.code,seq:modal.node.seq}:nextCode(parentCode,lv);
+    return {lv:lv,parent:parent,type:type,code:codeInfo.code,seq:codeInfo.seq};
+  }
+  function calcChecks(){
+    var st=ccMode();
+    var name=(document.getElementById('ccName').value||'').trim();
+    var siblings=(st.lv===1?st.type.c:(st.parent?st.parent.c:[]));
+    var dup=siblings.some(function(x){return x.n===name&&(!modal.node||x!==modal.node);});
+    var memo=(document.getElementById('ccMemo').value||'').trim();
+    var docsNow=modal.mode==='edit'?docs(modal.node):0;
+    var list=[
+      {ok:name.length>=2,t:name.length>=2?'名称已填（≥2 字）':'分类名称未填或过短'},
+      {ok:name.length>=2&&!dup,t:name.length<2?'待填名称后校验同级重名':dup?'同级已有同名分类':'同级不重名'},
+      {ok:st.lv<=3,t:st.lv<=3?'层级合法（第 '+st.lv+' 级）':'最多三级，不可再加下级'},
+      {ok:true,t:'编码唯一：'+st.code},
+      {ok:!(modal.mode==='edit'&&docsNow>0&&memo.length<10),t:(modal.mode==='edit'&&docsNow>0)?(memo.length>=10?'已引用分类，变更说明 '+memo.length+' 字':'已引用 '+docsNow+' 单，变更说明需 ≥10 字'):'无需变更说明'}
+    ];
+    var h='';
+    list.forEach(function(x){h+='<span class="'+(x.ok?'ok':'bad')+'"><i>'+(x.ok?'✓':'!')+'</i>'+x.t+'</span>';});
+    document.getElementById('ccChk').innerHTML=h;
+    return {ok:list.every(function(x){return x.ok;}),st:st,name:name,dup:dup,memo:memo,docsNow:docsNow};
+  }
+  function refreshModal(){
+    var st=ccMode();
+    document.getElementById('ccCode').textContent=st.code;
+    document.getElementById('ccPrev').textContent=st.code;
+    document.getElementById('ccLv').textContent=st.lv===1?'一级分类':st.lv===2?'二级分类':'三级分类';
+    document.getElementById('ccNextSeq').textContent='同级下一个流水：'+pad2(st.seq);
+    var path=[st.type.n];
+    var p=st.parent;var arr=[];while(p){arr.unshift(p.n);p=p.p;}
+    document.getElementById('ccPath').innerHTML=path.concat(arr).join(' <i>/</i> ');
+    var subj=(st.parent?st.parent.subj:st.type.subj);
+    if(subj&&subj!=='—'&&document.getElementById('ccSubj').value!==subj){/* keep user's pick */}
+    var node=modal.node;
+    var it=node?sub(node):0;
+    document.getElementById('ccImpChild').textContent=node?(node.lv<3?node.c.length:0):0;
+    document.getElementById('ccImpItem').textContent=it;
+    document.getElementById('ccImpDoc').textContent=node?docs(node):'—';
+    document.getElementById('ccImpSup').textContent=node?Math.max(0,Math.round(it/6)):0;
+    calcChecks();
+  }
+  function ccOpen(mode,node,parent){
+    modal={mode:mode,node:node||null,parent:parent||null};
+    var st;
+    ccKind.disabled=(mode==='edit');
+    ccParent.disabled=(mode==='edit');
+    document.getElementById('ccTtl').textContent=mode==='edit'?'编辑分类':'新增分类';
+    document.getElementById('ccHint').textContent=mode==='edit'
+      ?'编码与上级不可改 · 更名 / 改科目 / 停用发布后对新单据生效 · 历史单据按原快照保留'
+      :'系统管理员提交即发布 · 发布后新单据生效，历史单据按原快照保留';
+    document.getElementById('ccErr').textContent='';
+    document.getElementById('ccMemo').value='';
+    if(mode==='edit'){
+      ccKind.value=node.type.t;
+      fillParents(node.p?node.p.code:'');
+      document.getElementById('ccName').value=node.n;
+      document.getElementById('ccSubj').value=subjOf(node);
+      document.getElementById('ccUnit').value=unitOf(node);
+      document.getElementById('ccTax').value=node.tax||node.type.tax||'13%';
+      document.getElementById('ccAsset').classList.toggle('on',!!assetOf(node));
+      document.getElementById('ccStatus').value=node.off?'0':'1';
+      document.getElementById('ccSort').value=node.seq||1;
+      document.getElementById('ccMemo2').value=node.memo||'';
+      document.getElementById('ccMemoReq').hidden=docs(node)===0;
+    }else{
+      var lv=parent?parent.lv+1:1;
+      ccKind.value=parent?parent.type.t:'WL';
+      fillParents(parent&&parent.lv<3?parent.code:'');
+      document.getElementById('ccName').value='';
+      document.getElementById('ccSubj').value=parent?subjOf(parent):'设备购置费';
+      document.getElementById('ccUnit').value=parent?unitOf(parent):'项';
+      document.getElementById('ccTax').value=parent?parent.tax||parent.type.tax:'13%';
+      document.getElementById('ccAsset').classList.toggle('on',!!(parent&&parent.asset));
+      document.getElementById('ccStatus').value='1';
+      document.getElementById('ccSort').value=lv===1?(parent?0:0)+1:1;
+      document.getElementById('ccMemo2').value='';
+      document.getElementById('ccMemoReq').hidden=true;
+    }
+    ccMask.hidden=false;document.body.classList.add('masked');
+    refreshModal();
+    document.getElementById('ccName').focus();
+  }
+  function ccClose(){ccMask.hidden=true;document.body.classList.remove('masked');}
+
+  ccKind.addEventListener('change',function(){fillParents('');refreshModal();});
+  ccParent.addEventListener('change',function(){refreshModal();});
+  ['ccName','ccMemo'].forEach(function(id){var e=document.getElementById(id);e.addEventListener('input',function(){calcChecks();});});
+  document.getElementById('ccAsset').addEventListener('click',function(){this.classList.toggle('on');});
+  document.getElementById('ccStatus').addEventListener('change',function(){
+    if(this.value==='0') toast('停用会级联下级分类与条目，历史单据按快照保留');
+  });
+  document.querySelectorAll('[data-cc-close]').forEach(function(b){b.addEventListener('click',ccClose);});
+  ccMask.addEventListener('click',function(e){if(e.target===ccMask)ccClose();});
+  document.getElementById('ccNew').addEventListener('click',function(){ccOpen('new',null,null);});
+  document.getElementById('ccAddRoot').addEventListener('click',function(){ccOpen('new',null,null);});
+  document.getElementById('ccDetAdd').addEventListener('click',function(){var nd=IDX[sel];ccOpen('new',null,nd);});
+  document.getElementById('ccDetEdit').addEventListener('click',function(){ccOpen('edit',IDX[sel],null);});
+  document.getElementById('ccDetOff').addEventListener('click',function(){toggleOff(IDX[sel]);});
+  document.getElementById('ccDetBadge').addEventListener('click',function(){toggleOff(IDX[sel]);});
+
+  document.getElementById('ccSub').addEventListener('click',function(e){
+    var g=e.target.closest('[data-go-c]'), ed=e.target.closest('[data-ed-c]'), ai=e.target.closest('[data-x="additem"]'),
+        ei=e.target.closest('[data-ed-i]'), oi=e.target.closest('[data-og-i]');
+    if(g){sel=g.getAttribute('data-go-c');iq='';render();open[sel]=1;renderTree();return;}
+    if(ed){ccOpen('edit',IDX[ed.getAttribute('data-ed-c')],null);return;}
+    if(ai){niOpen(sel);return;}
+    if(ei){niOpen(sel,ei.getAttribute('data-ed-i'));return;}
+    if(oi){
+      var nd=IDX[sel],it=nd.items.filter(function(x){return x.code===oi.getAttribute('data-og-i');})[0];
+      if(it){it.off=it.off?0:1;nd.chg=today()+' '+nowHM()+' · 条目'+(it.off?'停用':'启用');render();
+        toast(esc(it.n)+' 已'+(it.off?'停用':'启用')+' · 下拉同步，历史单据不变');}
+      return;
+    }
+  });
+
+  var ccSubmit=document.getElementById('ccSubmit');
+  ccSubmit.addEventListener('click',function(){
+    var r=calcChecks(), st=r.st, err=document.getElementById('ccErr');
+    var memo=r.memo;
+    if(modal.mode==='edit'&&r.docsNow>0&&memo.length<10){err.textContent='该分类已被 '+r.docsNow+' 张单据引用，变更说明需 ≥10 字';return;}
+    var name=r.name;
+    if(!r.ok&&r.dup){err.textContent='同级已有同名分类';return;}
+    if(name.length<2){err.textContent='分类名称必填（≥2 字）';return;}
+    var subj=document.getElementById('ccSubj').value;
+    var unit=document.getElementById('ccUnit').value;
+    var tax=document.getElementById('ccTax').value;
+    var asset=document.getElementById('ccAsset').classList.contains('on')?1:0;
+    var off=document.getElementById('ccStatus').value==='0';
+    if(modal.mode==='new'){
+      var parent=st.parent;
+      var node={n:name,c:[],items:[],lv:st.lv,p:parent,type:st.type,code:st.code,seq:st.seq,
+        subj:subj,u:unit,tax:tax,asset:asset,off:off?1:0,q:0,it:[],chg:today()+' '+nowHM()+' · 新增'};
+      (parent?parent.c:st.type.c).push(node);
+      IDX[node.code]=node;
+      open[node.code]=1; if(parent) open[parent.code]=1;
+      sel=node.code; iq='';
+      bump('新增分类',node);
+      toast('已发布 <b>'+esc(node.n)+'</b>（'+node.code+'）· 第 '+node.lv+' 级 · 立即可在需求申请中选择');
+    }else{
+      var nd=modal.node;
+      var oldName=nd.n;
+      nd.n=name;nd.subj=subj;nd.u=unit;nd.tax=tax;nd.asset=asset;
+      nd.off=off?1:0;
+      nd.memo=document.getElementById('ccMemo2').value||'';
+      nd.chg=today()+' '+nowHM()+' · 编辑';
+      bump('修改分类',nd);
+      toast('已保存 <b>'+esc(nd.n)+'</b>（'+nd.code+'）'+(oldName!==nd.n?'· 原名「'+esc(oldName)+'」保留在历史单据快照中':''));
+    }
+    ccClose();render();
+  });
+
+  /* 变更记录：写进「分类变更申请」页签（已发布行） */
+  var clSeq=22, verSeq=5;
+  function syncCl(){
+    var tb=document.getElementById('ccClBody'); if(!tb)return;
+    var wait=0;
+    tb.querySelectorAll('tr').forEach(function(tr){ if(tr.querySelector('.badge.wait')) wait++; });
+    var c1=document.getElementById('ccClCnt'); if(c1) c1.textContent='待审 '+wait;
+    var c2=document.getElementById('ccClWait'); if(c2) c2.textContent=wait;
+  }
+  function bump(kind,nd){
+    var tb=document.getElementById('ccClBody'); if(!tb)return;
+    var no='CL-2026-00'+(clSeq++);
+    var path=[];var p=nd;while(p){path.unshift(p.n);p=p.p;}
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td class="td-code">'+no+'</td><td><span class="tag">'+kind+'</span></td><td>'+esc(path.join(' / '))+'</td>'
+      +'<td class="voc mini">编码 '+nd.code+' · '+(nd.off?'已停用':'启用')+'</td><td class="voc">采购管理部</td><td>赵磊</td>'
+      +'<td><span class="badge ok">已发布</span></td><td><button class="lk mut">查看</button></td>';
+    tb.insertBefore(tr,tb.firstChild);
+    verSeq++;
+    var ver=document.getElementById('ccVer');
+    if(ver) ver.textContent='版本 v3.'+verSeq+' · '+today()+' '+nowHM()+' 发布（本次）';
+    syncCl();
+  }
+
+  /* ---------- 搜索 / 展开 ---------- */
+  var inp=document.getElementById('ccSearch');
+  inp.addEventListener('input',function(){q=inp.value.trim().toLowerCase();renderTree();});
+  document.getElementById('ccSearchClear').addEventListener('click',function(){inp.value='';q='';renderTree();inp.focus();});
+  document.getElementById('ccExpand').addEventListener('click',function(){
+    allOpen=!allOpen;
+    (function rec(list){(list||[]).forEach(function(n){open[n.code]=allOpen;rec(n.c);});})(CAT);
+    this.textContent=allOpen?'全部收起':'全部展开';
+    renderTree();
+  });
+
+  /* ---------- 新增 / 编辑条目（#niMask） ---------- */
+  var niMask=document.getElementById('niMask');
+  var niKind=document.getElementById('niKind'),niL1=document.getElementById('niL1'),niL2=document.getElementById('niL2'),niL3=document.getElementById('niL3'),
+      niName=document.getElementById('niName'),niSpec=document.getElementById('niSpec'),niUnit=document.getElementById('niUnit'),
+      niPrice=document.getElementById('niPrice'),niAsset=document.getElementById('niAsset'),niCode=document.getElementById('niCode'),
+      niMemo=document.getElementById('niMemo'),niErr=document.getElementById('niErr'),niBudgetRo=document.getElementById('niBudgetRo'),
+      niTitle=niMask.querySelector('.dlg-hd b'),niBtn=document.getElementById('niSubmit'),niEditItem=null;
+
+  function fillL1(){
+    var t=IDX[niKind.value]; niL1.innerHTML='';
+    t.c.forEach(function(a){niL1.innerHTML+='<option value="'+a.code+'">'+a.n+'</option>';});
+    fillL2();
+  }
+  function fillL2(){
+    var a=IDX[niL1.value]; niL2.innerHTML='';
+    if(!a){return;}
+    a.c.forEach(function(b){niL2.innerHTML+='<option value="'+b.code+'">'+b.n+'</option>';});
+    fillL3();
+  }
+  function fillL3(){
+    var b=IDX[niL2.value]; niL3.innerHTML='';
+    if(!b){return;}
+    b.c.forEach(function(c3){niL3.innerHTML+='<option value="'+c3.code+'">'+c3.n+'</option>';});
+    syncNi();
+  }
+  function syncNi(){
+    var b=IDX[niL2.value], c3=IDX[niL3.value], a=b?b.p:null;
+    if(a){niBudgetRo.textContent=a.subj||'随分类继承';niAsset.classList.toggle('on',!!a.asset);}
+    if(b&&b.u) niUnit.value=b.u;
+    if(c3){
+      var seq=c3.q+1;
+      niCode.textContent=c3.code+'-'+p3(seq);
+    }
+    var qu=document.getElementById('niQtyU'); if(qu) qu.textContent=(niUnit.value||'件')+' / 年';
+  }
+  function niOpen(presetL3,editCode){
+    niErr.textContent='';
+    niEditItem=null;
+    var l3=presetL3?IDX[presetL3]:(IDX[sel]&&IDX[sel].lv===3?IDX[sel]:IDX['WL-01-01-01']);
+    niKind.value=l3.type.t; fillL1();
+    niL1.value=l3.p.p.code; fillL2();
+    niL2.value=l3.p.code; fillL3();
+    niL3.value=l3.code; syncNi();
+    if(editCode){
+      var it=l3.items.filter(function(x){return x.code===editCode;})[0];
+      if(it){
+        niEditItem=it;
+        niTitle.textContent='编辑目录条目';
+        niBtn.textContent='提交变更';
+        niName.value=it.n;niSpec.value=it.s;niPrice.value=it.p;niUnit.value=it.u||l3.u;niMemo.value='';
+      }
+    }else{
+      niTitle.textContent='新增目录条目';
+      niBtn.textContent='提交审批';
+      niName.value='';niSpec.value='';niPrice.value='';niMemo.value='';
+    }
+    niMask.hidden=false;document.body.classList.add('masked');
+    niName.focus();
+  }
+  function niClose(){niMask.hidden=true;document.body.classList.remove('masked');}
+  niKind.addEventListener('change',function(){fillL1();});
+  niL1.addEventListener('change',fillL2);
+  niL2.addEventListener('change',fillL3);
+  niL3.addEventListener('change',syncNi);
+  niUnit.addEventListener('change',function(){var qu=document.getElementById('niQtyU');if(qu)qu.textContent=(niUnit.value||'件')+' / 年';});
+  niAsset.addEventListener('click',function(){niAsset.classList.toggle('on');});
+  document.getElementById('niOpen').addEventListener('click',function(){niOpen();});
+  document.querySelectorAll('[data-ni-close]').forEach(function(b){b.addEventListener('click',niClose);});
+  niMask.addEventListener('click',function(e){if(e.target===niMask)niClose();});
+  document.addEventListener('keydown',function(e){
+    if(e.key!=='Escape')return;
+    if(!ccMask.hidden)ccClose(); else if(!niMask.hidden)niClose();
+  });
+
+  niBtn.addEventListener('click',function(){
+    var name=niName.value.trim(),spec=niSpec.value.trim(),price=parseFloat(niPrice.value);
+    if(name.length<2){niErr.textContent='条目名称必填（≥2 字）';return;}
+    if(spec.length<2){niErr.textContent='规格型号必填';return;}
+    if(!(price>0)){niErr.textContent='参考单价需大于 0';return;}
+    var c3=IDX[niL3.value],no='CL-2026-00'+(clSeq++);
+    var tb=document.getElementById('ccClBody');
+    var tr=document.createElement('tr');
+    tr.innerHTML='<td class="td-code">'+no+'</td><td><span class="tag">'+(niEditItem?'修改条目':'新增条目')+'</span></td><td>'+esc(name)+'</td>'
+      +'<td class="voc mini">'+esc(c3.code)+' · '+esc(spec)+' · '+money(price)+'</td><td class="voc">行政管理部</td><td>王敏</td>'
+      +'<td><span class="badge wait">待审批</span></td><td><button class="lk">处理</button></td>';
+    if(tb) tb.insertBefore(tr,tb.firstChild);
+    toast('已提交 <b>'+no+'</b> · '+esc(c3.n)+' 下的'+(niEditItem?'变更':'新增条目')+'，采购主管 + 系统管理员审批后发布');
+    niClose();
+  });
+
+  /* 初始化 */
+  render();syncCl();
+})();
+
+/* ===== 新增供应商（v-07 页头 → 弹窗 → 准入申请） ===== */
   (function(){
     var mask=document.getElementById('svMask');
     if(!mask) return;

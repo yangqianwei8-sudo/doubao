@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>计划拆分工作台 · 2027 合同额 · 四川维海科技有限公司</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" />
+<style>
+:root{
+  --bg:#f2efe8; --card:#fff; --line:#e3ddd1; --line2:#ece7dc;
+  --ink:#22272b; --ink2:#4b5257; --ink3:#8d8a82;
+  --pri:#b08a5a; --pri2:#96733f; --pri-weak:#f2e9db;
+  --ok:#4b5257; --ok-weak:#ece7db;
+  --warn:#96733f; --warn-weak:#f4ece0;
+  --bad:#b3261e; --bad-weak:#fbf0ee;
+  --dark:#22272b;
+  --sh:0 1px 2px rgba(34,39,43,.05);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+  background:var(--bg); color:var(--ink); font-size:13px; line-height:1.5;
+  -webkit-font-smoothing:antialiased; overflow:hidden;
+}
+button,input,select{font-family:inherit;font-size:inherit;color:inherit}
+.hint{color:var(--ink3);font-size:11.5px;font-weight:400}
+.spacer{flex:1}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- 顶栏（深墨底 + 金线标识，取自参考站） ---------- */
+.topbar{
+  height:56px;display:flex;align-items:center;gap:14px;padding:0 22px;
+  background:var(--dark);border-bottom:1px solid #2f3438;position:relative;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:500;font-size:14px;letter-spacing:.04em;color:#f2efe8}
+.logo{
+  width:26px;height:26px;border-radius:2px;display:grid;place-items:center;
+  background:transparent;color:#c9a06c;border:1px solid #b08a5a;font-size:11px;font-weight:500;
+}
+.crumb{color:rgba(242,239,232,.42);font-size:12px;letter-spacing:.04em;border-left:1px solid rgba(242,239,232,.16);padding-left:14px}
+.crumb b{color:rgba(242,239,232,.8);font-weight:400}
+.topinfo{display:flex;align-items:baseline;gap:8px;font-size:11.5px;letter-spacing:.06em;color:rgba(242,239,232,.45)}
+.topinfo b{font-size:15px;color:#f2efe8;font-weight:500;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.prog-txt{font-size:11.5px;letter-spacing:.02em;color:rgba(242,239,232,.45);white-space:nowrap}
+.prog-txt b{color:#d98b7c;font-variant-numeric:tabular-nums}
+.prog-txt i{font-style:normal;color:#c9a06c}
+.prog-txt.done b{color:#c6c1b3}
+.prog-txt.done i{color:#c6c1b3}
+.badge{font-size:11px;padding:3px 11px;border-radius:999px;font-weight:400;letter-spacing:.06em;border:1px solid transparent;white-space:nowrap}
+.badge.draft{background:rgba(176,138,90,.16);color:#d3ae7c;border-color:rgba(176,138,90,.45)}
+.badge.issued{background:rgba(242,239,232,.08);color:#ded9cc;border-color:rgba(242,239,232,.22)}
+.btn{
+  height:30px;padding:0 14px;border-radius:2px;border:1px solid var(--line);background:#fff;
+  color:var(--ink2);cursor:pointer;font-weight:400;transition:.16s;white-space:nowrap;font-size:12px;letter-spacing:.04em;
+}
+.btn:hover{border-color:#c7bda9;background:#f7f4ed;color:var(--ink)}
+.btn.primary{background:var(--pri);border-color:var(--pri);color:#22272b;font-weight:500}
+.btn.primary:hover{background:#c49d6d;border-color:#c49d6d;color:#22272b}
+.btn.primary[disabled]{background:#d8d0bf;border-color:#d8d0bf;color:#fff;cursor:not-allowed}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--ink3)}
+.btn.ghost:hover{background:#f0ece2;color:var(--ink2)}
+/* 顶栏内按钮与徽章走深底形态 */
+.topbar .btn{background:transparent;border-color:rgba(242,239,232,.2);color:rgba(242,239,232,.82)}
+.topbar .btn:hover{background:rgba(242,239,232,.07);border-color:rgba(242,239,232,.42);color:#fff}
+.topbar .btn.primary{background:var(--pri);border-color:var(--pri);color:#22272b}
+.topbar .btn.primary:hover{background:#c49d6d;border-color:#c49d6d;color:#22272b}
+
+/* ---------- 工作台两栏 ---------- */
+.workbench{
+  display:grid;grid-template-columns:minmax(0,1fr) 340px;
+  height:calc(100vh - 56px);
+}
+.pane{min-height:0;display:flex;flex-direction:column}
+.pane-main{background:var(--bg);overflow:auto;padding:0}
+.pane-detail{border-left:1px solid var(--line);background:#fff;overflow-y:auto}
+
+.pane-hd{
+  padding:11px 14px;border-bottom:1px solid var(--line2);display:flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:600;color:var(--ink2);flex:0 0 auto;
+}
+.pane-hd .hint{margin-left:auto;font-weight:400}
+
+/* ---------- 左栏页签 ---------- */
+.pane-tabs{display:flex;gap:2px;padding:7px 8px;border-bottom:1px solid var(--line2);flex:0 0 auto}
+.ptab{
+  flex:1;height:27px;border:none;background:transparent;border-radius:7px;color:var(--ink3);
+  font-size:12px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;
+  transition:.12s;
+}
+.ptab:hover{background:#f5f2ea;color:var(--ink2)}
+.ptab.active{background:var(--pri-weak);color:var(--pri);font-weight:600}
+.pcnt{
+  font-style:normal;font-size:10px;background:#ece7db;color:var(--ink3);border-radius:8px;
+  padding:0 5px;line-height:14px;min-width:15px;text-align:center;
+}
+.ptab.active .pcnt{background:#e3ddd1;color:var(--pri)}
+.pcnt.zero{background:var(--ok-weak);color:var(--ok)}
+
+/* 待拆清单 */
+.todo{
+  display:flex;align-items:center;gap:7px;padding:9px 12px;cursor:pointer;
+  border-bottom:1px solid var(--line2);transition:background .12s;
+}
+.todo:hover{background:#f7f4ed}
+.todo .tdname{font-size:12px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.todo b{font-variant-numeric:tabular-nums;color:var(--warn);font-size:12px;flex:0 0 auto}
+.todo .tgo{font-size:10.5px;color:var(--ink3);flex:0 0 auto}
+.todo:hover .tgo{color:var(--pri)}
+.todo-empty{padding:30px 16px;text-align:center;font-size:12px;color:var(--ink3);line-height:1.9}
+.todo-empty b{display:block;font-size:22px;color:var(--ok);margin-bottom:6px}
+
+/* 顶部进度条 */
+.pbar{display:inline-block;width:50px;height:4px;border-radius:2px;background:#ece7db;overflow:hidden;vertical-align:middle;margin-right:6px}
+.pbar i{display:block;height:100%;background:var(--pri);border-radius:2px;transition:width .2s}
+.prog-txt.done .pbar i{background:var(--ok)}
+
+/* ---------- 分解树 ---------- */
+.tree{flex:1;overflow-y:auto;padding:6px 0 10px}
+.tn{
+  display:flex;align-items:center;gap:5px;height:29px;padding-right:10px;
+  font-size:12px;cursor:pointer;white-space:nowrap;transition:background .1s;
+}
+.tn:hover{background:#f7f4ed}
+.tn.sel{background:var(--pri-weak);box-shadow:inset 2px 0 0 var(--pri)}
+.tw{width:12px;flex:0 0 12px;text-align:center;color:#bcb3a2;font-size:9px;line-height:1}
+.tw::before{content:'▸'}
+.tw.open::before{content:'▾'}
+.tw.none::before{content:''}
+.tdot{width:6px;height:6px;border-radius:50%;flex:0 0 6px}
+.lv-company .tdot{background:#22272b}
+.lv-center .tdot{background:#22272b}
+.lv-dept .tdot{background:#3a3f42}
+.lv-person .tdot{background:#a8adb1}
+.tnm{overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.tn.sel .tnm{font-weight:600;color:var(--pri)}
+.tflag{
+  font-size:9.5px;color:var(--warn);background:var(--warn-weak);border-radius:4px;
+  padding:0 4px;line-height:15px;margin-left:3px;font-variant-numeric:tabular-nums;flex:0 0 auto;
+}
+.tflag.neg{color:var(--bad);background:var(--bad-weak)}
+.tam{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--ink2);font-weight:600;font-size:11.5px;flex:0 0 auto}
+.tn.sel .tam{color:var(--pri)}
+.tree-ft{padding:10px 14px;border-top:1px solid var(--line2);font-size:10.5px;color:var(--ink3);line-height:1.7}
+.tree-ft i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--warn);margin-right:4px;vertical-align:1px}
+
+/* ---------- 中区头部 ---------- */
+.cv-top{padding:14px 18px 0;background:#fff;border-bottom:1px solid var(--line)}
+.crumbs{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink3);flex-wrap:wrap;margin-bottom:9px}
+.crumbs button{border:none;background:transparent;color:var(--ink3);cursor:pointer;padding:2px 6px;border-radius:5px;font-size:11.5px}
+.crumbs button:hover{background:#f0ece2;color:var(--pri)}
+.crumbs button.last{color:var(--ink);font-weight:600}
+.crumbs span{color:#c7bda9}
+.cv-title{display:flex;align-items:center;gap:9px;padding-bottom:12px}
+.cv-title h2{font-size:17px;font-weight:700;letter-spacing:.2px}
+.cv-title .flow{
+  font-size:11px;color:var(--ink3);background:#f5f2ea;border:1px solid var(--line2);
+  padding:2px 8px;border-radius:999px;
+}
+.lvtag{font-size:10px;padding:1px 7px;border-radius:4px;font-weight:500;white-space:nowrap}
+.lvtag.lv-company{background:#22272b;color:#fff}
+.lvtag.lv-center{background:#e3ddd1;color:#22272b}
+.lvtag.lv-dept{background:#ece7db;color:#4b5257}
+.lvtag.lv-person{background:transparent;color:#8d8a82;border:1px solid #e3ddd1}
+
+/* ---------- 待拆池 ---------- */
+.pool{
+  margin:14px 18px 0;background:#fff;border:1px solid var(--line);border-radius:2px;
+  padding:14px 16px;box-shadow:var(--sh);display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap;
+}
+.pool.ok{border-color:#dedede;background:linear-gradient(180deg,#f7f4ed,#fff)}
+.pool.neg{border-color:#e0c3bd;background:linear-gradient(180deg,#fbf7f6,#fff)}
+.pool-main{flex:1;min-width:240px}
+.pm-label{font-size:11px;color:var(--ink3);letter-spacing:.3px}
+.pm-num{display:flex;align-items:baseline;gap:6px;margin:2px 0 3px}
+.pm-num b{font-size:31px;font-weight:700;line-height:1.05;letter-spacing:-.5px;font-variant-numeric:tabular-nums;color:var(--bad)}
+.pool.ok .pm-num b{color:var(--ok)}
+.pool.neg .pm-num b{color:var(--bad)}
+.pm-num i{font-style:normal;font-size:11.5px;color:var(--ink3)}
+.pm-sub{font-size:11px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.pm-bar{height:6px;border-radius:4px;background:#eae5d9;overflow:hidden;margin-top:9px}
+.pm-bar i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#d3cab8,#22272b);transition:width .22s}
+.pool.ok .pm-bar i{background:linear-gradient(90deg,#d3cab8,#4b5257)}
+.pool-act{display:flex;gap:7px;align-items:center;flex-wrap:wrap;flex:0 0 auto}
+.pool-act select{
+  height:29px;border:1px solid var(--line);border-radius:8px;padding:0 8px;background:#fff;
+  color:var(--ink2);cursor:pointer;font-size:12px;
+}
+.pool-act select:focus{outline:none;border-color:var(--pri)}
+
+/* ---------- 卡片网格 ---------- */
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:10px;padding:14px 18px 0}
+.c2{
+  background:#fff;border:1px solid var(--line);border-radius:2px;padding:11px 13px 10px;
+  display:flex;flex-direction:column;gap:6px;cursor:pointer;transition:.14s;position:relative;
+}
+.c2:hover{border-color:#d3cab8;box-shadow:0 6px 16px rgba(16,24,40,.06);transform:translateY(-1px)}
+.c2.sel{border-color:var(--pri);box-shadow:0 0 0 3px rgba(23,23,23,.08)}
+.c2t{display:flex;align-items:center;gap:6px;min-width:0}
+.c2name{font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c2go{
+  margin-left:auto;border:none;background:transparent;color:var(--ink3);font-size:11px;
+  cursor:pointer;padding:1px 5px;border-radius:5px;flex:0 0 auto;
+}
+.c2go:hover{background:var(--pri-weak);color:var(--pri)}
+.c2m{display:flex;align-items:baseline;gap:5px}
+.c2i{
+  width:100%;max-width:118px;height:29px;border:1px solid var(--line);border-radius:7px;
+  background:#f7f4ed;padding:0 7px;text-align:right;font-weight:700;font-size:14px;
+  font-variant-numeric:tabular-nums;transition:.12s;
+}
+.c2i:hover{background:#fff;border-color:#d3cab8}
+.c2i:focus{outline:none;background:#fff;border-color:var(--pri);box-shadow:0 0 0 3px rgba(23,23,23,.10)}
+.c2i[disabled]{background:transparent;border-color:transparent;cursor:not-allowed}
+.c2m i{font-style:normal;font-size:10.5px;color:var(--ink3)}
+.c2m em{font-style:normal;margin-left:auto;font-size:11.5px;color:var(--ink2);font-weight:600;font-variant-numeric:tabular-nums}
+.c2bar{height:5px;border-radius:3px;background:#eae5d9;overflow:hidden}
+.c2bar i{display:block;height:100%;background:linear-gradient(90deg,#d3cab8,#22272b);border-radius:3px}
+.c2f{font-size:10.5px;color:var(--ink3);display:flex;align-items:center;gap:5px;min-height:15px}
+.c2f .warn{color:var(--warn);font-weight:500}
+.c2f .ok{color:var(--ok);font-weight:500}
+.c2f .bad{color:var(--bad);font-weight:500}
+.c2act{display:flex;gap:5px;padding-top:6px;border-top:1px dashed var(--line2)}
+.c2act button{
+  flex:1;height:23px;border-radius:6px;border:1px solid var(--line);background:#fff;
+  color:var(--ink2);font-size:10.5px;cursor:pointer;transition:.12s;padding:0 4px;
+}
+.c2act button:hover{border-color:var(--pri);color:var(--pri);background:var(--pri-weak)}
+.c2act button[disabled]{color:#bcb3a2;border-color:var(--line2);cursor:not-allowed;background:#fbfcfe}
+.c2add{
+  border:1px dashed #d3cab8;background:#f7f4ed;border-radius:2px;min-height:148px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+  color:var(--ink3);cursor:pointer;transition:.14s;font-size:12px;
+}
+.c2add:hover{border-color:var(--pri);color:var(--pri);background:var(--pri-weak)}
+.c2add b{font-size:20px;font-weight:400;line-height:1}
+
+/* 候选面板 */
+.picker{
+  margin:10px 18px 0;background:#fff;border:1px solid var(--pri);border-radius:11px;
+  padding:11px 13px;box-shadow:0 8px 20px rgba(23,23,23,.08);
+}
+.picker .ph{font-size:11.5px;color:var(--ink2);font-weight:600;display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.picker .ph button{margin-left:auto;border:none;background:transparent;color:var(--ink3);cursor:pointer;font-size:11.5px}
+.plist{display:flex;gap:7px;flex-wrap:wrap}
+.pchip{
+  border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;
+  font-size:11.5px;display:flex;align-items:center;gap:7px;transition:.12s;
+}
+.pchip:hover{border-color:var(--pri);background:var(--pri-weak)}
+.pchip b{font-variant-numeric:tabular-nums;color:var(--ink2);font-weight:600}
+.pchip span{color:var(--ink3);font-size:10.5px}
+
+.c2i.over{border-color:var(--bad);background:#fbf7f6;color:var(--bad)}
+.c2f .over{color:var(--bad);font-weight:600}
+.cgrid{animation:fadeUp .16s ease}
+@keyframes fadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------- 中区视图切换 ---------- */
+.cv-switch{margin-left:auto;display:flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;background:#fff}
+.cv-switch button{border:none;background:#fff;font-size:11.5px;color:var(--ink3);padding:5px 12px;cursor:pointer}
+.cv-switch button+button{border-left:1px solid var(--line)}
+.cv-switch button.on{background:var(--pri-weak);color:var(--pri);font-weight:600}
+
+/* ---------- 列表速录 ---------- */
+.listwrap{animation:fadeUp .16s ease}
+.listbar{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:11px;color:var(--ink3)}
+.lvtable{width:100%;border-collapse:collapse;table-layout:fixed}
+.lvtable th{font-size:10.5px;color:var(--ink3);font-weight:500;text-align:left;padding:7px 6px;border-bottom:1px solid var(--line)}
+.lvtable td{padding:4px 6px;border-bottom:1px solid var(--line2);font-size:11.5px;color:var(--ink2)}
+.lvtable td.n{text-align:right;font-variant-numeric:tabular-nums}
+.lvtable tr:hover td{background:#f7f4ed}
+.lvtable tr.sel td{background:#f5f2ea}
+.lvtable tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--pri)}
+.lvtable .linput{width:100%;border:1px solid transparent;background:transparent;border-radius:5px;padding:4px 6px;font:inherit;color:var(--ink)}
+.lvtable .linput:hover{border-color:var(--line)}
+.lvtable .linput:focus{outline:none;border-color:var(--pri);background:#fff}
+.lvtable .num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.lvtable .num.over{border-color:var(--bad);color:var(--bad);background:#fbf7f6}
+.lvtable .lact{display:flex;gap:4px;justify-content:flex-end}
+.lvtable .lact button{border:1px solid var(--line);background:#fff;border-radius:5px;font-size:10.5px;padding:2px 6px;cursor:pointer;color:var(--ink3)}
+.lvtable .lact button:hover{border-color:var(--pri);color:var(--pri)}
+.lvtable .warn{color:var(--warn)}
+.lvtable .ok{color:var(--ok)}
+.lvtable .over-t{color:var(--bad);font-weight:600}
+
+.paste{margin-top:12px;border:1px dashed var(--line);border-radius:9px;padding:11px;background:#fbfcfe}
+.paste .ph{font-size:11px;color:var(--ink3);display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.paste .ph b{color:var(--ink2)}
+.paste .ph code{background:#eae5d9;border-radius:3px;padding:0 4px;font-size:10.5px;color:var(--ink2)}
+.paste textarea{width:100%;height:62px;resize:vertical;border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:inherit;font-size:11.5px;color:var(--ink);background:#fff}
+.paste textarea:focus{outline:none;border-color:var(--pri)}
+.paste .prow{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:11px;color:var(--ink3)}
+.paste .prow .btn{margin-left:auto}
+
+.pnew{display:flex;gap:7px;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line)}
+.pnew input{flex:1;border:1px solid var(--line);border-radius:7px;padding:5px 9px;font:inherit;font-size:11.5px}
+.pnew input:focus{outline:none;border-color:var(--pri)}
+
+/* 就地改名 */
+.c2name{cursor:text;border-radius:4px;padding:0 2px}
+.c2name:hover{background:var(--pri-weak)}
+.c2name input{width:118px;border:1px solid var(--pri);border-radius:5px;font:inherit;font-size:12.5px;padding:0 4px;outline:none}
+.lvtable .linput.lname{cursor:text}
+.kbd-tip{font-size:10.5px;color:#a8a8a8;line-height:1.9}
+
+/* 最近操作 */
+.loglist{list-style:none;display:flex;flex-direction:column;gap:7px}
+.loglist li{font-size:11px;color:var(--ink3);line-height:1.5;display:flex;gap:6px}
+.loglist li b{color:var(--ink2);font-weight:600;flex:0 0 auto}
+.loglist li .lt{color:#a8b1c2;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.loglist li span{overflow:hidden}
+
+/* ---------- 弹层 ---------- */
+.modal{
+  position:fixed;inset:0;background:rgba(15,23,42,.44);display:none;z-index:90;
+  align-items:center;justify-content:center;padding:24px;
+}
+.modal.on{display:flex}
+.mbox{
+  background:#fff;border-radius:2px;width:min(740px,100%);max-height:84vh;display:flex;
+  flex-direction:column;box-shadow:0 24px 64px rgba(15,23,42,.3);overflow:hidden;
+  animation:pop .18s ease;
+}
+@keyframes pop{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+.mhd{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line2);font-weight:700;font-size:13.5px}
+.mbody{padding:6px 18px 14px;overflow:auto}
+.mft{padding:11px 18px;border-top:1px solid var(--line2);font-size:11.5px;color:var(--ink3);display:flex;gap:10px;align-items:center}
+.mft .btn{margin-left:auto}
+table.mtab{width:100%;border-collapse:collapse;table-layout:fixed}
+table.mtab th{
+  font-size:11px;color:var(--ink3);font-weight:500;text-align:left;padding:9px 6px;
+  border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:1;
+}
+table.mtab td{font-size:11.5px;padding:8px 6px;border-bottom:1px solid var(--line2);color:var(--ink2)}
+table.mtab td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;color:var(--ink)}
+table.mtab tr:last-child td{border-bottom:none}
+.mcode{
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:10px;color:var(--pri);
+  background:var(--pri-weak);border-radius:4px;padding:1px 5px;white-space:nowrap;
+}
+.msum{padding:10px 6px 2px;font-size:11.5px;color:var(--ink3);display:flex;gap:16px;flex-wrap:wrap}
+.msum b{color:var(--ink);font-variant-numeric:tabular-nums}
+.msum .mtip{color:var(--warn)}
+
+/* ---------- 右栏详情 ---------- */
+.dsec{padding:13px 15px;border-bottom:1px solid var(--line2)}
+.dsec:last-child{border-bottom:none}
+.dsec h4{font-size:11px;font-weight:500;color:var(--ink3);letter-spacing:.14em;display:flex;align-items:center;gap:8px;margin-bottom:11px}
+.dsec h4::before{content:'';width:18px;height:1px;background:#c7bda9;flex:0 0 18px}
+.dsec h4 button{
+  margin-left:auto;height:22px;padding:0 8px;border-radius:6px;border:1px solid var(--line);
+  background:#fff;color:var(--ink2);font-size:10.5px;cursor:pointer;
+}
+.dsec h4 button:hover{border-color:var(--pri);color:var(--pri)}
+.dname{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;margin-bottom:10px}
+.dkv{display:flex;align-items:baseline;gap:8px;padding:4px 0;font-size:11.5px}
+.dkv span{color:var(--ink3);width:56px;flex:0 0 56px}
+.dkv b{font-weight:600;font-variant-numeric:tabular-nums}
+.qrow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.qrow label{display:flex;flex-direction:column;gap:3px;font-size:10px;color:var(--ink3)}
+.qrow input{
+  height:26px;border:1px solid var(--line);border-radius:6px;background:#f7f4ed;
+  padding:0 6px;text-align:right;font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums;width:100%;
+}
+.qrow input:focus{outline:none;background:#fff;border-color:var(--pri)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:56px;margin-top:10px;padding-bottom:2px;border-bottom:1px solid var(--line2)}
+.bars span{cursor:pointer}
+.bars span{flex:1;background:#ece6d9;border-radius:2px 2px 0 0;min-height:2px;position:relative;transition:background .12s}
+.bars span.q1{background:#ece6d9}
+.bars span.q2{background:#d8d0bf}
+.bars span.q3{background:#c4b49b}
+.bars span.q4{background:#b08a5a}
+.bars span:hover{background:#22272b}
+.bars span.cur{background:var(--pri)}
+.barlab{display:flex;justify-content:space-between;font-size:9.5px;color:var(--ink3);margin-top:3px}
+.dsum{font-size:11px;color:var(--ink3);margin-top:8px;font-variant-numeric:tabular-nums}
+.dsum b{color:var(--ink2)}
+.dsum .bad{color:var(--bad);font-weight:600}
+.dsum .ok{color:var(--ok);font-weight:600}
+.dsel{
+  width:100%;height:29px;border:1px solid var(--line);border-radius:7px;padding:0 8px;
+  background:#fff;font-size:12px;color:var(--ink2);cursor:pointer;
+}
+.dsel:focus{outline:none;border-color:var(--pri)}
+.dchecks{list-style:none;display:flex;flex-direction:column;gap:6px}
+.dchecks li{display:flex;gap:7px;font-size:11px;align-items:flex-start}
+.dchecks li i{
+  width:14px;height:14px;border-radius:50%;flex:0 0 14px;display:grid;place-items:center;
+  font-size:9px;color:#fff;font-weight:700;margin-top:1px;
+}
+.dchecks li.ok i{background:var(--ok)}
+.dchecks li.no i{background:var(--bad)}
+.dchecks li span{color:var(--ink3);line-height:1.5}
+.dchecks li b{color:var(--ink);font-weight:600}
+
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:22px;transform:translate(-50%,14px);z-index:99;
+  background:#1f2937;color:#fff;font-size:12px;padding:9px 16px;border-radius:9px;
+  opacity:0;pointer-events:none;transition:.22s;box-shadow:0 10px 24px rgba(0,0,0,.18);max-width:80vw;
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media(max-width:1180px){
+  body{overflow:auto}
+  .workbench{grid-template-columns:1fr;height:auto}
+  .pane-tree{border-right:none;border-bottom:1px solid var(--line);max-height:300px}
+  .pane-detail{border-left:none;border-top:1px solid var(--line)}
+}
+
+/* ---------- 拆分速录表（树形表格） ---------- */
+.tbar{
+  position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:9px;
+  height:36px;padding:0 16px;background:#fff;border-bottom:1px solid var(--line);
+  font-size:11.5px;color:var(--ink3);white-space:nowrap;
+}
+.tbar b{color:var(--ink);font-variant-numeric:tabular-nums;font-size:12px}
+.tbar .spacer{flex:1}
+.tbar .tb{
+  border:1px solid var(--line2);background:#fff;border-radius:6px;height:22px;
+  padding:0 8px;font-size:11px;color:var(--ink2);cursor:pointer;
+}
+.tbar .tb:hover{border-color:var(--pri);color:var(--pri);background:#f5f2ea}
+
+table.ptable{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;background:#fff}
+.ptable thead th{
+  position:sticky;top:36px;z-index:5;text-align:left;
+  height:34px;padding:0 10px;background:#f7f4ed;border-bottom:1px solid var(--line);
+  font-size:10.5px;font-weight:500;color:var(--ink3);letter-spacing:.12em;
+}
+.ptable thead th.n{text-align:right}
+.ptable tbody td{
+  height:40px;padding:0 10px;font-size:12.5px;letter-spacing:.01em;border-bottom:1px solid var(--line2);
+  vertical-align:middle;overflow:hidden;
+}
+.ptable tbody tr.r{transition:background .1s}
+.ptable tbody tr.r:hover{background:#f7f4ed}
+.ptable tbody tr.r.sel{background:#f0ece2}
+.ptable tbody tr.r.need td.nm{box-shadow:inset 3px 0 0 var(--warn)}
+.ptable tbody tr.r.over td.nm{box-shadow:inset 3px 0 0 var(--bad)}
+.ptable tbody tr.r.sel td.nm{box-shadow:inset 3px 0 0 var(--pri)}
+
+.nmi{display:flex;align-items:center;gap:6px;height:40px;white-space:nowrap;min-width:0}
+.ptable .tw{
+  width:14px;height:14px;flex:0 0 14px;padding:0;border:none;background:transparent;
+  color:#bcb3a2;font-size:10px;line-height:14px;text-align:center;cursor:pointer;border-radius:3px;
+}
+.ptable .tw:hover{background:#ece7db;color:var(--pri)}
+.ptable .tw.none{cursor:default;pointer-events:none}
+.nmx{
+  overflow:hidden;text-overflow:ellipsis;color:var(--ink);cursor:text;
+  padding:1px 4px;border-radius:4px;max-width:100%;
+}
+.nmx:hover{background:#ece7db}
+.own{
+  flex:0 0 auto;font-size:10px;color:var(--ink3);
+  background:#f7f4ed;border:1px solid var(--line2);border-radius:4px;padding:0 5px;line-height:15px;
+}
+.amtc{
+  width:102px;height:26px;padding:0 8px;border:1px solid var(--line2);border-radius:2px;
+  background:#fff;font-size:12px;color:var(--ink);text-align:right;outline:none;
+  font-variant-numeric:tabular-nums;
+}
+.amtc:focus{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri-weak);background:#fff}
+.amtc.over{border-color:#e0c3bd;background:#fbf7f6;color:var(--bad)}
+.ptable td.pct{text-align:right;font-size:11.5px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.ptable td.st{font-size:11px;white-space:nowrap}
+.ptable td.ops{text-align:right;white-space:nowrap;padding:0 10px 0 0}
+.ptable td.ops button{
+  height:21px;padding:0 6px;margin-left:3px;border:1px solid var(--line2);background:#fff;
+  border-radius:2px;font-size:10.5px;color:var(--ink2);cursor:pointer;vertical-align:middle;
+}
+.ptable td.ops button:hover{border-color:var(--pri);color:var(--pri);background:#f5f2ea}
+tr.addtr td{background:#f5f2ea;padding:7px 8px}
+.adder{display:flex;align-items:center;gap:8px}
+.adder input{
+  height:28px;padding:0 9px;border:1px solid var(--line2);border-radius:2px;
+  background:#fff;font-size:12px;color:var(--ink);outline:none;
+}
+.adder input:focus{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri-weak)}
+.adder .adname{width:210px}
+.adder .adamt{width:160px}
+.adder .tip{font-size:10.5px;color:var(--ink3);white-space:nowrap}
+.adder .spacer{flex:1}
+
+/* 时间分布：逐月可改 */
+.dsec h4 .hh{font-weight:400;font-size:10px;color:var(--ink3);margin-left:5px}
+.mrows{display:flex;flex-direction:column;gap:5px}
+.mrow{display:flex;align-items:center;gap:5px}
+.mrow .qlab{flex:0 0 20px;font-size:10px;color:var(--ink3);letter-spacing:.2px}
+.mlab{flex:1;min-width:0;display:flex;align-items:center;gap:3px}
+.mlab i{flex:0 0 13px;font-style:normal;font-size:9px;color:#a8a8a8;text-align:right}
+.mlab input{
+  width:100%;min-width:0;height:25px;padding:0 5px;border:1px solid var(--line2);border-radius:5px;
+  background:#fbfcfe;font-size:11px;color:var(--ink);text-align:right;outline:none;
+  font-variant-numeric:tabular-nums;
+}
+.mlab input:focus{background:#fff;border-color:var(--pri);box-shadow:0 0 0 2px var(--pri-weak)}
+.mrow .qsum{flex:0 0 46px;text-align:right;font-size:10.5px;color:var(--ink3);font-variant-numeric:tabular-nums}
+.mrow .qc{
+  flex:0 0 62px;width:62px;height:25px;padding:0 6px;border:1px solid #d8d0bf;border-radius:5px;
+  background:#f0ece2;font-size:11px;font-weight:600;color:var(--ink);text-align:right;outline:none;
+  font-variant-numeric:tabular-nums;
+}
+.mrow .qc:focus{background:#fff;border-color:var(--pri);box-shadow:0 0 0 2px var(--pri-weak)}
+.mrow .qc:disabled{background:#f5f2ea;color:var(--ink3);border-color:var(--line2)}
+.mbar{display:flex;gap:6px;margin:9px 0 3px}
+.mbar button{
+  height:22px;padding:0 7px;border:1px solid var(--line2);background:#fff;border-radius:5px;
+  font-size:10.5px;color:var(--ink2);cursor:pointer;
+}
+.mbar button:hover{border-color:var(--pri);color:var(--pri);background:#f5f2ea}
+.prog-txt .needjump{
+  font-style:normal;color:var(--warn);cursor:pointer;border-bottom:1px dashed #e2d3b8;
+  font-variant-numeric:tabular-nums;
+}
+.prog-txt .needjump:hover{color:var(--pri);border-bottom-color:var(--pri)}
+tr.r.flash{animation:rowflash 1.2s ease-out 1}
+@keyframes rowflash{
+  0%{background:#f4ece0}
+  60%{background:#f4ece0}
+  100%{background:transparent}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand"><span class="logo">维</span>维海 · 计划管理</div>
+  <div class="crumb"><b>计划管理</b> / 计划拆分</div>
+  <div class="spacer"></div>
+  <div class="topinfo">
+    <span>2027 年度</span><b>合同额 8,600 万元</b><span class="hint">合并口径</span>
+  </div>
+  <span class="prog-txt" id="topProg"></span>
+  <span class="badge draft" id="stBadge">拆分中</span>
+  <button class="btn ghost" data-act="undo" id="btnUndo">撤销</button>
+  <button class="btn" data-act="save">保存</button>
+  <button class="btn primary" data-act="issue" id="btnIssue">下达</button>
+</header>
+
+<div class="workbench">
+  <section class="pane pane-main" id="canvas"></section>
+  <aside class="pane pane-detail" id="detail"></aside>
+</div>
+
+<div class="modal" id="modal">
+  <div class="mbox">
+    <div class="mhd" id="modalHd">已下达</div>
+    <div class="mbody" id="modalBody"></div>
+    <div class="mft">
+      下达后承接额度与时间分布锁定，后续调整走变更审批
+      <button class="btn" data-act="closemodal">关闭</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ================= 完整拆分预设（公司→中心→部门→责任人） ================= */
+var SPEC = {
+  id:'root', name:'2027 年度 · 合同额', level:'company', owner:'总经理', amount:8600, last:8000,
+  children:[
+    {id:'c-mk', name:'市场营销中心', level:'center', owner:'营销副总', amount:4548, last:4120, children:[
+      {id:'d-sl', name:'销售部', level:'dept', owner:'销售总监', amount:2661, last:2480, children:[
+        {id:'p-sl1', name:'销售总监 · 本人', level:'person', owner:'销售总监', amount:1600, last:1480},
+        {id:'p-sl2', name:'高级销售 · 张', level:'person', owner:'高级销售', amount:1061, last:1000}
+      ]},
+      {id:'d-mk', name:'市场部', level:'dept', owner:'市场总监', amount:1201, last:1120, children:[
+        {id:'p-mk1', name:'市场总监 · 本人', level:'person', owner:'市场总监', amount:1201, last:1120}
+      ]},
+      {id:'d-cs', name:'客服部', level:'dept', owner:'客服主管', amount:686, last:640, children:[
+        {id:'p-cs1', name:'客服主管 · 本人', level:'person', owner:'客服主管', amount:686, last:640}
+      ]}
+    ]},
+    {id:'c-gc', name:'工程造价中心', level:'center', owner:'造价总工', amount:1490, last:1380, children:[
+      {id:'d-ql', name:'算量组', level:'dept', owner:'算量组长', amount:557, last:520, children:[
+        {id:'p-ql1', name:'算量组长 · 本人', level:'person', owner:'算量组长', amount:557, last:520}
+      ]},
+      {id:'d-qj', name:'套价组', level:'dept', owner:'套价组长', amount:515, last:480, children:[
+        {id:'p-qj1', name:'套价组长 · 本人', level:'person', owner:'套价组长', amount:515, last:480}
+      ]},
+      {id:'d-qs', name:'实施组', level:'dept', owner:'实施组长', amount:418, last:390, children:[
+        {id:'p-qs1', name:'实施组长 · 本人', level:'person', owner:'实施组长', amount:418, last:390}
+      ]}
+    ]},
+    {id:'c-et', name:'工程技术中心', level:'center', owner:'总工程师', amount:815, last:760, children:[
+      {id:'d-ce', name:'总工办', level:'dept', owner:'总工程师', amount:815, last:760, children:[
+        {id:'p-ce1', name:'总工程师 · 本人', level:'person', owner:'总工程师', amount:815, last:760}
+      ]}
+    ]},
+    {id:'c-cw', name:'财务管理中心', level:'center', owner:'财务总监', amount:225, last:210, children:[
+      {id:'d-js', name:'结算中心', level:'dept', owner:'结算主管', amount:225, last:210, children:[
+        {id:'p-js1', name:'结算主管 · 本人', level:'person', owner:'结算主管', amount:225, last:210}
+      ]}
+    ]},
+    {id:'c-tb', name:'招标投标中心', level:'center', owner:'招投标主管', amount:622, last:580, children:[
+      {id:'d-tb', name:'招投标组', level:'dept', owner:'招投标主管', amount:622, last:580, children:[
+        {id:'p-tb1', name:'招投标主管 · 本人', level:'person', owner:'招投标主管', amount:622, last:580}
+      ]}
+    ]},
+    {id:'c-op', name:'运营管理中心', level:'center', owner:'运营总监', amount:900, last:950, children:[
+      {id:'d-cq', name:'重庆分公司', level:'dept', owner:'重庆负责人', amount:500, last:560, children:[
+        {id:'p-cq1', name:'重庆负责人 · 本人', level:'person', owner:'重庆负责人', amount:500, last:560}
+      ]},
+      {id:'d-xa', name:'西安分公司', level:'dept', owner:'西安负责人', amount:400, last:390, children:[
+        {id:'p-xa1', name:'西安负责人 · 本人', level:'person', owner:'西安负责人', amount:240, last:230},
+        {id:'p-xa2', name:'西安工程师', level:'person', owner:'西安工程师', amount:160, last:160}
+      ]}
+    ]}
+  ]
+};
+
+/* 初始未拆下去的部分：运营管理中心未加入、实施组未加入、西安分公司未拆到人 */
+var SKIP = {'c-op':1, 'd-qs':1, 'p-xa1':1, 'p-xa2':1};
+
+var SPEC_INDEX = {};
+(function indexSpec(n){ SPEC_INDEX[n.id] = n; (n.children||[]).forEach(indexSpec); })(SPEC);
+
+var LEVEL_TXT = {company:'公司', center:'中心', dept:'部门', person:'责任人'};
+var NEXT_TXT = {company:'中心', center:'部门', dept:'责任人', person:'—'};
+var BASIS = ['按上年完成', '按现有比例', '平均分摊'];
+
+var S = {
+  sel:'root', basis:'按上年完成', status:'draft',
+  expanded:{root:true,'c-mk':true,'c-gc':true,'d-sl':true}, addParent:'', logs:[]
+};
+
+var NODES = {};
+var XSEQ = 0;
+var UNDO = [];
+var PRE = null;
+
+/* ================= 工具 ================= */
+function FMT(n){ return Math.round(n||0).toLocaleString('en-US'); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function $(id){ return document.getElementById(id); }
+function parseNum(s){
+  var v = parseFloat(String(s==null?'':s).replace(/[^\d.\-]/g,''));
+  return isNaN(v) ? 0 : Math.round(v);
+}
+function nowStr(){
+  var d = new Date(), p = function(x){ return (x<10?'0':'')+x; };
+  return p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
+}
+function toast(msg){
+  var t = $('toast'); t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._tm); t._tm = setTimeout(function(){ t.classList.remove('on'); }, 2400);
+}
+function quarterSuggest(a){
+  var w = [22,24,26,28], q = [], acc = 0, i;
+  for(i=0;i<3;i++){ q[i] = Math.round(a*w[i]/100); acc += q[i]; }
+  q.push(a-acc);
+  return q;
+}
+function monthsFromQ(q){
+  var mon = [], i, x, y;
+  for(i=0;i<4;i++){
+    x = Math.round(q[i]*0.3); y = Math.round(q[i]*0.3);
+    mon.push(x, y, q[i]-x-y);
+  }
+  return mon;
+}
+/* 月份是真源，季度由月合计派生 */
+function syncQ(n){
+  n.mon = n.mon.map(function(v){ return Math.round((+v || 0) * 100) / 100; });
+  n.q = [0,1,2,3].map(function(i){
+    return Math.round((n.mon[3*i] + n.mon[3*i+1] + n.mon[3*i+2]) * 100) / 100;
+  });
+}
+/* 改季度：按季内月份现有比例重分，季内为 0 则平均分 */
+function setQuarter(n, qi, v){
+  var a = 3 * qi;
+  var old = n.mon[a] + n.mon[a+1] + n.mon[a+2];
+  var arr;
+  if(old > 0.4){
+    var r = v / old;
+    arr = [n.mon[a], n.mon[a+1], n.mon[a+2]].map(function(x){ return Math.round(x * r); });
+    var diff = Math.round(v - (arr[0] + arr[1] + arr[2]));
+    if(diff !== 0){
+      var bi = 0;
+      if(arr[1] > arr[bi]) bi = 1;
+      if(arr[2] > arr[bi]) bi = 2;
+      arr[bi] += diff;
+    }
+  }else{
+    var per = Math.floor(v / 3);
+    arr = [per, per, v - per * 2];
+  }
+  n.mon[a] = arr[0]; n.mon[a+1] = arr[1]; n.mon[a+2] = arr[2];
+  syncQ(n);
+}
+/* 只重画时间区，不动正在编辑的输入框 */
+function paintTime(nd, skip){
+  document.querySelectorAll('input.mom').forEach(function(el){
+    var i = +el.dataset.m;
+    if(el !== skip) el.value = FMT(nd.mon[i]);
+  });
+  document.querySelectorAll('input.qc').forEach(function(el){
+    var i = +el.dataset.q;
+    if(el !== skip) el.value = FMT(nd.q[i]);
+  });
+  var bars = document.querySelector('.bars');
+  if(bars){
+    var maxMon = Math.max.apply(null, nd.mon.concat([1]));
+    bars.innerHTML = nd.mon.map(function(v, i){
+      var q = Math.floor(i/3);
+      return '<span class="q' + (q+1) + '" data-m="' + i + '" style="height:' + Math.max(2, v/maxMon*100).toFixed(1)
+        + '%" title="' + (i+1) + ' 月 ' + FMT(v) + ' 万元 · 点柱子可改"></span>';
+    }).join('');
+  }
+  var qSum = nd.q.reduce(function(a,b){ return a+b; }, 0);
+  var gap = qSum - nd.amount;
+  var ds = document.querySelector('.dsum');
+  if(ds){
+    ds.innerHTML = '月合计 <b>' + FMT(qSum) + '</b> · '
+      + (Math.abs(gap) < 0.4 ? '<span class="ok">与本级额度一致</span>' : '<span class="bad">差 ' + (gap>0?'+':'') + FMT(gap) + '</span>');
+  }
+}
+
+/* 改额度：已配过的月份按比例缩放，没配过才按 22/24/26/28 铺 */
+function setAmount(n, v){
+  var old = n.amount;
+  if(!n.mon || n.mon.length !== 12) n.mon = monthsFromQ(quarterSuggest(old));
+  var sum = n.mon.reduce(function(a,b){ return a+b; }, 0);
+  n.amount = v;
+  if(sum > 0.4 && old > 0.4){
+    var r = v / sum;
+    n.mon = n.mon.map(function(x){ return Math.round(x * r); });
+    var s2 = n.mon.reduce(function(a,b){ return a+b; }, 0);
+    var diff = Math.round(v - s2);
+    if(diff !== 0) n.mon[11] = n.mon[11] + diff;
+  }else{
+    n.mon = monthsFromQ(quarterSuggest(v));
+  }
+  syncQ(n);
+}
+
+/* ================= 建树 ================= */
+function build(){
+  NODES = {};
+  (function walk(sp, parentId){
+    if(sp.id !== 'root' && SKIP[sp.id]) return;
+    var n = {
+      id:sp.id, name:sp.name, level:sp.level, owner:sp.owner||'',
+      amount:sp.amount||0, parent:parentId, children:[], w:sp.last||1, basis:'按上年完成'
+    };
+    n.q = quarterSuggest(n.amount);
+    n.mon = monthsFromQ(n.q);
+    NODES[sp.id] = n;
+    if(parentId) NODES[parentId].children.push(sp.id);
+    (sp.children||[]).forEach(function(c){ walk(c, sp.id); });
+  })(SPEC, null);
+}
+
+function findSpec(id){ return SPEC_INDEX[id]; }
+
+function findParentSpecId(id){
+  var res = null;
+  (function walk(n){
+    if(res) return;
+    (n.children||[]).forEach(function(c){
+      if(c.id === id){ res = n.id; return; }
+      walk(c);
+    });
+  })(SPEC);
+  return res;
+}
+
+function sumKids(n){
+  return n.children.reduce(function(a,id){ return a + NODES[id].amount; }, 0);
+}
+function canSplit(n){
+  var sp = findSpec(n.id);
+  if(!sp || !sp.children) return false;
+  return sp.children.some(function(c){ return !NODES[c.id]; });
+}
+function nodeRemain(n){
+  if(n.children.length) return n.amount - sumKids(n);
+  return canSplit(n) ? n.amount : 0;
+}
+function isLeafDone(n){
+  return n.children.length === 0 && !canSplit(n);
+}
+
+/* 全树未拆到末端的金额与处数 */
+function scanRemain(){
+  var amt = 0, cnt = 0;
+  Object.keys(NODES).forEach(function(id){
+    var r = nodeRemain(NODES[id]);
+    if(Math.abs(r) > 0.4){ amt += r; cnt++; }
+  });
+  return {amt:amt, cnt:cnt};
+}
+
+/* 待拆清单：只列还有额度没拆下去的节点，按金额降序 */
+function remainList(){
+  var arr = [];
+  Object.keys(NODES).forEach(function(id){
+    var n = NODES[id], r = nodeRemain(n);
+    if(Math.abs(r) > 0.4) arr.push({id:id, name:n.name, level:n.level, r:r});
+  });
+  arr.sort(function(a,b){ return b.r - a.r; });
+  return arr;
+}
+
+/* 撤销快照 */
+function snap(){
+  UNDO.push(JSON.stringify({nodes:NODES, sel:S.sel, status:S.status, addParent:S.addParent}));
+  if(UNDO.length > 30) UNDO.shift();
+  var ub = $('btnUndo');
+  if(ub) ub.disabled = false;
+}
+function doUndo(){
+  if(!UNDO.length){ toast('没有可撤销的操作'); return; }
+  var st = JSON.parse(UNDO.pop());
+  NODES = st.nodes; S.sel = st.sel; S.status = st.status; S.addParent = st.addParent || '';
+  renderAll();
+  toast('已撤销上一步');
+}
+/* 输入框编辑：聚焦时先存一份快照，值真的改了才入撤销栈 */
+function flushSnap(){
+  if(!PRE) return;
+  UNDO.push(PRE);
+  if(UNDO.length > 30) UNDO.shift();
+  PRE = null;
+  var ub = $('btnUndo');
+  if(ub) ub.disabled = false;
+}
+function addLog(act, note){
+  S.logs.push({t:nowStr(), who:'杨乾维', act:act, note:note});
+  if(S.logs.length > 40) S.logs.shift();
+}
+
+/* ================= 渲染：顶部 ================= */
+function renderTop(){
+  var sc = scanRemain();
+  var el = $('topProg');
+  var rate = SPEC.amount ? Math.max(0, Math.min(100, (SPEC.amount - sc.amt) / SPEC.amount * 100)) : 100;
+  if(sc.cnt === 0){
+    el.className = 'prog-txt done';
+    el.innerHTML = '<span class="pbar"><i style="width:100%"></i></span>已全部拆到末端 · 可下达';
+  }else{
+    el.className = 'prog-txt';
+    el.innerHTML = '<span class="pbar"><i style="width:' + rate.toFixed(1) + '%"></i></span>'
+      + '未拆到末端 <b>' + FMT(sc.amt) + '</b> 万元 · <i class="needjump" data-act="jumpneed">'
+      + sc.cnt + ' 处待拆 ›</i>';
+  }
+  var tb = $('todoCnt');
+  if(tb){ tb.textContent = sc.cnt; tb.className = 'pcnt' + (sc.cnt === 0 ? ' zero' : ''); }
+  $('stBadge').className = 'badge ' + (S.status === 'issued' ? 'issued' : 'draft');
+  $('stBadge').textContent = S.status === 'issued' ? '已下达' : '拆分中';
+  $('btnIssue').disabled = !(sc.cnt === 0 && S.status !== 'issued');
+  $('btnIssue').textContent = S.status === 'issued' ? '已下达' : '下达';
+  var ub = $('btnUndo');
+  if(ub) ub.disabled = UNDO.length === 0;
+}
+
+
+/* ================= 渲染：中区 ================= */
+function crumbsHTML(n){
+  var chain = [], cur = n;
+  while(cur){ chain.unshift(cur); cur = cur.parent ? NODES[cur.parent] : null; }
+  return chain.map(function(x, i){
+    var last = i === chain.length - 1;
+    return '<button class="' + (last ? 'last' : '') + '" data-act="jump" data-id="' + x.id + '">'
+      + esc(x.name) + '</button>' + (last ? '' : ' <span>›</span> ');
+  }).join('');
+}
+
+/* ---------- 拆分速录表 ---------- */
+function rowHTML(n, depth){
+  var p = n.parent ? NODES[n.parent] : null;
+  var rootAmt = NODES.root.amount || 1;
+  var pctP = (p && p.amount) ? n.amount / p.amount * 100 : 100;
+  var pctC = n.amount / rootAmt * 100;
+  var rem = nodeRemain(n);
+  var avail = p ? (p.amount - (sumKids(p) - n.amount)) : n.amount;
+  var over = n.amount > avail + 0.4;
+  var parRem = p ? (p.amount - sumKids(p)) : 0;
+  var dis = S.status === 'issued' ? ' disabled' : '';
+  var hasKids = n.children.length > 0;
+  var st, cls = '';
+  if(over){
+    st = '<span class="bad">超额 ' + FMT(n.amount - avail) + '</span>'; cls = 'over';
+  }else if(hasKids){
+    if(Math.abs(rem) > 0.4){ st = '<span class="warn">待拆 ' + FMT(rem) + '</span>'; cls = 'need'; }
+    else st = '<span class="ok">已拆平</span>';
+  }else if(canSplit(n)){
+    st = '<span class="warn">未拆到' + NEXT_TXT[n.level] + '</span>'; cls = 'need';
+  }else{
+    st = '<span class="ok">已到底</span>';
+  }
+
+  var ops = '';
+  if(n.level !== 'person' && S.status !== 'issued'){
+    ops += '<button data-act="addrow" data-id="' + n.id + '">＋' + NEXT_TXT[n.level] + '</button>';
+  }
+  if(hasKids && Math.abs(rem) > 0.4 && S.status !== 'issued'){
+    ops += '<button data-act="allocate" data-id="' + n.id + '">分摊</button>';
+  }
+  if(p && parRem > 0.4 && S.status !== 'issued'){
+    ops += '<button data-act="takerem" data-id="' + n.id + '">补剩 ' + FMT(parRem) + '</button>';
+  }
+  if(n.amount > 0 && S.status !== 'issued'){
+    ops += '<button data-act="recover" data-id="' + n.id + '">清零</button>';
+  }
+  if(p && S.status !== 'issued'){
+    ops += '<button data-act="remove" data-id="' + n.id + '">移出</button>';
+  }
+
+  return '<tr class="r ' + cls + (S.sel === n.id ? ' sel' : '') + '" data-id="' + n.id + '">'
+    + '<td class="nm"><div class="nmi" style="padding-left:' + (8 + depth * 16) + 'px">'
+    +   (hasKids
+        ? '<button class="tw" data-act="fold" data-id="' + n.id + '">' + (S.expanded[n.id] ? '▾' : '▸') + '</button>'
+        : '<span class="tw none"></span>')
+    +   '<span class="lvtag lv-' + n.level + '">' + LEVEL_TXT[n.level] + '</span>'
+    +   '<span class="nmx" data-id="' + n.id + '">' + esc(n.name) + '</span>'
+    +   (n.owner && n.owner !== n.name ? '<span class="own">' + esc(n.owner) + '</span>' : '')
+    + '</div></td>'
+    + '<td class="amt"><input class="amtc' + (over ? ' over' : '') + '" data-id="' + n.id + '" value="' + FMT(n.amount) + '" inputmode="numeric"' + dis + '></td>'
+    + '<td class="pct">' + pctP.toFixed(1) + '%</td>'
+    + '<td class="pct">' + pctC.toFixed(1) + '%</td>'
+    + '<td class="st">' + st + '</td>'
+    + '<td class="ops">' + ops + '</td>'
+    + '</tr>';
+}
+
+function addRowHTML(parent){
+  var lvl = parent.level === 'company' ? 'center' : (parent.level === 'center' ? 'dept' : 'person');
+  return '<tr class="addtr"><td colspan="6"><div class="adder">'
+    + '<span class="lvtag lv-' + lvl + '">' + LEVEL_TXT[lvl] + '</span>'
+    + '<input class="adname" maxlength="24" placeholder="名称，如：市场部 / 张伟">'
+    + '<input class="adamt" placeholder="额度(万元)，留空＝先吃剩余">'
+    + '<span class="tip">在「' + esc(parent.name) + '」下新增' + LEVEL_TXT[lvl] + '，Enter 保存</span>'
+    + '<span class="spacer"></span>'
+    + '<button class="btn primary" data-act="addconfirm" data-id="' + parent.id + '">添加</button>'
+    + '<button class="btn ghost" data-act="addcancel">取消</button>'
+    + '</div></td></tr>';
+}
+
+function renderCanvas(){
+  var rows = [];
+  (function walk(id, depth){
+    var n = NODES[id];
+    if(!n) return;
+    rows.push(rowHTML(n, depth));
+    if(S.expanded[id]){
+      if(S.addParent === id) rows.push(addRowHTML(n));
+      n.children.forEach(function(cid){ walk(cid, depth + 1); });
+    }
+  })(NODES.root.id, 0);
+
+  var cnt = Object.keys(NODES).length - 1;
+  var html = '<div class="tbar">'
+    + '<span>已拆结构 <b>' + cnt + '</b> 个承接对象</span>'
+    + '<button class="tb" data-act="expandall">全部展开</button>'
+    + '<button class="tb" data-act="foldall">折叠到中心</button>'
+    + '<span class="spacer"></span>'
+    + '<span>额度框直接改 · Enter 存下并跳下一行 · 双击名称改名 · 点 ▸ 展开下一级</span>'
+    + '</div>'
+    + '<table class="ptable"><thead><tr>'
+    + '<th>承接对象</th>'
+    + '<th class="n" style="width:118px">额度(万元)</th>'
+    + '<th class="n" style="width:66px">占上级</th>'
+    + '<th class="n" style="width:66px">占公司</th>'
+    + '<th style="width:132px">本级状态</th>'
+    + '<th style="width:238px"></th>'
+    + '</tr></thead><tbody>' + rows.join('') + '</tbody></table>';
+
+  var st = $('canvas').scrollTop;
+  $('canvas').innerHTML = html;
+  $('canvas').scrollTop = st;
+}
+
+function focusAmount(id){
+  var el = document.querySelector('input.amtc[data-id="' + id + '"]');
+  if(el){ el.focus(); if(el.select) el.select(); }
+}
+
+/* 输入过程中只刷数值与状态，不重建输入框 */
+function refreshCanvas(){
+  var rootAmt = NODES.root.amount || 1;
+  Object.keys(NODES).forEach(function(id){
+    var tr = document.querySelector('tr.r[data-id="' + id + '"]');
+    if(!tr) return;
+    var n = NODES[id];
+    var p = n.parent ? NODES[n.parent] : null;
+    var tds = tr.children;
+    var pctP = (p && p.amount) ? n.amount / p.amount * 100 : 100;
+    var pctC = n.amount / rootAmt * 100;
+    if(tds[2]) tds[2].textContent = pctP.toFixed(1) + '%';
+    if(tds[3]) tds[3].textContent = pctC.toFixed(1) + '%';
+    var rem = nodeRemain(n);
+    var avail = p ? (p.amount - (sumKids(p) - n.amount)) : n.amount;
+    var over = n.amount > avail + 0.4;
+    var hasKids = n.children.length > 0;
+    var st, cls = '';
+    if(over){ st = '<span class="bad">超额 ' + FMT(n.amount - avail) + '</span>'; cls = 'over'; }
+    else if(hasKids){
+      if(Math.abs(rem) > 0.4){ st = '<span class="warn">待拆 ' + FMT(rem) + '</span>'; cls = 'need'; }
+      else st = '<span class="ok">已拆平</span>';
+    }else if(canSplit(n)){ st = '<span class="warn">未拆到' + NEXT_TXT[n.level] + '</span>'; cls = 'need'; }
+    else st = '<span class="ok">已到底</span>';
+    if(tds[4]) tds[4].innerHTML = st;
+    tr.className = 'r ' + cls + (S.sel === id ? ' sel' : '');
+    var inp = tds[1] ? tds[1].querySelector('.amtc') : null;
+    if(inp){
+      inp.classList.toggle('over', over);
+      if(document.activeElement !== inp) inp.value = FMT(n.amount);
+    }
+  });
+  renderTop();
+}
+
+/* ================= 渲染：右栏 ================= */
+function renderDetail(){
+  var n = NODES[S.sel];
+  var p = n.parent ? NODES[n.parent] : null;
+  if(!n.mon || n.mon.length !== 12) n.mon = monthsFromQ(quarterSuggest(n.amount));
+  syncQ(n);
+  var qSum = n.q.reduce(function(a,b){ return a+b; }, 0);
+  var gap = qSum - n.amount;
+  var maxMon = Math.max.apply(null, n.mon.concat([1]));
+  var dis = S.status === 'issued' ? ' disabled' : '';
+
+  var barHTML = n.mon.map(function(v, i){
+    var q = Math.floor(i/3);
+    var h = Math.max(2, v / maxMon * 100);
+    return '<span class="q' + (q+1) + '" data-m="' + i + '" style="height:' + h.toFixed(1) + '%" title="' + (i+1) + ' 月 ' + FMT(v) + ' 万元 · 点柱子可改"></span>';
+  }).join('');
+
+  var rem = nodeRemain(n);
+  var c1 = Math.abs(rem) < 0.4;
+  var kidsAligned = n.children.length ? n.children.filter(function(id){ return Math.abs(nodeRemain(NODES[id])) < 0.4 && NODES[id].children.length === 0 || (NODES[id].children.length && Math.abs(nodeRemain(NODES[id])) < 0.4); }).length : 0;
+
+  var html = '<div class="dsec">'
+    + '<div class="dname"><span class="lvtag lv-' + n.level + '">' + LEVEL_TXT[n.level] + '</span>' + esc(n.name) + '</div>'
+    + '<div class="dkv"><span>责任人</span><b>' + esc(n.owner || '—') + '</b></div>'
+    + '<div class="dkv"><span>本级额度</span><b>' + FMT(n.amount) + ' 万元</b></div>'
+    + '<div class="dkv"><span>占上级</span><b>' + (p && p.amount ? (n.amount/p.amount*100).toFixed(1)+'%' : '—') + '</b></div>'
+    + '<div class="dkv"><span>占公司</span><b>' + (SPEC.amount ? (n.amount/SPEC.amount*100).toFixed(1)+'%' : '—') + '</b></div>'
+    + '<div class="dkv"><span>本级待拆</span><b style="color:' + (c1 ? 'var(--ok)' : 'var(--bad)') + '">' + FMT(rem) + ' 万元</b></div>'
+    + '</div>'
+
+    + '<div class="dsec">'
+    + '<h4>时间分布（万元）<span class="hh">季度、月度都可改</span></h4>'
+    + '<div class="mrows">'
+    +   [0,1,2,3].map(function(q){
+          return '<div class="mrow"><span class="qlab">Q' + (q+1) + '</span>'
+            + '<input class="qc" data-q="' + q + '" value="' + FMT(n.q[q]) + '" inputmode="numeric" title="Q' + (q+1) + ' 合计，可直接改"' + dis + '>'
+            + [0,1,2].map(function(k){
+                var mi = 3*q + k;
+                return '<label class="mlab"><i>' + (mi+1) + '</i><input class="mom" data-m="' + mi
+                  + '" value="' + FMT(n.mon[mi]) + '" inputmode="numeric" title="' + (mi+1) + ' 月"' + dis + '></label>';
+              }).join('')
+            + '</div>';
+        }).join('')
+    + '</div>'
+    + '<div class="mbar">'
+    +   '<button data-act="timeauto"' + dis + '>按 22/24/26/28 铺</button>'
+    +   '<button data-act="monflat"' + dis + '>12 个月均分</button>'
+    + '</div>'
+    + '<div class="bars">' + barHTML + '</div>'
+    + '<div class="barlab"><span>1 月</span><span>4 月</span><span>7 月</span><span>10 月</span><span>12 月</span></div>'
+    + '<div class="dsum">月合计 <b>' + FMT(qSum) + '</b> · '
+    +   (Math.abs(gap) < 0.4 ? '<span class="ok">与本级额度一致</span>' : '<span class="bad">差 ' + (gap>0?'+':'') + FMT(gap) + '</span>')
+    + '</div>'
+    + '</div>'
+
+    + '<div class="dsec">'
+    + '<h4>拆分依据</h4>'
+    + '<select class="dsel" id="basisSelNode"' + dis + '>'
+    + BASIS.map(function(b){ return '<option value="' + b + '"' + (n.basis === b ? ' selected' : '') + '>' + b + '</option>'; }).join('')
+    + '</select>'
+    + '</div>'
+
+    + '<div class="dsec">'
+    + '<h4>本级校验</h4>'
+    + '<ul class="dchecks">'
+    + '<li class="' + (c1 ? 'ok' : 'no') + '"><i>' + (c1 ? '✓' : '!') + '</i><span><b>本级已拆平</b><br>'
+    +   (c1 ? '子项合计与本级额度一致' : (rem > 0 ? '还有 ' + FMT(rem) + ' 万元没分下去' : '超出本级额度 ' + FMT(-rem) + ' 万元')) + '</span></li>'
+    + '<li class="' + (p ? (Math.abs(nodeRemain(p)) < 0.4 ? 'ok' : 'no') : 'ok') + '"><i>' + (p ? (Math.abs(nodeRemain(p)) < 0.4 ? '✓' : '!') : '✓') + '</i><span><b>上级已拆平</b><br>'
+    +   (p ? (Math.abs(nodeRemain(p)) < 0.4 ? '上级「' + esc(p.name) + '」已无待拆余额' : '上级「' + esc(p.name) + '」还有 ' + FMT(nodeRemain(p)) + ' 万元待拆')
+        : '顶层节点，无上级') + '</span></li>'
+    + '<li class="' + (n.children.length ? 'ok' : (canSplit(n) ? 'no' : 'ok')) + '"><i>' + (n.children.length ? '✓' : (canSplit(n) ? '!' : '✓')) + '</i><span><b>已拆到下一层</b><br>'
+    +   (n.children.length ? '已拆到' + NEXT_TXT[n.level] + '（' + n.children.length + ' 个）'
+        : (canSplit(n) ? '还没拆到' + NEXT_TXT[n.level] : '已到最末级（责任人）')) + '</span></li>'
+    + '</ul>'
+    + '</div>'
+
+    + '<div class="dsec">'
+    + '<h4>最近操作</h4>'
+    + '<ul class="loglist">'
+    + S.logs.slice(-4).reverse().map(function(l){
+        var note = l.note.length > 44 ? l.note.slice(0, 44) + '…' : l.note;
+        return '<li><span class="lt">' + esc(l.t) + '</span><b>' + esc(l.act) + '</b><span>' + esc(note) + '</span></li>';
+      }).join('')
+    + '</ul>'
+    + '</div>';
+
+    + '<div class="dsec" style="border-bottom:none">'
+    + '<div class="kbd-tip">双击名称就地改名 · 额度框输「12%」按上级比例算 · Enter 存下并跳下一行 · Tab 逐行下移 · ↑↓ 微调（Shift 一次 10） · 行上 ↑↓ 走行 · Enter 展开/收起 · Backspace 回上一级 · Ctrl+Z 撤销</div>'
+    + '</div>';
+
+  $('detail').innerHTML = html;
+}
+
+/* ================= 全量渲染 ================= */
+function renderAll(){
+  renderTop();
+  renderCanvas();
+  renderDetail();
+}
+
+/* ================= 操作 ================= */
+/* ================= 操作 ================= */
+function weightsOf(n){
+  var kids = n.children.map(function(id){ return NODES[id]; });
+  if(S.basis === '按上年完成') return kids.map(function(k){ return Math.max(1, k.w); });
+  if(S.basis === '按现有比例') return kids.map(function(k){ return Math.max(1, k.amount); });
+  return kids.map(function(){ return 1; });
+}
+
+function distribute(kids, w, remain){
+  var total = w.reduce(function(a,b){ return a+b; }, 0);
+  if(total <= 0) return remain;
+  var quotas = w.map(function(x){ return remain * x / total; });
+  var floors = quotas.map(function(x){ return Math.floor(x); });
+  var used = floors.reduce(function(a,b){ return a+b; }, 0);
+  var rest = remain - used;
+  var order = quotas.map(function(x, i){ return {i:i, r:x - Math.floor(x)}; }).sort(function(a,b){ return b.r - a.r; });
+  kids.forEach(function(k, i){ k.amount += floors[i]; });
+  if(rest > 0){
+    for(var t = 0; t < rest; t++){
+      kids[order[t % order.length].i].amount += 1;
+    }
+  }
+  return 0;
+}
+
+/* 行内新增：提交一个下级对象 */
+function commitAdd(par){
+  var nmEl = document.querySelector('tr.addtr .adname');
+  var amEl = document.querySelector('tr.addtr .adamt');
+  var nm = nmEl ? nmEl.value.trim() : '';
+  if(!nm){ toast('先填要新增的对象名称'); if(nmEl) nmEl.focus(); return; }
+  if(par.level === 'person'){ toast('责任人已是最末级'); return; }
+  var lvl = par.level === 'company' ? 'center' : (par.level === 'center' ? 'dept' : 'person');
+  var rest = par.amount - sumKids(par);
+  var amt = (amEl && amEl.value.trim() !== '') ? parseNum(amEl.value) : Math.max(0, Math.round(rest));
+  snap();
+  var nid = 'x' + (++XSEQ);
+  var node = { id:nid, name:nm, level:lvl, owner:'', amount:amt, parent:par.id, children:[], w:1, basis:S.basis };
+  node.q = quarterSuggest(amt);
+  node.mon = monthsFromQ(node.q);
+  NODES[nid] = node;
+  par.children.push(nid);
+  S.expanded[par.id] = true;
+  S.addParent = '';
+  S.sel = nid;
+  addLog('新增', '在「' + par.name + '」下新增' + LEVEL_TXT[lvl] + '「' + nm + '」' + FMT(amt) + ' 万元');
+  renderAll();
+  setTimeout(function(){ focusAmount(nid); }, 40);
+  var left = par.amount - sumKids(par);
+  toast('已新增「' + nm + '」' + FMT(amt) + ' 万元'
+    + (left > 0.4 ? '，上级还剩 ' + FMT(left) + ' 万元待拆' : (left < -0.4 ? '，已超拆 ' + FMT(-left) + ' 万元' : '，上级已拆平')));
+}
+
+function act(name, el){
+  var id = (el && el.dataset) ? (el.dataset.id || '') : '';
+  var n = NODES[id] || NODES[S.sel];
+
+  if(name === 'undo'){ doUndo(); return; }
+  if(name === 'closemodal'){ $('modal').classList.remove('on'); return; }
+  if(name === 'closesel'){ return; }
+
+  if(name === 'jumpneed'){
+    var list = remainList();
+    if(!list.length){ toast('已经全部拆到末端'); return; }
+    var tid = list[0].id, cur = NODES[tid], guard = 0;
+    while(cur && cur.parent && guard++ < 20){ S.expanded[cur.parent] = true; cur = NODES[cur.parent]; }
+    S.sel = tid;
+    renderAll();
+    var trh = document.querySelector('tr.r[data-id="' + tid + '"]');
+    if(trh){
+      trh.scrollIntoView({block:'center'});
+      trh.classList.add('flash');
+      setTimeout(function(){ trh.classList.remove('flash'); }, 1300);
+    }
+    return;
+  }
+
+  if(name === 'expandall'){
+    Object.keys(NODES).forEach(function(k){ S.expanded[k] = true; });
+    renderCanvas(); return;
+  }
+  if(name === 'foldall'){
+    Object.keys(NODES).forEach(function(k){ S.expanded[k] = false; });
+    S.expanded[NODES.root.id] = true;
+    renderCanvas(); return;
+  }
+  if(name === 'fold'){
+    S.expanded[n.id] = !S.expanded[n.id];
+    renderCanvas(); return;
+  }
+  if(name === 'addrow'){
+    if(S.status === 'issued'){ toast('已下达，额度已锁定'); return; }
+    if(n.level === 'person'){ toast('责任人已是最末级，不能再下拆'); return; }
+    S.addParent = n.id;
+    S.expanded[n.id] = true;
+    S.sel = n.id;
+    renderCanvas();
+    setTimeout(function(){
+      var a = document.querySelector('tr.addtr .adname');
+      if(a) a.focus();
+    }, 30);
+    return;
+  }
+  if(name === 'addcancel'){ S.addParent = ''; renderCanvas(); return; }
+  if(name === 'addconfirm'){ commitAdd(n); return; }
+
+  if(name === 'allocate'){
+    var remain = n.amount - sumKids(n);
+    if(remain <= 0.4){ toast(remain <= 0 ? '这一级已拆平，无需分摊' : '已超拆，先回收再分摊'); return; }
+    if(!n.children.length){ toast('先给它加一个下级对象'); return; }
+    snap();
+    var kids = n.children.map(function(c){ return NODES[c]; });
+    var before = kids.map(function(k){ return k.amount; });
+    distribute(kids, weightsOf(n), remain);
+    kids.forEach(function(k, ki){ setAmount(k, before[ki] + (k.amount - before[ki])); });
+    addLog('分摊', '「' + n.name + '」按' + S.basis + '把 ' + FMT(remain) + ' 万元分给 ' + kids.length + ' 个下级');
+    renderAll();
+    toast('已按「' + S.basis + '」把 ' + FMT(remain) + ' 万元分给 ' + kids.length + ' 个下级');
+    return;
+  }
+
+  if(name === 'takerem'){
+    if(!n.parent){ toast('公司层没有上级'); return; }
+    var par0 = NODES[n.parent];
+    var rm = par0.amount - sumKids(par0);
+    if(rm <= 0.4){ toast('上级没有待拆余额'); return; }
+    snap();
+    n.amount += rm;
+    setAmount(n, n.amount);
+    S.sel = n.id;
+    addLog('补剩', '上级剩余 ' + FMT(rm) + ' 万元补给「' + n.name + '」');
+    renderAll();
+    toast('上级剩余 ' + FMT(rm) + ' 万元已补给「' + n.name + '」');
+    return;
+  }
+
+  if(name === 'recover'){
+    if(!(n.amount > 0)){ toast('这一行额度已是 0'); return; }
+    snap();
+    var back = n.amount;
+    n.amount = 0;
+    n.mon = monthsFromQ(quarterSuggest(0));
+    syncQ(n);
+    addLog('清零', '「' + n.name + '」清零 ' + FMT(back) + ' 万元，额度退回上级');
+    renderAll();
+    toast('「' + n.name + '」已清零，' + FMT(back) + ' 万元退回上级');
+    return;
+  }
+
+  if(name === 'remove'){
+    if(!n.parent){ toast('公司层不能移出'); return; }
+    snap();
+    var par1 = NODES[n.parent];
+    var idx = par1.children.indexOf(n.id);
+    if(idx >= 0) par1.children.splice(idx, 1);
+    var name0 = n.name;
+    (function del(x){
+      var node = NODES[x];
+      if(!node) return;
+      node.children.forEach(del);
+      delete NODES[x];
+    })(n.id);
+    if(S.sel === n.id) S.sel = par1.id;
+    addLog('移出', '移出「' + name0 + '」及其下级，额度退回上级');
+    renderAll();
+    toast('已移出「' + name0 + '」，额度退回上级');
+    return;
+  }
+
+  if(name === 'timeauto'){
+    var nd = NODES[S.sel];
+    snap();
+    nd.q = quarterSuggest(nd.amount);
+    nd.mon = monthsFromQ(nd.q);
+    renderDetail();
+    toast('已按 22/24/26/28 铺到四个季度，季度内 3∶3∶4 分到月「' + nd.name + '」');
+    return;
+  }
+
+  if(name === 'monflat'){
+    var nm0 = NODES[S.sel];
+    snap();
+    var per = Math.floor(nm0.amount / 12);
+    nm0.mon = [];
+    for(var mi = 0; mi < 12; mi++) nm0.mon.push(per);
+    nm0.mon[11] = Math.round((nm0.amount - per * 11) * 100) / 100;
+    syncQ(nm0);
+    renderDetail();
+    toast('已把 ' + FMT(nm0.amount) + ' 万元均分到 12 个月');
+    return;
+  }
+
+  if(name === 'save'){
+    addLog('保存', '保存当前拆分（原型演示，数据只保留在本次会话）');
+    toast('已保存当前拆分');
+    return;
+  }
+
+  if(name === 'issue'){
+    var sc = scanRemain();
+    if(sc.cnt > 0){ toast('还有 ' + sc.cnt + ' 处没拆到末端（合计 ' + FMT(sc.amt) + ' 万元），无法下达'); return; }
+    S.status = 'issued';
+    var rows = issueRows();
+    var total = rows.reduce(function(a, r){ return a + r.amount; }, 0);
+    $('modalHd').textContent = '已下达 · 2027 年合同额拆分结果';
+    $('modalBody').innerHTML =
+      '<div class="msum"><span>共 <b>' + rows.length + '</b> 条部门级计划</span>'
+      + '<span>合计 <b>' + FMT(total) + '</b> 万元</span>'
+      + '<span>下达时间 <b>' + nowStr() + '</b></span>'
+      + '<span class="mtip">拆分已锁定，需调整走「计划调整」留痕</span></div>'
+      + '<table class="mtab"><thead><tr>'
+      + '<th style="width:130px">计划编号</th><th style="width:130px">承接部门</th>'
+      + '<th>责任人</th><th class="n" style="width:110px">额度(万元)</th></tr></thead><tbody>'
+      + rows.map(function(r){
+          return '<tr><td><span class="mcode">' + r.code + '</span></td>'
+            + '<td>' + esc(r.dept) + '</td><td>' + esc(r.owner) + '</td>'
+            + '<td class="n"><b>' + FMT(r.amount) + '</b></td></tr>';
+        }).join('')
+      + '</tbody></table>';
+    $('modal').classList.add('on');
+    addLog('下达', '下达 2027 年合同额，生成 ' + rows.length + ' 条部门级计划');
+    renderAll();
+    toast('已下达：生成 ' + rows.length + ' 条部门级计划，额度与时间分布锁定');
+    return;
+  }
+}
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+
+function issueRows(){
+  var rows = [], idx = 1;
+  Object.keys(NODES).forEach(function(id){
+    var n = NODES[id];
+    if(n.level !== 'dept') return;
+    var persons = n.children.map(function(cid){ return NODES[cid]; })
+      .filter(function(x){ return x && x.level === 'person' && x.amount > 0; });
+    if(!persons.length){
+      rows.push({ code: '2027-HT-' + pad2(idx++), dept: n.name, owner: n.owner || '部门负责人', amount: n.amount });
+    }else{
+      persons.forEach(function(p){
+        rows.push({ code: '2027-HT-' + pad2(idx++), dept: n.name, owner: p.name + (p.owner && p.owner !== p.name ? '（' + p.owner + '）' : ''), amount: p.amount });
+      });
+    }
+  });
+  return rows;
+}
+
+/* ================= 事件 ================= */
+document.addEventListener('click', function(e){
+  if(e.target.id === 'modal'){ $('modal').classList.remove('on'); return; }
+  if(e.target.dataset && e.target.dataset.m != null && e.target.parentNode && e.target.parentNode.classList.contains('bars')){
+    var mie = document.querySelector('input.mom[data-m="' + e.target.dataset.m + '"]');
+    if(mie){ mie.focus(); if(mie.select) mie.select(); }
+    return;
+  }
+  var btn = e.target.closest('[data-act]');
+  if(btn){ act(btn.dataset.act, btn); return; }
+  var tr = e.target.closest('tr.r');
+  if(tr && !e.target.closest('input,button')){
+    setSel(tr.dataset.id);
+    return;
+  }
+});
+
+function setSel(id){
+  S.sel = id;
+  document.querySelectorAll('tr.r').forEach(function(x){
+    x.classList.toggle('sel', x.dataset.id === id);
+  });
+  renderDetail();
+}
+
+/* 双击名称就地改名 */
+document.addEventListener('dblclick', function(e){
+  var sp = e.target.closest('.nmx');
+  if(!sp || sp.querySelector('input') || S.status === 'issued') return;
+  var id = sp.dataset.id;
+  var node = NODES[id];
+  if(!node) return;
+  var old = node.name;
+  sp.innerHTML = '<input value="' + esc(old) + '" maxlength="24">';
+  var ip = sp.querySelector('input');
+  ip.focus(); ip.select();
+  var done = false;
+  function commit(save){
+    if(done) return;
+    done = true;
+    var v = ip.value.trim();
+    if(save && v && v !== old){
+      snap();
+      node.name = v;
+      addLog('改名', '「' + old + '」改为「' + v + '」');
+      renderAll();
+    }else{
+      renderCanvas();
+    }
+  }
+  ip.addEventListener('keydown', function(ev){
+    ev.stopPropagation();
+    if(ev.key === 'Enter'){ ev.preventDefault(); commit(true); }
+    if(ev.key === 'Escape'){ ev.preventDefault(); commit(false); }
+  });
+  ip.addEventListener('blur', function(){ commit(true); });
+});
+
+/* 写入一行额度（支持 12% 写法），rebuild 决定是否重建表格 */
+function applyAmount(t, rebuild){
+  var k = NODES[t.dataset.id];
+  if(!k) return null;
+  var raw = t.value, nv;
+  if(String(raw).indexOf('%') >= 0){
+    var r = parseFloat(String(raw).replace(/[^\d.\-]/g, ''));
+    var base = k.parent ? NODES[k.parent].amount : 0;
+    nv = isNaN(r) ? k.amount : Math.round(base * r / 100);
+  }else{
+    nv = parseNum(raw);
+  }
+  if(nv !== k.amount) flushSnap();
+  setAmount(k, nv);
+  if(rebuild) renderAll();
+  return nv;
+}
+
+document.addEventListener('input', function(e){
+  var t = e.target;
+
+  if(t.classList.contains('amtc')){
+    var k = NODES[t.dataset.id];
+    if(!k) return;
+    setAmount(k, parseNum(t.value));
+    refreshCanvas();
+    if(S.sel === k.id) renderDetail();
+    return;
+  }
+
+  if(t.classList.contains('mom')){
+    var nd = NODES[S.sel];
+    var mi2 = +t.dataset.m;
+    flushSnap();
+    if(!nd.mon || nd.mon.length !== 12) nd.mon = monthsFromQ(quarterSuggest(nd.amount));
+    nd.mon[mi2] = parseNum(t.value);
+    syncQ(nd);
+    paintTime(nd, t);
+    return;
+  }
+
+  if(t.classList.contains('qc')){
+    var ndq = NODES[S.sel];
+    var qi2 = +t.dataset.q;
+    flushSnap();
+    if(!ndq.mon || ndq.mon.length !== 12) ndq.mon = monthsFromQ(quarterSuggest(ndq.amount));
+    setQuarter(ndq, qi2, parseNum(t.value));
+    paintTime(ndq, t);
+    return;
+  }
+});
+
+document.addEventListener('change', function(e){
+  var t = e.target;
+  if(t.id === 'basisSelNode'){ NODES[S.sel].basis = t.value; toast('已记录拆分依据：' + t.value); return; }
+});
+
+/* 输入框千分位 */
+document.addEventListener('focusin', function(e){
+  var tc = e.target.classList;
+  if(tc && (tc.contains('amtc') || tc.contains('mom') || tc.contains('qc'))){
+    PRE = JSON.stringify({nodes:NODES, sel:S.sel, status:S.status});
+    if(tc.contains('amtc')){
+      e.target.value = String(parseNum(e.target.value));
+    }
+    if(e.target.select) e.target.select();
+  }
+});
+
+document.addEventListener('focusout', function(e){
+  var t = e.target;
+  if(!t.classList) return;
+  if(t.classList.contains('amtc')){ applyAmount(t, true); return; }
+  if(t.classList.contains('mom') || t.classList.contains('qc')){
+    if(String(t.value).trim() !== '') t.value = FMT(parseNum(t.value));
+    return;
+  }
+});
+
+document.addEventListener('keydown', function(e){
+  var t = e.target;
+  var inField = (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT');
+
+  if((e.ctrlKey || e.metaKey) && (e.key === 'z' || e.key === 'Z')){
+    if(inField) return;
+    e.preventDefault(); doUndo(); return;
+  }
+
+  /* 行内新增：名称 Enter → 额度框，额度 Enter → 提交 */
+  if(inField && t.classList && t.classList.contains('adname')){
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      var ae = document.querySelector('tr.addtr .adamt');
+      if(ae) ae.focus();
+    }
+    if(e.key === 'Escape'){ e.preventDefault(); act('addcancel', t); }
+    return;
+  }
+  if(inField && t.classList && t.classList.contains('adamt')){
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      var cb = document.querySelector('tr.addtr [data-act="addconfirm"]');
+      if(cb) commitAdd(NODES[cb.dataset.id]);
+    }
+    if(e.key === 'Escape'){ e.preventDefault(); act('addcancel', t); }
+    return;
+  }
+
+  /* 额度框：Enter 存下并跳下一行，↑↓ 微调 */
+  if(inField && t.classList && t.classList.contains('amtc')){
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      var order = Array.prototype.slice.call(document.querySelectorAll('input.amtc')).map(function(x){ return x.dataset.id; });
+      var pos = order.indexOf(t.dataset.id);
+      applyAmount(t, false);
+      PRE = null;
+      var nextId = order[pos + 1];
+      renderAll();
+      if(nextId) focusAmount(nextId);
+      else toast('已是最后一行，点行上的「＋中心 / ＋部门 / ＋责任人」继续往下拆');
+      return;
+    }
+    if(e.key === 'ArrowUp' || e.key === 'ArrowDown'){
+      e.preventDefault();
+      var kk = NODES[t.dataset.id];
+      if(!kk) return;
+      var step = e.shiftKey ? 10 : 1;
+      var val = Math.max(0, parseNum(t.value) + (e.key === 'ArrowUp' ? step : -step));
+      flushSnap();
+      t.value = String(val);
+      setAmount(kk, val);
+      refreshCanvas();
+      if(S.sel === kk.id) renderDetail();
+      return;
+    }
+    return;
+  }
+
+  if(inField) return;
+
+  if(e.key === 'Escape'){
+    if($('modal').classList.contains('on')){ $('modal').classList.remove('on'); return; }
+    if(S.addParent){ S.addParent = ''; renderCanvas(); return; }
+  }
+
+  /* 表格里上下走行 */
+  var trs = Array.prototype.slice.call(document.querySelectorAll('tr.r'));
+  if(!trs.length) return;
+  var ids = trs.map(function(x){ return x.dataset.id; });
+  var idx = ids.indexOf(S.sel);
+  if(idx < 0) idx = 0;
+
+  if(e.key === 'ArrowDown' || e.key === 'ArrowUp'){
+    e.preventDefault();
+    var ni = idx + (e.key === 'ArrowDown' ? 1 : -1);
+    if(ni < 0 || ni > ids.length - 1) return;
+    setSel(ids[ni]);
+    var elx = document.querySelector('tr.r[data-id="' + ids[ni] + '"]');
+    if(elx && elx.scrollIntoView) elx.scrollIntoView({block:'nearest'});
+    return;
+  }
+  if(e.key === 'Enter'){
+    var nn = NODES[S.sel];
+    if(nn && nn.children.length){
+      e.preventDefault();
+      S.expanded[nn.id] = !S.expanded[nn.id];
+      renderCanvas();
+    }
+    return;
+  }
+  if(e.key === 'Backspace'){
+    var nn2 = NODES[S.sel];
+    if(nn2 && nn2.parent){
+      e.preventDefault();
+      S.sel = nn2.parent;
+      setSel(nn2.parent);
+    }
+    return;
+  }
+});
+/* ================= 启动 ================= */
+build();
+S.logs.push({t:nowStr(), who:'杨乾维', act:'创建拆分', note:'按公司 2027 年度经营计划，把合同额 8,600 万元逐级拆到中心、部门、责任人'});
+renderAll();
+})();
+</script>
+</body>
+</html>
+
+

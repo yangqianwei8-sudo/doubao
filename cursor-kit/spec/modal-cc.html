@@ -1,0 +1,40 @@
+<div class="mask" id="ccMask" hidden>
+  <div class="dlg" role="dialog" aria-label="分类维护">
+    <div class="dlg-hd"><b id="ccTtl">新增分类</b><span class="mini" id="ccHint">系统管理员提交即发布 · 发布后新单据生效，历史单据按原快照保留</span><button class="dlg-x" data-cc-close title="关闭">×</button></div>
+    <div class="cc-mbd">
+      <div>
+        <div class="note"><span>分类共三级：一级定预算科目与资产属性，二级定计量口径，三级挂目录条目。编码由系统按层级顺延生成且发布后不变；停用会级联下级分类与条目。所有模块的采购对象都读本表，不设第二套品类字典。</span></div>
+        <div class="fields f3">
+          <div class="fld"><label>类型</label><select id="ccKind"><option value="WL">货物类（WL）</option><option value="FW">服务类（FW）</option></select></div>
+          <div class="fld"><label>上级分类</label><select id="ccParent"></select></div>
+          <div class="fld"><label>分类名称<i class="req">*</i></label><input id="ccName" type="text" placeholder="中文全称，不含品牌"></div>
+          <div class="fld"><label>分类编码</label><div class="cc-lock"><span id="ccCode">WL-05</span><span class="mini">发布后不变</span></div></div>
+          <div class="fld"><label>层级</label><div class="ro" id="ccLv">一级分类</div></div>
+          <div class="fld"><label>排序号</label><input id="ccSort" type="number" min="1" max="99" value="5"></div>
+          <div class="fld"><label>默认预算科目</label><select id="ccSubj"><option>设备购置费</option><option>办公耗材</option><option>办公家具</option><option>劳保用品</option><option>设备维保费</option><option>软件与信息服务费</option><option>后勤服务费</option><option>专业咨询费</option></select></div>
+          <div class="fld"><label>默认计量单位</label><select id="ccUnit"><option>台</option><option>套</option><option>张</option><option>箱</option><option>卷</option><option>年</option><option>次</option><option>月</option><option>项</option></select></div>
+          <div class="fld"><label>默认税率</label><select id="ccTax"><option>13%</option><option>9%</option><option>6%</option><option>3%</option><option>0%</option></select></div>
+          <div class="fld"><label>资产登记</label><div class="swline"><i class="sw" id="ccAsset"></i><span class="mini">条目默认继承</span></div></div>
+          <div class="fld"><label>状态</label><select id="ccStatus"><option value="1">启用</option><option value="0">停用</option></select></div>
+          <div class="fld"><label>分类说明</label><input id="ccMemo2" type="text" placeholder="一句话说明适用范围"></div>
+          <div class="fld" style="grid-column:span 3"><label>变更说明<span class="mini" id="ccMemoReq" hidden>（已引用分类，必填 ≥10 字）</span></label><textarea id="ccMemo" rows="2" placeholder="写清为什么新增 / 更名 / 改科目，以及受影响的单据与供应商"></textarea></div>
+        </div>
+      </div>
+      <div class="cc-side">
+        <div class="card"><div class="cc-sh">编码与层级预览</div><div class="cc-sb">
+          <div class="cc-prev" id="ccPrev">WL-05</div>
+          <div class="cc-path" id="ccPath" style="margin-top:6px">货物类 <i>/</i> 一级分类</div>
+          <div class="mini" id="ccNextSeq" style="margin-top:6px">同级下一个流水：05</div>
+        </div></div>
+        <div class="card"><div class="cc-sh">影响面</div><div class="cc-sb cc-imp" id="ccImpact">
+          <div><span>下级分类</span><b id="ccImpChild">0</b></div>
+          <div><span>目录条目</span><b id="ccImpItem">0</b></div>
+          <div><span>引用单据</span><b id="ccImpDoc">0</b></div>
+          <div><span>在用供应商</span><b id="ccImpSup">0</b></div>
+        </div></div>
+        <div class="card"><div class="cc-sh">校验</div><div class="cc-sb cc-chk" id="ccChk"></div></div>
+      </div>
+    </div>
+    <div class="dlg-ft"><span class="derr" id="ccErr"></span><button class="btn" data-cc-close>取消</button><button class="btn pri" id="ccSubmit">保存并发布</button></div>
+  </div>
+</div>
