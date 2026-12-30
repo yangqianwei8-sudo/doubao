@@ -574,7 +574,57 @@ tr.qbad .inp{color:var(--c-bad)}
 #v-32 #sPool tbody tr,#v-32 [data-aid]{cursor:pointer}
 #v-32 tr.msp td{background:rgba(176,138,90,.05)}
 #v-32 tr.msp td:first-child{box-shadow:inset 2px 0 0 var(--c-copper)}
-#sInTip.bad,#sTip.bad{color:var(--c-bad)}</style>
+#sInTip.bad,#sTip.bad{color:var(--c-bad)}/* ---------- 视图 33 计划建档 ---------- */
+#v-33 .kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#v-33 .kp-i{display:flex;flex-direction:column;gap:3px;min-width:0;padding:10px 12px;background:var(--bg-soft);border:1px solid var(--c-line);border-left:2px solid transparent;border-radius:var(--r);cursor:pointer}
+#v-33 .kp-i:hover{background:#fff}
+#v-33 .kp-i.on{background:#fff;border-left-color:var(--c-copper);box-shadow:var(--sh)}
+#v-33 .kp-i b{font-size:13px;font-weight:600;color:var(--c-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-33 .kp-i span{font-size:11.5px;color:var(--c-mute);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-33 .kp-i .kp-c{color:var(--c-copper-d);font-variant-numeric:tabular-nums}
+#v-33 .tin{width:100%;height:34px;border:1px solid var(--c-line);border-radius:4px;background:#fff;padding:0 10px;font-family:inherit;font-size:13px;color:var(--c-text);outline:none}
+#v-33 .tin:focus{border-color:var(--c-copper);box-shadow:0 0 0 2px rgba(176,138,90,.14)}
+#v-33 .req{color:var(--c-bad)}
+#v-33 #p33Ind .inp{width:46px;text-align:right}
+#v-33 #p33Ind .inp.txt{width:100%;text-align:left}
+#v-33 #p33Tk .inp{width:100%;text-align:left}
+#v-33 #p33Tk .inp.n{width:58px;text-align:right}
+#v-33 #p33Wsum.bad,#v-33 #p33Tip.bad,#v-33 #p33ChkSum.bad{color:var(--c-bad)}
+#v-33 #p33Wsum.ok{color:var(--c-ok)}
+#v-33 .mini{font-size:11.5px;color:var(--c-mute);line-height:1.4}
+#v-33 ul.rules{margin:0;padding-left:16px;font-size:12.5px;color:var(--c-text2);line-height:1.6}
+#v-33 ul.rules li{margin-bottom:5px}
+#v-33 tbody tr.qbad .inp{color:var(--c-bad)}
+#v-33 .blk{display:none}
+#v-33 .blk.on{display:block}
+#v-33 .lk{color:var(--c-copper-d);cursor:pointer;font-size:12px;white-space:nowrap}
+#v-33 .kt{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px}
+/* ---------- 视图 34 计划台账 ---------- */
+#v-34 .pbarw{display:flex;flex-direction:column;gap:3px;font-variant-numeric:tabular-nums}
+#v-34 .pbar{height:5px;border-radius:3px;background:var(--c-line-soft);overflow:hidden}
+#v-34 .pbar i{display:block;height:100%;background:var(--c-copper);border-radius:3px}
+#v-34 .pbar i.ok{background:var(--c-ok)}
+#v-34 .pbar i.low{background:var(--c-bad)}
+#v-34 .pagerow .pg{display:inline-flex;align-items:center;gap:4px}
+#v-34 .pg-b{min-width:26px;height:26px;padding:0 7px;border:1px solid var(--c-line);background:#fff;border-radius:4px;font-family:inherit;font-size:12px;color:var(--c-text2);cursor:pointer}
+#v-34 .pg-b:hover{color:var(--c-copper-d);border-color:rgba(176,138,90,.55)}
+#v-34 .pg-b.on{border-color:var(--c-copper);color:var(--c-copper-d);font-weight:600}
+#v-34 .pg-b[disabled]{color:var(--c-off);cursor:not-allowed}
+#v-34 .dist{display:flex;align-items:center;gap:8px;height:26px;font-size:12px;color:var(--c-text2)}
+#v-34 .dist .d-n{width:58px;flex:0 0 58px}
+#v-34 .dist .d-b{flex:1;height:5px;background:var(--c-line-soft);border-radius:3px;overflow:hidden}
+#v-34 .dist .d-b i{display:block;height:100%;background:var(--c-copper);border-radius:3px}
+#v-34 .dist em{font-style:normal;width:22px;flex:0 0 22px;text-align:right;color:var(--c-text);font-variant-numeric:tabular-nums}
+#v-34 .strow{display:flex;align-items:center;justify-content:space-between;height:26px;font-size:12px;color:var(--c-text2);border-bottom:1px dashed var(--c-line-soft)}
+#v-34 .strow:last-child{border-bottom:none}
+#v-34 .strow em{font-style:normal;color:var(--c-text);font-variant-numeric:tabular-nums}
+#v-34 tbody td .link+.link{margin-left:8px}
+#v-34 .nnode{display:flex;flex-direction:column;line-height:1.35;min-width:0}
+#v-34 .nnode span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-34 .nnode .nd{font-size:11px;color:var(--c-mute);font-variant-numeric:tabular-nums}
+#v-34 .nnode .nd.bad{color:var(--c-bad)}
+
+</style>
 </head>
 <body>
 <div class="app">
@@ -619,6 +669,14 @@ tr.qbad .inp{color:var(--c-bad)}
         <div class="nav-item" data-view="v-32" data-name="销售计划编制">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.5"><path d="M3 20V10M9 20V4M15 20v-7M21 20v-4"/><path d="M3 20h18"/></svg>
           <span>销售计划编制</span>
+        </div>
+        <div class="nav-item" data-view="v-33" data-name="计划建档">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.5"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+          <span>计划建档</span>
+        </div>
+        <div class="nav-item" data-view="v-34" data-name="计划台账">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3D444A" stroke-width="1.5"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+          <span>计划台账</span>
         </div>
 
       </div>
@@ -1913,7 +1971,234 @@ tr.qbad .inp{color:var(--c-bad)}
         </div>
       </section>
 
-      <!-- ================= 视图 07 任务中心 ================= -->
+      <!-- ================= 视图 33 计划建档（全类型） ================= -->
+      <section class="view" id="v-33">
+        <div class="phead"><h1>计划建档</h1><span class="sub">八类计划共用一处建档：选定类型后，期间口径、上级计划、编制对象（指标 / 任务 / 阶段 / 商机）、校验清单与审批链随之切换</span></div>
+
+        <div class="kgrid k5 mt">
+          <div class="kpi"><div class="label">可选计划类型</div><div class="value">8<i>类</i></div><div class="sub">年度 · 部门 · 季度 · 月度 · 个人 · 项目 · 销售 · 专项</div></div>
+          <div class="kpi"><div class="label">当前类型</div><div class="value" id="p33K1" style="font-size:17px">公司年度经营计划</div><div class="sub" id="p33K1s">年度 · 指标 + 部门承接</div></div>
+          <div class="kpi"><div class="label">计划编号</div><div class="value" id="p33K2" style="font-size:17px">JH-2027-0001</div><div class="sub">提交时占号，草稿不占号</div></div>
+          <div class="kpi"><div class="label">建档校验</div><div class="value" id="p33K3">7<i>项</i></div><div class="sub" id="p33K3s">通过 7 · 待处理 0</div></div>
+          <div class="kpi"><div class="label">当前状态</div><div class="value" id="p33K4" style="font-size:17px">草稿</div><div class="sub" id="p33K4s">v0.1 · 未提交</div></div>
+        </div>
+
+        <div class="card mt">
+          <div class="card-h">第 1 步 · 选择计划类型<span class="sub">类型决定后续全部字段与校验，切换即重算</span></div>
+          <div class="card-b">
+            <div class="kp" id="p33Pick">
+              <div class="kp-i on" data-t="annual"><b>公司年度经营计划</b><span>年度 · 指标 + 部门承接</span><span class="kp-c">JH-2027-0001</span></div>
+              <div class="kp-i" data-t="dept"><b>部门年度计划</b><span>年度 · 承接值 + 自设指标</span><span class="kp-c">JH-2027-0104</span></div>
+              <div class="kp-i" data-t="quarter"><b>季度计划</b><span>整季 · 上级季度分解</span><span class="kp-c">JH-2027-Q1-0001</span></div>
+              <div class="kp-i" data-t="month"><b>月度计划</b><span>整月 · 任务为主</span><span class="kp-c">JH-2027-M01-0001</span></div>
+              <div class="kp-i" data-t="person"><b>个人计划</b><span>责任到人 · 任务与工时</span><span class="kp-c">GR-2027-0001</span></div>
+              <div class="kp-i" data-t="project"><b>项目计划</b><span>单项目 · 四阶段基准</span><span class="kp-c">PW-2027-0001</span></div>
+              <div class="kp-i" data-t="sales"><b>销售计划</b><span>签约前 · 商机与动作</span><span class="kp-c">XS-2027-0001</span></div>
+              <div class="kp-i" data-t="special"><b>专项 / 临时计划</b><span>自定义期间 · 里程碑</span><span class="kp-c">ZX-2027-0001</span></div>
+            </div>
+            <div class="vnote mt" id="p33PickTip">同一套建档页承载八类计划：类型不同，第 2 步的可填字段、第 3 步的编制对象与第 4 步的校验清单都不同，不另开一套建档入口。</div>
+          </div>
+        </div>
+
+        <div class="frow mt">
+          <div class="fcol grow">
+            <div class="card">
+              <div class="card-h">第 2 步 · 基本信息与责任<span class="sub" id="p33T2s">按类型限定可填项</span></div>
+              <div class="card-b">
+                <div class="fgrid c4">
+                  <div class="fld" style="grid-column:span 2"><label>计划名称<span class="req">*</span></label><input class="tin" id="p33Name" value="2027 年度经营计划"></div>
+                  <div class="fld"><label>计划期间<span class="req">*</span></label><select id="p33Per"></select><div class="mini" id="p33PerTx">2027-01-01 至 2027-12-31</div></div>
+                  <div class="fld"><label>计划层级</label><div class="ro" id="p33Level">公司</div></div>
+                </div>
+                <div class="fgrid c4 mt">
+                  <div class="fld"><label>所属部门 / 单元</label><select id="p33Dept"></select></div>
+                  <div class="fld"><label>编制人</label><div class="ro">杨乾维 · 总经理</div></div>
+                  <div class="fld"><label>责任人范围<span class="req">*</span></label><select id="p33Scope"></select></div>
+                  <div class="fld"><label>上级计划 / 目标来源<span class="req">*</span></label><select id="p33Sup"></select></div>
+                </div>
+                <div class="fgrid c4 mt">
+                  <div class="fld" style="grid-column:span 2"><label>审批链</label><div class="ro" id="p33Appr">总经理 → 董事长 · 引用审批管理</div></div>
+                  <div class="fld"><label id="p33ObjL">关联对象</label><select id="p33Obj"></select></div>
+                  <div class="fld"><label>套用来源</label><select id="p33From"></select></div>
+                </div>
+                <div class="fgrid c4 mt">
+                  <div class="fld" style="grid-column:span 2"><label>编制依据</label><textarea id="p33Basis" rows="2" style="height:62px;padding:8px 10px">董事会 2027 年度目标批复、2026 年度经营复盘结论</textarea></div>
+                  <div class="fld"><label>附件</label><div class="ro" id="p33File">编制依据文件 · 2 个</div></div>
+                  <div class="fld"><label>编号规则</label><div class="ro" id="p33Rule">JH-2027 + 流水号</div></div>
+                </div>
+                <div class="fgrid c4 mt">
+                  <div class="fld"><label>抄送人</label><input class="tin" id="p33Cc" value="分管副总、财务负责人"></div>
+                  <div class="fld"><label>通知方式</label><select id="p33Notify"><option>系统消息（默认）</option><option>系统消息 + 企业微信（引用 行政管理）</option></select></div>
+                  <div class="fld"><label>公示范围</label><select id="p33Pub"></select></div>
+                  <div class="fld"><label>考核关联</label><select id="p33Kao"></select></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h" id="p33T3h">第 3 步 · 指标口径与年度目标<span class="sub" id="p33T3s">指标取自指标库，权重合计须 100%</span><button class="btn ghost sm" id="p33AddInd" style="margin-left:12px">+ 从指标库添加</button></div>
+
+              <div class="card-b tight blk on" id="b33Ind">
+                <div class="tblwrap"><table class="tbl fixed" id="p33Ind"></table></div>
+                <div class="fgrid c3" style="padding:10px 12px">
+                  <div class="fld"><label id="p33SplitL">季度分摊方式</label><select id="p33Split">
+                    <option value="even">四季度均摊</option>
+                    <option value="weight">按季度权重 20 / 25 / 30 / 25</option>
+                    <option value="hist">按历史同期占比 18 / 24 / 31 / 27</option>
+                  </select></div>
+                  <div class="fld"><label>权重合计</label><div class="ro" id="p33Wsum">100%</div></div>
+                  <div class="fld"><label>目标与上级核对</label><div class="ro" id="p33IndCmp">—</div></div>
+                </div>
+              </div>
+
+              <div class="card-b tight blk" id="b33Task">
+                <div class="tblwrap"><table class="tbl fixed" id="p33Tk"></table></div>
+                <div class="kt">
+                  <button class="btn ghost sm" id="p33Gen">生成任务骨架</button>
+                  <button class="btn ghost sm" id="p33AddTk">+ 新增任务</button>
+                  <span class="mini" id="p33TkSum">0 条</span>
+                </div>
+              </div>
+
+              <div class="card-b tight blk" id="b33Phase">
+                <div class="tblwrap"><table class="tbl fixed" id="p33Ph"></table></div>
+                <div class="kt"><span class="mini" id="p33PhSum">—</span><span class="mini">阶段明细节点在 v-31 项目计划编制填写；此处只定四阶段基准（主责 / 工期 / 里程碑 / 证据类型）。</span></div>
+              </div>
+
+              <div class="card-b tight blk" id="b33Sales">
+                <div class="tblwrap"><table class="tbl fixed" id="p33Sl"></table></div>
+                <div class="kt">
+                  <button class="btn ghost sm" id="p33Fill">登记补量商机</button>
+                  <span class="mini" id="p33SlSum">—</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-h">第 4 步 · 建档校验与提交<span class="sub" id="p33ChkSub">全部通过才可提交审批</span></div>
+              <div class="card-b">
+                <div id="p33Checks"></div>
+                <div class="sep"></div>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                  <button class="btn ghost" id="p33Draft">存草稿</button>
+                  <button class="btn" id="p33Submit">提交审批</button>
+                  <span class="mini" id="p33Tip">草稿可随时续编，不占编号</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="fcol" style="width:340px;flex:0 0 340px">
+            <div class="card">
+              <div class="card-h">建档摘要<span class="sub" id="p33SumSub">草稿 v0.1</span></div>
+              <div class="card-b"><div id="p33Sum"></div></div>
+            </div>
+            <div class="card">
+              <div class="card-h">本类型要素差异<span class="sub">八类计划不同点</span></div>
+              <div class="card-b"><ul class="rules" id="p33El"></ul></div>
+            </div>
+            <div class="card">
+              <div class="card-h">提交后走向</div>
+              <div class="card-b"><div class="vnote" id="p33After">提交后进审批管理；通过即占号并写入 v-02 计划体系，按类型进入对应编制页。</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="note">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8A8A82" stroke-width="1.5"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg>
+          <span>建档只产生计划主体与骨架（编号、期间、层级、责任、指标/任务/阶段/商机口径），具体数值与节点在编制页填写；审批在审批管理，归档在档案管理，项目与立项引用生产管理，收付款执行在回款管理。</span>
+        </div>
+      </section>
+
+
+
+
+
+
+
+<!-- ================= 视图 34 计划台账 ================= -->
+      <section class="view" id="v-34">
+        <div class="phead"><h1>计划台账</h1><span class="sub">全部计划的唯一总账：建档即入册，一屏看清编号、责任、版本、状态、完成率与下一节点；台账只做登记与调度，不改业务单据</span></div>
+
+        <div class="kgrid k5 mt">
+          <div class="kpi"><div class="label">在册计划</div><div class="value" id="l34K1">32<i>条</i></div><div class="sub">2025 归档 · 2026 执行 · 2027 编制</div></div>
+          <div class="kpi"><div class="label">执行中</div><div class="value" id="l34K2">15<i>条</i></div><div class="sub" id="l34K2s">覆盖公司级与 7 个部门</div></div>
+          <div class="kpi"><div class="label">待审批</div><div class="value" id="l34K3">3<i>条</i></div><div class="sub" id="l34K3s">其中待我审批 2 条</div></div>
+          <div class="kpi"><div class="label">逾期节点</div><div class="value" id="l34K4">3<i>条</i></div><div class="sub" id="l34K4s">同步进预警与督办</div></div>
+          <div class="kpi"><div class="label">平均完成率</div><div class="value" id="l34K5">86.4<i>%</i></div><div class="sub" id="l34K5s">不含草稿与归档</div></div>
+        </div>
+
+        <div class="card mt">
+          <div class="card-b" style="padding:12px 14px">
+            <div class="frow" style="align-items:center;gap:12px">
+              <div class="seg" id="l34View">
+                <button data-v="all" class="on">全部计划 <b id="l34V1">32</b></button>
+                <button data-v="mine">我负责的 <b id="l34V2">10</b></button>
+                <button data-v="appr">待我审批 <b id="l34V3">2</b></button>
+                <button data-v="risk">逾期与风险 <b id="l34V4">3</b></button>
+                <button data-v="due">本月节点到期 <b id="l34V5">17</b></button>
+              </div>
+              <div class="grow"></div>
+              <button class="btn sm" id="l34New">＋ 新增计划</button>
+              <button class="btn ghost sm" id="l34Exp">导出台账</button>
+            </div>
+            <div class="filters" style="margin-top:12px">
+              <div class="fld" style="width:92px;flex:0 0 92px"><label>年度</label><select id="l34Y"><option>全部</option><option>2027</option><option>2026</option><option>2025</option></select></div>
+              <div class="fld" style="width:120px;flex:0 0 120px"><label>类型</label><select id="l34T"><option>全部</option><option>公司年度</option><option>部门年度</option><option>季度</option><option>月度</option><option>个人</option><option>项目</option><option>销售</option><option>专项</option></select></div>
+              <div class="fld" style="width:104px;flex:0 0 104px"><label>状态</label><select id="l34S"><option>全部</option><option>草稿</option><option>待审批</option><option>执行中</option><option>待结项</option><option>已结项</option><option>已归档</option></select></div>
+              <div class="fld" style="width:132px;flex:0 0 132px"><label>责任部门</label><select id="l34D"><option>全部</option><option>全公司</option><option>商务发展部</option><option>结构设计一所</option><option>结构设计二所</option><option>技术管理部</option><option>造价咨询部</option><option>财务部</option><option>行政管理部</option></select></div>
+              <div class="fld grow"><label>关键字</label><input class="inp" id="l34Q" placeholder="计划编号 / 名称 / 责任人"></div>
+              <button class="btn ghost" id="l34Reset">重置</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card mt">
+          <div class="card-h">计划台账<span class="sub" id="l34Count">32 条 · 第 1 / 3 页</span></div>
+          <div class="card-b tight"><div class="tblwrap">
+            <table class="tbl fixed tight dense2 ell">
+              <colgroup><col style="width:10%"><col style="width:17%"><col style="width:6%"><col style="width:8%"><col style="width:8%"><col style="width:6%"><col style="width:5%"><col style="width:6%"><col style="width:9%"><col style="width:15%"><col style="width:10%"></colgroup>
+              <thead><tr>
+                <th>计划编号</th><th>计划名称</th><th>类型</th><th>期间</th><th>责任部门</th><th>责任人</th><th>版本</th><th>状态</th><th>完成率</th><th>下一节点</th><th>操作</th>
+              </tr></thead>
+              <tbody id="l34Body"></tbody>
+            </table>
+          </div></div>
+          <div class="pagerow" id="l34Pager" style="justify-content:flex-end"></div>
+        </div>
+
+        <div class="fgrid c3 mt">
+          <div class="card">
+            <div class="card-h">按类型分布<span class="sub">8 类 · 含草稿</span></div>
+            <div class="card-b" id="l34Dist"></div>
+          </div>
+          <div class="card">
+            <div class="card-h">按状态构成<span class="sub">全生命周期</span></div>
+            <div class="card-b" id="l34St"></div>
+          </div>
+          <div class="card">
+            <div class="card-h">台账口径<span class="sub">只登记，不改业务</span></div>
+            <div class="card-b">
+              <ul class="rules">
+                <li><b>唯一总账</b>：八类计划建档提交即入册，年度、部门、季度、月度、个人、项目、销售、专项在同一张台账里按编号可查。</li>
+                <li><b>与体系树分工</b>：体系树（v-02）看上下级承接关系，台账看单条计划的编号、责任、状态与下一节点，两者同一数据源。</li>
+                <li><b>状态由流程定</b>：草稿 → 待审批 → 执行中 → 待结项 → 已结项 → 已归档，台账只显示结果，不提供越级跳转。</li>
+                <li><b>逾期统一口径</b>：下一节点日期早于基准日且未结项即判逾期，进预警与督办，台账标红不改节点日期。</li>
+                <li><b>归档仍留痕</b>：归档只登记归档编号与时间，档案本体引用档案管理，台账保留可查。</li>
+                <li><b>滚动生成</b>：季度、月度计划由上级按期间自动生成草稿入册，个人计划由派工与自建任务生成，不手工补录。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+
+
+
+
+
+<!-- ================= 视图 07 任务中心 ================= -->
       <section class="view" id="v-07">
         <div class="phead"><h1>任务中心</h1><span class="sub">JH-2026-0012 12 月经营计划 · 38 项任务 · 数据截至 2026-12-10 09:30</span></div>
 
@@ -5263,6 +5548,668 @@ tr.qbad .inp{color:var(--c-bad)}
     });
     sAllDraw();
   })();
+
+/* ---------- 视图 33：计划建档（八类计划共用一处建档） ---------- */
+(function(){
+  var g=function(s){return document.querySelector(s)};
+  var qa=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
+  var esc=function(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')};
+  var fmt=function(n){var v=Math.round(n*10)/10;return v.toLocaleString('zh-CN',{minimumFractionDigits:v%1?1:0,maximumFractionDigits:1})};
+
+  var DEP=['商务发展部','结构设计二所','建筑设计一所','机电设计所','市政设计所','造价咨询部','综合管理部'];
+  var PROJ=['PD-2027-0004 某学校教学楼扩建 · 合同 168 万 · 工期 240 天','PD-2027-0011 世豪广场商业综合体 · 合同 386 万 · 工期 300 天','PD-2027-0017 城发集团安置房 · 合同 214 万 · 工期 180 天'];
+
+  var S={t:'annual',st:'draft',ver:'v0.1',split:'even',tasks:[],sl:[],obj:''};
+
+  var IND={
+    annual:[['ZB-001','合同额','万元',1620,30,'引用 合同管理'],
+            ['ZB-002','产值','万元',2180,25,'引用 产值管理'],
+            ['ZB-003','回款额','万元',1520,25,'引用 回款管理'],
+            ['ZB-004','结算额','万元',1360,10,'引用 结算管理'],
+            ['ZB-005','新增客户数','家',24,10,'引用 客户管理']],
+    dept:[['ZB-001','合同额','万元',1080,30,'引用 合同管理',1080],
+          ['ZB-002','产值','万元',620,25,'引用 产值管理',620],
+          ['ZB-003','回款额','万元',560,25,'引用 回款管理',560],
+          ['ZB-004','结算额','万元',480,10,'引用 结算管理',480],
+          ['ZB-005','新增客户数','家',6,10,'引用 客户管理',6]],
+    quarter:[['ZB-001','合同额','万元',486,30,'引用 合同管理'],
+             ['ZB-002','产值','万元',545,25,'引用 产值管理'],
+             ['ZB-003','回款额','万元',380,25,'引用 回款管理'],
+             ['ZB-004','结算额','万元',340,10,'引用 结算管理'],
+             ['ZB-005','新增客户数','家',6,10,'引用 客户管理']],
+    month:[['ZB-001','合同额','万元',162,30,'引用 合同管理'],
+           ['ZB-002','产值','万元',182,25,'引用 产值管理'],
+           ['ZB-003','回款额','万元',127,25,'引用 回款管理'],
+           ['ZB-004','结算额','万元',113,10,'引用 结算管理'],
+           ['ZB-005','新增客户数','家',2,10,'引用 客户管理']]
+  };
+
+  var PH=[['合同阶段','3','商务发展部 赵敏','15','合同签订','合同文本'],
+          ['生产阶段','6','结构设计二所 李强','120','施工图交付','出图签收单'],
+          ['结算阶段','3','造价咨询部 周敏','30','结算审定','结算审定单'],
+          ['回款阶段','2','财务 刘洋','60','尾款到账','银行回单']];
+
+  var SL=[['OP-2027-0101 成都城投办公楼精装','132','60','投标','2027-02-10'],
+          ['OP-2027-0105 科创投产业园','260','50','投标','2027-03-20']];
+  var SL_FILL=['OP-2027-0109 某数据中心机房','320','30','线索','2027-08-30'];
+
+  var T={
+    annual:{n:'公司年度经营计划',gr:'年度 · 指标 + 部门承接',code:'JH-2027-0001',appr:'总经理 → 董事长 · 引用审批管理',lvl:'公司',unitMode:'all',blk:'ind',
+      defName:'2027 年度经营计划',t2:'公司级，不指定单一部门',s3:'指标口径与年度目标',s3s:'指标取自指标库，权重合计须 100%',
+      per:[['2027 年度','2027-01-01 至 2027-12-31'],['2028 年度','2028-01-01 至 2028-12-31']],
+      sup:['董事会 2027 年度目标批复（预算 1,800 万）','董事会 2028 年度目标批复（预算 1,980 万）'],supDef:0,
+      scope:['全公司','公司 + 部门负责人'],objL:'关联对象',obj:['无（公司级计划不绑项目）'],
+      from:['空白新建','套用 2026 年度经营计划','套用模板 TPL-01 公司年度'],
+      el:[['指标口径','指标库 5 项 · 权重合计 100%'],['分解与对象','按部门承接（计划分解 v-04）'],['任务骨架','按职能模板下发至部门'],['阶段与里程碑','不设（年度计划不挂里程碑）'],['关联对象','无'],['审批链','总经理 → 董事长']],
+      after:'提交后进审批管理；通过即占号 JH-2027-0001，写入 v-02 计划体系，并成为各部门年度计划的上限。',
+      tip:'公司年度计划是整条链路的上限：先有它，才有部门承接、季度分解和月度任务。',
+      basis:'董事会 2027 年度目标批复、2026 年度经营复盘结论'},
+    dept:{n:'部门年度计划',gr:'年度 · 承接值 + 自设指标',code:'JH-2027-0104',appr:'分管副总 → 总经理 · 引用审批管理',lvl:'部门',unitMode:'dept',blk:'ind',
+      defName:'商务发展部 2027 年度计划',t2:'部门级，必须选定承接部门',s3:'部门承接值与本部门目标',s3s:'承接值由计划分解带出、只读；目标不得超承接值',
+      per:[['2027 年度','2027-01-01 至 2027-12-31']],
+      sup:['公司年度经营计划 JH-2027-0001','公司年度经营计划 JH-2028-0001'],supDef:0,
+      scope:['部门全员','部门 + 小组'],objL:'关联对象',obj:['无'],
+      from:['承接公司年度计划','套用本部门 2026 年度计划','套用模板 TPL-03 部门年度'],
+      el:[['指标口径','承接值 5 项（只读）+ 自设指标 ≤3 项'],['分解与对象','团队 → 人（计划分解二级）'],['任务骨架','按部门任务模板生成'],['阶段与里程碑','不设'],['关联对象','无'],['审批链','分管副总 → 总经理']],
+      after:'提交后进审批管理；通过后占号 JH-2027-0104，与公司年度计划形成上下级引用，部门内再往团队/人分解。',
+      tip:'部门年度计划的核心是「承接」，不是另立一套指标：承接值只读，自设指标受条数与口径限制。',
+      basis:'公司年度经营计划 JH-2027-0001 部门承接表、部门 2026 年度复盘'},
+    quarter:{n:'季度计划',gr:'整季 · 上级季度分解',code:'JH-2027-Q1-0001',appr:'部门负责人 → 分管副总 · 引用审批管理',lvl:'部门',unitMode:'dept',blk:'ind',
+      defName:'2027 Q1 部门季度计划',t2:'部门级，期间锁定整季',s3:'季度分解值与本季目标',s3s:'由上级年度计划按季带出，只读',
+      per:[['2027 Q1','2027-01-01 至 2027-03-31'],['2027 Q2','2027-04-01 至 2027-06-30']],
+      sup:['部门年度计划 JH-2027-0104','部门年度计划 JH-2027-0112'],supDef:0,
+      scope:['部门全员','小组'],objL:'关联对象',obj:['无'],
+      from:['按上级季度分解自动生成','套用上季度计划'],
+      el:[['指标口径','上级季度分解值 5 项（只读）'],['分解与对象','拆到月度'],['任务骨架','按季度任务模板生成'],['阶段与里程碑','季度复盘节点 1 个'],['关联对象','无'],['审批链','部门负责人 → 分管副总']],
+      after:'提交通过后占号 JH-2027-Q1-0001，季度值锁定；月度计划据此自动带出，季度内调整走变更申请。',
+      tip:'季度计划不是重编指标，而是承接年度分解：指标只读，能改的是任务与月度节奏。',
+      basis:'部门年度计划 JH-2027-0104 季度分摊表'},
+    month:{n:'月度计划',gr:'整月 · 任务为主',code:'JH-2027-M01-0001',appr:'部门负责人 · 引用审批管理',lvl:'部门',unitMode:'dept',blk:'ind',
+      defName:'2027 年 1 月部门月度计划',t2:'部门级，期间锁定整月',s3:'月度任务与分解值',s3s:'分解值只读，任务按月排定',
+      per:[['2027-01','2027-01-01 至 2027-01-31'],['2027-02','2027-02-01 至 2027-02-28']],
+      sup:['季度计划 JH-2027-Q1-0001'],supDef:0,
+      scope:['部门全员','本人 + 小组'],objL:'关联对象',obj:['无'],
+      from:['按上级月度分解生成','套用上月计划'],
+      el:[['指标口径','月度分解值（只读）'],['分解与对象','拆到周与人'],['任务骨架','任务中心派工池 + 自建'],['阶段与里程碑','月度关键交付 2 项'],['关联对象','无'],['审批链','部门负责人']],
+      after:'提交通过后占号 JH-2027-M01-0001，任务写入任务中心并派工到人；跨月任务须挂「跨月」标记。',
+      tip:'月度计划是执行层：指标已由上级锁定，重心在任务条数与责任人。',
+      basis:'季度计划 JH-2027-Q1-0001 月度拆分、在手项目节点'},
+    person:{n:'个人计划',gr:'责任到人 · 任务与工时',code:'GR-2027-0001',appr:'部门负责人 · 引用审批管理',lvl:'个人',unitMode:'dept',blk:'task',
+      defName:'杨乾维 2027 年 1 月个人计划',t2:'责任人固定为本人，不受部门切换影响',s3:'任务清单与工时',s3s:'任务 ≥5 条，工时合计 ≤ 当月可用 168 h',
+      per:[['2027-01','2027-01-01 至 2027-01-31'],['2027-02','2027-02-01 至 2027-02-28']],
+      sup:['部门月度计划 JH-2027-M01-0001'],supDef:0,
+      scope:['本人'],objL:'关联对象',obj:['无'],
+      from:['从派工池带入','空白新建','套用上月个人计划'],
+      el:[['指标口径','不设（个人不背指标权重）'],['分解与对象','末级，不再向下分解'],['任务骨架','派工任务 + 自建任务'],['阶段与里程碑','任务级交付物'],['关联对象','无'],['审批链','部门负责人']],
+      after:'提交后进部门负责人确认；通过后任务进入任务中心「我的任务」，工时按任务条目登记。',
+      tip:'个人计划是链路末级：没有指标权重，只有任务、工时和交付物。',
+      basis:'部门月度计划派工、在手任务清单'},
+    project:{n:'项目计划',gr:'单项目 · 四阶段基准',code:'PW-2027-0001',appr:'项目经理 → 生产负责人 · 引用审批管理',lvl:'项目',unitMode:'dept',blk:'phase',
+      defName:'某学校教学楼扩建 项目计划',t2:'一项目一份计划，必须关联立项单',s3:'四阶段基准（合同 / 生产 / 结算 / 回款）',s3s:'阶段主责、工期、里程碑分别设定，明细在 v-31 填写',
+      per:[['按合同工期','2027-03-01 至 10-27（240 天）']],
+      sup:['立项单 LX-2027-0019（生产管理）'],supDef:0,
+      scope:['项目组','项目组 + 专业负责人'],objL:'关联项目',obj:PROJ,
+      from:['由立项单带入','套用同类项目模板'],
+      el:[['指标口径','合同额 / 产值 / 回款（引用各业务模块）'],['分解与对象','按专业与任务（生产管理）'],['任务骨架','图纸与咨询成果节点'],['阶段与里程碑','合同 / 生产 / 结算 / 回款 四段'],['关联对象','项目 + 立项单'],['审批链','项目经理 → 生产负责人']],
+      after:'提交通过后占号 PW-2027-0001，四阶段基准锁定并倒排生产节点；明细节点在 v-31 编制，进度在任务中心执行。',
+      tip:'项目计划的本质是四阶段基准：四个阶段节点、主责、工期都不一样，不能合成一张表。',
+      basis:'立项单 LX-2027-0019、合同文本、工期基准（配置中心）'},
+    sales:{n:'销售计划',gr:'签约前 · 商机与动作',code:'XS-2027-0001',appr:'销售负责人 → 总经理 · 引用审批管理',lvl:'公司',unitMode:'all',blk:'sales',
+      defName:'2027 年度销售计划',t2:'公司级，销售口径由商务发展部编制',s3:'商机池与销售动作',s3s:'加权覆盖率 ≥ 50%，每个商机 9 步动作',
+      per:[['2027 年度','2027-01-01 至 2027-12-31'],['2027 上半年','2027-01-01 至 2027-06-30']],
+      sup:['公司年度经营计划 JH-2027-0001'],supDef:0,
+      scope:['商务发展部','全公司销售'],objL:'关联对象',obj:['无（按商机池管理，不绑单一项目）'],
+      from:['由商机池带入','套用上年度销售计划'],
+      el:[['指标口径','合同额（引用销售目标，不另设权重）'],['分解与对象','商机 → 销售动作 → 人'],['任务骨架','销售动作 9 步、里程碑 3 个'],['阶段与里程碑','线索 / 商机 / 方案 / 投标 / 中标 / 签约'],['关联对象','商机（中标后转立项）'],['审批链','销售负责人 → 总经理']],
+      after:'提交通过后占号 XS-2027-0001；下发后动作写回任务中心，中标商机转立项再进项目计划。',
+      tip:'销售计划只覆盖签约前；加权覆盖率不够时先补商机，而不是压低目标。',
+      basis:'年度合同额目标 1,620 万、在手商机池、赢率口径'},
+    special:{n:'专项 / 临时计划',gr:'自定义期间 · 里程碑',code:'ZX-2027-0001',appr:'发起人 → 分管领导 · 引用审批管理',lvl:'专项',unitMode:'dept',blk:'task',
+      defName:'2027 Q1 资质升级专项计划',t2:'跨部门抽人，期间自定义（≥7 天）',s3:'里程碑与交付物',s3s:'专项不设指标，只定里程碑与交付物',
+      per:[['自定义 30 天','2027-01-05 至 2027-02-03']],
+      sup:['无（专项计划不挂上级计划）'],supDef:0,
+      scope:['发起人 + 参与人','指定小组'],objL:'发起事由',obj:['资质升级（住建部新规）','办公室搬迁','体系认证复审'],
+      from:['空白新建','套用专项模板'],
+      el:[['指标口径','不设'],['分解与对象','只到里程碑，不再分解'],['任务骨架','交付物清单'],['阶段与里程碑','自定义里程碑（≥1）'],['关联对象','发起事由'],['审批链','发起人 → 分管领导']],
+      after:'提交通过后占号 ZX-2027-0001，不进入年度计划体系；结项后归入档案管理，成果可转入知识库。',
+      tip:'专项计划脱离年度体系：期间自定义、不设指标、只对里程碑和交付物负责。',
+      basis:'资质升级要求文件、专项立项说明'}
+  };
+
+  function setType(k){
+    S.t=k;S.st='draft';S.ver='v0.1';S.tasks=[];S.sl=SL.map(function(r){return r.slice()});S.obj='';S.split='even';
+    var c=T[k];
+    qa('#v-33 input,#v-33 select,#v-33 textarea').forEach(function(e){e.disabled=false});
+    g('#p33K1').textContent=c.n;
+    g('#p33K1s').textContent=c.gr;
+    g('#p33K2').textContent=c.code;
+    g('#p33K4').textContent='草稿';
+    g('#p33K4s').textContent='v0.1 · 未提交';
+    g('#p33Name').value=c.defName;
+    g('#p33Level').textContent=c.lvl;
+    g('#p33Appr').textContent=c.appr;
+    g('#p33T2s').textContent=c.t2;
+    g('#p33T3h').childNodes[0].nodeValue='第 3 步 · '+c.s3+' ';
+    g('#p33T3s').textContent=c.s3s;
+    g('#p33Per').innerHTML=c.per.map(function(p,i){return '<option value="'+i+'">'+p[0]+'</option>'}).join('');
+    g('#p33PerTx').textContent=c.per[0][1];
+    if(c.unitMode==='all'){g('#p33Dept').innerHTML='<option>全公司（不指定单一部门）</option>';g('#p33Dept').disabled=true;}
+    else{g('#p33Dept').innerHTML=DEP.map(function(d){return '<option>'+d+'</option>'}).join('');}
+    g('#p33Scope').innerHTML=c.scope.map(function(x){return '<option>'+x+'</option>'}).join('');
+    g('#p33Sup').innerHTML=c.sup.map(function(x,i){return '<option value="'+i+'">'+x+'</option>'}).join('');
+    g('#p33Sup').value=String(c.supDef);
+    g('#p33ObjL').textContent=c.objL;
+    if(c.obj.length===1&&c.obj[0].indexOf('无')===0){
+      g('#p33Obj').innerHTML='<option>'+c.obj[0]+'</option>';g('#p33Obj').disabled=true;
+    }else{
+      g('#p33Obj').innerHTML='<option value="">— 请选择 —</option>'+c.obj.map(function(x){return '<option>'+x+'</option>'}).join('');g('#p33Obj').disabled=false;
+    }
+    g('#p33From').innerHTML=c.from.map(function(x){return '<option>'+x+'</option>'}).join('');
+    g('#p33Basis').value=c.basis;
+    var EXT={annual:['目标批复与复盘材料 · 2 个','分管副总、财务负责人','全公司公示（大屏）','纳入部门考核'],
+             dept:['承接表与复盘材料 · 2 个','部门全员','部门内公示','纳入部门考核'],
+             quarter:['季度目标批复 · 1 个','分管副总','部门内公示','纳入部门考核'],
+             month:['月度任务清单 · 1 个','分管副总','部门内公示','纳入部门考核'],
+             person:['派工单快照 · 1 个','部门负责人','不公示','仅作跟踪，不纳入考核'],
+             project:['立项单、合同扫描件 · 3 个','项目经理、生产负责人','部门内公示','纳入项目考核'],
+             sales:['目标批复、商机池导出 · 2 个','销售负责人、商务发展部','部门内公示','纳入部门考核'],
+             special:['专项立项说明 · 1 个','发起人、分管领导','不公示','仅作跟踪，不纳入考核']}[k];
+    g('#p33File').textContent=EXT[0];
+    g('#p33Cc').value=EXT[1];
+    g('#p33Pub').innerHTML='<option>全公司公示（大屏）</option><option>部门内公示</option><option>不公示</option>';
+    g('#p33Pub').value=EXT[2];
+    g('#p33Kao').innerHTML='<option>纳入部门考核</option><option>纳入项目考核</option><option>仅作跟踪，不纳入考核</option>';
+    g('#p33Kao').value=EXT[3];
+    g('#p33Rule').textContent=c.code.replace(/-\d{4}$/,'')+' + 流水号';
+    var qm=(k==='quarter'||k==='month');
+    g('#p33SplitL').textContent=qm?'分解口径':'季度分摊方式';
+    if(qm){
+      g('#p33Split').innerHTML='<option>按上级分解固定</option>';
+      g('#p33Split').disabled=true;
+    }else{
+      g('#p33Split').innerHTML='<option value="even">四季度均摊 25 / 25 / 25 / 25</option><option value="weight">按季度权重 20 / 25 / 30 / 25</option><option value="hist">按历史同期占比 18 / 24 / 31 / 27</option>';
+      g('#p33Split').disabled=false;S.split='even';g('#p33Split').value='even';
+    }
+    g('#b33Ind').className='card-b tight blk'+(c.blk==='ind'?' on':'');
+    g('#b33Task').className='card-b tight blk'+(c.blk==='task'?' on':'');
+    g('#b33Phase').className='card-b tight blk'+(c.blk==='phase'?' on':'');
+    g('#b33Sales').className='card-b tight blk'+(c.blk==='sales'?' on':'');
+    g('#p33AddInd').style.display=(c.blk==='ind'?'':'none');
+    qa('#p33Pick .kp-i').forEach(function(e){e.className='kp-i'+(e.getAttribute('data-t')===k?' on':'')});
+    g('#p33El').innerHTML=c.el.map(function(x){return '<li><b>'+x[0]+'</b>：'+x[1]+'</li>'}).join('');
+    g('#p33After').textContent=c.after;
+    g('#p33PickTip').textContent=c.tip;
+    g('#p33Tip').className='mini';g('#p33Tip').textContent='草稿可随时续编，不占编号';
+    if(k==='person'){S.tasks=[['投标文件编制（城投精装）','2027-01-04 至 01-08',24,'投标文件初稿','派工'],['客户回访 3 家','2027-01-06 至 01-15',16,'回访记录','派工']];}
+    if(k==='special'){S.tasks=[];}
+    renderInd();renderTk();renderPh();renderSl();chk();
+  }
+
+  function renderInd(){
+    var k=S.t,rw=IND[k],tb=g('#p33Ind');
+    if(!rw){tb.innerHTML='';return;}
+    var h='';
+    if(k==='quarter'||k==='month'){
+      h='<colgroup><col style="width:33%"><col style="width:9%"><col style="width:15%"><col style="width:15%"><col style="width:10%"><col style="width:18%"></colgroup>'
+       +'<thead><tr><th>指标</th><th>单位</th><th class="money">上级分解值</th><th class="money">'+(k==='quarter'?'本季目标':'本月目标')+'</th><th class="money">差额</th><th>取数来源</th></tr></thead><tbody>';
+      rw.forEach(function(r){
+        h+='<tr><td>'+r[0]+' '+r[1]+'</td><td>'+r[2]+'</td><td class="money">'+fmt(r[3])+'</td><td class="money">'+fmt(r[3])+'</td><td class="money">0.0</td><td class="ell" title="'+esc(r[5])+'">'+r[5]+'</td></tr>';
+      });
+      tb.innerHTML=h+'</tbody>';
+      g('#p33Wsum').textContent='不设权重（上级已定）';g('#p33Wsum').className='ro';
+      g('#p33IndCmp').textContent='下级不得改口径与数值';
+      g('#p33Split').disabled=true;
+      return;
+    }
+    g('#p33Split').disabled=false;
+    var wd=(k==='dept');
+    var cg=wd?[17,6,10,11,7,7,7,7,8,13,7]:[21,7,12,8,8,8,8,8,12,8];
+    h='<colgroup>'+cg.map(function(w){return '<col style="width:'+w+'%">'}).join('')+'</colgroup>';
+    h+='<thead><tr><th>指标</th><th>单位</th>'+(wd?'<th class="money">承接值</th>':'')+'<th class="money">年度目标</th><th class="money">Q1</th><th class="money">Q2</th><th class="money">Q3</th><th class="money">Q4</th><th class="money">权重 %</th><th>取数来源</th><th>操作</th></tr></thead><tbody>';
+    rw.forEach(function(r,i){
+      h+='<tr data-i="'+i+'"'+(wd?' data-cap="'+r[6]+'"':'')+'><td class="ell" title="'+esc(r[0]+' '+r[1])+'">'+r[0]+' '+r[1]+'</td><td>'+r[2]+'</td>';
+      if(wd)h+='<td class="money">'+fmt(r[6])+'</td>';
+      h+='<td><input class="inp" data-f="t" value="'+r[3]+'"></td>';
+      h+='<td class="money"><span class="m-q">—</span></td><td class="money"><span class="m-q">—</span></td><td class="money"><span class="m-q">—</span></td><td class="money"><span class="m-q">—</span></td>';
+      h+='<td><input class="inp" data-f="w" value="'+r[4]+'"></td><td class="ell" title="'+esc(r[5])+'">'+r[5]+'</td><td><span class="lk" data-rm="'+i+'">移除</span></td></tr>';
+    });
+    tb.innerHTML=h+'</tbody>';
+    calcQ();wsum();
+    g('#p33IndCmp').textContent=(wd?'目标不得超承接值':'分季合计 = 年度目标');
+  }
+
+  function calcQ(){
+    if(S.t!=='annual'&&S.t!=='dept'){return;}
+    var p=S.split==='weight'?[20,25,30,25]:(S.split==='hist'?[18,24,31,27]:[25,25,25,25]);
+    qa('#p33Ind tbody tr').forEach(function(tr){
+      var tv=parseFloat(tr.querySelector('input[data-f="t"]').value)||0;
+      var sp=tr.querySelectorAll('.m-q'),sum=0;
+      for(var i=0;i<3;i++){var v=Math.round(tv*p[i]/100*10)/10;sp[i].textContent=fmt(v);sum+=v;}
+      sp[3].textContent=fmt(Math.round((tv-sum)*10)/10);
+    });
+  }
+
+  function wsum(){
+    if(S.t!=='annual'&&S.t!=='dept'){return;}
+    var s=0;
+    qa('#p33Ind input[data-f="w"]').forEach(function(i){s+=parseFloat(i.value)||0;});
+    s=Math.round(s*10)/10;
+    var el=g('#p33Wsum');
+    el.textContent=s+'%';
+    el.className='ro '+((Math.abs(s-100)<0.01)?'ok':'bad');
+  }
+
+  function renderTk(){
+    var k=S.t,tb=g('#p33Tk');
+    if(k!=='person'&&k!=='special'){tb.innerHTML='';return;}
+    var h=tb.innerHTML='<colgroup><col style="width:32%"><col style="width:20%"><col style="width:9%"><col style="width:22%"><col style="width:10%"><col style="width:7%"></colgroup>'
+      +'<thead><tr><th>任务 / 事项</th><th>起止</th><th class="money">工时 h</th><th>交付物</th><th>来源</th><th></th></tr></thead><tbody>';
+    if(!S.tasks.length){
+      h+='<tr><td colspan="6" class="mini" style="padding:12px">暂无任务 · 点「生成任务骨架」按模板生成，或「+ 新增任务」手工录入</td></tr>';
+    }
+    S.tasks.forEach(function(t,i){
+      h+='<tr><td><input class="inp" data-tf="n" data-i="'+i+'" value="'+esc(t[0])+'"></td><td>'+t[1]+'</td>'
+       +'<td><input class="inp n" data-tf="h" data-i="'+i+'" value="'+t[2]+'"></td>'
+       +'<td><input class="inp" data-tf="d" data-i="'+i+'" value="'+esc(t[3])+'"></td><td>'+t[4]+'</td>'
+       +'<td><span class="lk" data-tdel="'+i+'">删</span></td></tr>';
+    });
+    tb.innerHTML=h+'</tbody>';
+    tkSum();
+  }
+
+  function tkSum(){
+    var hh=S.tasks.reduce(function(a,b){return a+(parseFloat(b[2])||0)},0);
+    g('#p33TkSum').textContent=S.tasks.length+' 条 · 工时合计 '+hh+' h'+(S.t==='person'?' / 可用 168 h':'');
+  }
+
+  function renderPh(){
+    var tb=g('#p33Ph');
+    if(S.t!=='project'){tb.innerHTML='';return;}
+    var h='<colgroup><col style="width:18%"><col style="width:9%"><col style="width:24%"><col style="width:10%"><col style="width:19%"><col style="width:20%"></colgroup>'
+      +'<thead><tr><th>阶段</th><th class="money">节点数</th><th>主责</th><th class="money">工期 天</th><th>阶段里程碑</th><th>证据类型</th></tr></thead><tbody>';
+    PH.forEach(function(r){
+      h+='<tr><td>'+r[0]+'</td><td class="money">'+r[1]+'</td><td>'+r[2]+'</td><td class="money">'+r[3]+'</td><td>'+r[4]+'</td><td><span class="tag copper">'+r[5]+'</span></td></tr>';
+    });
+    tb.innerHTML=h+'</tbody>';
+    g('#p33PhSum').textContent='四阶段工期合计 225 天 · 合同工期 240 天 · 余量 15 天';
+  }
+
+  function renderSl(){
+    var tb=g('#p33Sl');
+    if(S.t!=='sales'){tb.innerHTML='';return;}
+    var h='<colgroup><col style="width:36%"><col style="width:12%"><col style="width:11%"><col style="width:12%"><col style="width:11%"><col style="width:18%"></colgroup>'
+      +'<thead><tr><th>商机</th><th class="money">金额 万</th><th class="money">赢率</th><th class="money">加权</th><th>阶段</th><th>预计签约</th></tr></thead><tbody>';
+    var w=0;
+    S.sl.forEach(function(r){
+      var ww=r[1]*r[2]/100;w+=ww;
+      h+='<tr><td class="ell" title="'+esc(r[0])+'">'+r[0]+'</td><td class="money">'+r[1]+'</td><td class="money">'+r[2]+'%</td><td class="money">'+ww.toFixed(1)+'</td><td><span class="tag mute">'+r[3]+'</span></td><td>'+r[4]+'</td></tr>';
+    });
+    tb.innerHTML=h+'</tbody>';
+    S.slW=w;
+    g('#p33SlSum').textContent='已签 554 万 + 在手加权 '+w.toFixed(1)+' 万 = '+(554+w).toFixed(1)+' 万，占目标 '+((554+w)/1620*100).toFixed(1)+'%';
+  }
+
+  function checks(){
+    var k=S.t,c=T[k],o=[],name=(g('#p33Name').value||'').trim(),sup=g('#p33Sup').value,obj=g('#p33Obj').value;
+    o.push(['计划名称',name?'已填 · '+(name.length>16?name.slice(0,16)+'…':name):'未填（必填）',name?'ok':'bad']);
+    o.push(['计划期间',g('#p33Per').selectedOptions[0].textContent+'（'+g('#p33PerTx').textContent+'）','ok']);
+    if(k==='annual'||k==='dept'||k==='quarter'||k==='month'||k==='person'||k==='sales'){
+      o.push(['上级计划 / 目标来源',sup?g('#p33Sup').selectedOptions[0].textContent:'未选择',sup?'ok':'bad']);
+    }
+    if(k==='project'){
+      o.push(['关联项目',obj?obj.split(' · ')[0]:'未选择（必选）',obj?'ok':'bad']);
+      o.push(['来源立项单',obj?'LX-2027-0019 · 生产管理':'关联项目后自动带出',obj?'ok':'bad']);
+      o.push(['四阶段基准','合同 / 生产 / 结算 / 回款 4 段齐全','ok']);
+      o.push(['工期与合同工期','四段 225 天 ≤ 240 天','ok']);
+      o.push(['里程碑证据','4 个里程碑均已挂证据类型','ok']);
+    }
+    if(k==='annual'||k==='dept'){
+      var over=0,ws=0,cnt=0;
+      qa('#p33Ind tbody tr').forEach(function(tr){
+        cnt++;
+        ws+=parseFloat(tr.querySelector('input[data-f="w"]').value)||0;
+        if(k==='dept'){
+          var cap=parseFloat(tr.getAttribute('data-cap'))||0,tv=parseFloat(tr.querySelector('input[data-f="t"]').value)||0;
+          if(tv>cap){over++;tr.className='qbad';}else{tr.className='';}
+        }
+      });
+      o.push(['指标项数',cnt+' 项（≥5）',cnt>=5?'ok':'bad']);
+      o.push(['权重合计',Math.round(ws*10)/10+'%（须 100%）',Math.abs(ws-100)<0.01?'ok':'bad']);
+      o.push(['季度分摊','四场合计等于年度目标，小数尾差计入 Q4','ok']);
+      if(k==='dept'){o.push(['目标不超承接值',over?over+' 项超出承接值':'5 项均未超承接值',over?'bad':'ok']);}
+    }
+    if(k==='quarter'||k==='month'){
+      o.push(['指标分解','5 项由上级带出，只读','ok']);
+      o.push(['分解差额','5 项差额均为 0.0','ok']);
+      o.push(['任务细化','在编制页按月/周排定，不阻断建档','ok']);
+    }
+    if(k==='person'){
+      var hh=S.tasks.reduce(function(a,b){return a+(parseFloat(b[2])||0)},0);
+      o.push(['责任人','本人 · 杨乾维','ok']);
+      o.push(['任务条数',S.tasks.length+' 条（≥5）',S.tasks.length>=5?'ok':'bad']);
+      o.push(['工时合计',hh+' h（当月可用 168 h）',hh<=168?'ok':'bad']);
+      o.push(['自建任务确认','派工任务免确认，自建任务须部门负责人确认','ok']);
+    }
+    if(k==='special'){
+      o.push(['发起事由',obj||'未选择',obj?'ok':'bad']);
+      o.push(['里程碑',S.tasks.length+' 个（≥1）',S.tasks.length>=1?'ok':'bad']);
+      o.push(['交付物',S.tasks.length?S.tasks.length+' 项已填':'未填',S.tasks.length?'ok':'bad']);
+      o.push(['参与人','杨乾维 + 3 人（≥2）','ok']);
+    }
+    if(k==='sales'){
+      var w=554+(S.slW||0),cov=w/1620*100;
+      o.push(['在手商机',S.sl.length+' 个（≥3）',S.sl.length>=3?'ok':'bad']);
+      o.push(['加权覆盖率',cov.toFixed(1)+'%（≥50%）',cov>=50?'ok':'bad']);
+      o.push(['动作序列','每个商机 9 步、里程碑 3 个，逐条挂证据','ok']);
+      o.push(['预计签约窗口','不晚于 2028-03-31','ok']);
+    }
+    return o;
+  }
+
+  function chk(){
+    var arr=checks(),ok=0;
+    arr.forEach(function(x){if(x[2]==='ok')ok++;});
+    g('#p33Checks').innerHTML=arr.map(function(x){
+      return '<div class="vchk"><span class="vl">'+x[0]+'</span><span style="flex:1;min-width:0;font-size:12px;color:var(--c-text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(x[1])+'">'+esc(x[1])+'</span><span class="vv '+(x[2]==='ok'?'ok':'bad')+'">'+(x[2]==='ok'?'通过':'待处理')+'</span></div>';
+    }).join('');
+    g('#p33K3').innerHTML=arr.length+'<i>项</i>';
+    g('#p33K3s').textContent='通过 '+ok+' · 待处理 '+(arr.length-ok);
+    g('#p33ChkSub').textContent=(ok===arr.length?'校验全部通过，可提交审批':'仍有 '+(arr.length-ok)+' 项待处理');
+    g('#p33Submit').disabled=!(ok===arr.length&&S.st==='draft');
+    sum();
+  }
+
+  function sum(){
+    var c=T[S.t];
+    var rows=[['计划类型',c.n],['计划编号',S.st==='appr'?c.code:'待占号 · '+c.code],
+      ['计划期间',g('#p33PerTx').textContent],['计划层级',c.lvl],
+      ['所属单元',g('#p33Dept').value],['上级计划',g('#p33Sup').selectedOptions[0]?g('#p33Sup').selectedOptions[0].textContent:'—'],
+      ['审批链',c.appr.replace(' · 引用审批管理','')],['版本 / 状态',S.ver+' · '+(S.st==='appr'?'审批中':'草稿')]];
+    g('#p33Sum').innerHTML=rows.map(function(r){
+      return '<div class="vchk"><span class="vl">'+r[0]+'</span><span style="flex:1;min-width:0;text-align:right;font-size:12px;color:var(--c-text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="'+esc(r[1])+'">'+esc(r[1])+'</span></div>';
+    }).join('');
+    g('#p33SumSub').textContent=(S.st==='appr'?'已提交 ':'草稿 ')+S.ver;
+  }
+
+  document.addEventListener('click',function(e){
+    var t=e.target;
+    if(!t.closest||!t.closest('#v-33')){return;}
+    var p=t.closest('#p33Pick .kp-i');
+    if(p){setType(p.getAttribute('data-t'));return;}
+    if(t.id==='p33Draft'){
+      S.ver='v0.1';
+      g('#p33K4').textContent='草稿';g('#p33K4s').textContent='v0.1 · 已保存';
+      g('#p33Tip').className='mini';g('#p33Tip').textContent='已存草稿 v0.1 · 可在年度计划台账续编，不占编号';
+      sum();return;
+    }
+    if(t.id==='p33Submit'&&!g('#p33Submit').disabled){
+      S.st='appr';S.ver='v1.0';
+      g('#p33K4').textContent='审批中';g('#p33K4s').textContent='v1.0 · 已占号';
+      qa('#v-33 input,#v-33 select,#v-33 textarea').forEach(function(x){x.disabled=true});
+      g('#p33Submit').disabled=true;g('#p33Draft').disabled=true;
+      g('#p33Tip').className='mini';g('#p33Tip').textContent='已提交 '+T[S.t].code+' · 进入审批管理（'+T[S.t].appr.replace(' · 引用审批管理','')+'）';
+      sum();chk();return;
+    }
+    if(t.id==='p33Gen'){
+      if(S.t==='person'){
+        S.tasks=S.tasks.concat([['施工图审查配合','2027-01-12 至 01-20',32,'审查意见回复','模板'],['月度经营分析','2027-01-22 至 01-26',16,'分析报告','模板'],['回款跟催（2 户）','2027-01-18 至 01-29',12,'跟催记录','模板']]);
+      }else{
+        S.tasks=S.tasks.concat([['专项方案定稿','2027-01-18',24,'方案文本','模板'],['外部评审通过','2027-01-26',16,'评审意见','模板'],['材料报送','2027-02-02',8,'报送回执','模板']]);
+      }
+      renderTk();chk();return;
+    }
+    if(t.id==='p33AddTk'){S.tasks.push(['','2027-01-','8','','自建']);renderTk();chk();return;}
+    if(t.id==='p33Fill'){
+      S.sl.push(SL_FILL.slice());renderSl();chk();
+      g('#p33Tip').className='mini';g('#p33Tip').textContent='已登记补量商机 1 个（320 万 · 赢率 30%），加权覆盖率已重算';return;
+    }
+    if(t.id==='p33AddInd'){
+      var rw=IND[S.t]||[],extra=[['ZB-006','人均产值','万元',86,0,'引用 产值管理'],['ZB-007','项目按期交付率','%',92,0,'引用 生产管理'],['ZB-009','客户满意度','分',95,0,'引用 客户管理']];
+      var used=qa('#p33Ind tbody tr').length;
+      if(used>=8){g('#p33Tip').className='mini bad';g('#p33Tip').textContent='指标最多 8 项，超出请先在指标库合并口径';return;}
+      var add=extra[used%extra.length];
+      IND[S.t]=rw.concat([add.slice()]);
+      renderInd();chk();return;
+    }
+    var rm=t.getAttribute('data-rm');
+    if(rm!==null&&rm!==undefined&&rm!==''){
+      var arr=IND[S.t];if(arr&&arr.length>1){arr.splice(parseInt(rm,10),1);renderInd();chk();}
+      else{g('#p33Tip').className='mini bad';g('#p33Tip').textContent='至少保留 1 项指标';}
+      return;
+    }
+    var td=t.getAttribute('data-tdel');
+    if(td!==null&&td!==undefined&&td!==''){
+      S.tasks.splice(parseInt(td,10),1);renderTk();chk();return;
+    }
+  });
+
+  document.addEventListener('change',function(e){
+    var id=e.target.id;
+    if(!e.target.closest('#v-33')){return;}
+    if(id==='p33Per'){var c=T[S.t];g('#p33PerTx').textContent=c.per[parseInt(g('#p33Per').value,10)][1];chk();}
+    else if(id==='p33Split'){S.split=g('#p33Split').value;calcQ();chk();}
+    else if(id==='p33Sup'||id==='p33Obj'||id==='p33Dept'||id==='p33Scope'||id==='p33From'){chk();}
+  });
+
+  document.addEventListener('input',function(e){
+    if(!e.target.closest('#v-33')){return;}
+    var id=e.target.id,f=e.target.getAttribute('data-f');
+    if(id==='p33Name'){chk();return;}
+    if(f==='t'||f==='w'){calcQ();wsum();chk();return;}
+    var tf=e.target.getAttribute('data-tf');
+    if(tf){
+      var i=parseInt(e.target.getAttribute('data-i'),10);
+      if(S.tasks[i]){S.tasks[i][tf==='n'?0:(tf==='h'?2:3)]=e.target.value;tkSum();chk();}
+    }
+  });
+
+  setType('annual');
+})();
+
+/* ---------- 视图 34：计划台账（全部计划唯一总账） ---------- */
+(function(){
+  var BASE='2026-12-10', PS=12;
+  var OWN='杨乾维';
+  var L=[
+    {no:'JH-2027-0001',name:'2027 年度经营计划',tk:'annual',t:'公司年度',y:2027,per:'2027 年度',dept:'全公司',own:'杨乾维',ver:'v0.1',st:'草稿',rate:0,node:'建档校验待提交',nd:'2027-01-05',upd:'2026-12-10'},
+    {no:'JH-2027-0104',name:'商务发展部 2027 年度计划',tk:'dept',t:'部门年度',y:2027,per:'2027 年度',dept:'商务发展部',own:'赵敏',ver:'v0.1',st:'草稿',rate:0,node:'承接 5 项待确认',nd:'2027-01-05',upd:'2026-12-10'},
+    {no:'PW-2027-0001',name:'某学校教学楼扩建 项目计划',tk:'project',t:'项目',y:2027,per:'2027-03 起',dept:'商务发展部',own:'赵敏',ver:'v0.1',st:'草稿',rate:0,node:'关联立项单待选',nd:'2027-02-25',upd:'2026-12-10'},
+    {no:'XS-2027-0001',name:'2027 年度销售计划',tk:'sales',t:'销售',y:2027,per:'2027 年度',dept:'商务发展部',own:'王磊',ver:'v0.1',st:'草稿',rate:0,node:'加权覆盖率 47.1% 待补量',nd:'2027-01-10',upd:'2026-12-10'},
+    {no:'JH-2026-0021',name:'2026 年 12 月公司月度计划',tk:'month',t:'月度',y:2026,per:'2026-12',dept:'全公司',own:'杨乾维',ver:'v1.0',st:'待审批',rate:0,node:'总经理审批',nd:'2026-12-12',upd:'2026-12-08',ap:'杨乾维'},
+    {no:'GR-2026-0043',name:'李强 12 月个人计划',tk:'person',t:'个人',y:2026,per:'2026-12',dept:'结构设计二所',own:'李强',ver:'v1.0',st:'待审批',rate:0,node:'部门负责人审批',nd:'2026-12-12',upd:'2026-12-09',ap:'李强'},
+    {no:'ZX-2026-0004',name:'资质升级专项计划',tk:'special',t:'专项',y:2026,per:'11–12 月',dept:'商务发展部',own:'赵敏',ver:'v1.2',st:'待审批',rate:40,node:'总经理审批',nd:'2026-12-15',upd:'2026-12-09',ap:'杨乾维'},
+    {no:'JH-2026-0001',name:'2026 年度经营计划',tk:'annual',t:'公司年度',y:2026,per:'2026 年度',dept:'全公司',own:'杨乾维',ver:'v2.1',st:'执行中',rate:86.4,node:'年度复盘',nd:'2026-12-25',upd:'2026-12-09'},
+    {no:'JH-2026-0002',name:'2026 Q4 季度计划',tk:'quarter',t:'季度',y:2026,per:'2026 Q4',dept:'全公司',own:'杨乾维',ver:'v1.3',st:'执行中',rate:71.4,node:'季度复盘',nd:'2026-12-31',upd:'2026-12-09'},
+    {no:'JH-2026-0101',name:'商务发展部 2026 年度计划',tk:'dept',t:'部门年度',y:2026,per:'2026 年度',dept:'商务发展部',own:'赵敏',ver:'v2.0',st:'执行中',rate:92.1,node:'部门复盘',nd:'2026-12-28',upd:'2026-12-08'},
+    {no:'JH-2026-0102',name:'结构设计一所 2026 年度计划',tk:'dept',t:'部门年度',y:2026,per:'2026 年度',dept:'结构设计一所',own:'王强',ver:'v1.4',st:'执行中',rate:88.6,node:'部门复盘',nd:'2026-12-28',upd:'2026-12-08'},
+    {no:'JH-2026-0103',name:'结构设计二所 2026 年度计划',tk:'dept',t:'部门年度',y:2026,per:'2026 年度',dept:'结构设计二所',own:'李强',ver:'v1.6',st:'执行中',rate:83.2,node:'部门复盘',nd:'2026-12-28',upd:'2026-12-09'},
+    {no:'JH-2026-0104',name:'技术管理部 2026 年度计划',tk:'dept',t:'部门年度',y:2026,per:'2026 年度',dept:'技术管理部',own:'陈静',ver:'v1.2',st:'执行中',rate:90.4,node:'部门复盘',nd:'2026-12-28',upd:'2026-12-08'},
+    {no:'JH-2026-0105',name:'造价咨询部 2026 年度计划',tk:'dept',t:'部门年度',y:2026,per:'2026 年度',dept:'造价咨询部',own:'周敏',ver:'v1.3',st:'执行中',rate:87.0,node:'部门复盘',nd:'2026-12-28',upd:'2026-12-08'},
+    {no:'JH-2026-0106',name:'财务部 2026 年度计划',tk:'dept',t:'部门年度',y:2026,per:'2026 年度',dept:'财务部',own:'刘洋',ver:'v1.1',st:'执行中',rate:95.2,node:'部门复盘',nd:'2026-12-28',upd:'2026-12-07'},
+    {no:'JH-2026-0107',name:'行政管理部 2026 年度计划',tk:'dept',t:'部门年度',y:2026,per:'2026 年度',dept:'行政管理部',own:'孙倩',ver:'v1.2',st:'执行中',rate:93.8,node:'部门复盘',nd:'2026-12-28',upd:'2026-12-07'},
+    {no:'JH-2026-M12',name:'2026 年 12 月公司月度计划',tk:'month',t:'月度',y:2026,per:'2026-12',dept:'全公司',own:'杨乾维',ver:'v1.0',st:'执行中',rate:41.2,node:'月报报送',nd:'2026-12-31',upd:'2026-12-09'},
+    {no:'PW-2026-0012',name:'城南医院门诊楼 项目计划',tk:'project',t:'项目',y:2026,per:'2026-06 起',dept:'结构设计一所',own:'王强',ver:'v2.0',st:'执行中',rate:62.5,node:'施工图交付',nd:'2026-12-18',upd:'2026-12-09'},
+    {no:'PW-2026-0018',name:'科创产业园二期 项目计划',tk:'project',t:'项目',y:2026,per:'2026-08 起',dept:'结构设计二所',own:'李强',ver:'v1.4',st:'执行中',rate:55.0,node:'审图意见闭环',nd:'2026-12-05',upd:'2026-12-04'},
+    {no:'PW-2026-0024',name:'某学校教学楼（2026 标段）项目计划',tk:'project',t:'项目',y:2026,per:'2026-04 起',dept:'造价咨询部',own:'周敏',ver:'v1.1',st:'执行中',rate:78.3,node:'结算审定',nd:'2026-12-08',upd:'2026-12-06'},
+    {no:'XS-2026-0001',name:'2026 年度销售计划',tk:'sales',t:'销售',y:2026,per:'2026 年度',dept:'商务发展部',own:'王磊',ver:'v2.3',st:'执行中',rate:74.5,node:'签约窗口关闭',nd:'2026-12-31',upd:'2026-12-09'},
+    {no:'GR-2026-0021',name:'王强 12 月个人计划',tk:'person',t:'个人',y:2026,per:'2026-12',dept:'结构设计一所',own:'王强',ver:'v1.0',st:'执行中',rate:58.0,node:'任务结项',nd:'2026-12-31',upd:'2026-12-09'},
+    {no:'JH-2026-M11',name:'2026 年 11 月公司月度计划',tk:'month',t:'月度',y:2026,per:'2026-11',dept:'全公司',own:'杨乾维',ver:'v1.2',st:'待结项',rate:96.8,node:'月度复盘',nd:'2026-12-15',upd:'2026-12-05'},
+    {no:'PW-2026-0009',name:'城北学校改造 项目计划',tk:'project',t:'项目',y:2026,per:'2026-03 起',dept:'结构设计一所',own:'王强',ver:'v1.2',st:'待结项',rate:100,node:'结项材料齐备',nd:'2026-12-06',upd:'2026-12-05'},
+    {no:'ZX-2026-0002',name:'海绵城市专项计划',tk:'special',t:'专项',y:2026,per:'9–12 月',dept:'技术管理部',own:'陈静',ver:'v1.1',st:'待结项',rate:88.0,node:'结项确认',nd:'2026-12-20',upd:'2026-12-08'},
+    {no:'JH-2026-0019',name:'2026 年 11 月技术管理部月度计划',tk:'month',t:'月度',y:2026,per:'2026-11',dept:'技术管理部',own:'陈静',ver:'v1.0',st:'待结项',rate:94.5,node:'复盘留档',nd:'2026-12-18',upd:'2026-12-06'},
+    {no:'JH-2026-Q3',name:'2026 Q3 季度计划',tk:'quarter',t:'季度',y:2026,per:'2026 Q3',dept:'全公司',own:'杨乾维',ver:'v1.4',st:'已结项',rate:96.2,node:'已结项',nd:'2026-09-30',upd:'2026-10-09'},
+    {no:'JH-2026-M10',name:'2026 年 10 月公司月度计划',tk:'month',t:'月度',y:2026,per:'2026-10',dept:'全公司',own:'杨乾维',ver:'v1.3',st:'已结项',rate:98.1,node:'已结项',nd:'2026-10-31',upd:'2026-11-04'},
+    {no:'GR-2026-0018',name:'陈静 11 月个人计划',tk:'person',t:'个人',y:2026,per:'2026-11',dept:'技术管理部',own:'陈静',ver:'v1.1',st:'已结项',rate:91.4,node:'已结项',nd:'2026-11-30',upd:'2026-12-02'},
+    {no:'JH-2025-0001',name:'2025 年度经营计划',tk:'annual',t:'公司年度',y:2025,per:'2025 年度',dept:'全公司',own:'杨乾维',ver:'v3.0',st:'已归档',rate:100,node:'已归档 DA-2025-0031',nd:'2025-12-31',upd:'2026-01-18'},
+    {no:'JH-2025-0002',name:'2025 Q4 季度计划',tk:'quarter',t:'季度',y:2025,per:'2025 Q4',dept:'全公司',own:'杨乾维',ver:'v2.0',st:'已归档',rate:96.2,node:'已归档 DA-2025-0044',nd:'2025-12-31',upd:'2026-01-18'},
+    {no:'PW-2025-0031',name:'2025 城南医院一期 项目计划',tk:'project',t:'项目',y:2025,per:'2025-05 起',dept:'结构设计一所',own:'王强',ver:'v2.2',st:'已归档',rate:100,node:'已归档 DA-2025-0036',nd:'2025-11-30',upd:'2026-01-18'}
+  ];
+  var V={view:'all',y:'全部',t:'全部',st:'全部',dept:'全部',q:'',page:1};
+  var body=document.getElementById('l34Body');
+  if(!body)return;
+  var pager=document.getElementById('l34Pager');
+  function g(id){return document.getElementById(id);}
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function toast2(m){var t=document.getElementById('toast');if(!t)return;t.textContent=m;t.classList.add('on');setTimeout(function(){t.classList.remove('on');},2200);}
+  function nav(id){var it=document.querySelector('#sideNav .nav-item[data-view="'+id+'"]');if(it){it.click();return true;}return false;}
+  function jmp(tk){return tk==='project'?'v-31':(tk==='sales'?'v-32':'v-33');}
+  function isLate(r){return r.nd<BASE&&(r.st==='执行中'||r.st==='待结项');}
+  function byNo(no){for(var i=0;i<L.length;i++){if(L[i].no===no)return L[i];}return null;}
+  function pass(r){
+    if(V.view==='mine'&&r.own!==OWN)return false;
+    if(V.view==='appr'&&!(r.st==='待审批'&&r.ap===OWN))return false;
+    if(V.view==='risk'&&!isLate(r))return false;
+    if(V.view==='due'&&!(r.nd>=BASE&&r.nd<='2026-12-31'&&(r.st==='执行中'||r.st==='待结项')))return false;
+    if(V.y!=='全部'&&String(r.y)!==V.y)return false;
+    if(V.t!=='全部'&&r.t!==V.t)return false;
+    if(V.st!=='全部'&&r.st!==V.st)return false;
+    if(V.dept!=='全部'&&r.dept!==V.dept)return false;
+    if(V.q){var q=V.q.toLowerCase();var s=(r.no+' '+r.name+' '+r.own+' '+r.dept).toLowerCase();if(s.indexOf(q)<0)return false;}
+    return true;
+  }
+  var STC={'草稿':'mute','待审批':'copper','执行中':'','待结项':'copper','已结项':'ok','已归档':'mute'};
+  function bar(r){
+    if(!r.rate)return '<span style="color:var(--c-mute)">—</span>';
+    var c=r.rate>=90?'ok':(r.rate<60?'low':'');
+    return '<div class="pbarw"><span>'+r.rate.toFixed(1)+'%</span><div class="pbar"><i class="'+c+'" style="width:'+Math.min(100,r.rate)+'%"></i></div></div>';
+  }
+  function acts(r){
+    var a={'草稿':[['继续编制','e'],['删除','del']],
+           '待审批':[['查看审批','v-05'],['撤回','undo']],
+           '执行中':[['进度','v-11'],['变更','v-16']],
+           '待结项':[['结项','v-23'],['复盘','v-23']],
+           '已结项':[['归档','v-30'],['查看','e']],
+           '已归档':[['查看归档','v-30'],['复制','copy']]}[r.st]||[];
+    return a.map(function(x){return '<span class="link" data-a="'+x[1]+'" data-no="'+r.no+'">'+x[0]+'</span>';}).join('');
+  }
+  function row(r){
+    var late=isLate(r);
+    var cls=r.st==='已归档'?'mute':(late?'late':'');
+    var node='<div class="nnode"><span>'+esc(r.node)+'</span>'+(r.nd?'<span class="nd'+(late?' bad':'')+'">'+r.nd+'</span>':'')+'</div>';
+    return '<tr class="'+cls+'" data-no="'+r.no+'">'
+      +'<td class="code">'+r.no+'</td>'
+      +'<td class="ell" title="'+esc(r.name)+'">'+esc(r.name)+'</td>'
+      +'<td>'+r.t+'</td>'
+      +'<td>'+r.per+'</td>'
+      +'<td class="ell">'+r.dept+'</td>'
+      +'<td>'+r.own+'</td>'
+      +'<td>'+r.ver+'</td>'
+      +'<td><span class="tag '+STC[r.st]+'">'+r.st+'</span></td>'
+      +'<td>'+bar(r)+'</td>'
+      +'<td>'+node+'</td>'
+      +'<td>'+acts(r)+'</td>'
+      +'</tr>';
+  }
+  function render(){
+    var rows=L.filter(pass);
+    var pages=Math.max(1,Math.ceil(rows.length/PS));
+    if(V.page>pages)V.page=pages;
+    var s=(V.page-1)*PS;
+    if(!rows.length){
+      body.innerHTML='<tr><td colspan="11" style="padding:30px;text-align:center;color:var(--c-mute)">没有符合条件的计划，调整视图或筛选条件</td></tr>';
+    }else{
+      body.innerHTML=rows.slice(s,s+PS).map(row).join('');
+    }
+    var h='<span>共 '+rows.length+' 条 · 第 '+V.page+' / '+pages+' 页</span><span class="pg">';
+    h+='<button class="pg-b" data-p="'+(V.page-1)+'"'+(V.page<=1?' disabled':'')+'>‹</button>';
+    for(var i=1;i<=pages;i++){h+='<button class="pg-b'+(i===V.page?' on':'')+'" data-p="'+i+'">'+i+'</button>';}
+    h+='<button class="pg-b" data-p="'+(V.page+1)+'"'+(V.page>=pages?' disabled':'')+'>›</button></span>';
+    pager.innerHTML=h;
+    g('l34Count').textContent=rows.length+' 条 · 第 '+V.page+' / '+pages+' 页';
+
+    var run=0,pend=0,late=0,sum=0,cnt=0,mine=0,appr=0,due=0;
+    L.forEach(function(r){
+      if(r.st==='执行中')run++;
+      if(r.st==='待审批')pend++;
+      if(isLate(r))late++;
+      if(r.st!=='草稿'&&r.st!=='已归档'&&r.rate>0){sum+=r.rate;cnt++;}
+      if(r.own===OWN)mine++;
+      if(r.st==='待审批'&&r.ap===OWN)appr++;
+      if(r.nd>=BASE&&r.nd<='2026-12-31'&&(r.st==='执行中'||r.st==='待结项'))due++;
+    });
+    g('l34K1').innerHTML=L.length+'<i>条</i>';
+    g('l34K2').innerHTML=run+'<i>条</i>';
+    g('l34K3').innerHTML=pend+'<i>条</i>';
+    g('l34K3s').textContent='其中待我审批 '+appr+' 条';
+    g('l34K4').innerHTML=late+'<i>条</i>';
+    g('l34K5').innerHTML=(cnt?(sum/cnt).toFixed(1):'0.0')+'<i>%</i>';
+    g('l34V1').textContent=L.length;
+    g('l34V2').textContent=mine;
+    g('l34V3').textContent=appr;
+    g('l34V4').textContent=late;
+    g('l34V5').textContent=due;
+
+    var T8=['公司年度','部门年度','季度','月度','个人','项目','销售','专项'];
+    var T8K=['annual','dept','quarter','month','person','project','sales','special'];
+    var mx=1;
+    T8.forEach(function(t){var n=L.filter(function(r){return r.t===t;}).length;if(n>mx)mx=n;});
+    g('l34Dist').innerHTML=T8.map(function(t){
+      var n=L.filter(function(r){return r.t===t;}).length;
+      return '<div class="dist"><span class="d-n">'+t+'</span><span class="d-b"><i style="width:'+(n/mx*100).toFixed(1)+'%"></i></span><em>'+n+'</em></div>';
+    }).join('');
+
+    var S6=['草稿','待审批','执行中','待结项','已结项','已归档'];
+    g('l34St').innerHTML=S6.map(function(t){
+      var n=L.filter(function(r){return r.st===t;}).length;
+      return '<div class="strow"><span>'+t+'</span><em>'+n+' 条</em></div>';
+    }).join('');
+  }
+
+  var seg=g('l34View');
+  if(seg){seg.addEventListener('click',function(ev){
+    var b=ev.target.closest('button');if(!b)return;
+    Array.prototype.forEach.call(seg.querySelectorAll('button'),function(x){x.classList.remove('on');});
+    b.classList.add('on');V.view=b.getAttribute('data-v');V.page=1;render();
+  });}
+
+  [['l34Y','y'],['l34T','t'],['l34S','st'],['l34D','dept']].forEach(function(p){
+    var el=g(p[0]);if(el){el.addEventListener('change',function(){V[p[1]]=el.value;V.page=1;render();});}
+  });
+  var q=g('l34Q');
+  if(q){q.addEventListener('input',function(){V.q=q.value.trim();V.page=1;render();});}
+  var rs=g('l34Reset');
+  if(rs){rs.addEventListener('click',function(){
+    V={view:'all',y:'全部',t:'全部',st:'全部',dept:'全部',q:'',page:1};
+    g('l34Y').value='全部';g('l34T').value='全部';g('l34S').value='全部';g('l34D').value='全部';g('l34Q').value='';
+    Array.prototype.forEach.call(seg.querySelectorAll('button'),function(x){x.classList.toggle('on',x.getAttribute('data-v')==='all');});
+    render();toast2('已重置视图与筛选');
+  });}
+  var nb=g('l34New');
+  if(nb){nb.addEventListener('click',function(){nav('v-33');toast2('进入计划建档，先选类型');});}
+  var eb=g('l34Exp');
+  if(eb){eb.addEventListener('click',function(){nav('v-29');toast2('台账明细可在计划报表与导出中导出');});}
+
+  if(pager){pager.addEventListener('click',function(ev){
+    var b=ev.target.closest('[data-p]');if(!b||b.disabled)return;
+    V.page=parseInt(b.getAttribute('data-p'),10)||1;render();
+  });}
+
+  body.addEventListener('click',function(ev){
+    var t=ev.target.closest('[data-a]');if(!t)return;
+    var a=t.getAttribute('data-a'),no=t.getAttribute('data-no'),r=byNo(no);
+    if(!r)return;
+    if(a==='del'){
+      L=L.filter(function(x){return x.no!==no;});
+      render();toast2('已移除草稿 '+no+'（原型内内存操作）');return;
+    }
+    if(a==='undo'){
+      r.st='草稿';r.ver='v0.1';r.node='重新编制';r.nd='2026-12-31';render();
+      toast2(no+' 已撤回为草稿，可继续编制');return;
+    }
+    if(a==='copy'){
+      nav('v-33');toast2('已按 '+no+' 生成下期草稿，进入建档套用');return;
+    }
+    if(a==='e'){
+      nav(jmp(r.tk));toast2('打开 '+no+' · '+r.name);return;
+    }
+    if(/^v-\d+$/.test(a)){
+      if(nav(a)){toast2('已跳转 '+a+' 处理 '+no);}
+      return;
+    }
+  });
+
+  render();
+})();
 
   /* ---------- 视图 12：临时待办状态流转 ---------- */
   var t12=document.getElementById('tbl12'),db88='exec';
