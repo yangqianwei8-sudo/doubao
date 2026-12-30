@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>周工作计划 · 杨乾维 · 2027.1.4—1.8</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;700&display=swap">
+<style>
+:root{
+  --paper:#F5F2EC;
+  --ink:#22272B;
+  --copper:#B08A5A;
+  --line:#E3DDD1;
+  --ink-soft:#5A6068;
+  --ink-faint:#8A9099;
+  --paper-card:#FCFAF6;
+  --danger:#9C5A46;
+  --ok:#4E6B57;
+  --radius:2px;
+  --shadow:0 1px 0 var(--line),0 18px 36px -28px rgba(34,39,43,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  font-weight:400;
+  line-height:1.72;
+  padding:0 20px 72px;
+}
+.wrap{max-width:1080px;margin:0 auto}
+
+/* ---------- 顶部 ---------- */
+.top{padding:52px 0 26px;border-bottom:1px solid var(--line)}
+.kicker{
+  display:flex;align-items:center;gap:10px;
+  font-size:12px;letter-spacing:.22em;color:var(--copper);text-transform:uppercase;
+}
+.kicker::before{content:"";width:26px;height:1px;background:var(--copper);display:block}
+h1{
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:700;
+  font-size:38px;line-height:1.28;letter-spacing:.01em;margin-top:18px;
+}
+h1 small{display:block;font-size:15px;font-weight:400;color:var(--ink-soft);letter-spacing:.06em;margin-top:10px;font-family:"Noto Sans SC",sans-serif}
+.meta{display:flex;flex-wrap:wrap;gap:28px;margin-top:24px;font-size:13px;color:var(--ink-soft)}
+.meta b{display:block;font-family:"Noto Serif SC",serif;font-size:15px;color:var(--ink);font-weight:600;letter-spacing:.02em}
+
+/* ---------- 目标条 ---------- */
+.goals{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-top:36px}
+.goal{background:var(--paper-card);padding:22px 22px 20px}
+.goal h3{font-size:12px;letter-spacing:.16em;color:var(--copper);font-weight:500;margin-bottom:10px}
+.goal p{font-family:"Noto Serif SC",serif;font-size:19px;line-height:1.5;font-weight:600}
+.goal .bar{height:2px;background:var(--line);margin-top:16px;position:relative;overflow:hidden}
+.goal .bar i{position:absolute;inset:0 100% 0 0;background:var(--copper);transition:right .6s ease}
+.goal .num{font-size:12px;color:var(--ink-faint);margin-top:8px;letter-spacing:.04em}
+
+/* ---------- 区块标题 ---------- */
+.sec{margin-top:56px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--ink);padding-bottom:12px}
+.sec-head h2{font-family:"Noto Serif SC",serif;font-size:22px;letter-spacing:.04em;font-weight:600}
+.sec-head .sub{font-size:12px;color:var(--ink-faint);letter-spacing:.08em}
+
+/* ---------- 工具条 ---------- */
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:20px 0 18px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.chip{
+  border:1px solid var(--line);background:transparent;color:var(--ink-soft);
+  padding:6px 14px;font-size:13px;border-radius:999px;cursor:pointer;
+  font-family:inherit;transition:.2s;letter-spacing:.03em;
+}
+.chip:hover{border-color:var(--copper);color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.progress{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--ink-soft)}
+.track{width:180px;height:3px;background:var(--line);position:relative}
+.track i{position:absolute;inset:0 100% 0 0;background:var(--ok);transition:right .45s ease}
+.progress b{font-family:"Noto Serif SC",serif;font-size:15px;color:var(--ink)}
+
+/* ---------- 任务行 ---------- */
+.task{
+  display:grid;grid-template-columns:44px 1fr 108px 40px;gap:18px;align-items:start;
+  background:var(--paper-card);border:1px solid var(--line);border-left:2px solid var(--line);
+  padding:20px 20px 20px 18px;margin-bottom:1px;transition:.22s;
+}
+.task:hover{border-left-color:var(--copper);transform:translateY(-1px);box-shadow:var(--shadow)}
+.task .idx{font-family:"Noto Serif SC",serif;font-size:17px;color:var(--copper);padding-top:2px;letter-spacing:.06em}
+.task h4{font-size:16px;font-weight:500;letter-spacing:.02em;line-height:1.5}
+.task .act{font-size:13.5px;color:var(--ink-soft);margin-top:7px;line-height:1.75}
+.task .deliver{font-size:13px;color:var(--ink);margin-top:9px;padding-top:9px;border-top:1px dashed var(--line);line-height:1.7}
+.task .deliver span{color:var(--copper);font-size:11.5px;letter-spacing:.12em;margin-right:8px}
+.task .when{font-size:12.5px;color:var(--ink-soft);letter-spacing:.03em;text-align:right;padding-top:2px;line-height:1.6}
+.task .when em{display:block;font-style:normal;font-family:"Noto Serif SC",serif;font-size:14px;color:var(--ink);font-weight:600;margin-bottom:2px}
+.box{
+  width:22px;height:22px;border:1px solid var(--copper);border-radius:var(--radius);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:.18s;background:transparent;justify-self:end;margin-top:1px;flex:0 0 auto;
+}
+.box:hover{background:rgba(176,138,90,.12)}
+.box svg{width:12px;height:12px;opacity:0;transition:.18s;stroke:var(--paper);stroke-width:2.2;fill:none}
+.task.done{opacity:.52}
+.task.done h4{text-decoration:line-through;text-decoration-color:var(--copper)}
+.task.done .box{background:var(--ok);border-color:var(--ok)}
+.task.done .box svg{opacity:1}
+.tag{display:inline-block;font-size:11px;letter-spacing:.1em;color:var(--ink-faint);border:1px solid var(--line);padding:1px 7px;border-radius:999px;margin-left:8px;vertical-align:2px}
+
+/* ---------- 日程 ---------- */
+.week{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.day{background:var(--paper-card);padding:20px 18px 24px;position:relative}
+.day .d{font-family:"Noto Serif SC",serif;font-size:15px;font-weight:600;letter-spacing:.04em}
+.day .dt{font-size:11.5px;color:var(--copper);letter-spacing:.14em;margin-top:3px}
+.day ul{list-style:none;margin-top:14px}
+.day li{font-size:13px;color:var(--ink-soft);line-height:1.7;padding-left:13px;position:relative;margin-bottom:11px}
+.day li::before{content:"";position:absolute;left:0;top:9px;width:5px;height:1px;background:var(--copper)}
+.day li b{color:var(--ink);font-weight:500;display:block}
+
+/* ---------- 风险 ---------- */
+.risks{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+.risk{background:var(--paper-card);border:1px solid var(--line);padding:20px;border-top:2px solid var(--danger)}
+.risk h5{font-size:14px;font-weight:500;line-height:1.55;margin-bottom:9px}
+.risk p{font-size:13px;color:var(--ink-soft);line-height:1.75}
+.risk .n{font-family:"Noto Serif SC",serif;font-size:12px;color:var(--danger);letter-spacing:.16em;margin-bottom:6px}
+
+/* ---------- 页脚 ---------- */
+.foot{margin-top:52px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-faint);line-height:1.9}
+.foot b{color:var(--ink-soft);font-weight:500}
+.print{border:1px solid var(--ink);background:transparent;color:var(--ink);padding:9px 20px;font-family:inherit;font-size:13px;letter-spacing:.08em;cursor:pointer;transition:.2s}
+.print:hover{background:var(--ink);color:var(--paper)}
+
+@media (max-width:900px){
+  .goals{grid-template-columns:1fr}
+  .week{grid-template-columns:1fr 1fr}
+  .risks{grid-template-columns:1fr}
+  .task{grid-template-columns:34px 1fr 34px;gap:12px}
+  .task .when{grid-column:2/3;text-align:left}
+  .task .when em{display:inline;margin-right:6px}
+  .box{grid-row:1;grid-column:3}
+}
+@media (max-width:560px){
+  body{padding:0 14px 56px}
+  h1{font-size:28px}
+  .week{grid-template-columns:1fr}
+  .meta{gap:18px}
+}
+@media print{
+  body{background:#fff;padding:0}
+  .toolbar,.print,.box{display:none}
+  .task{break-inside:avoid;box-shadow:none}
+  .week,.goals{border-color:#ccc}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="kicker">Weekly Plan · 2027 / W1</div>
+    <h1>本周工作计划
+      <small>承接 1 月公司级计划：立案 4 件 · 春节前回款 60% · 绩效与薪酬落地</small>
+    </h1>
+    <div class="meta">
+      <div><b>杨乾维</b>责任人 · 总经理</div>
+      <div><b>2027.1.4 — 1.8</b>周期（周一至周五）</div>
+      <div><b>11 项</b>本周工作事项</div>
+      <div><b>6 个</b>月度关键节点在办</div>
+    </div>
+  </header>
+
+  <section class="goals">
+    <div class="goal">
+      <h3>诉讼端</h3>
+      <p>1 月 31 日前完成立案 4 件，其余 39 件全部建档</p>
+      <div class="bar"><i style="right:88%"></i></div>
+      <div class="num">本周进度：定名单 → 交 4 件诉状 · 1 月 9 日交付</div>
+    </div>
+    <div class="goal">
+      <h3>销售端</h3>
+      <p>春节前回款达到应收账款总额的 60%</p>
+      <div class="bar"><i style="right:100%"></i></div>
+      <div class="num">本周进度：锁定考核基数 · 大额逾期逐项过堂</div>
+    </div>
+    <div class="goal">
+      <h3>管理端</h3>
+      <p>绩效与薪酬两项调整落到制度与系统上</p>
+      <div class="bar"><i style="right:75%"></i></div>
+      <div class="num">本周进度：绩效规则核对 4 条 · 薪酬对照表定稿</div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <h2>一、本周工作事项</h2>
+      <div class="sub">凡写“完成”的，都以可核验的交付物为准</div>
+    </div>
+
+    <div class="toolbar">
+      <div class="filters">
+        <button class="chip on" data-f="all">全部</button>
+        <button class="chip" data-f="诉讼">诉讼</button>
+        <button class="chip" data-f="销售">销售</button>
+        <button class="chip" data-f="管理">管理</button>
+        <button class="chip" data-f="例行">例行</button>
+      </div>
+      <div class="progress">
+        <span>完成度</span>
+        <div class="track"><i id="bar"></i></div>
+        <b><span id="done">0</span>/<span id="total">11</span></b>
+      </div>
+    </div>
+
+    <div id="list">
+
+      <article class="task" data-cat="诉讼">
+        <div class="idx">01</div>
+        <div>
+          <h4>主持诉讼专门会议<span class="tag">诉讼</span></h4>
+          <div class="act">周一下午按固定三项议程开：上周材料缺什么、本周由谁补齐、下周能交几件。会议只出结果，不做情况汇报。</div>
+          <div class="deliver"><span>交付 · 验收</span>《材料齐备台账》更新版，43 件全部标注状态（未启动／在收集／已齐备）无空缺，本周补齐不少于 10 件；会议纪要 1 份</div>
+        </div>
+        <div class="when"><em>1 月 4 日</em>下班前</div>
+        <button class="box" aria-label="标记完成"><svg viewBox="0 0 16 16"><path d="M3 8.4l3.2 3.2L13 4.8"/></svg></button>
+      </article>
+
+      <article class="task" data-cat="诉讼">
+        <div class="idx">02</div>
+        <div>
+          <h4>定第一批 4 件立案名单</h4>
+          <div class="act">与陈洁滢逐件确认管辖法院、立案方式（网上或现场）、预计受理时间与卡点，名单当天定死不再变更。</div>
+          <div class="deliver"><span>交付 · 验收</span>4 件名单 1 份，与 1 月 5 日立案计划口径一致；每件写清管辖、方式、卡点</div>
+        </div>
+        <div class="when"><em>1 月 5 日</em>下午</div>
+        <button class="box" aria-label="标记完成"><svg viewBox="0 0 16 16"><path d="M3 8.4l3.2 3.2L13 4.8"/></svg></button>
+      </article>
+
+      <article class="task" data-cat="诉讼">
+        <div class="idx">03</div>
+        <div>
+          <h4>审签立案计划</h4>
+          <div class="act">逐项确认受理时间、配合事项是否可执行，卡点是否已有兜底方案；签批后交行政主管执行。</div>
+          <div class="deliver"><span>交付 · 验收</span>签批版立案计划 1 份，4 件的受理时间与配合事项逐项可落地</div>
+        </div>
+        <div class="when"><em>1 月 5 日</em>下午</div>
+        <button class="box" aria-label="标记完成"><svg viewBox="0 0 16 16"><path d="M3 8.4l3.2 3.2L13 4.8"/></svg></button>
+      </article>
+
+      <article class="task" data-cat="诉讼">
+        <div class="idx">04</div>
+        <div>
+          <h4>编写第一批 4 件起诉状与证据</h4>
+          <div class="act">1 月 6 日定案由与诉讼请求，1 月 7 日写证据目录、备证据，1 月 8 日内部复核定稿。</div>
+          <div class="deliver"><span>交付 · 验收</span>4 套“起诉状＋证据目录＋证据材料”，按《公司诉讼材料目录》成套，无缺页缺项；1 月 9 日交付</div>
+        </div>
+        <div class="when"><em>1 月 8 日</em>定稿</div>
+        <button class="box" aria-label="标记完成"><svg viewBox="0 0 16 16"><path d="M3 8.4l3.2 3.2L13 4.8"/></svg></button>
+      </article>
+
+      <article class="task" data-cat="销售">
+        <div class="idx">05</div>
+        <div>
+          <h4>锁定回款考核基数</h4>
+          <div class="act">财务 1 月 5 日出应收总额与账龄明细，逐项审定后锁定；基数定后不因新增应收调整，60% 按项目逐笔核对到账。</div>
+          <div class="deliver"><span>交付 · 验收</span>签字确认的基数单 1 份，含应收总额、账龄分布、逐项目清单</div>
+        </div>
+        <div class="when"><em>1 月 6 日</em>上午</div>
+        <button class="box" aria-label="标记完成"><svg viewBox="0 0 16 16"><path d="M3 8.4l3.2 3.2L13 4.8"/></svg></button>
+      </article>
+
+      <article class="task" data-cat="销售">
+        <div class="idx">06</div>
+        <div>
+          <h4>复审两份销售计划</h4>
+          <div class="act">客户与商机计划、春节前收款计划逐条批注，退改不超过 1 轮；每条商机必须有下一动作与时间。</div>
+          <div class="deliver"><span>交付 · 验收</span>批注版 2 份＋退改清单；不接受“跟进中”这类无动作条目</div>
+        </div>
+        <div class="when"><em>1 月 6 日</em>下午</div>
+        <button class="box" aria-label="标记完成"><svg viewBox="0 0 16 16"><path d="M3 8.4l3.2 3.2L13 4.8"/></svg></button>
+      </article>
+
+      <article class="task" data-cat="销售">
+        <div class="idx">07</div>
+        <div>
+          <h4>大额逾期项目过堂</h4>
+          <div class="act">田霞、姜松琴逐项过：逾期≥60 天或金额≥10 万的项目，当场定催收动作、承诺回款日、责任人。</div>
+          <div class="deliver"><span>交付 · 验收</span>每个项目一条处置意见并入回款台账，100% 有承诺回款日</div>
+        </div>
+        <div class="when"><em>1 月 8 日</em>上午</div>
+        <button class="box" aria-label="标记完成"><svg viewBox="0 0 16 16"><path d="M3 8.4l3.2 3.2L13 4.8"/></svg></button>
+      </article>
+
+      <article class="task" data-cat="管理">
+        <div class="idx">08</div>
+        <div>
+          <h4>绩效新规在考核系统逐条核对</h4>
+          <div class="act">比对四条规则：绩效工资 80% 基数、月度 60%＋周 40%、未填报按 0 分、月末最后工作日封账。</div>
+          <div class="deliver"><span>交付 · 验收</span>《配置核对表》，4 条规则均有系统截图佐证，异常项当场整改</div>
+        </div>
+        <div class="when"><em>1 月 7 日</em>下班前</div>
+        <button class="box" aria-label="标记完成"><svg viewBox="0 0 16 16"><path d="M3 8.4l3.2 3.2L13 4.8"/></svg></button>
+      </article>
+
+      <article class="task" data-cat="管理">
+        <div class="idx">09</div>
+        <div>
+          <h4>薪酬调整对照表定稿与沟通排期</h4>
+          <div class="act">审定各岗位调整前后到手金额对照表，排出 1 月 9—10 日一对一沟通安排。</div>
+          <div class="deliver"><span>交付 · 验收</span>对照表定稿 1 份＋沟通排期（到人到时），覆盖全部在岗岗位、无遗漏</div>
+        </div>
+        <div class="when"><em>1 月 8 日</em>下班前</div>
+        <button class="box" aria-label="标记完成"><svg viewBox="0 0 16 16"><path d="M3 8.4l3.2 3.2L13 4.8"/></svg></button>
+      </article>
+
+      <article class="task" data-cat="管理">
+        <div class="idx">10</div>
+        <div>
+          <h4>1 月关键节点上墙</h4>
+          <div class="act">把 6 个节点落到系统看板与日历：1/5、1/9、1/10、1/12、1/13—16、1/30，逐条标明责任人。</div>
+          <div class="deliver"><span>交付 · 验收</span>看板截图，6 个节点均带责任人与交付物，无空白项</div>
+        </div>
+        <div class="when"><em>1 月 5 日</em>上午</div>
+        <button class="box" aria-label="标记完成"><svg viewBox="0 0 16 16"><path d="M3 8.4l3.2 3.2L13 4.8"/></svg></button>
+      </article>
+
+      <article class="task" data-cat="例行">
+        <div class="idx">11</div>
+        <div>
+          <h4>主持本周周例会<span class="tag">例行</span></h4>
+          <div class="act">过上周跟踪清单＋本周计划，逐人对照清单条号汇报，现场更新状态。</div>
+          <div class="deliver"><span>交付 · 验收</span>纪要 1 份＋清单状态全部更新，无遗留未标记项</div>
+        </div>
+        <div class="when"><em>1 月 5 日</em>上午</div>
+        <button class="box" aria-label="标记完成"><svg viewBox="0 0 16 16"><path d="M3 8.4l3.2 3.2L13 4.8"/></svg></button>
+      </article>
+
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <h2>二、一周节奏</h2>
+      <div class="sub">上午对事、下午对人的安排原则</div>
+    </div>
+    <div class="week">
+      <div class="day">
+        <div class="d">周一</div><div class="dt">1 · 4</div>
+        <ul>
+          <li><b>上午</b>排本周节奏，1 月节点上墙</li>
+          <li><b>下午</b>诉讼专门会议，定本周补齐清单</li>
+          <li><b>下班前</b>台账 43 件状态更新完成</li>
+        </ul>
+      </div>
+      <div class="day">
+        <div class="d">周二</div><div class="dt">1 · 5</div>
+        <ul>
+          <li><b>上午</b>周例会：清单＋本周计划</li>
+          <li><b>下午</b>审签立案计划、定 4 件名单</li>
+          <li><b>当日</b>关键节点看板确认</li>
+        </ul>
+      </div>
+      <div class="day">
+        <div class="d">周三</div><div class="dt">1 · 6</div>
+        <ul>
+          <li><b>上午</b>锁定回款考核基数</li>
+          <li><b>下午</b>两份销售计划复审批注</li>
+          <li><b>下午</b>4 件案由与诉讼请求定稿</li>
+        </ul>
+      </div>
+      <div class="day">
+        <div class="d">周四</div><div class="dt">1 · 7</div>
+        <ul>
+          <li><b>全天</b>起草 4 件起诉状正文与证据目录</li>
+          <li><b>回收</b>绩效配置核对表</li>
+        </ul>
+      </div>
+      <div class="day">
+        <div class="d">周五</div><div class="dt">1 · 8</div>
+        <ul>
+          <li><b>上午</b>大额逾期项目过堂</li>
+          <li><b>下午</b>起诉状复核定稿</li>
+          <li><b>下班前</b>薪酬对照表定稿、发沟通排期</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head">
+      <h2>三、需要提前卡住的风险</h2>
+      <div class="sub">不解决会直接影响 1 月关键节点</div>
+    </div>
+    <div class="risks">
+      <div class="risk">
+        <div class="n">风险 01</div>
+        <h5>1/9 交付与 1/8 过堂撞车</h5>
+        <p>4 件名单必须 1 月 5 日定死。若 1 月 6 日仍未定，则保 2 件质量、2 件转第二批，避免四件同时交不出来。</p>
+      </div>
+      <div class="risk">
+        <div class="n">风险 02</div>
+        <h5>回款基数出数延误</h5>
+        <p>财务 1 月 5 日不给数，1 月 6 日锁定即顺延，月末封账与 60% 考核口径都会跟着崩。需每日盯一次。</p>
+      </div>
+      <div class="risk">
+        <div class="n">风险 03</div>
+        <h5>薪酬沟通窗口只有两天</h5>
+        <p>1 月 9—10 日两天要完成全部岗位一对一沟通并签署确认书，排期必须 1 月 8 日下班前发出，否则 1 月 10 日截止落空。</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div>
+      <b>计划依据</b>　《2027 年 1 月工作计划（公司级）》：诉讼立案 4 件、春节前回款 60%、绩效与薪酬两项调整；<br>
+      关键节点 1/5 立案计划、1/9 起诉状、1/10 底册与确认书、1/12 材料齐备、1/13—16 提交立案、1/30 复盘封账
+    </div>
+    <button class="print" onclick="window.print()">打印 / 导出 PDF</button>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var tasks = Array.prototype.slice.call(document.querySelectorAll('.task'));
+  var bar = document.getElementById('bar');
+  var doneEl = document.getElementById('done');
+
+  function refresh(){
+    var done = tasks.filter(function(t){ return t.classList.contains('done'); }).length;
+    doneEl.textContent = done;
+    bar.style.right = (100 - (done / tasks.length * 100)) + '%';
+  }
+
+  tasks.forEach(function(t){
+    var btn = t.querySelector('.box');
+    btn.addEventListener('click', function(){
+      t.classList.toggle('done');
+      refresh();
+    });
+  });
+
+  document.querySelectorAll('.chip').forEach(function(c){
+    c.addEventListener('click', function(){
+      document.querySelectorAll('.chip').forEach(function(x){ x.classList.remove('on'); });
+      c.classList.add('on');
+      var f = c.dataset.f;
+      tasks.forEach(function(t){
+        t.style.display = (f === 'all' || t.dataset.cat === f) ? '' : 'none';
+      });
+    });
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
