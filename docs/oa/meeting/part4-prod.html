@@ -1028,34 +1028,74 @@ select.mini-sel{
 .md-ck{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--c-ink-4);margin-bottom:2px}
 .md-ck .lnk{padding:0;font-size:11.5px}
 .md-sep{color:var(--c-line-2)}
-#v-25 .kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px}
-#v-25 .kpi .sub{font-size:11px;color:var(--c-ink-4);margin-top:3px}
-#v-25 .kpi .val i{font-style:normal;font-size:12px;color:var(--c-ink-4);font-weight:500;letter-spacing:0}
-#v-25 .kpi.bad .val{color:var(--c-red)}
-#v-25 .ag-pt{font-size:10.5px;color:var(--c-ink-3);line-height:1.65;margin-top:2px}
-#v-25 .ag-pt b{color:var(--c-ink-2);font-weight:500}
-#v-25 .ag-pt .k{display:inline-block;font-size:9.5px;padding:0 3px;border-radius:2px;margin-right:3px;background:var(--c-copper-l);color:var(--c-copper-d)}
-#v-25 .ag-more{font-size:10px;color:var(--c-ink-4);margin-top:2px}
-#v-25 .tbl.dense .mtit{white-space:normal;line-height:1.45}
-.md-st{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px dashed var(--c-line)}
-.md-st:last-child{border-bottom:0}
-.md-st .dot{width:7px;height:7px;border-radius:50%;background:#D8D2C5;margin-top:6px;flex:none}
-.md-st.ok .dot{background:var(--c-green)}
-.md-st.cur .dot{background:var(--c-copper);box-shadow:0 0 0 3px #F6EDE0}
-.md-st.bad .dot{background:var(--c-red);box-shadow:0 0 0 3px var(--c-red-l)}
-.md-st .tx{min-width:0;flex:1}
-.md-st .tx b{display:block;font-size:12px;font-weight:600;color:var(--c-ink);line-height:1.4}
-.md-st .tx em{font-style:normal;display:block;font-size:10.5px;color:var(--c-ink-4);margin-top:1px}
-.md-st .tx em.bad{color:var(--c-red)}
-.md-st .go{flex:none;margin-top:1px}
-.md-st.ok .go{color:var(--c-ink-4)}
-#v-25 .md-empty{padding:16px 0;text-align:center;color:var(--c-ink-4);font-size:11.5px}
+.md2-step{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:var(--c-surface);border:1px solid var(--c-line);border-radius:3px;padding:11px 16px 9px;margin-bottom:10px}
+.md2-step:before{content:'';position:absolute;left:34px;right:34px;top:15px;height:1px;background:var(--c-line)}
+.st2{position:relative;padding-right:10px;min-width:0}
+.st2 .dot{display:block;width:9px;height:9px;border-radius:50%;background:#D8D2C5;box-shadow:0 0 0 3px var(--c-surface);margin-bottom:7px;position:relative;z-index:1}
+.st2.ok .dot{background:var(--c-green)}
+.st2.cur .dot{background:var(--c-copper);box-shadow:0 0 0 3px var(--c-surface),0 0 0 5px #F6EDE0}
+.st2.bad .dot{background:var(--c-red);box-shadow:0 0 0 3px var(--c-surface),0 0 0 5px var(--c-red-l)}
+.st2 b{display:block;font-size:11.5px;font-weight:600;color:var(--c-ink);line-height:1.4}
+.st2.ok b{color:var(--c-ink-2)}
+.st2 em{display:block;font-style:normal;font-size:10px;color:var(--c-ink-4);margin-top:1px;line-height:1.45;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st2.bad em{color:var(--c-red)}
+.md2-tail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:var(--c-line);border:1px solid var(--c-line);border-radius:3px;margin-bottom:13px;overflow:hidden}
+.tl2{background:var(--c-surface);padding:9px 12px;cursor:pointer;min-width:0}
+.tl2:hover{background:var(--c-surface-2)}
+.tl2 .k{font-size:10.5px;color:var(--c-ink-4)}
+.tl2 .v{font-size:13px;font-weight:600;color:var(--c-ink);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl2 .v i{font-style:normal;font-size:11px;font-weight:500;color:var(--c-ink-3)}
+.tl2.red .v{color:var(--c-red)}
+.tl2.warn .v{color:var(--c-copper-d)}
+.tl2.green .v{color:var(--c-green)}
+.md2-ags{padding:1px 0}
+.ag2{display:grid;grid-template-columns:24px minmax(0,1fr);gap:9px;padding:10px 0;border-bottom:1px dashed var(--c-line)}
+.ag2:last-child{border-bottom:0}
+.ag2.dim{opacity:.62}
+.ag2-no{font-size:10.5px;color:var(--c-ink-4);padding-top:2px;font-variant-numeric:tabular-nums}
+.ag2-t{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ag2-t b{font-size:12.5px;font-weight:600;color:var(--c-ink);line-height:1.45}
+.ag2-who{font-size:10.5px;color:var(--c-ink-4)}
+.ag2-c{font-size:11.5px;color:var(--c-ink-2);line-height:1.65;margin-top:3px}
+.ag2-ch{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.ch2{font-size:10px;padding:1px 5px;border-radius:2px;background:var(--c-copper-l);color:var(--c-copper-d);cursor:pointer;font-weight:500;border:0;height:17px;line-height:15px}
+.ch2:hover{background:#EBDCC6}
+.ag2-note{font-size:10.5px;color:var(--c-ink-4);line-height:1.6;margin-top:4px;padding-left:7px;border-left:2px solid var(--c-line-2)}
+details.md2-pts{margin-top:6px;border-top:1px dotted var(--c-line);padding-top:5px}
+details.md2-pts summary{list-style:none;cursor:pointer;font-size:10.5px;color:var(--c-copper-d);width:fit-content;padding:1px 0}
+details.md2-pts summary::-webkit-details-marker{display:none}
+details.md2-pts summary:before{content:'▸ ';font-size:9px}
+details.md2-pts[open] summary:before{content:'▾ '}
+.md2-pt{display:flex;gap:6px;font-size:10.5px;color:var(--c-ink-3);line-height:1.75;margin-top:3px}
+.md2-pt .k{flex:none;font-size:9.5px;padding:0 3px;border-radius:2px;background:var(--c-surface-2);border:1px solid var(--c-line);color:var(--c-ink-3);height:16px;line-height:14px;margin-top:2px}
+.md2-pt b{font-weight:500;color:var(--c-ink-2)}
+.md2-gap{padding:1px 0}
+.gap2{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:10px;align-items:start;padding:9px 0;border-bottom:1px dashed var(--c-line)}
+.gap2:last-child{border-bottom:0}
+.gap2 .lv{font-size:10px;padding:0 4px;border-radius:2px;height:17px;line-height:17px;text-align:center;font-weight:500;white-space:nowrap;overflow:hidden}
+.gap2.red .lv{background:var(--c-red-l);color:var(--c-red)}
+.gap2.warn .lv{background:var(--c-copper-l);color:var(--c-copper-d)}
+.gap2.ok .lv{background:var(--c-green-l);color:var(--c-green)}
+.gap2 b{display:block;font-size:11.5px;font-weight:600;color:var(--c-ink);line-height:1.55}
+.gap2 em{display:block;font-style:normal;font-size:10.5px;color:var(--c-ink-3);line-height:1.65;margin-top:2px}
+.gap2 .act{padding-top:1px}
+.md2-kv{padding:3px 0 1px}
+.kv2{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;padding:4.5px 0;border-bottom:1px dotted var(--c-line)}
+.kv2:last-child{border-bottom:0}
+.kv2 span{color:var(--c-ink-4);flex:none}
+.kv2 b{color:var(--c-ink-2);font-weight:600;text-align:right;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#v-25 .md-empty{padding:18px 0;text-align:center;color:var(--c-ink-4);font-size:11.5px}
 #v-25 .md-empty a{color:var(--c-copper-d);cursor:pointer}
 #v-25 .m2-open{cursor:pointer}
 #v-25 .m2-open:hover .mtit{color:var(--c-copper-d)}
 @media (max-width:1439px){
   #v-25 .cols{grid-template-columns:minmax(0,1fr)}
   #v-25 .colside{display:grid;grid-template-columns:1fr 1fr}
+}
+@media (max-width:1279px){
+  .md2-step{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:11px;padding-bottom:12px}
+  .md2-step:before{display:none}
+  .md2-tail{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 </style>
 </head>
@@ -4089,97 +4129,56 @@ select.mini-sel{
           </div>
           <div class="vact">
             <button class="btn" data-goto="v-02">返回台账</button>
-            <button class="btn btn-p" id="mdMain" data-goto="v-19">进入会中台</button>
+            <button class="btn btn-p" id="mdMain" data-goto="v-11">审核纪要</button>
           </div>
         </div>
 
+        <div class="md2-step" id="mdStep"></div>
+
+        <div class="md2-tail" id="mdTail"></div>
+
         <div class="cols">
           <div class="colmain">
-            <div class="kpis" id="mdFacts"></div>
-
             <div class="card">
               <div class="card-h">
-                <div class="card-t">议程与结论<span class="cnt" id="mdAgCnt">—</span></div>
-                <div class="card-a"><button class="lnk" data-goto="v-09">会议记录</button><button class="lnk" data-goto="v-21">结论提炼</button></div>
+                <div class="card-t">定了什么<span class="cnt" id="mdAgCnt">—</span></div>
+                <div class="card-a">
+                  <button class="lnk" data-goto="v-09">逐字记录</button>
+                  <button class="lnk" data-goto="v-21">结论提炼</button>
+                </div>
               </div>
-              <div class="tblwrap">
-                <table class="tbl dense">
-                  <thead>
-                    <tr>
-                      <th style="width:36px" class="num">序</th>
-                      <th>议题 / 会上要点</th>
-                      <th style="width:64px">主讲</th>
-                      <th style="width:76px">计划 / 实际</th>
-                      <th style="width:70px">状态</th>
-                      <th style="width:72px">结论</th>
-                    </tr>
-                  </thead>
-                  <tbody id="mdAg"></tbody>
-                </table>
-              </div>
+              <div class="md2-ags" id="mdAg"></div>
             </div>
 
             <div class="card">
               <div class="card-h">
-                <div class="card-t">本场决议<span class="cnt" id="mdResCnt">—</span></div>
-                <div class="card-a"><button class="lnk" data-goto="v-13">决议台账</button><button class="lnk" data-goto="v-14">跟踪</button></div>
+                <div class="card-t">还欠什么<span class="cnt" id="mdGapCnt">—</span></div>
+                <div class="card-a">
+                  <button class="lnk" data-goto="v-23">跟踪清单</button>
+                  <button class="lnk" data-goto="v-13">决议台账</button>
+                </div>
               </div>
-              <div class="tblwrap">
-                <table class="tbl dense">
-                  <thead>
-                    <tr>
-                      <th style="width:104px">决议编号</th>
-                      <th>决议内容</th>
-                      <th style="width:68px">责任人</th>
-                      <th style="width:74px">期限</th>
-                      <th style="width:84px">推送去向</th>
-                      <th style="width:64px">状态</th>
-                      <th style="width:54px">操作</th>
-                    </tr>
-                  </thead>
-                  <tbody id="mdRes"></tbody>
-                </table>
-              </div>
-            </div>
-
-            <div class="card">
-              <div class="card-h">
-                <div class="card-t">参会与签到<span class="cnt" id="mdSignCnt">—</span></div>
-                <div class="card-a"><button class="lnk" data-goto="v-07">签到表</button><button class="lnk" data-goto="v-08">会前资料</button></div>
-              </div>
-              <div class="tblwrap">
-                <table class="tbl dense">
-                  <thead>
-                    <tr>
-                      <th style="width:76px">姓名</th>
-                      <th style="width:112px">部门 / 职务</th>
-                      <th style="width:72px">会议角色</th>
-                      <th style="width:64px">签到</th>
-                      <th style="width:62px">时刻</th>
-                      <th style="width:58px">方式</th>
-                      <th>备注</th>
-                    </tr>
-                  </thead>
-                  <tbody id="mdSign"></tbody>
-                </table>
-              </div>
+              <div class="md2-gap" id="mdGap"></div>
             </div>
           </div>
 
-          <aside class="colside">
+          <div class="colside">
             <div class="card">
-              <div class="card-h"><div class="card-t">会议档案</div><div class="card-a"><span class="tag">只读</span></div></div>
-              <div class="card-b" id="mdInfo"></div>
+              <div class="card-h">
+                <div class="card-t">会议事实<span class="tag">只读</span></div>
+                <div class="card-a"><button class="lnk" data-goto="v-03">来源申请</button></div>
+              </div>
+              <div class="md2-kv" id="mdInfo" title="字段均有出处：申请单、审批记录、会议室占用"></div>
             </div>
+
             <div class="card">
-              <div class="card-h"><div class="card-t">过程节点</div><div class="card-a"><span class="muted" id="mdStTag">—</span></div></div>
-              <div class="card-b" id="mdChain"></div>
+              <div class="card-h">
+                <div class="card-t">变更与操作<span class="cnt" id="mdLogCnt">—</span></div>
+                <div class="card-a"><button class="lnk" data-goto="v-18">全部日志</button></div>
+              </div>
+              <div class="tl" id="mdLog"></div>
             </div>
-            <div class="card">
-              <div class="card-h"><div class="card-t">变更与操作</div><div class="card-a"><button class="lnk" data-goto="v-18">全部日志</button></div></div>
-              <div class="card-b"><div class="tl" id="mdLog"></div></div>
-            </div>
-          </aside>
+          </div>
         </div>
       </section>
 
@@ -8047,7 +8046,7 @@ var MD_AG={
   'HY-2026-0180':[
     {i:1,name:'合作模式沟通',who:'赵敏',plan:30,act:0,st:'未开始',conc:'—',sum:''}]
 };
-var MD_TM={'HY-2026-0186':{'建档':'12-09 14:22 · 周敏','审批':'12-09 17:40 · 杨乾维','通知':'12-11 09:00 · 已确认 11 / 代参 1','签到':'12-14 08:52 · 实到 12','会中':'12-14 09:00–11:30 · 5 项议题','纪要':'待出 · 超期 1 天','决议':'待下发 6 条'}};
+var MD_TM={'HY-2026-0186':{'建档':'12-09 14:22','审批':'12-09 17:40','通知':'12-11 09:00','签到':'12-14 08:52','会中':'09:00–11:30','纪要':'15:40 待审','决议':'待下发'}};
 var MD_LOG={
   'HY-2026-0186':[
     ['12-09 14:22','周敏','提交会议申请 SC-2026-0107（经营会 · 5 项议题 · 12 人）',''],
@@ -8055,9 +8054,9 @@ var MD_LOG={
     ['12-11 09:00','系统','发出会议通知，已确认 11 人 / 代参 1 人',''],
     ['12-13 16:40','王强','上传会前资料 ZL-2026-0088 V1',''],
     ['12-14 08:52','系统','签到开始，实到 12 人（迟到 1 人）',''],
-    ['12-14 11:30','系统','会议结束，转入会中记录与语音转写',''],
-    ['12-14 11:35','系统','转写完成 18 段，待会后加工台拆解',''],
-    ['12-14 11:40','系统','纪要待出，SLA 4 小时，已超期 1 天','bad']
+    ['12-14 11:30','系统','会议结束，语音转写与议题记录转入会中加工',''],
+    ['12-14 15:40','孙倩','生成纪要 YJ-2026-0126（6 段 · 6 条决议），提交审核','ok'],
+    ['12-14 16:10','系统','决议 6 条全部「待下发」，跟踪清单未生成','bad']
   ]
 };
 function mdM(){
@@ -8065,16 +8064,25 @@ function mdM(){
   return a[0]||D.meetings[0];
 }
 function mdAgs(m){
-  if(m.no==='HY-2026-0186') return (typeof D2!=='undefined'&&D2.ags)?D2.ags:[];
+  if(m.no==='HY-2026-0186'&&typeof D2!=='undefined'&&D2.ags) return D2.ags;
   return MD_AG[m.no]||[];
 }
 function mdSig(m){
-  if(m.no==='HY-2026-0186') return (typeof D2!=='undefined'&&D2.signRows)?D2.signRows:null;
+  if(m.no==='HY-2026-0186'&&typeof D2!=='undefined'&&D2.signRows) return D2.signRows;
   return null;
 }
 function mdResRows(m){
-  if(m.no==='HY-2026-0186') return (typeof D2!=='undefined'&&D2.res)?D2.res:[];
+  if(m.no==='HY-2026-0186'&&typeof D2!=='undefined'&&D2.res) return D2.res;
   return [];
+}
+function mdPends(m){
+  if(m.no==='HY-2026-0186'&&typeof D2!=='undefined'&&D2.pends) return D2.pends;
+  return [];
+}
+function mdReview(m){
+  if(typeof D2==='undefined'||!D2.review) return null;
+  var a=D2.review.filter(function(r){ return r.mt===m.no; });
+  return a[0]||null;
 }
 function mdDone(m){
   var s=m.st;
@@ -8086,7 +8094,7 @@ function mdDone(m){
   if(s==='已归档') return 7;
   return 0;
 }
-var MD_STEP=[['建档','v-03'],['审批','v-03'],['通知','v-06'],['签到','v-07'],['会中','v-19'],['纪要','v-22'],['决议','v-13']];
+var MD_STEP=[['建档','v-03'],['审批','v-03'],['通知','v-06'],['签到','v-07'],['会中','v-19'],['纪要','v-11'],['决议','v-13']];
 function openMeetDetail(no){
   MD.no=no||MD.no;
   if(!document.getElementById('v-25')){
@@ -8098,153 +8106,186 @@ function openMeetDetail(no){
   go('v-25');
 }
 function renderMeetDetail(){
-  var box=document.getElementById('v-25'); if(!box) return;
+  if(!document.getElementById('v-25')) return;
   var m=mdM(); if(!m) return;
-  var L=m2Led(m), ags=mdAgs(m), sig=mdSig(m), res=mdResRows(m), tm=MD_TM[m.no]||{};
-  var done=mdDone(m), cancel=(m.st==='已取消'), arch=(m.st==='已归档');
-  var agDone=ags.filter(function(a){ return a.st==='已完成'; }).length;
-  var agRun=ags.filter(function(a){ return a.st==='进行中'; }).length;
-  var over=ags.filter(function(a){ return a.st==='已完成'&&a.act>a.plan; }).length;
-  var resN=res.length||(m.jy||0);
+  var L=(typeof m2Led==='function')?m2Led(m):{};
+  var ags=mdAgs(m), sig=mdSig(m), res=mdResRows(m), pends=mdPends(m), rev=mdReview(m);
+  var cancel=(m.st==='已取消'), arch=(m.st==='已归档'), done=mdDone(m);
+  var agDecided=ags.filter(function(a){ return a.conc==='已决议'; }).length;
+  var agNotice=ags.filter(function(a){ return a.conc==='仅通报'; }).length;
+  var agPending=ags.filter(function(a){ return a.conc==='待定'||a.conc==='转下次会议'; }).length;
+  var resPending=res.filter(function(r){ return r.st==='待下发'&&r.push!=='不推送'; });
   var signed=sig?sig.filter(function(s){ return s.st==='已签到'; }).length:null;
+  var missed=sig?sig.filter(function(s){ return s.st!=='已签到'; }):[];
   var late=sig?sig.filter(function(s){ return s.late; }).length:0;
   var req=MD_REQ[m.no]||('SC-'+m.no.slice(3));
+  var tm=MD_TM[m.no]||{};
+  var held=(m.st==='进行中'||m.st==='已结束待纪要'||m.st==='已归档');
 
   var tEl=document.getElementById('mdTitle');
   if(tEl) tEl.innerHTML=esc(m.title)+' '+m2Badge(m);
   var noEl=document.getElementById('mdNo'); if(noEl) noEl.textContent=m.no;
   var subEl=document.getElementById('mdSub');
-  if(subEl) subEl.innerHTML=esc(m.type)+' · '+m.date+' '+fmtTime(m.s)+'–'+fmtTime(m.e)+' · '+esc(m.room)+' 会议室 · 主持 '+esc(m.host)+' · 记录 '+esc(L.rec)+' · 承办 '+esc(L.own);
+  if(subEl) subEl.innerHTML=esc(m.type)+' · '+m.date.slice(5)+' '+fmtTime(m.s)+'–'+fmtTime(m.e)+' · '+esc(m.room)+' 会议室 · 主持 '+esc(m.host)+' · 记录 '+esc(L.rec||'—');
 
-  var mb=document.getElementById('mdMain');
-  if(mb){
-    var a=(m.st==='草稿')?['继续建档','v-03']:(m.st==='待审批')?['去审批','v-03']:(m.st==='已批准')?['发通知','v-06']:(m.st==='已通知')?['开签到','v-07']:(m.st==='进行中')?['进入会中台','v-19']:(m.st==='已结束待纪要')?['转写加工','v-20']:(m.st==='已归档')?['查看纪要','v-10']:['重新发起','v-03'];
-    mb.textContent=a[0]; mb.setAttribute('data-goto',a[1]);
-  }
+  /* 主动作：据真实进度决定，不按状态机械映射 */
+  var mb=document.getElementById('mdMain'), mbt='去处理', mbg='v-03';
+  if(cancel){ mbt='重新发起'; mbg='v-03'; }
+  else if(m.st==='草稿'){ mbt='继续建档'; mbg='v-03'; }
+  else if(m.st==='待审批'){ mbt='去审批'; mbg='v-03'; }
+  else if(m.st==='已批准'){ mbt='发通知'; mbg='v-06'; }
+  else if(m.st==='已通知'){ mbt='开签到'; mbg='v-07'; }
+  else if(m.st==='进行中'){ mbt='会中执行台'; mbg='v-19'; }
+  else if(rev&&rev.st==='待审核'){ mbt='审核纪要'; mbg='v-11'; }
+  else if(m.st==='已结束待纪要'){ mbt='生成纪要'; mbg='v-22'; }
+  else if(arch&&resPending.length){ mbt='推送决议'; mbg='v-23'; }
+  else if(arch){ mbt='查看纪要'; mbg='v-10'; }
+  if(mb){ mb.textContent=mbt; mb.setAttribute('data-goto',mbg); }
 
-  var f=document.getElementById('mdFacts');
-  if(f){
-    var minSub=(m.st==='已结束待纪要')?((m.sub||'待出')+' · 见 v-22'):(m.st==='已归档'?('已归档 · 纪要 '+(L.ver||'—')):'会议未开始，无纪要');
-    f.innerHTML=
-      '<div class="kpi"><div class="lab">议题</div><div class="val">'+agDone+'<i> / '+m.ag+'</i></div><div class="sub">'+(m.ag-agDone-agRun)+' 项未开始'+(agRun?(' · '+agRun+' 项进行中'):'')+(over?(' · 超时 '+over+' 项'):'')+'</div></div>'+
-      '<div class="kpi cu"><div class="lab">本场决议</div><div class="val">'+resN+'<i> 条</i></div><div class="sub">'+(resN?(cancel?'会议已取消，决议作废':'已落实责任人 / 期限'):'会中加工后生成')+'</div></div>'+
-      '<div class="kpi"><div class="lab">参会</div><div class="val">'+(signed!=null?signed:m.n)+'<i> / '+m.n+'</i></div><div class="sub">'+(signed!=null?('实到 · 迟到 '+late+' 人'):'应到 · 签到表在 v-07')+'</div></div>'+
-      '<div class="kpi'+((m.st==='已结束待纪要')?' bad':'')+'"><div class="lab">纪要</div><div class="val" style="font-size:17px">'+(m.st==='已归档'?'已归档':(m.st==='已结束待纪要'?'待出':'—'))+'</div><div class="sub">'+esc(minSub)+'</div></div>';
-  }
-
-  var agEl=document.getElementById('mdAg');
-  var agCnt=document.getElementById('mdAgCnt');
-  if(agCnt) agCnt.textContent=ags.length+' 项 · 已进行 '+agDone;
-  if(agEl){
-    if(!ags.length){ agEl.innerHTML='<tr><td colspan="6"><div class="md-empty">本场会议尚未生成议程，议程在 <a data-goto="v-03">会议申请</a> 中编制</div></td></tr>'; }
-    else agEl.innerHTML=ags.map(function(a){
-      var pt='';
-      if(a.points&&a.points.length){
-        pt='<div class="ag-pt">'+a.points.slice(0,2).map(function(p){ return '<span class="k">'+esc(p.k)+'</span><b>'+esc(p.w)+'</b> '+esc(p.t); }).join('<br>')+'</div>';
-        if(a.points.length>2) pt+='<div class="ag-more">另 '+(a.points.length-2)+' 条要点，见 <a data-goto="v-09">v-09 会议记录</a></div>';
-      } else if(a.sum){
-        pt='<div class="ag-pt">'+esc(a.sum)+'</div>';
-      } else {
-        pt='<div class="ag-more">要点待会中记录（v-09）生成</div>';
-      }
-      return '<tr>'+
-        '<td class="num">'+a.i+'</td>'+
-        '<td><div class="mtit">'+esc(a.name)+'</div>'+pt+'</td>'+
-        '<td>'+esc(a.who)+'</td>'+
-        '<td class="num">'+a.plan+'′ / '+(a.act?a.act+'′':'—')+'</td>'+
-        '<td>'+badge(a.st)+'</td>'+
-        '<td>'+(a.st==='未开始'||a.st==='已跳过'?'—':esc(a.conc||'—'))+'</td>'+
-      '</tr>';
-    }).join('');
-  }
-
-  var rEl=document.getElementById('mdRes');
-  var rCnt=document.getElementById('mdResCnt');
-  if(rCnt) rCnt.textContent=(resN?resN+' 条':'—');
-  if(rEl){
-    if(res.length){
-      rEl.innerHTML=res.map(function(r){
-        return '<tr>'+
-          '<td class="code">'+esc(r.no)+'</td>'+
-          '<td><div class="mtit" title="'+esc(r.txt)+'">'+esc(r.txt)+'</div></td>'+
-          '<td>'+esc(r.owner)+'</td>'+
-          '<td class="mono">'+(r.due?r.due.slice(5):'—')+'</td>'+
-          '<td>'+esc(r.push||'—')+'</td>'+
-          '<td>'+badge(r.st)+'</td>'+
-          '<td class="ops"><button class="lnk" data-goto="v-14">跟踪</button></td>'+
-        '</tr>';
-      }).join('');
-    } else if(m.jy){
-      rEl.innerHTML='<tr><td colspan="7"><div class="md-empty">本场 '+m.jy+' 条决议已随纪要归档，按会议过滤见 <a data-goto="v-13">决议台账</a></div></td></tr>';
-    } else {
-      rEl.innerHTML='<tr><td colspan="7"><div class="md-empty">'+(cancel?'会议已取消，未产出决议':'本场未产出决议，决议在会后加工台（v-20）拆解后入账')+'</div></td></tr>';
-    }
-  }
-
-  var sEl=document.getElementById('mdSign');
-  var sCnt=document.getElementById('mdSignCnt');
-  if(sCnt) sCnt.textContent=sig?(sig.length+' 人 · 实到 '+signed):(m.n+' 人应到');
-  if(sEl){
-    if(sig&&sig.length){
-      sEl.innerHTML=sig.map(function(s){
-        return '<tr>'+
-          '<td>'+esc(s.name)+'</td>'+
-          '<td>'+esc(s.dept)+'</td>'+
-          '<td>'+esc(s.role)+'</td>'+
-          '<td>'+badge(s.st)+'</td>'+
-          '<td class="mono">'+esc(s.at||'—')+'</td>'+
-          '<td>'+esc(s.way||'—')+'</td>'+
-          '<td'+((s.late)?' class="wrong"':'')+'>'+esc(s.note||'')+'</td>'+
-        '</tr>';
-      }).join('');
-    } else {
-      sEl.innerHTML='<tr><td colspan="7"><div class="md-empty">签到明细在 <a data-goto="v-07">会议签到</a> 生成；本场应到 '+m.n+' 人，会前资料见 <a data-goto="v-08">会前资料</a></div></td></tr>';
-    }
-  }
-
-  var info=document.getElementById('mdInfo');
-  if(info) info.innerHTML=
-    '<div class="kv"><span>会议编号</span><b>'+esc(m.no)+'</b></div>'+
-    '<div class="kv"><span>会议类型</span><b>'+esc(m.type)+'</b></div>'+
-    '<div class="kv"><span>期间</span><b>'+m.date.slice(5)+' '+fmtTime(m.s)+'–'+fmtTime(m.e)+'</b></div>'+
-    '<div class="kv"><span>时长</span><b>'+durText(m.e-m.s)+'</b></div>'+
-    '<div class="kv"><span>会议室</span><b>'+esc(m.room)+'</b></div>'+
-    '<div class="kv"><span>主持人</span><b>'+esc(m.host)+'</b></div>'+
-    '<div class="kv"><span>记录人</span><b>'+esc(L.rec)+'</b></div>'+
-    '<div class="kv"><span>承办部门</span><b>'+esc(L.own)+'</b></div>'+
-    '<div class="kv"><span>参会规模</span><b>'+m.n+' 人</b></div>'+
-    '<div class="kv"><span>来源申请</span><b>'+esc(req)+'</b></div>'+
-    '<div class="kv"><span>议题 / 决议</span><b>'+m.ag+' / '+(m.jy==null?'—':m.jy)+'</b></div>'+
-    '<div class="kv"><span>纪要版本</span><b>'+esc(L.ver||'—')+'</b></div>';
-
-  var stTag=document.getElementById('mdStTag');
-  if(stTag) stTag.textContent=cancel?'已终止':(arch?'已闭环':(done+'/7 步'));
-
-  var chain=document.getElementById('mdChain');
-  if(chain) chain.innerHTML=MD_STEP.map(function(s,i){
-    var cls='',note='未开始';
+  /* 横向过程节点 */
+  var stEl=document.getElementById('mdStep');
+  if(stEl) stEl.innerHTML=MD_STEP.map(function(s,i){
+    var cls='', note=tm[s[0]]||'未开始';
     if(cancel){ cls=(i===0?'ok':''); note=(i===0?(tm['建档']||'已建档'):'已终止'); }
-    else if(i<done){ cls='ok'; note=tm[s[0]]||'已完成'; }
+    else if(i===6&&resPending.length){ cls='bad'; note='待下发 '+resPending.length+' 条'; }
+    else if(i===5&&rev&&rev.st==='待审核'){ cls='cur'; note='待审核 '+rev.wait; }
+    else if(i<done){ cls='ok'; if(i===5&&rev) note='已生成 '+rev.no.slice(-4); }
     else if(i===done){ cls=(m.st==='已结束待纪要')?'bad':'cur'; note=tm[s[0]]||'待处理'; }
-    return '<div class="md-st '+cls+'"><i class="dot"></i><div class="tx"><b>'+s[0]+'</b><em'+(cls==='bad'?' class="bad"':'')+'>'+esc(note)+'</em></div><button class="lnk go" data-goto="'+s[1]+'">'+((cls==='cur'||cls==='bad')?'去处理':'查看')+'</button></div>';
+    else { note='未开始'; }
+    return '<div class="st2 '+cls+'" data-goto="'+s[1]+'" title="'+esc(s[0])+'：'+esc(note)+'"><i class="dot"></i><b>'+s[0]+'</b><em>'+esc(note)+'</em></div>';
   }).join('');
 
-  var log=document.getElementById('mdLog');
-  if(log){
-    var lg=MD_LOG[m.no];
-    if(!lg){
-      lg=[[m.date.slice(5)+' 建档','系统','会议建档，占用会议室 '+m.room+'（'+m.type+'）','ok'],
-          [m.date.slice(5)+' '+fmtTime(m.s),'系统',(cancel?'会议已取消：'+(m.sub||'—'):'状态推进至「'+m.st+'」'),'']];
-      if(resN&&!cancel) lg.push([m.date.slice(5)+' '+fmtTime(m.e),'系统','会议结束，产出 '+resN+' 条决议待下发','']);
-    }
-    log.innerHTML=lg.map(function(x){
-      return '<div class="tl-item">'+
-        '<div class="tl-time">'+esc(x[0])+'</div>'+
-        '<div class="tl-rail"><i class="tl-dot'+(x[3]==='ok'?' ok':(x[3]==='bad'?' bad':''))+'"></i></div>'+
-        '<div class="tl-body"><div class="tl-t">'+esc(x[1])+'</div><div class="tl-m">'+esc(x[2])+'</div></div>'+
-      '</div>';
-    }).join('');
+  /* 四条结清度：议程 / 决议 / 纪要 / 签到 */
+  var tailEl=document.getElementById('mdTail');
+  if(tailEl){
+    var c1k='议程', c1c='', c1v, c1i;
+    if(held){ c1v=m.ag+' 项 · 结论 '+(agDecided+agNotice+agPending)+' 条'; c1i='已决议 '+agDecided+' · 仅通报 '+agNotice+(agPending?' · 待定 '+agPending:''); }
+    else { c1v=m.ag+' 项 · 议程已定'; c1i=(cancel?'会议已取消':'会议未召开，无结论'); }
+    var c2k='决议', c2c=resPending.length?' red':'', c2v, c2i;
+    if(res.length){ c2v=res.length+' 条 · 未下发 '+resPending.length; c2i='不推送 '+(res.length-resPending.length)+' 条'; }
+    else if(m.jy){ c2v=m.jy+' 条 · 已随纪要归档'; c2i='按会议过滤见 v-13'; }
+    else if(!held){ c2v='会议未召开'; c2i='会后由 v-20 拆解入账'; }
+    else { c2v='本场未产出决议'; c2i='v-21 可信提炼'; }
+    var c3k='纪要', c3v=arch?'已归档':(rev?(rev.st==='待审核'?'待审核 '+rev.wait:'已生成'):(m.st==='已结束待纪要'?'待出':cancel?'已终止':'—')), c3i=rev?('编号 '+rev.no):(arch?'已归档':(cancel?'会议已取消':'纪要未生成')), c3c=(rev&&rev.st==='待审核')?' warn':(arch?' green':'');
+    var c4k='签到', c4v=sig?(signed+' / '+sig.length):(m.n+' 人应到'), c4i=sig?('未签 '+missed.length+' · 迟到 '+late):'签到表在 v-07', c4c=(sig&&missed.length)?' warn':'';
+    tailEl.innerHTML=
+      '<div class="tl2" data-goto="v-09"><div class="k">'+c1k+'</div><div class="v">'+c1v+'</div><div class="k">'+c1i+'</div></div>'+
+      '<div class="tl2'+c2c+'" data-goto="v-13"><div class="k">'+c2k+'</div><div class="v">'+c2v+'</div><div class="k">'+c2i+'</div></div>'+
+      '<div class="tl2'+c3c+'" data-goto="'+(rev?'v-11':'v-22')+'"><div class="k">'+c3k+'</div><div class="v">'+c3v+'</div><div class="k">'+c3i+'</div></div>'+
+      '<div class="tl2'+c4c+'" data-goto="v-07"><div class="k">'+c4k+'</div><div class="v">'+c4v+'</div><div class="k">'+c4i+'</div></div>';
   }
+
+  /* 定了什么 */
+  var agEl=document.getElementById('mdAg'), agCnt=document.getElementById('mdAgCnt');
+  if(agCnt) agCnt.textContent=held?(ags.length+' 项 · 已决议 '+agDecided+(agPending?' · 待定 '+agPending:'')):(ags.length+' 项 · 会议未召开');
+  if(agEl){
+    if(!ags.length){
+      agEl.innerHTML='<div class="md-empty">本场会议尚无议程，议程在 <a data-goto="v-03">会议申请</a> 中编制</div>';
+    } else {
+      agEl.innerHTML=ags.map(function(a){
+        var mine=res.filter(function(r){ return r.ag===a.i; });
+        var untimed=(a.st==='未开始');
+        var dim=(!held||untimed)&&!a.sum;
+        var bdg=!held?'<span class="badge b-gray">'+(cancel?'未讨论':'待召开')+'</span>':(untimed?'<span class="badge b-gray">未计时</span>':(a.conc&&a.conc!=='—'?badge(a.conc):''));
+        var chs=mine.map(function(r){ return '<button class="ch2" data-goto="v-13" title="'+esc(r.txt)+' · '+esc(r.owner)+' · '+esc(r.due||'缺期限')+'">'+esc(r.no)+'</button>'; }).join('');
+        var pts='';
+        if(a.points&&a.points.length){
+          pts='<details class="md2-pts"><summary>'+a.points.length+' 条发言要点（含原话 · 转写来源见 v-09）</summary>'+
+            a.points.map(function(p){ return '<div class="md2-pt"><span class="k">'+esc(p.k)+'</span><span><b>'+esc(p.w)+'</b> '+esc(p.t)+'</span></div>'; }).join('')+'</details>';
+        }
+        var concTxt=!held?(cancel?'会议已取消，议程未讨论':'会议未召开，无结论'):(a.sum||(untimed?'未及讨论，议程顺延':'—'));
+        var note='';
+        if(!held) note='';
+        else if(untimed&&a.sum) note='<div class="ag2-note">会中只作了口头结论，未登记起止时刻；逐字记录见 v-09</div>';
+        else if(untimed&&!a.sum&&mine.length) note='<div class="ag2-note">议题未及讨论；关联 '+mine.length+' 条决议为会后补登，可在 v-21 改挂议题</div>';
+        else if(a.conc==='待定'&&mine.length) note='<div class="ag2-note">结论仍「待定」，但已起草 '+mine.length+' 条决议，需在 v-21 定稿后才可下发</div>';
+        return '<div class="ag2'+(dim?' dim':'')+'">'+
+          '<div class="ag2-no">'+(a.i<10?'0'+a.i:a.i)+'</div>'+
+          '<div>'+
+            '<div class="ag2-t"><b>'+esc(a.name)+'</b>'+
+              '<span class="ag2-who">'+esc(a.who)+' · '+a.plan+'′'+(a.act?(' / 实际 '+a.act+'′'):'')+'</span>'+bdg+'</div>'+
+            '<div class="ag2-c">'+esc(concTxt)+'</div>'+
+            (chs?'<div class="ag2-ch">'+chs+'</div>':'')+
+            note+
+            pts+
+          '</div>'+
+        '</div>';
+      }).join('');
+    }
+  }
+
+  /* 还欠什么 */
+  var gaps=[], gEl=document.getElementById('mdGap'), gCnt=document.getElementById('mdGapCnt');
+  if(cancel){
+    gaps.push(['ok','已终止','本场取消，无收尾事项','原申请 '+req+'；如需重开会，重新发起会占用新的号段']);
+  } else if(arch){
+    gaps.push(['ok','已闭环','纪要已归档'+(L.ver?('（'+L.ver+'）'):''),(m.jy?(m.jy+' 条决议随纪要归档，明细按会议过滤见 v-13；'):'')+'逾期由跟踪单提醒']);
+    if(resPending.length) gaps.push(['warn','未下发',resPending.length+' 条决议归档后仍未推送','归档不等于落实，未推送的决议不会进入任何人待办','去推送','v-23']);
+  } else if(m.st==='待审批'){
+    gaps.push(['warn','待审批','会议申请 '+req+' 等待 '+esc(m.host)+' 审批','审批通过后才占用会议室并发通知；当前不占用会议室','去审批','v-03']);
+  } else if(m.st==='已批准'||m.st==='已通知'){
+    gaps.push(['warn',(m.st==='已批准'?'待发通知':'待签到'),(m.st==='已批准'?'会议尚未通知参会人':'会议未开始，签到未开'),'通知发出后参会人确认，代参会须指定代理人','去处理',(m.st==='已批准'?'v-06':'v-07')]);
+  } else if(m.st==='草稿'){
+    gaps.push(['warn','未建档','申请仍在草稿，未提交审批','没有议程与参会人，不能通知','继续建档','v-03']);
+  } else {
+    if(resPending.length){
+      var byDue=resPending.slice().sort(function(a,b){ return (a.due||'9')<(b.due||'9')?-1:1; });
+      gaps.push(['red','未下发',resPending.length+' 条决议停在「待下发」',
+        byDue.slice(0,3).map(function(r){ return esc(r.no)+' '+esc(r.owner)+' '+(r.due?r.due.slice(5):'缺期限'); }).join(' · ')+(resPending.length>3?' 等':'')+
+        '；最早到期 '+(byDue[0].due?byDue[0].due.slice(5):'—')+'，未下发前不在任何人待办里','去推送','v-23']);
+    }
+    if(pends.length) gaps.push(['red','待定未闭环',pends.length+' 项事项只有「待定」，没有结论',
+      pends.map(function(p){ return esc(p.it)+' → '+esc(p.own)+' · '+esc(p.next); }).join('；'),'去定论','v-21']);
+    var soon=res.filter(function(r){ return r.due&&r.due<='2026-12-15'&&r.st==='待下发'; });
+    if(soon.length) gaps.push(['warn','临期',soon[0].no+' 明日到期：'+soon[0].txt,'责任人 '+esc(soon[0].owner)+' · 期限 '+soon[0].due.slice(5)+' · 状态「'+soon[0].st+'」','去跟踪','v-14']);
+    if(rev) gaps.push([rev.st==='待审核'?'warn':'ok','纪要'+(rev.st==='待审核'?'待审':'已生成'),
+      rev.no+' '+(rev.st==='待审核'?('已等待 '+rev.wait+'，'):'')+'含 '+rev.res+' 条决议',
+      '记录人 '+esc(rev.by)+' · 生成 '+rev.at.slice(5)+'；审核通过后决议才能进跟踪清单','去审核','v-11']);
+    if(sig) gaps.push([missed.length?'warn':'ok',(missed.length?'签到未齐':'签到已齐'),
+      missed.length?(missed.length+' 人未签到'+(late?('，'+late+' 人迟到未补说明'):'')):'全员已签到',
+      missed.length?('未签：'+missed.map(function(s){ return esc(s.name); }).join('、')+'；缺席须在纪要中登记代参或会后补阅'):('实到 '+signed+' 人，迟到 '+late+' 人已补说明'),'去签到','v-07']);
+    if(!resPending.length&&!pends.length&&!rev&&!missed.length) gaps.push(['ok','已结清','本场无未收尾事项','']);
+  }
+  if(gCnt) gCnt.textContent=gaps.length?(gaps.filter(function(g){ return g[0]!=='ok'; }).length+' 条待办 / 共 '+gaps.length+' 条'):'0';
+  if(gEl){
+    gEl.innerHTML=gaps.length?gaps.map(function(g){
+      var lv=g[0]==='red'?'red':(g[0]==='warn'?'warn':'ok');
+      return '<div class="gap2 '+lv+'">'+
+        '<div class="lv">'+esc(g[1])+'</div>'+
+        '<div><b>'+esc(g[2])+'</b>'+(g[3]?'<em>'+g[3]+'</em>':'')+'</div>'+
+        (g[4]?'<div class="act"><button class="lnk" data-goto="'+g[5]+'">'+esc(g[4])+'</button></div>':'<div></div>')+
+      '</div>';
+    }).join(''):'<div class="md-empty">本场已无未收尾事项</div>';
+  }
+
+  /* 会议事实：只放页头没有的字段 */
+  var info=document.getElementById('mdInfo');
+  if(info) info.innerHTML=
+    '<div class="kv2"><span>来源申请</span><b>'+esc(req)+'</b></div>'+
+    '<div class="kv2"><span>会议类型</span><b>'+esc(m.type)+'</b></div>'+
+    '<div class="kv2"><span>时长</span><b>'+(typeof durText==='function'?durText(m.e-m.s):((m.e-m.s)/60+'h'))+'</b></div>'+
+    '<div class="kv2"><span>记录人</span><b>'+esc(L.rec||'—')+'</b></div>'+
+    '<div class="kv2"><span>承办部门</span><b>'+esc(L.own||'—')+'</b></div>'+
+    '<div class="kv2"><span>参会规模</span><b>'+(sig?sig.length:m.n)+' 人</b></div>'+
+    '<div class="kv2"><span>议题 / 决议</span><b>'+m.ag+' / '+(res.length||m.jy||'—')+'</b></div>'+
+    '<div class="kv2"><span>纪要编号</span><b>'+esc(rev?rev.no:(L.ver||'—'))+'</b></div>';
+
+  /* 变更与操作 */
+  var logEl=document.getElementById('mdLog'), logCnt=document.getElementById('mdLogCnt');
+  var lg=MD_LOG[m.no];
+  if(!lg){
+    lg=[[m.date.slice(5)+' 建档','系统','会议建档，占用会议室 '+m.room,'ok']];
+    if(cancel) lg.push([m.date.slice(5),'系统','会议已取消：'+(m.sub||'—'),'bad']);
+    else if(m.st!=='草稿') lg.push([m.date.slice(5)+' '+fmtTime(m.s),'系统','状态推进至「'+m.st+'」','']);
+  }
+  if(logCnt) logCnt.textContent=lg.length+' 条';
+  if(logEl) logEl.innerHTML=lg.map(function(x){
+    return '<div class="tl-item">'+
+      '<div class="tl-time">'+esc(x[0])+'</div>'+
+      '<div class="tl-rail"><i class="tl-dot'+(x[3]==='ok'?' ok':(x[3]==='bad'?' bad':''))+'"></i></div>'+
+      '<div class="tl-body"><div class="tl-t">'+esc(x[1])+'</div><div class="tl-m">'+esc(x[2])+'</div></div>'+
+    '</div>';
+  }).join('');
 }
 document.addEventListener('click',function(ev){
   var d=ev.target.closest('[data-mdet]');
