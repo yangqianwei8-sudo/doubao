@@ -1134,7 +1134,28 @@ details.md2-pts[open] summary:before{content:'▾ '}
 #v-25 .pane[data-pane=rec] .md2-rs{max-height:none}
 .md2-vers .ver-i .n{width:104px;white-space:nowrap}
 #mdArch .kv2 b{white-space:normal;text-align:right;line-height:1.55}#v-25 .md2-kv .kv2 b{white-space:normal;text-align:right;line-height:1.5;overflow:visible}
-#v-25 .md2-kv .kv2{align-items:flex-start}#v-25 .md2-kv{padding-left:14px;padding-right:14px}
+#v-25 .md2-kv .kv2{align-items:flex-start}#v-25 .md2-kv{padding-left:14px;padding-right:14px}/* v4 降噪：一行摘要、横条指标、折叠版本、紧凑过程链 */
+#v-25 .md2-sum{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:center;padding:0 0 11px;margin-bottom:13px;border-bottom:1px solid var(--c-line);font-size:12px;color:var(--c-ink-2)}
+#v-25 .md2-sum .si{cursor:pointer;white-space:nowrap}
+#v-25 .md2-sum .si b{font-weight:400;color:var(--c-ink-4);margin-right:5px}
+#v-25 .md2-sum .si.red{color:#A6392E}
+#v-25 .md2-sum .si.warn{color:var(--c-copper-d)}
+#v-25 .md2-sum .si.green{color:#2F6B4F}
+#v-25 .md2-step{margin-bottom:11px}
+#v-25 .st2 em{display:none}
+#v-25 .st2.cur em,#v-25 .st2.bad em{display:inline}
+.md2-line{display:flex;flex-wrap:wrap;gap:5px 24px;padding:10px 14px;font-size:12px;color:var(--c-ink-2)}
+.md2-line b{font-weight:400;color:var(--c-ink-4);margin-right:5px}
+.md2-line a{color:var(--c-copper-d);cursor:pointer}
+.md2-strip{background:#fff;border:1px solid var(--c-line);border-radius:6px}
+.md2-strip .md2-line{border-bottom:0}
+.md2-vers{margin-top:8px;padding-top:8px;border-top:1px dashed var(--c-line);font-size:10.5px;color:var(--c-ink-3)}
+.md2-vers summary{cursor:pointer;color:var(--c-ink-3);font-size:10.5px;list-style:none}
+.md2-vers summary::-webkit-details-marker{display:none}
+.md2-vers summary:before{content:"▸ ";color:var(--c-ink-4)}
+.md2-vers[open] summary:before{content:"▾ "}#v-25 .cols,#v-25 .cols2{align-items:start}
+#v-25 .ag2-t .ag2-ch{margin-left:auto}
+#v-25 .ag2-t .ag2-ch .ch2{font-size:10.5px;padding:0 5px;height:17px;line-height:17px}
 </style>
 </head>
 <body>
@@ -4158,7 +4179,7 @@ details.md2-pts[open] summary:before{content:'▾ '}
         </div>
       </section>
 
-                                          <!-- ================= 视图 25 会议详情 ================= -->
+                                                            <!-- ================= 视图 25 会议详情 ================= -->
       <section class="view" id="v-25">
         <div class="vhead">
           <div>
@@ -4182,52 +4203,32 @@ details.md2-pts[open] summary:before{content:'▾ '}
             <button class="tab" data-tab="res">决议<span class="cnt" id="mdTRes">—</span></button>
             <button class="tab" data-tab="log">归档与日志<span class="cnt" id="mdTLog">—</span></button>
           </div>
-          <div class="md2-tabnote" id="mdTabNote">会中不投屏 · 语音转写与拆解在会后完成</div>
+          
         </div>
 
         <!-- 页签 1 概览 -->
         <div class="pane on" data-pane="ov">
           <div class="md2-step" id="mdStep"></div>
-          <div class="md2-tail" id="mdTail"></div>
-          <div class="cols">
-            <div class="colmain">
-              <div class="card">
-                <div class="card-h">
-                  <div class="card-t">定了什么<span class="cnt" id="mdAgCnt">—</span></div>
-                  <div class="card-a">
-                    <button class="lnk" data-mtab="rec">逐字记录</button>
-                    <button class="lnk" data-goto="v-21">结论提炼</button>
-                  </div>
-                </div>
-                <div class="md2-ags" id="mdAg"></div>
-              </div>
-              <div class="card">
-                <div class="card-h">
-                  <div class="card-t">还欠什么<span class="cnt" id="mdGapCnt">—</span></div>
-                  <div class="card-a">
-                    <button class="lnk" data-goto="v-23">跟踪清单</button>
-                    <button class="lnk" data-goto="v-13">决议台账</button>
-                  </div>
-                </div>
-                <div class="md2-gap" id="mdGap"></div>
+          <div class="md2-sum" id="mdTail"></div>
+          <div class="card">
+            <div class="card-h">
+              <div class="card-t">定了什么<span class="cnt" id="mdAgCnt">—</span></div>
+              <div class="card-a">
+                <button class="lnk" data-mtab="rec">逐字记录</button>
+                <button class="lnk" data-goto="v-21">结论提炼</button>
               </div>
             </div>
-            <div class="colside">
-              <div class="card">
-                <div class="card-h">
-                  <div class="card-t">会议事实<span class="tag">只读</span></div>
-                  <div class="card-a"><button class="lnk" data-goto="v-03">来源申请</button></div>
-                </div>
-                <div class="md2-kv" id="mdInfo"></div>
-              </div>
-              <div class="card">
-                <div class="card-h">
-                  <div class="card-t">本场产出</div>
-                  <div class="card-a"><button class="lnk" data-mtab="log">归档状态</button></div>
-                </div>
-                <div class="md2-kv" id="mdProd"></div>
+            <div class="md2-ags" id="mdAg"></div>
+          </div>
+          <div class="card" style="margin-top:12px">
+            <div class="card-h">
+              <div class="card-t">还欠什么<span class="cnt" id="mdGapCnt">—</span></div>
+              <div class="card-a">
+                <button class="lnk" data-goto="v-23">跟踪清单</button>
+                <button class="lnk" data-goto="v-13">决议台账</button>
               </div>
             </div>
+            <div class="md2-gap" id="mdGap"></div>
           </div>
         </div>
 
@@ -4280,7 +4281,7 @@ details.md2-pts[open] summary:before{content:'▾ '}
 
         <!-- 页签 3 签到 -->
         <div class="pane" data-pane="sign">
-          <div class="md2-tail" id="mdSignStat"></div>
+          <div class="md2-strip" id="mdSignStat"></div>
           <div class="card" style="margin-top:12px">
             <div class="card-h">
               <div class="card-t">签到表<span class="cnt" id="mdSignCnt">—</span></div>
@@ -4314,7 +4315,7 @@ details.md2-pts[open] summary:before{content:'▾ '}
                 <div class="card-t">语音转写与校准<span class="cnt" id="mdRecStat2">—</span></div>
                 <div class="card-a"><button class="lnk" data-goto="v-20">转写与校准</button></div>
               </div>
-              <div class="md2-kv" id="mdRecInfo"></div>
+              <div id="mdRecInfo"></div>
             </div>
             <div class="card">
               <div class="card-h">
@@ -4418,10 +4419,10 @@ details.md2-pts[open] summary:before{content:'▾ '}
           <div class="cols2">
             <div class="card">
               <div class="card-h">
-                <div class="card-t">待定事项<span class="cnt" id="mdPendCnt">—</span></div>
-                <div class="card-a"><button class="lnk" data-goto="v-21">去定论</button></div>
+                <div class="card-t">会议档案<span class="tag">只读</span></div>
+                <div class="card-a"><button class="lnk" data-goto="v-03">来源申请</button></div>
               </div>
-              <div class="md2-gap" id="mdPend"></div>
+              <div class="md2-kv" id="mdInfo"></div>
             </div>
             <div class="card">
               <div class="card-h">
@@ -4433,6 +4434,13 @@ details.md2-pts[open] summary:before{content:'▾ '}
           </div>
           <div class="card" style="margin-top:12px">
             <div class="card-h">
+              <div class="card-t">待定事项<span class="cnt" id="mdPendCnt">—</span></div>
+              <div class="card-a"><button class="lnk" data-goto="v-21">去定论</button></div>
+            </div>
+            <div class="md2-gap" id="mdPend"></div>
+          </div>
+          <div class="card" style="margin-top:12px">
+            <div class="card-h">
               <div class="card-t">变更与操作<span class="cnt" id="mdLogCnt">—</span></div>
               <div class="card-a"><button class="lnk" data-goto="v-18">全部日志</button></div>
             </div>
@@ -4440,6 +4448,9 @@ details.md2-pts[open] summary:before{content:'▾ '}
           </div>
         </div>
       </section>
+
+
+
 
 
 
@@ -8422,24 +8433,26 @@ function renderMeetDetail(){
     return '<div class="st2 '+cls+'" data-goto="'+s[1]+'" title="'+esc(s[0])+'：'+esc(note)+'"><i class="dot"></i><b>'+s[0]+'</b><em>'+esc(note)+'</em></div>';
   }).join('');
 
-  /* 四条结清度：议程 / 决议 / 纪要 / 签到 */
+  /* 一行摘要：议程 / 决议 / 纪要 / 签到 */
   var tailEl=document.getElementById('mdTail');
   if(tailEl){
-    var c1k='议程', c1c='', c1v, c1i;
-    if(held){ c1v=m.ag+' 项 · 结论 '+(agDecided+agNotice+agPending)+' 条'; c1i='已决议 '+agDecided+' · 仅通报 '+agNotice+(agPending?' · 待定 '+agPending:''); }
-    else { c1v=m.ag+' 项 · 议程已定'; c1i=(cancel?'会议已取消':'会议未召开，无结论'); }
-    var c2k='决议', c2c=resPending.length?' red':'', c2v, c2i;
-    if(res.length){ c2v=res.length+' 条 · 未下发 '+resPending.length; c2i='不推送 '+(res.length-resPending.length)+' 条'; }
-    else if(m.jy){ c2v=m.jy+' 条 · 已随纪要归档'; c2i='按会议过滤见 v-13'; }
-    else if(!held){ c2v='会议未召开'; c2i='会后由 v-20 拆解入账'; }
-    else { c2v='本场未产出决议'; c2i='v-21 可信提炼'; }
-    var c3k='纪要', c3v=arch?'已归档':(rev?(rev.st==='待审核'?'待审核 '+rev.wait:'已生成'):(m.st==='已结束待纪要'?'待出':cancel?'已终止':'—')), c3i=rev?('编号 '+rev.no):(arch?'已归档':(cancel?'会议已取消':'纪要未生成')), c3c=(rev&&rev.st==='待审核')?' warn':(arch?' green':'');
-    var c4k='签到', c4v=sig?(signed+' / '+sig.length):(m.n+' 人应到'), c4i=sig?('未签 '+missed.length+' · 迟到 '+late):'签到表在 v-07', c4c=(sig&&missed.length)?' warn':'';
+    var c1v, c1t, c2v, c2t, c3v, c3t, c3c, c4v, c4t, c4c;
+    if(held){ c1v=m.ag+' 项 · 结论 '+(agDecided+agNotice+agPending); c1t='已决议 '+agDecided+' · 仅通报 '+agNotice+(agPending?' · 待定 '+agPending:''); }
+    else { c1v=m.ag+' 项 · 待召开'; c1t=(cancel?'会议已取消':'会议未召开，无结论'); }
+    if(res.length){ c2v=res.length+' 条 · 未下发 '+resPending.length; c2t='不推送 '+(res.length-resPending.length)+' 条'; }
+    else if(m.jy){ c2v=m.jy+' 条 · 已随纪要归档'; c2t='按会议过滤见 v-13'; }
+    else if(!held){ c2v='未产出'; c2t='会后由 v-20 拆解入账'; }
+    else { c2v='未产出'; c2t='v-21 可信提炼'; }
+    c3v=arch?'已归档':(rev?(rev.st==='待审核'?'待审 '+rev.wait:'已生成'):(m.st==='已结束待纪要'?'待出':cancel?'已终止':'—'));
+    c3t=rev?('编号 '+rev.no):(arch?'已归档':(cancel?'会议已取消':'纪要未生成'));
+    c3c=(rev&&rev.st==='待审核')?' warn':(arch?' green':'');
+    c4v=sig?(signed+' / '+sig.length):(m.n+' 人应到'); c4t=sig?('未签 '+missed.length+' · 迟到 '+late):'签到表在 v-07';
+    c4c=(sig&&missed.length)?' warn':'';
     tailEl.innerHTML=
-      '<div class="tl2" data-goto="v-09"><div class="k">'+c1k+'</div><div class="v">'+c1v+'</div><div class="k">'+c1i+'</div></div>'+
-      '<div class="tl2'+c2c+'" data-goto="v-13"><div class="k">'+c2k+'</div><div class="v">'+c2v+'</div><div class="k">'+c2i+'</div></div>'+
-      '<div class="tl2'+c3c+'" data-goto="'+(rev?'v-11':'v-22')+'"><div class="k">'+c3k+'</div><div class="v">'+c3v+'</div><div class="k">'+c3i+'</div></div>'+
-      '<div class="tl2'+c4c+'" data-goto="v-07"><div class="k">'+c4k+'</div><div class="v">'+c4v+'</div><div class="k">'+c4i+'</div></div>';
+      '<span class="si" data-goto="v-09" title="'+esc(c1t)+'"><b>议程</b>'+c1v+'</span>'+
+      '<span class="si'+(resPending.length?' red':'')+'" data-goto="v-13" title="'+esc(c2t)+'"><b>决议</b>'+c2v+'</span>'+
+      '<span class="si'+c3c+'" data-goto="'+(rev?'v-11':'v-22')+'" title="'+esc(c3t)+'"><b>纪要</b>'+c3v+'</span>'+
+      '<span class="si'+c4c+'" data-goto="v-07" title="'+esc(c4t)+'"><b>签到</b>'+c4v+'</span>';
   }
 
   /* 定了什么 */
@@ -8455,12 +8468,7 @@ function renderMeetDetail(){
         var dim=(!held||untimed)&&!a.sum;
         var bdg=!held?'<span class="badge b-gray">'+(cancel?'未讨论':'待召开')+'</span>':(untimed?'<span class="badge b-gray">未计时</span>':(a.conc&&a.conc!=='—'?badge(a.conc):''));
         var chs=mine.map(function(r){ return '<button class="ch2" data-goto="v-13" title="'+esc(r.txt)+' · '+esc(r.owner)+' · '+esc(r.due||'缺期限')+'">'+esc(r.no)+'</button>'; }).join('');
-        var pts='';
-        if(a.points&&a.points.length){
-          pts='<details class="md2-pts"><summary>'+a.points.length+' 条发言要点（含原话 · 转写来源见 v-09）</summary>'+
-            a.points.map(function(p){ return '<div class="md2-pt"><span class="k">'+esc(p.k)+'</span><span><b>'+esc(p.w)+'</b> '+esc(p.t)+'</span></div>'; }).join('')+'</details>';
-        }
-        var concTxt=!held?(cancel?'会议已取消，议程未讨论':'会议未召开，无结论'):(a.sum||(untimed?'未及讨论，议程顺延':'—'));
+                var concTxt=!held?(cancel?'会议已取消，议程未讨论':'会议未召开，无结论'):(a.sum||(untimed?'未及讨论，议程顺延':'—'));
         var note='';
         if(!held) note='';
         else if(untimed&&a.sum) note='<div class="ag2-note">会中只作了口头结论，未登记起止时刻；逐字记录见 v-09</div>';
@@ -8470,11 +8478,10 @@ function renderMeetDetail(){
           '<div class="ag2-no">'+(a.i<10?'0'+a.i:a.i)+'</div>'+
           '<div>'+
             '<div class="ag2-t"><b>'+esc(a.name)+'</b>'+
-              '<span class="ag2-who">'+esc(a.who)+' · '+a.plan+'′'+(a.act?(' / 实际 '+a.act+'′'):'')+'</span>'+bdg+'</div>'+
+              '<span class="ag2-who">'+esc(a.who)+' · '+a.plan+'′'+(a.act?(' / 实际 '+a.act+'′'):'')+'</span>'+bdg+
+              (chs?'<span class="ag2-ch">'+chs+'</span>':'')+'</div>'+
             '<div class="ag2-c">'+esc(concTxt)+'</div>'+
-            (chs?'<div class="ag2-ch">'+chs+'</div>':'')+
             note+
-            pts+
           '</div>'+
         '</div>';
       }).join('');
@@ -8537,15 +8544,6 @@ function renderMeetDetail(){
     '<div class="kv2"><span>议题 / 决议</span><b>'+m.ag+' / '+(res.length||m.jy||'—')+'</b></div>'+
     '<div class="kv2"><span>纪要编号</span><b>'+esc(rev?rev.no:(L.ver||'—'))+'</b></div>';
 
-  /* 本场产出 */
-  var prod=document.getElementById('mdProd');
-  if(prod) prod.innerHTML=
-    '<div class="kv2"><span>决议</span><b>'+res.length+' 条 · 未下发 '+resPending.length+'</b></div>'+
-    '<div class="kv2"><span>纪要</span><b>'+esc(rev?rev.no:'未生成')+'</b></div>'+
-    '<div class="kv2"><span>跟踪清单</span><b>'+(resPending.length?'未生成':'已生成')+'</b></div>'+
-    '<div class="kv2"><span>会前资料</span><b>'+(D2&&D2.mats?D2.mats.filter(function(x){return x.mt===m.no;}).length:0)+' 份</b></div>'+
-    '<div class="kv2"><span>签到</span><b>'+(sig?signed+' / '+sig.length:'未开始')+'</b></div>';
-
   mdFillTabs(m,sig,res,pends,rev,ags);
   mdPanePre(m);
   mdPaneSign(m,sig);
@@ -8560,13 +8558,13 @@ function mdFillTabs(m,sig,res,pends,rev,ags){
   var mats=(typeof D2!=='undefined'&&D2.mats)?D2.mats.filter(function(x){return x.mt===m.no;}):[];
   var segs=mdSegs(m,res,pends);
   var set=function(id,v){ var e=mdEl(id); if(e) e.textContent=v; };
-  set('mdTPre',mats.length?mats.length+' 份':0);
+  set('mdTPre',mats.length?mats.length:0);
   set('mdTSign',sig?(sig.filter(function(s){return s.st==='已签到';}).length+'/'+sig.length):'—');
-  set('mdTRec',(typeof T20_SEED!=='undefined'&&m.no==='HY-2026-0186')?T20_SEED.length+' 段':'—');
+  set('mdTRec',(typeof T20_SEED!=='undefined'&&m.no==='HY-2026-0186')?T20_SEED.length:'—');
   set('mdTMin',rev?(rev.st==='待审核'?'待审':rev.st.replace('已','')):'—');
-  set('mdTRes',res.length?res.length+' 条':'—');
+  set('mdTRes',res.length?res.length:'—');
   var lg=MD_LOG[m.no];
-  set('mdTLog',(lg?lg.length:2)+' 条');
+  set('mdTLog',(lg?lg.length:2));
 }
 /* 页签 2 会前 */
 function mdPanePre(m){
@@ -8605,9 +8603,9 @@ function mdPanePre(m){
   }).join(''):'<tr><td colspan="9">'+mdEmpty('本场无会前资料。资料在 <a data-goto="v-08">会前资料</a> 上传，按议题归位')+'</td></tr>';
   var vers=(typeof D2!=='undefined'&&D2.vers)?D2.vers.filter(function(v){ return mats.some(function(x){return x.no===v.no;}); }):[];
   var ve=mdEl('mdPreVer');
-  if(ve) ve.innerHTML=vers.length?('<div style="margin-bottom:3px">版本记录（'+vers.length+' 次）</div>'+vers.map(function(v){
+  if(ve) ve.innerHTML=vers.length?('<details class="md2-vers"><summary>版本记录 '+vers.length+' 次</summary>'+vers.map(function(v){
     return '<div class="ver-i"><span class="n">'+esc(v.no)+' '+esc(v.ver)+'</span><span>'+esc(v.at.slice(5))+' · '+esc(v.by)+' · '+esc(v.memo)+'</span></div>';
-  }).join('')):'';
+  }).join('')+'</details>'):'';
 }
 /* 页签 3 签到 */
 function mdPaneSign(m,sig){
@@ -8618,14 +8616,14 @@ function mdPaneSign(m,sig){
   var late=sig?sig.filter(function(s){return s.late;}):[];
   if(stat){
     if(!sig){
-      stat.innerHTML='<div class="tl2" style="cursor:default"><div class="k">签到</div><div class="v">未开始</div><div class="k">应到 '+m.n+' 人；签到在 <a data-goto="v-07">v-07 会议签到</a> 开启</div></div>';
+      stat.innerHTML='<div class="md2-line"><span><b>签到</b>未开始 · 应到 '+m.n+' 人，<a data-goto="v-07">去 v-07 会议签到</a> 开启</span></div>';
     } else {
-      var wayScan=sig.filter(function(s){return s.way==='扫码';}).length;
-      stat.innerHTML=
-        '<div class="tl2" style="cursor:default"><div class="k">实到</div><div class="v">'+arrived.length+' / '+sig.length+'</div><div class="k">签到时段 '+(mdSigEarly(sig)||'—')+' · 扫码 '+wayScan+' / 人工 '+sig.filter(function(s){return s.way==='人工';}).length+'</div></div>'+
-        '<div class="tl2" style="cursor:default"><div class="k">代参</div><div class="v">'+agent.length+' 人</div><div class="k">'+(agent.length?agent.map(function(s){return esc(s.name)+'（'+esc(s.note||'代理人')+'）';}).join('、'):'无代参')+'</div></div>'+
-        '<div class="tl2'+(absent.length?' warn':' green')+'" style="cursor:default"><div class="k">未到</div><div class="v">'+absent.length+' 人</div><div class="k">'+(absent.length?absent.map(function(s){return esc(s.name)+'（'+esc(s.st)+'）';}).join('、'):'全员到齐')+'</div></div>'+
-        '<div class="tl2'+(late.length?' warn':'')+'" style="cursor:default"><div class="k">迟到</div><div class="v">'+late.length+' 人</div><div class="k">'+(late.length?late.map(function(s){return esc(s.name)+' '+esc((s.note||'').replace('迟到',''));}).join('、')+'，须在纪要中记明':'无迟到')+'</div></div>';
+      stat.innerHTML='<div class="md2-line">'+
+        '<span><b>实到</b>'+arrived.length+' / '+sig.length+'</span>'+
+        '<span><b>代参</b>'+agent.length+' 人</span>'+
+        '<span><b>未到</b>'+absent.length+' 人'+(absent.length?'（'+absent.map(function(s){return esc(s.name)+' '+esc(s.st);}).join('、')+'）':'')+'</span>'+
+        '<span><b>迟到</b>'+late.length+' 人'+(late.length?'（'+late.map(function(s){return esc(s.name);}).join('、')+'）':'')+'</span>'+
+        '<span><b>时段</b>'+(mdSigEarly(sig)||'—')+'</span></div>';
     }
   }
   var tb=mdEl('mdSign'), cnt=mdEl('mdSignCnt');
@@ -8653,14 +8651,13 @@ function mdPaneRec(m,ags){
   var info=mdEl('mdRecInfo');
   var segs=(typeof T20_SEED!=='undefined'&&has)?T20_SEED:[];
   if(info) info.innerHTML=has?
-    '<div class="kv2"><span>来源</span><b>会议室麦克风 ASR</b></div>'+
-    '<div class="kv2"><span>段数 / 覆盖</span><b>'+segs.length+' 段 · 100%</b></div>'+
-    '<div class="kv2"><span>人工校准</span><b>3 处（人名 2 · 术语 1）</b></div>'+
-    '<div class="kv2"><span>无效发言</span><b>'+segs.filter(function(x){return /中午|投影/.test(x);}).length+' 段闲聊，不入纪要</b></div>'+
-    '<div class="kv2"><span>转写准确率</span><b>96.4%</b></div>'+
-    '<div class="kv2"><span>校准入口</span><b><a data-goto="v-20" style="cursor:pointer;color:var(--c-copper-d)">去 v-20 校准</a></b></div>':
-    '<div class="kv2"><span>转写</span><b>会议未召开，无转写</b></div>'+
-    '<div class="kv2"><span>基础</span><b>会中执行台 v-19 开启后自动转写</b></div>';
+    '<div class="md2-line">'+
+      '<span><b>段数</b>'+segs.length+' 段</span>'+
+      '<span><b>校准</b>3 处</span>'+
+      '<span><b>无效</b>'+segs.filter(function(x){return /中午|投影/.test(x);}).length+' 段闲聊</span>'+
+      '<span><b>准确率</b>96.4%</span>'+
+      '<span><b>来源</b>会议室麦克风 ASR</span></div>':
+    '<div class="md2-line"><span><b>转写</b>会议未召开，无记录</span><span><b>入口</b><a data-goto="v-19">会中执行台 v-19</a> 开启后自动转写</span></div>';
   var cnt2=mdEl('mdRecStat2'); if(cnt2) cnt2.textContent=has?(segs.length+' 段'):'未开始';
   var tl=mdEl('mdRecAg'), agc=mdEl('mdRecAgCnt');
   ags=ags||[];
@@ -8753,7 +8750,7 @@ function mdPaneLog(m,sig,res,pends,rev){
   var ae=mdEl('mdArch');
   if(ae) ae.innerHTML=
     '<div class="kv2"><span>归档状态</span><b>'+(arch?'已归档':(m.st==='已取消'?'已终止':'未归档'))+'</b></div>'+
-    '<div class="kv2"><span>归档条件</span><b>纪要审核通过 + 决议全部下发/推送</b></div>'+
+    '<div class="kv2"><span>归档条件</span><b>纪要审核通过 + 决议已下发</b></div>'+
     '<div class="kv2"><span>未完成项</span><b>'+(rev&&rev.st==='待审核'?'纪要待审；':'')+(res.filter(function(r){return r.st==='待下发'&&r.push!=='不推送';}).length?'决议未下发；':'')+(pends.length?'待定 '+pends.length+' 项':'')+'</b></div>'+
     '<div class="kv2"><span>纪要编号</span><b>'+esc(rev?rev.no:'—')+'</b></div>'+
     '<div class="kv2"><span>归档时间</span><b>'+(arch?(m.date+' 18:00'):'—')+'</b></div>'+
@@ -8785,6 +8782,9 @@ document.addEventListener('click',function(ev){
   var d=ev.target.closest('[data-mdet]');
   if(d){ ev.preventDefault(); openMeetDetail(d.getAttribute('data-mdet')); }
 });
+
+
+
 
 
 
