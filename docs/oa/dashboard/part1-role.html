@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1280">
+<title>维海 · 智能化信息平台 | 首页 · 角色驾驶舱</title>
+<!--
+  维海 · 智能化信息平台 —— 首页（Dashboard）第 1 批：角色驾驶舱 6 屏
+  文件：docs/oa/dashboard/part1-role.html（单文件，内嵌 CSS + 原生 JS，零外部依赖）
+  ── 需工程确认的假设（口径 / 刷新 / 环比 / 可见范围）────────────────────────────
+  1. 定位：首页为只读聚合层 + 导航层。只做汇聚展示、预警提示、跳转指引，不产生任何写操作。
+  2. 指标口径：
+     回款率 = 本年已回款 ÷ 本年应收；
+     逾期占比 = 逾期应收 ÷ 本年应收；
+     结算率 = 已结算 ÷ 应结算；
+     核减率 = 核减额 ÷ (已结算额 + 核减额)；
+     赢单率 = 赢单商机数 ÷ 在册商机数；
+     问题关闭率 = 已关闭问题数 ÷ 累计问题数；
+     平均审查周期 = Σ(批次出报告日 − 批次立项日) ÷ 已出报告批次数（自然日）。
+  3. 环比 / 同比算法：(本期 − 上期) ÷ |上期| × 100%，保留 1 位小数；正增量为绿、负增量为铜、风险类下降为红。
+  4. 刷新频率：经营类（合同 / 回款 / 结算 / 产值 / 商机 / 客户）T+1 06:00；
+     生产类 T+1 07:00；财务凭证推送类实时（≤5 分钟）；系统运行类实时（≤60 秒）；
+     人事 / 考勤 / 会议 / 用印 T+1 06:00。页面统一展示「数据截止 2026-12-14 06:00」。
+  5. 角色可见范围：六角色 = 六套整屏口径，切换即整屏替换（不做卡片级权限隐藏）。
+  6. 期间：默认本年（2026-01-01 至 2026-12-14）；本季 / 本月口径由来源模块提供，本批未接入。
+  7. 金额字号：≥1280px 视口下金额数值 17–26px 自适应（clamp），非金额数值固定 26px，避免压线。
+  8. 路由格式：/dashboard/role/{role}/{view}，role = 总经理|商务|技术生产|财务|人事行政|系统管理，view = v-01…v-06。
+  9. 图表单位：卡片内柱状 / 排行类图表的标注单位为万元，数值与指标卡￥金额同源，可逐项换算核对。
+-->
+<style>
+/* ============================================================
+   ① 令牌层（唯一 :root，色值与「回款 / 结算 / 生产 / 会议」模块完全一致）
+   ============================================================ */
+:root{
+  --c-shell:#EDE9E0; --c-page:#F5F2EC; --c-card:#FFFFFF; --c-card2:#FAF8F4;
+  --c-text:#22272B; --c-text2:#3D444A; --c-text3:#8A8A82; --c-disabled:#9CA3AF;
+  --c-brass:#B08A5A; --c-brass-d:#8B6A3F; --c-border:#E3DDD1; --c-divide:#EDE9E0; --c-thead:#FAF8F4;
+  --c-ok:#5B7C63; --c-warn:#B08A5A; --c-todo:#3D444A; --c-danger:#A34A3A; --c-off:#9CA3AF;
+  --r-sm:4px; --r-md:6px;
+  --sd-1:0 1px 2px rgba(34,39,43,.06); --sd-2:0 4px 14px rgba(34,39,43,.10);
+  --fs-title:16px; --fs-group:14px; --fs-body:13px; --fs-th:13px; --fs-aux:12px; --lh:1.6;
+  --fs-xs:11px; --fs-kpi:26px;
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px;
+  --pad-card:16px 18px 12px;
+  --h-top:56px; --w-nav:240px;
+  --ff:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+}
+/* ============================================================
+   ② 组件层
+   ============================================================ */
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:var(--ff);font-size:var(--fs-body);line-height:var(--lh);color:var(--c-text);background:var(--c-page);overflow:hidden}
+h1,h2,h3,h4,h5,h6,p,ul,ol{margin:0;padding:0}
+a{color:inherit;text-decoration:none}
+table{border-collapse:collapse;width:100%}
+button{font-family:inherit}
+.ic{width:16px;height:16px;flex:0 0 16px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.num,.kpi-lg__v,.st,.tbl .n,.minitable .n,.fieldblock .fv,.srcnote,.time{font-variant-numeric:tabular-nums}
+
+/* —— 应用外壳 —— */
+.app{display:flex;flex-direction:column;height:100vh;min-width:1240px;background:var(--c-page)}
+.topbar{flex:0 0 var(--h-top);height:var(--h-top);display:flex;align-items:center;gap:var(--sp-3);padding:0 var(--sp-5);background:var(--c-card);border-bottom:1px solid var(--c-border);position:relative;z-index:60}
+.brand{display:flex;align-items:center;gap:var(--sp-2);font-size:15px;font-weight:600;white-space:nowrap;letter-spacing:.02em}
+.brand i{width:18px;height:18px;border:1.5px solid var(--c-brass);border-radius:var(--r-sm);display:inline-block;position:relative}
+.brand i::after{content:"";position:absolute;left:4px;top:4px;width:8px;height:8px;border-left:1.5px solid var(--c-brass);border-bottom:1.5px solid var(--c-brass)}
+.brand em{font-style:normal;color:var(--c-brass)}
+.gsearch{position:relative;flex:0 1 320px;min-width:200px;margin-left:var(--sp-2)}
+.gsearch input{width:100%;height:32px;padding:0 10px 0 30px;font-family:var(--ff);font-size:var(--fs-aux);color:var(--c-text2);background:var(--c-card2);border:1px solid var(--c-border);border-radius:var(--r-sm);outline:none}
+.gsearch input::placeholder{color:var(--c-text3)}
+.gsearch input:focus{border-color:var(--c-brass);background:var(--c-card)}
+.gsearch .ic{position:absolute;left:8px;top:8px;stroke:var(--c-text3)}
+.rolewrap{position:relative}
+.rolebadge{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;background:var(--c-card2);border:1px solid var(--c-border);border-radius:var(--r-sm);font-size:var(--fs-aux);color:var(--c-text);cursor:pointer}
+.rolebadge:hover{border-color:var(--c-brass)}
+.rolebadge b{font-weight:600}
+.rolebadge .caret{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--c-text3)}
+.roledrop{position:absolute;top:38px;left:0;width:176px;padding:var(--sp-1);background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-2);display:none;z-index:90}
+.roledrop.on{display:block}
+.roledrop button{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);width:100%;padding:7px 8px;font-size:var(--fs-aux);color:var(--c-text2);background:none;border:0;border-radius:var(--r-sm);cursor:pointer;text-align:left}
+.roledrop button:hover{background:var(--c-card2)}
+.roledrop button.on{background:var(--c-card2);color:var(--c-brass-d);font-weight:600}
+.roledrop button s{text-decoration:none;font-size:var(--fs-xs);color:var(--c-text3);font-weight:400}
+.tabs{display:inline-flex;border:1px solid var(--c-border);border-radius:var(--r-sm);overflow:hidden;background:var(--c-card2)}
+.tab{height:30px;padding:0 10px;font-size:var(--fs-aux);color:var(--c-text2);background:none;border:0;border-right:1px solid var(--c-border);cursor:pointer}
+.tab:last-child{border-right:0}
+.tab.on{background:var(--c-brass);color:#fff;font-weight:600}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:var(--sp-2)}
+.iconbtn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 8px;font-size:var(--fs-aux);color:var(--c-text2);background:none;border:1px solid transparent;border-radius:var(--r-sm);cursor:pointer;position:relative}
+.iconbtn:hover{background:var(--c-card2);border-color:var(--c-border)}
+.badge{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--c-danger);color:#fff;font-size:var(--fs-xs);line-height:18px;text-align:center}
+.reddot{position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--c-danger)}
+.divider-v{width:1px;height:20px;background:var(--c-divide)}
+.userchip{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-aux);color:var(--c-text);white-space:nowrap}
+.avatar{width:26px;height:26px;border-radius:50%;background:var(--c-brass);color:#fff;font-size:var(--fs-aux);display:grid;place-items:center;letter-spacing:.02em}
+.userchip s{text-decoration:none;color:var(--c-text3);margin-left:2px}
+.modpanel{position:absolute;top:var(--h-top);right:var(--sp-5);width:760px;padding:var(--sp-4);background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-2);display:none;z-index:70}
+.modpanel.on{display:block}
+.modpanel__hd{display:flex;align-items:baseline;justify-content:space-between;padding-bottom:var(--sp-3);margin-bottom:var(--sp-3);border-bottom:1px solid var(--c-divide);font-size:var(--fs-aux);color:var(--c-text3)}
+.modpanel__hd b{font-size:var(--fs-group);color:var(--c-text)}
+.modgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-3)}
+.modgroup h6{font-size:var(--fs-xs);font-weight:600;color:var(--c-brass-d);margin-bottom:6px;letter-spacing:.04em}
+.modgroup a{display:block;padding:5px 6px;font-size:var(--fs-aux);color:var(--c-text2);border-radius:var(--r-sm);cursor:pointer}
+.modgroup a:hover{background:var(--c-card2);color:var(--c-brass-d)}
+.shell{flex:1;display:flex;min-height:0}
+.sidenav{flex:0 0 var(--w-nav);width:var(--w-nav);padding:var(--sp-3) 10px;background:var(--c-page);border-right:1px solid var(--c-border);overflow-y:auto}
+.navgroup__t{padding:6px 10px;font-size:var(--fs-xs);color:var(--c-text3);letter-spacing:.08em}
+.navitem{display:flex;align-items:center;gap:var(--sp-2);height:34px;padding:0 10px;border-left:2px solid transparent;border-radius:var(--r-sm);font-size:var(--fs-body);color:var(--c-text2);cursor:pointer}
+.navitem:hover{background:var(--c-shell)}
+.navitem.on{background:var(--c-card);color:var(--c-brass-d);font-weight:600;border-left-color:var(--c-brass);box-shadow:var(--sd-1)}
+.navitem .n{margin-left:auto;font-size:var(--fs-xs);color:var(--c-text3);font-variant-numeric:tabular-nums}
+.main{flex:1;min-width:0;padding:14px var(--sp-5) var(--sp-6);overflow-y:auto;overflow-x:hidden}
+.crumb{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-aux);color:var(--c-text3);margin-bottom:var(--sp-3)}
+.crumb b{color:var(--c-text);font-weight:600;font-size:var(--fs-body)}
+.crumb .sep{color:var(--c-border)}
+.crumb .sp{margin-left:auto;display:flex;align-items:center;gap:var(--sp-3)}
+.tip{display:flex;align-items:center;gap:var(--sp-2);padding:7px 12px;margin-bottom:var(--sp-3);background:var(--c-card2);border:1px solid var(--c-border);border-left:3px solid var(--c-brass);border-radius:var(--r-sm);font-size:var(--fs-xs);color:var(--c-text2)}
+.tip b{font-weight:600;color:var(--c-text)}
+
+/* —— 布局 —— */
+.view{display:none}
+.view.on{display:block}
+.dashgrid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--sp-4);min-width:0}
+.kpi-lg{grid-column:span 2}
+.split{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,3fr);gap:var(--sp-4);margin-top:var(--sp-4);align-items:start}
+.maincol{display:flex;flex-direction:column;gap:var(--sp-4);min-width:0}
+.boardrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-4);min-width:0}
+.boardrow--63{grid-template-columns:2fr 1fr 1fr}
+
+/* —— 卡片 —— */
+.card{background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-1)}
+.boardcard{display:flex;flex-direction:column;min-width:0;padding:var(--pad-card);background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-1)}
+.boardcard__hd{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;row-gap:2px;gap:var(--sp-2);min-width:0;padding-bottom:var(--sp-2);margin-bottom:10px;border-bottom:1px solid var(--c-divide)}
+.boardcard__t{font-size:var(--fs-group);font-weight:600;color:var(--c-text);white-space:nowrap;flex:0 0 auto}
+.boardcard__ft{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);padding-top:var(--sp-2);margin-top:auto;border-top:1px solid var(--c-divide);font-size:var(--fs-xs);color:var(--c-text3)}
+.srcnote{font-size:var(--fs-aux);color:var(--c-text3);font-weight:400;white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.boardcard__hd .srcnote{font-size:var(--fs-xs)}
+.drilllink{display:inline-flex;align-items:center;gap:2px;font-size:var(--fs-aux);color:var(--c-brass-d);background:none;border:0;padding:0;cursor:pointer;white-space:nowrap}
+.drilllink::after{content:"";width:4px;height:4px;margin-left:3px;border-top:1px solid currentColor;border-right:1px solid currentColor;transform:rotate(45deg)}
+.drilllink:hover{color:var(--c-brass);text-decoration:underline}
+
+/* —— 指标卡 —— */
+.kpi-lg{display:flex;flex-direction:column;gap:2px;min-width:0;padding:12px 14px 10px;background:var(--c-card);border:1px solid var(--c-border);border-radius:var(--r-md);box-shadow:var(--sd-1)}
+.kpi-lg__l{font-size:var(--fs-aux);color:var(--c-text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-lg__v{font-size:clamp(13px,1.18vw,var(--fs-kpi));font-weight:700;line-height:1.28;color:var(--c-text);white-space:nowrap;letter-spacing:-.01em}
+.kpi-lg__v.pure{font-size:var(--fs-kpi)}
+.kpi-lg__v small{font-size:var(--fs-body);font-weight:400;color:var(--c-text3);margin-left:2px}
+.kpi-lg__m{display:flex;align-items:center;gap:6px;font-size:var(--fs-aux);color:var(--c-text2);white-space:nowrap}
+.kpi-lg__m .up{color:var(--c-ok)}
+.kpi-lg__m .down{color:var(--c-brass)}
+.kpi-lg__m .neg{color:var(--c-danger)}
+.kpi-lg__m .muted{color:var(--c-text3)}
+.kpi-lg .srcnote{margin-top:auto;padding-top:6px;font-size:var(--fs-xs)}
+.sparkline{display:flex;align-items:flex-end;gap:3px;height:20px;margin:2px 0}
+.sparkline i{display:block;width:4px;background:rgba(176,138,90,.32);border-radius:1px}
+.sparkline i:last-child{background:var(--c-brass)}
+.sparkline--flat{gap:0}
+.sparkline--flat i{height:1px !important;background:var(--c-brass);opacity:.45;border-radius:0;width:6px}
+
+/* —— 表格 —— */
+.tbl{width:100%;table-layout:fixed}
+.tbl th{height:30px;padding:0 var(--sp-2);font-size:var(--fs-th);font-weight:500;color:var(--c-text2);text-align:left;background:var(--c-thead);border-bottom:1px solid var(--c-border);white-space:nowrap}
+.tbl td{height:36px;padding:0 var(--sp-2);font-size:var(--fs-aux);color:var(--c-text2);border-bottom:1px solid var(--c-divide);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tbody tr:hover td{background:var(--c-card2)}
+.tbl .n{text-align:right}
+.tbl .tt{color:var(--c-text)}
+.tbl .act{text-align:right}
+.minitable{width:100%;table-layout:fixed;font-size:var(--fs-xs)}
+.minitable th{padding:0 3px 6px;font-size:var(--fs-xs);font-weight:500;color:var(--c-text3);text-align:left;border-bottom:1px solid var(--c-divide);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.minitable td{height:36px;padding:0 3px;color:var(--c-text2);border-bottom:1px solid var(--c-divide);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.minitable tr:last-child td{border-bottom:0}
+.minitable tbody tr:hover td{background:var(--c-card2)}
+.minitable .n{text-align:right}
+.minitable .tt{color:var(--c-text)}
+.minitable tr.lv-danger td{color:var(--c-danger)}
+.minitable tr.lv-warn td{color:var(--c-brass-d)}
+.minitable tr.lv-off td{color:var(--c-off)}
+.minitable td.c2 b{display:block;font-size:var(--fs-xs);font-weight:500;line-height:1.4;color:var(--c-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.minitable td.c2 em{display:block;font-style:normal;font-size:10px;line-height:1.35;color:var(--c-text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.minitable tr.lv-danger td.c2 em{color:rgba(163,74,58,.8)}
+.minitable .st{height:17px;padding:0 3px;font-size:10px;line-height:16px}
+@media (max-width:1360px){
+  .minitable{font-size:10px}
+  .minitable th,.minitable td.c2 b{font-size:10px}
+  .minitable td.c2 em{font-size:9px}
+  .minitable .st{font-size:9px;padding:0 2px}
+}
+@media (max-width:1310px){
+  .sidebar{flex:0 0 200px;width:200px}
+  .navitem{padding-left:var(--sp-3)}
+  .topbar .gsearch{flex-basis:250px}
+  .brand{font-size:14px}
+  .boardcard{padding:14px 14px 10px}
+}
+
+/* —— 标签 / 状态徽标 —— */
+.tag{display:inline-block;height:16px;padding:0 4px;font-size:var(--fs-xs);line-height:15px;color:var(--c-text3);border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card2)}
+.st{display:inline-block;height:18px;padding:0 6px;font-size:var(--fs-xs);line-height:17px;border:1px solid var(--c-border);border-radius:var(--r-sm);background:var(--c-card2);color:var(--c-text2);white-space:nowrap}
+.st--ok{color:var(--c-ok);border-color:rgba(91,124,99,.36);background:rgba(91,124,99,.08)}
+.st--warn{color:var(--c-brass-d);border-color:rgba(176,138,90,.42);background:rgba(176,138,90,.10)}
+.st--danger{color:var(--c-danger);border-color:rgba(163,74,58,.36);background:rgba(163,74,58,.07)}
+.st--todo{color:var(--c-todo);border-color:var(--c-border);background:var(--c-card2)}
+.st--off{color:var(--c-off);border-color:var(--c-border);background:var(--c-card2)}
+
+/* —— 进度 / 条形 —— */
+.bar{display:block;height:6px;background:var(--c-divide);border-radius:3px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c-brass);border-radius:3px}
+.bar i.d{background:var(--c-brass-d)}
+.bar i.r{background:var(--c-danger)}
+.bar.lg{height:8px}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px var(--sp-2);align-items:center;margin-bottom:9px;font-size:var(--fs-aux);color:var(--c-text2)}
+.brow:last-child{margin-bottom:0}
+.brow .bar{grid-column:1/-1}
+.brow b{font-weight:600;color:var(--c-text);font-variant-numeric:tabular-nums}
+.ranklist{list-style:none;display:flex;flex-direction:column;gap:9px}
+.ranklist li{display:grid;grid-template-columns:16px minmax(0,1fr) auto;gap:3px 6px;align-items:center;font-size:var(--fs-aux);color:var(--c-text2)}
+.ranklist .rk{width:16px;height:16px;font-size:10px;line-height:15px;text-align:center;color:var(--c-text3);background:var(--c-card2);border:1px solid var(--c-border);border-radius:2px}
+.ranklist li:first-child .rk{color:#fff;background:var(--c-brass);border-color:var(--c-brass)}
+.ranklist .rv{font-weight:600;color:var(--c-text);font-variant-numeric:tabular-nums}
+.ranklist .bar{grid-column:2/4;height:5px}
+.aging{display:flex;flex-direction:column;gap:8px}
+.arow{display:grid;grid-template-columns:64px minmax(0,1fr) 88px;gap:var(--sp-2);align-items:center;font-size:var(--fs-xs);color:var(--c-text2)}
+.arow .bar{height:8px}
+.arow b{text-align:right;font-weight:600;color:var(--c-text);font-variant-numeric:tabular-nums}
+.settlebar{display:flex;height:10px;border-radius:3px;overflow:hidden;background:var(--c-divide)}
+.settlebar i{display:block;height:100%}
+.settlelegend{display:flex;flex-direction:column;gap:5px;margin-top:10px;font-size:var(--fs-xs);color:var(--c-text2)}
+.settlelegend span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.settlelegend em{width:6px;height:6px;border-radius:1px;background:var(--c-brass);flex:0 0 6px}
+.settlelegend b{margin-left:auto;font-weight:600;color:var(--c-text);font-variant-numeric:tabular-nums}
+
+/* —— 图表：双色柱 / 环形 / 漏斗 —— */
+.legend{display:flex;align-items:center;gap:var(--sp-3);margin-bottom:6px;font-size:var(--fs-xs);color:var(--c-text2)}
+.legend .sw{width:8px;height:8px;border-radius:1px;display:inline-block;margin-right:4px;background:rgba(176,138,90,.45)}
+.legend .sw.d{background:var(--c-brass-d)}
+.chart{display:block;padding-top:4px}
+.chart__cols{display:flex;align-items:flex-end;gap:6px;height:150px}
+.chart__g{flex:1;display:flex;align-items:flex-end;justify-content:center;height:100%;min-width:0}
+.chart__bars{display:flex;align-items:flex-end;justify-content:center;gap:2px;width:100%;height:100%}
+.chart__bars i{display:block;width:9px;background:rgba(176,138,90,.45);border-radius:1px 1px 0 0}
+.chart__bars i.d{background:var(--c-brass-d)}
+.chart__x{display:flex;gap:6px;margin-top:7px;padding-top:5px;border-top:1px solid var(--c-divide)}
+.chart__x > div{flex:1;min-width:0;text-align:center;font-size:10px;line-height:12px;font-variant-numeric:tabular-nums}
+.chart__x b{display:block;font-weight:600;color:var(--c-brass-d)}
+.chart__x em{display:block;font-style:normal;color:var(--c-text3)}
+.chart__x span{display:block;margin-top:3px;font-size:var(--fs-xs);color:var(--c-text3)}
+.ringstop{display:flex;align-items:center;justify-content:center;gap:32px;padding:2px 0 10px;margin-bottom:8px;border-bottom:1px solid var(--c-divide)}
+.ringbox{display:flex;flex-direction:column;align-items:center}
+.ring{width:56px;height:56px;border-radius:50%;display:grid;place-items:center}
+.ring--brass{background:conic-gradient(var(--c-brass) calc(var(--p) * 1%), var(--c-divide) 0)}
+.ring--brassd{background:conic-gradient(var(--c-brass-d) calc(var(--p) * 1%), var(--c-divide) 0)}
+.ring__in{width:42px;height:42px;border-radius:50%;background:var(--c-card);display:grid;place-items:center;font-size:var(--fs-xs);font-weight:600;color:var(--c-text);font-variant-numeric:tabular-nums}
+.ringcap{margin-top:4px;font-size:var(--fs-xs);color:var(--c-text3)}
+.funnel{display:flex;flex-direction:column;gap:6px}
+.fstep{display:grid;grid-template-columns:44px minmax(0,1fr) 74px;gap:var(--sp-2);align-items:center;font-size:var(--fs-xs);color:var(--c-text2)}
+.fstep .fb{height:17px;min-width:26px;display:flex;align-items:center;justify-content:flex-end;padding-right:5px;font-size:10px;color:#fff;background:var(--c-brass);border-radius:2px;font-variant-numeric:tabular-nums}
+.fstep .fa{text-align:right;color:var(--c-text);font-variant-numeric:tabular-nums}
+.stats3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--sp-2);padding:2px 0 10px;margin-bottom:8px;border-bottom:1px solid var(--c-divide);text-align:center}
+.stats3.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stats3 b{display:block;font-size:16px;font-weight:700;line-height:1.4;color:var(--c-text);font-variant-numeric:tabular-nums}
+.stats3 b.m{font-size:13px}
+.stats3 b.dg{color:var(--c-danger)}
+.stats3 b.wn{color:var(--c-brass-d)}
+.stats3 span{font-size:var(--fs-xs);color:var(--c-text3);white-space:nowrap}
+.sectlabel{font-size:var(--fs-xs);color:var(--c-brass-d);font-weight:600;margin:0 0 6px;letter-spacing:.02em}
+
+/* —— 预警条目 —— */
+.alertitem{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px var(--sp-2);align-items:center;padding:7px 0 7px 9px;border-bottom:1px solid var(--c-divide);border-left:3px solid var(--c-off)}
+.alertitem:last-child{border-bottom:0;padding-bottom:0}
+.alertitem .at{grid-column:1/-1;font-size:var(--fs-aux);color:var(--c-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.alertitem .am{display:flex;align-items:center;gap:6px;font-size:var(--fs-xs);color:var(--c-text3);white-space:nowrap;overflow:hidden}
+.alertitem .drilllink{grid-row:2;grid-column:2;align-self:center;font-size:var(--fs-xs)}
+.alertitem[data-lv="danger"]{border-left-color:var(--c-danger)}
+.alertitem[data-lv="danger"] .at{color:var(--c-danger)}
+.alertitem[data-lv="warn"]{border-left-color:var(--c-brass)}
+.alertitem[data-lv="warn"] .at{color:var(--c-brass-d)}
+.alertitem[data-lv="off"]{border-left-color:var(--c-disabled)}
+.sdot{width:6px;height:6px;border-radius:50%;background:var(--c-off);display:inline-block;flex:0 0 6px}
+.sdot.d{background:var(--c-danger)}
+.sdot.w{background:var(--c-brass)}
+.sdot.o{background:var(--c-ok)}
+
+/* —— 时间轴 —— */
+.timeline{list-style:none}
+.timeline li{position:relative;padding:0 0 12px var(--sp-4);border-left:1px solid var(--c-border)}
+.timeline li:last-child{padding-bottom:0;border-left-color:transparent}
+.timeline li::before{content:"";position:absolute;left:-3px;top:5px;width:6px;height:6px;border-radius:50%;background:var(--c-brass)}
+.timeline .tt{font-size:var(--fs-aux);color:var(--c-text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timeline .tm{font-size:var(--fs-xs);color:var(--c-text3);font-variant-numeric:tabular-nums}
+
+/* —— 快捷入口 —— */
+.shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-2)}
+.shortcut{display:flex;align-items:center;gap:6px;height:40px;min-width:0;padding:0 var(--sp-2);background:var(--c-card2);border:1px solid var(--c-border);border-radius:var(--r-sm);font-size:var(--fs-xs);color:var(--c-text2);cursor:pointer;text-align:left}
+.shortcut .ic{width:14px;height:14px;flex:0 0 14px}
+.shortcut span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shortcut:hover{border-color:var(--c-brass);background:var(--c-card);color:var(--c-brass-d)}
+
+/* —— 字段块 —— */
+.fields{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fieldblock{display:flex;align-items:baseline;justify-content:space-between;gap:6px;padding-bottom:4px;border-bottom:1px dashed var(--c-divide)}
+.fieldblock:last-child{padding-bottom:0;border-bottom:0}
+.fieldblock .fl{font-size:var(--fs-xs);color:var(--c-text3);white-space:nowrap}
+.fieldblock .fv{font-size:var(--fs-aux);color:var(--c-text);white-space:nowrap}
+.fieldblock .fv.dg{color:var(--c-danger)}
+
+/* —— 三方待办 —— */
+.threeway{display:block}
+.tw{margin-bottom:10px}
+.tw:last-child{margin-bottom:0}
+.tw h6{margin-bottom:2px;font-size:var(--fs-xs);font-weight:600;color:var(--c-brass-d);white-space:nowrap}
+.twitem{display:flex;align-items:baseline;justify-content:space-between;gap:var(--sp-2);padding:3px 0;border-bottom:1px solid var(--c-divide);font-size:var(--fs-xs);line-height:1.5;color:var(--c-text2)}
+.twitem:last-child{border-bottom:0}
+.twitem span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.twitem em{flex:none;font-style:normal;font-size:10px;color:var(--c-text3)}
+.twitem em.late{color:var(--c-danger)}
+.twitem em.today{color:var(--c-brass-d)}
+
+/* —— 浮层提示 —— */
+.toast{position:fixed;right:var(--sp-5);bottom:var(--sp-5);z-index:120;max-width:420px;padding:10px 14px;background:var(--c-card);border:1px solid var(--c-border);border-left:3px solid var(--c-brass);border-radius:var(--r-sm);box-shadow:var(--sd-2);font-size:var(--fs-aux);color:var(--c-text2);opacity:0;transform:translateY(6px);pointer-events:none;transition:opacity .18s,transform .18s}
+.toast.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<!-- 内联 SVG 线性图标集（#3D444A / 1.5px / 16px，currentColor 继承） -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-doc" viewBox="0 0 16 16"><path d="M3.6 1.8h5.6l3 3v9.4H3.6z"/><path d="M9.2 1.8v3h3"/><path d="M5.4 8h5M5.4 10.6h5"/></symbol>
+<symbol id="i-money" viewBox="0 0 16 16"><rect x="1.8" y="3.6" width="12.4" height="8.8" rx="1"/><path d="M1.8 6.4h12.4"/><circle cx="8" cy="9" r="1.3"/></symbol>
+<symbol id="i-ledger" viewBox="0 0 16 16"><rect x="2.4" y="2" width="11.2" height="12" rx="1"/><path d="M5.2 5.4h5.6M5.2 8h5.6M5.2 10.6h3.4"/></symbol>
+<symbol id="i-project" viewBox="0 0 16 16"><path d="M1.8 13.6h12.4"/><path d="M4 13.6V6.2l4-3 4 3v7.4"/><path d="M6.8 13.6v-3h2.4v3"/></symbol>
+<symbol id="i-user" viewBox="0 0 16 16"><circle cx="8" cy="5.6" r="2.6"/><path d="M3 13.4c0-2.4 2.2-3.9 5-3.9s5 1.5 5 3.9"/></symbol>
+<symbol id="i-funnel" viewBox="0 0 16 16"><path d="M2 2.8h12l-4.6 5.1v5.3l-2.8-1.4V7.9z"/></symbol>
+<symbol id="i-approve" viewBox="0 0 16 16"><rect x="2.4" y="2.4" width="11.2" height="11.2" rx="1"/><path d="M5.4 8.2l1.9 1.9 3.4-3.7"/></symbol>
+<symbol id="i-meeting" viewBox="0 0 16 16"><rect x="1.8" y="3" width="12.4" height="10.4" rx="1"/><path d="M1.8 6.4h12.4"/><path d="M5 1.8v2.4M11 1.8v2.4"/></symbol>
+<symbol id="i-calendar" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="11" rx="1"/><path d="M2 6h12M5 3V1.6M11 3V1.6"/><path d="M4.8 9h2M9.2 9h2"/></symbol>
+<symbol id="i-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.6"/><path d="M8 4.8V8l2.2 1.4"/></symbol>
+<symbol id="i-alert" viewBox="0 0 16 16"><path d="M8 2.2l5.6 11H2.4z"/><path d="M8 6v3.2M8 11.2v.2"/></symbol>
+<symbol id="i-gear" viewBox="0 0 16 16"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.8v1.6M8 12.6v1.6M1.8 8h1.6M12.6 8h1.6M3.6 3.6l1.1 1.1M11.3 11.3l1.1 1.1M12.4 3.6l-1.1 1.1M4.7 11.3l-1.1 1.1"/></symbol>
+<symbol id="i-key" viewBox="0 0 16 16"><circle cx="5.4" cy="10.2" r="2.4"/><path d="M7.4 8.4l5-5M10.4 3.4l1.8 1.8M9.2 4.8l1.5 1.5"/></symbol>
+<symbol id="i-log" viewBox="0 0 16 16"><rect x="2.4" y="2" width="11.2" height="12" rx="1"/><path d="M4.8 5.4h6.4M4.8 8h6.4M4.8 10.6h3.6"/></symbol>
+<symbol id="i-db" viewBox="0 0 16 16"><ellipse cx="8" cy="4" rx="5" ry="2"/><path d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4"/><path d="M3 8c0 1.1 2.2 2 5 2s5-.9 5-2"/></symbol>
+<symbol id="i-sync" viewBox="0 0 16 16"><path d="M13 8a5 5 0 0 1-8.6 3.4"/><path d="M3 8a5 5 0 0 1 8.6-3.4"/><path d="M11.4 2.4v2.4H9M4.6 13.6v-2.4H7"/></symbol>
+<symbol id="i-search" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2L14 14"/></symbol>
+<symbol id="i-grid" viewBox="0 0 16 16"><rect x="2" y="2" width="5.2" height="5.2" rx=".6"/><rect x="8.8" y="2" width="5.2" height="5.2" rx=".6"/><rect x="2" y="8.8" width="5.2" height="5.2" rx=".6"/><rect x="8.8" y="8.8" width="5.2" height="5.2" rx=".6"/></symbol>
+<symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.6l3.2 3.2L13 4.6"/></symbol>
+<symbol id="i-bell" viewBox="0 0 16 16"><path d="M4 7a4 4 0 0 1 8 0c0 3 1.2 4 1.2 4H2.8S4 10 4 7z"/><path d="M6.4 13a1.7 1.7 0 0 0 3.2 0"/></symbol>
+<symbol id="i-mail" viewBox="0 0 16 16"><rect x="2" y="3.4" width="12" height="9.2" rx="1"/><path d="M2.4 4.2L8 8.6l5.6-4.4"/></symbol>
+<symbol id="i-stamp" viewBox="0 0 16 16"><path d="M4 13.4h8"/><path d="M5 13.4V9.8c0-.7.5-1.2 1.1-1.4.6-.2 1-.8 1-1.4V5.2a1.9 1.9 0 1 1 3.8 0v1.8c0 .6.4 1.2 1 1.4.6.2 1.1.7 1.1 1.4v3.6z"/></symbol>
+<symbol id="i-file" viewBox="0 0 16 16"><path d="M3.8 1.8h5.4l3.2 3.2v9.2H3.8z"/><path d="M9.2 1.8v3.2h3.2"/></symbol>
+<symbol id="i-download" viewBox="0 0 16 16"><path d="M8 2.4v7.4M5 7.2l3 3 3-3"/><path d="M3 13.2h10"/></symbol>
+<symbol id="i-box" viewBox="0 0 16 16"><path d="M2.2 5.4L8 2.2l5.8 3.2v5.2L8 13.8l-5.8-3.2z"/><path d="M2.2 5.4L8 8.6l5.8-3.2M8 8.6v5.2"/></symbol>
+<symbol id="i-plane" viewBox="0 0 16 16"><path d="M2 13.6h12"/><path d="M3.4 9.6h9.2l-1.6 4H5z"/><path d="M5.4 9.6V5.2l2.6-2 2.6 2v4.4"/></symbol>
+</defs>
+</svg>
+
+<div class="app">
+  <!-- ===== 顶栏 ===== -->
+  <header class="topbar">
+    <div class="brand"><i></i>维海<em> · </em>智能化信息平台</div>
+    <div class="gsearch"><svg class="ic"><use href="#i-search"/></svg><input id="gsearch" type="text" placeholder="搜索合同、客户、项目、单据编号"></div>
+    <div class="rolewrap">
+      <button class="rolebadge" id="roleBtn" type="button"><span>视角：</span><b id="roleBadgeName">总经理</b><span class="caret"></span></button>
+      <div class="roledrop" id="roleDrop">
+        <button type="button" data-role="v-01" class="on">总经理<s>全平台</s></button>
+        <button type="button" data-role="v-02">商务<s>合同 / 回款 / 商机</s></button>
+        <button type="button" data-role="v-03">技术生产<s>项目 / 审查</s></button>
+        <button type="button" data-role="v-04">财务<s>回款 / 开票 / 凭证</s></button>
+        <button type="button" data-role="v-05">人事行政<s>人员 / 会议 / 行政</s></button>
+        <button type="button" data-role="v-06">系统管理<s>集成 / 运行</s></button>
+      </div>
+    </div>
+    <div class="tabs" id="periodTabs">
+      <button class="tab on" type="button" data-period="本年">本年</button>
+      <button class="tab" type="button" data-period="本季">本季</button>
+      <button class="tab" type="button" data-period="本月">本月</button>
+    </div>
+    <div class="tb-right">
+      <button class="iconbtn" id="btnAll" type="button"><svg class="ic"><use href="#i-grid"/></svg>全部模块</button>
+      <button class="iconbtn" id="btnTodo" type="button"><svg class="ic"><use href="#i-approve"/></svg>待办<span class="badge">18</span></button>
+      <button class="iconbtn" id="btnMsg" type="button"><svg class="ic"><use href="#i-bell"/></svg>消息<span class="reddot"></span></button>
+      <span class="divider-v"></span>
+      <div class="userchip"><span class="avatar">杨</span>杨乾维<s>总经理</s></div>
+    </div>
+    <!-- 全部模块（19 个，仅导航跳转） -->
+    <div class="modpanel" id="modPanel">
+      <div class="modpanel__hd"><b>全部模块</b><span>19 个模块 · 点击进入模块首页，不在本页展开模块页面</span></div>
+      <div class="modgrid">
+        <div class="modgroup"><h6>经营</h6>
+          <a data-mod="客户管理">客户管理</a><a data-mod="商机管理">商机管理</a><a data-mod="合同管理">合同管理</a><a data-mod="回款管理">回款管理</a><a data-mod="结算管理">结算管理</a>
+        </div>
+        <div class="modgroup"><h6>项目</h6>
+          <a data-mod="生产管理">生产管理</a><a data-mod="产值管理">产值管理</a><a data-mod="计划管理">计划管理</a><a data-mod="会议管理">会议管理</a>
+        </div>
+        <div class="modgroup"><h6>财务</h6>
+          <a data-mod="财务管理">财务管理</a><a data-mod="费用管理">费用管理</a><a data-mod="票据管理">票据管理</a>
+        </div>
+        <div class="modgroup"><h6>支撑</h6>
+          <a data-mod="人事管理">人事管理</a><a data-mod="考勤管理">考勤管理</a><a data-mod="用印管理">用印管理</a><a data-mod="行政管理">行政管理</a>
+        </div>
+        <div class="modgroup"><h6>系统</h6>
+          <a data-mod="系统管理">系统管理</a><a data-mod="审批管理">审批管理</a><a data-mod="风险管理">风险管理</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="shell">
+    <!-- ===== 左侧导航（仅首页看板级导航：role 组 6 项） ===== -->
+    <aside class="sidenav">
+      <div class="navgroup">
+        <div class="navgroup__t">角色驾驶舱</div>
+        <div class="navitem on" data-view="v-01"><svg class="ic"><use href="#i-grid"/></svg>总经理驾驶舱<span class="n">01</span></div>
+        <div class="navitem" data-view="v-02"><svg class="ic"><use href="#i-doc"/></svg>商务驾驶舱<span class="n">02</span></div>
+        <div class="navitem" data-view="v-03"><svg class="ic"><use href="#i-project"/></svg>技术生产驾驶舱<span class="n">03</span></div>
+        <div class="navitem" data-view="v-04"><svg class="ic"><use href="#i-money"/></svg>财务驾驶舱<span class="n">04</span></div>
+        <div class="navitem" data-view="v-05"><svg class="ic"><use href="#i-user"/></svg>人事行政驾驶舱<span class="n">05</span></div>
+        <div class="navitem" data-view="v-06"><svg class="ic"><use href="#i-gear"/></svg>系统运行驾驶舱<span class="n">06</span></div>
+      </div>
+    </aside>
+
+    <!-- ===== 内容区 ===== -->
+    <main class="main" id="main">
+      <div class="crumb">
+        <span>首页</span><span class="sep">/</span><b id="crumbName">总经理驾驶舱</b>
+        <span class="sp"><span>期间 2026-01-01 至 2026-12-14</span><span class="sep">|</span><span>数据截止 2026-12-14 06:00</span></span>
+      </div>
+      <div class="tip"><b>口径说明</b>本页为只读聚合层，全部数据引用来源模块，刷新频率 T+1（凭证与系统运行类实时）。</div>
+
+      <!-- ================= 视图 01｜总经理驾驶舱 ================= -->
+      <section class="view on" id="v-01">
+        <div class="dashgrid">
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">在履行合同额</div>
+            <div class="kpi-lg__v">￥42,860,000.00</div>
+            <div class="kpi-lg__m"><span class="up">▲ 8.6%</span><span class="muted">同比</span></div>
+            <div class="sparkline"><i style="height:38%"></i><i style="height:46%"></i><i style="height:52%"></i><i style="height:58%"></i><i style="height:64%"></i><i style="height:72%"></i><i style="height:80%"></i></div>
+            <div class="srcnote">来源：合同管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">本年回款</div>
+            <div class="kpi-lg__v">￥24,120,000.00</div>
+            <div class="kpi-lg__m"><span>回款率 56.3%</span><span class="up">▲ 3.2%</span></div>
+            <div class="sparkline"><i style="height:42%"></i><i style="height:50%"></i><i style="height:45%"></i><i style="height:58%"></i><i style="height:62%"></i><i style="height:68%"></i><i style="height:74%"></i></div>
+            <div class="srcnote">来源：回款管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">本年结算</div>
+            <div class="kpi-lg__v">￥9,860,000.00</div>
+            <div class="kpi-lg__m"><span>结算率 76.7%</span><span class="muted">核减率 4.1%</span></div>
+            <div class="sparkline"><i style="height:40%"></i><i style="height:44%"></i><i style="height:52%"></i><i style="height:48%"></i><i style="height:56%"></i><i style="height:60%"></i><i style="height:66%"></i></div>
+            <div class="srcnote">来源：结算管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">本年产值</div>
+            <div class="kpi-lg__v">￥9,860,000.00</div>
+            <div class="kpi-lg__m"><span class="up">▲ 6.4%</span><span class="muted">同比</span></div>
+            <div class="sparkline"><i style="height:36%"></i><i style="height:42%"></i><i style="height:48%"></i><i style="height:54%"></i><i style="height:58%"></i><i style="height:62%"></i><i style="height:68%"></i></div>
+            <div class="srcnote">来源：产值管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">逾期应收</div>
+            <div class="kpi-lg__v" style="color:var(--c-danger)">￥6,100,000.00</div>
+            <div class="kpi-lg__m"><span class="neg">占比 14.2%</span><span class="down">▼ 1.8%</span></div>
+            <div class="sparkline"><i style="height:72%"></i><i style="height:66%"></i><i style="height:70%"></i><i style="height:62%"></i><i style="height:58%"></i><i style="height:54%"></i><i style="height:50%"></i></div>
+            <div class="srcnote">来源：回款管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">商机储备</div>
+            <div class="kpi-lg__v">￥28,600,000.00</div>
+            <div class="kpi-lg__m"><span>赢单率 32.4%</span></div>
+            <div class="sparkline"><i style="height:44%"></i><i style="height:50%"></i><i style="height:56%"></i><i style="height:62%"></i><i style="height:66%"></i><i style="height:72%"></i><i style="height:78%"></i></div>
+            <div class="srcnote">来源：商机管理</div>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="maincol">
+            <div class="boardrow">
+              <!-- 回款与结算进度 -->
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">回款与结算进度</div><div class="srcnote">来源：回款 / 结算</div></div>
+                <div class="ringstop">
+                  <div class="ringbox"><div class="ring ring--brass" style="--p:56.3"><div class="ring__in">56.3%</div></div><div class="ringcap">回款率</div></div>
+                  <div class="ringbox"><div class="ring ring--brassd" style="--p:76.7"><div class="ring__in">76.7%</div></div><div class="ringcap">结算率</div></div>
+                </div>
+                <div class="fields">
+                  <div class="fieldblock"><span class="fl">本年应收</span><span class="fv">￥42,860,000.00</span></div>
+                  <div class="fieldblock"><span class="fl">已回款</span><span class="fv">￥24,120,000.00</span></div>
+                  <div class="fieldblock"><span class="fl">未到期</span><span class="fv">￥12,640,000.00</span></div>
+                  <div class="fieldblock"><span class="fl">逾期</span><span class="fv dg">￥6,100,000.00</span></div>
+                </div>
+                <div class="fieldblock" style="margin-top:10px"><span class="fl">应结算</span><span class="fv">￥12,860,000.00</span></div>
+                <div class="fieldblock"><span class="fl">已结算</span><span class="fv">￥9,860,000.00（76.7%）</span></div>
+                <div class="fieldblock"><span class="fl">核减</span><span class="fv">￥426,000.00（4.1%）</span></div>
+                <div class="boardcard__ft"><span>已回款 ÷ 应收</span><button class="drilllink" data-mod="回款管理 · 回款台账">查看回款台账</button></div>
+              </div>
+              <!-- 近 6 月经营趋势 -->
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">近 6 月经营趋势</div><div class="srcnote">来源：回款 / 结算</div></div>
+                <div class="legend"><span><i class="sw"></i>回款额</span><span><i class="sw d"></i>结算额</span><span class="srcnote" style="margin-left:auto">单位：万元</span></div>
+                <div class="chart">
+                  <div class="chart__cols">
+                    <div class="chart__g"><div class="chart__bars"><i style="height:60.9%"></i><i class="d" style="height:27.7%"></i></div></div>
+                    <div class="chart__g"><div class="chart__bars"><i style="height:71.1%"></i><i class="d" style="height:32.8%"></i></div></div>
+                    <div class="chart__g"><div class="chart__bars"><i style="height:75.4%"></i><i class="d" style="height:30.5%"></i></div></div>
+                    <div class="chart__g"><div class="chart__bars"><i style="height:100%"></i><i class="d" style="height:36.3%"></i></div></div>
+                    <div class="chart__g"><div class="chart__bars"><i style="height:79.9%"></i><i class="d" style="height:33.0%"></i></div></div>
+                    <div class="chart__g"><div class="chart__bars"><i style="height:83.7%"></i><i class="d" style="height:32.2%"></i></div></div>
+                  </div>
+                  <div class="chart__x">
+                    <div><b>312.0</b><em>142.0</em><span>7月</span></div>
+                    <div><b>364.0</b><em>168.0</em><span>8月</span></div>
+                    <div><b>386.0</b><em>156.0</em><span>9月</span></div>
+                    <div><b>512.0</b><em>186.0</em><span>10月</span></div>
+                    <div><b>409.4</b><em>169.0</em><span>11月</span></div>
+                    <div><b>428.6</b><em>165.0</em><span>12月</span></div>
+                  </div>
+                </div>
+                <div class="boardcard__ft"><span>峰值 10 月 · 2,412.0/986.0</span><button class="drilllink" data-mod="回款管理 · 回款台账">下钻</button></div>
+              </div>
+              <!-- 风险与异常 -->
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">风险与异常</div><div class="srcnote">来源：多模块</div></div>
+                <div class="alertitem" data-lv="danger">
+                  <div class="at">逾期应收 ￥6,100,000.00 · 12 期</div>
+                  <div class="am"><span class="sdot d"></span><span>来源：回款管理</span><span>3 小时前</span></div>
+                  <button class="drilllink" data-mod="回款管理 · 逾期台账">查看</button>
+                </div>
+                <div class="alertitem" data-lv="danger">
+                  <div class="at">生产超期项目 2 个 · 温江医学城等</div>
+                  <div class="am"><span class="sdot d"></span><span>来源：生产管理</span><span>今日 07:00</span></div>
+                  <button class="drilllink" data-mod="生产管理 · 超期项目">查看</button>
+                </div>
+                <div class="alertitem" data-lv="warn">
+                  <div class="at">风险事项 6 条 · 其中高风险 2 条</div>
+                  <div class="am"><span class="sdot w"></span><span>来源：风险管理</span><span>今日 06:00</span></div>
+                  <button class="drilllink" data-mod="风险管理 · 风险清单">查看</button>
+                </div>
+                <div class="alertitem" data-lv="warn">
+                  <div class="at">诉讼在办 2 件 · 涉案 186.0 万</div>
+                  <div class="am"><span class="sdot w"></span><span>来源：诉讼管理</span><span>12-13</span></div>
+                  <button class="drilllink" data-mod="风险管理 · 诉讼台账">查看</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="boardrow">
+              <!-- 重点项目 -->
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">重点项目</div><div class="srcnote">来源：合同管理</div></div>
+                <table class="minitable">
+                  <colgroup><col style="width:46%"><col style="width:30%"><col style="width:24%"></colgroup>
+                  <thead><tr><th>项目 / 甲方</th><th>合同额/进度</th><th>风险</th></tr></thead>
+                  <tbody>
+                    <tr><td class="c2"><b>天府新区优化</b><em>天府新区投资</em></td><td class="c2 n" data-proj data-v="8600000"><b>860.0</b><em>68% · 62%</em></td><td>正常</td></tr>
+                    <tr class="lv-danger"><td class="c2"><b>会议中心审图</b><em>市会议中心</em></td><td class="c2 n" data-proj data-v="6200000"><b>620.0</b><em>42% · 38%</em></td><td>回款逾期</td></tr>
+                    <tr><td class="c2"><b>高新综合体</b><em>高新投控集团</em></td><td class="c2 n" data-proj data-v="5400000"><b>540.0</b><em>86% · 71%</em></td><td>正常</td></tr>
+                    <tr class="lv-danger"><td class="c2"><b>温江医学城</b><em>温江医投公司</em></td><td class="c2 n" data-proj data-v="4800000"><b>480.0</b><em>24% · 12%</em></td><td>审查超期</td></tr>
+                    <tr><td class="c2"><b>龙泉保障房</b><em>龙泉驿城投</em></td><td class="c2 n" data-proj data-v="3200000"><b>320.0</b><em>92% · 88%</em></td><td>正常</td></tr>
+                    <tr><td class="c2"><b>双流机场配套</b><em>双流机场集团</em></td><td class="c2 n" data-proj data-v="1660000"><b>166.0</b><em>56% · 45%</em></td><td>正常</td></tr>
+                  </tbody>
+                </table>
+                <div class="boardcard__ft"><span id="projSum">6 项合计</span><button class="drilllink" data-mod="合同管理 · 合同台账">合同台账</button></div>
+              </div>
+              <!-- 客户与商机 -->
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">客户与商机</div><div class="srcnote">来源：客户 / 商机</div></div>
+                <div class="sectlabel">客户</div>
+                <div class="stats3"><div><b>186</b><span>客户（家）</span></div><div><b>28</b><span>A 级客户</span></div><div><b>24</b><span>本年新增</span></div></div>
+                <div class="sectlabel">商机</div>
+                <div class="stats3 four"><div><b>68</b><span>商机（个）</span></div><div><b class="m">2,860.0</b><span>储备/万元</span></div><div><b>32.4%</b><span>赢单率</span></div><div><b>8</b><span>本月新增</span></div></div>
+                <table class="minitable">
+                  <colgroup><col style="width:40%"><col style="width:18%"><col style="width:18%"><col style="width:24%"></colgroup>
+                  <thead><tr><th>商机 / 客户</th><th>金额</th><th>阶段</th><th>赢单日</th></tr></thead>
+                  <tbody>
+                    <tr><td class="c2"><b>天府新区优化</b><em>天府新区投资</em></td><td class="n" data-top5 data-v="8600000">860.0</td><td>谈判</td><td class="n">12-30</td></tr>
+                    <tr><td class="c2"><b>高新综合体</b><em>高新投控</em></td><td class="n" data-top5 data-v="6400000">640.0</td><td>谈判</td><td class="n">01-15</td></tr>
+                    <tr><td class="c2"><b>医学城二期</b><em>温江医投</em></td><td class="n" data-top5 data-v="5200000">520.0</td><td>报价</td><td class="n">01-20</td></tr>
+                    <tr><td class="c2"><b>龙泉驿学校群</b><em>龙泉驿城投</em></td><td class="n" data-top5 data-v="3600000">360.0</td><td>方案</td><td class="n">02-10</td></tr>
+                    <tr><td class="c2"><b>双流机场 T3</b><em>双流机场</em></td><td class="n" data-top5 data-v="2860000">286.0</td><td>报价</td><td class="n">02-28</td></tr>
+                  </tbody>
+                </table>
+                <div class="boardcard__ft"><span id="top5Sum">Top5 合计</span><button class="drilllink" data-mod="商机管理 · 商机列表">商机列表</button></div>
+              </div>
+              <!-- 决议与会议 -->
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">决议与会议</div><div class="srcnote">来源：会议管理</div></div>
+                <div class="stats3 four"><div><b>22</b><span>本月会议</span></div><div><b>38</b><span>本月决议</span></div><div><b>31</b><span>已完成</span></div><div><b class="dg">26</b><span>未闭环</span></div></div>
+                <div class="brow"><span>决议完成率</span><b>81.6%</b><span class="bar"><i class="d" style="width:81.6%"></i></span></div>
+                <div class="alertitem" data-lv="danger">
+                  <div class="at">超期决议 2 条 · 最长超期 9 天</div>
+                  <div class="am"><span class="sdot d"></span><span>来源：会议管理</span><span>12-13</span></div>
+                  <button class="drilllink" data-mod="会议管理 · 决议跟踪">查看</button>
+                </div>
+                <div class="alertitem" data-lv="warn">
+                  <div class="at">待出纪要 1 场 · 12-13 经营例会</div>
+                  <div class="am"><span class="sdot w"></span><span>来源：会议管理</span><span>今日</span></div>
+                  <button class="drilllink" data-mod="会议管理 · 会议纪要">查看</button>
+                </div>
+                <div class="alertitem" data-lv="off">
+                  <div class="at">今日待确认会议 2 场</div>
+                  <div class="am"><span class="sdot"></span><span>来源：会议管理</span><span>今日</span></div>
+                  <button class="drilllink" data-mod="会议管理 · 会议列表">查看</button>
+                </div>
+                <div class="boardcard__ft"><span>本月 22 场 · 完成率 81.6%</span><button class="drilllink" data-mod="会议管理 · 会议列表">会议列表</button></div>
+              </div>
+            </div>
+
+            <!-- 待我审批 -->
+            <div class="boardcard">
+              <div class="boardcard__hd"><div class="boardcard__t">待我审批</div><div class="srcnote">来源：审批管理 · 共 18 条</div></div>
+              <table class="tbl">
+                <colgroup><col style="width:16%"><col style="width:15%"><col style="width:10%"><col style="width:17%"><col style="width:15%"><col style="width:13%"><col style="width:14%"></colgroup>
+                <thead><tr><th>审批类型</th><th>单号</th><th>提交人</th><th>金额</th><th>提交时间</th><th>停留时长</th><th class="act">操作</th></tr></thead>
+                <tbody>
+                  <tr><td class="tt">合同用印审批</td><td>HT-2026-0186</td><td>张伟</td><td class="n">￥1,860,000.00</td><td class="n">12-13 16:20</td><td class="n" data-age="2026-12-13 16:20"></td><td class="act"><button class="drilllink" data-mod="审批管理 · 待我审批">去审批</button></td></tr>
+                  <tr><td class="tt">付款审批</td><td>FK-2026-0428</td><td>王敏</td><td class="n">￥428,600.00</td><td class="n">12-12 09:40</td><td class="n" data-age="2026-12-12 09:40"></td><td class="act"><button class="drilllink" data-mod="审批管理 · 待我审批">去审批</button></td></tr>
+                  <tr><td class="tt">结算审批</td><td>JS-2026-0112</td><td>陈静</td><td class="n">￥986,000.00</td><td class="n">12-14 08:30</td><td class="n" data-age="2026-12-14 08:30"></td><td class="act"><button class="drilllink" data-mod="审批管理 · 待我审批">去审批</button></td></tr>
+                  <tr><td class="tt">采购审批</td><td>CG-2026-0068</td><td>孙倩</td><td class="n">￥86,400.00</td><td class="n">12-11 14:05</td><td class="n" data-age="2026-12-11 14:05"></td><td class="act"><button class="drilllink" data-mod="审批管理 · 待我审批">去审批</button></td></tr>
+                  <tr><td class="tt">用印审批</td><td>YY-2026-0216</td><td>陈静</td><td class="n">—</td><td class="n">12-13 10:15</td><td class="n" data-age="2026-12-13 10:15"></td><td class="act"><button class="drilllink" data-mod="审批管理 · 待我审批">去审批</button></td></tr>
+                </tbody>
+              </table>
+              <div class="boardcard__ft"><span>仅跳转审批管理办理，本页不提供审批动作</span><button class="drilllink" data-mod="审批管理 · 待我审批">全部 18 条</button></div>
+            </div>
+          </div>
+
+          <!-- 右栏 -->
+          <div class="rail">
+            <div class="boardcard">
+              <div class="boardcard__hd"><div class="boardcard__t">我的日程</div><div class="srcnote">会议管理</div></div>
+              <ul class="timeline">
+                <li><div class="tm">09:30 — 11:00 · 会议室 A301</div><div class="tt">周度经营例会</div></li>
+                <li><div class="tm">14:00 — 15:30 · 会议室 B205</div><div class="tt">重点项目复盘会</div></li>
+                <li><div class="tm">16:30 — 17:30 · 会议室 A508</div><div class="tt">结算与回款专题会</div></li>
+              </ul>
+              <div class="boardcard__ft"><span>今日 3 场</span><button class="drilllink" data-mod="会议管理 · 会议列表">会议列表</button></div>
+            </div>
+            <div class="boardcard">
+              <div class="boardcard__hd"><div class="boardcard__t">快捷入口</div><div class="srcnote">仅跳转</div></div>
+              <div class="shortcuts">
+                <button class="shortcut" type="button" data-mod="合同管理 · 合同台账"><svg class="ic"><use href="#i-doc"/></svg><span>合同台账</span></button>
+                <button class="shortcut" type="button" data-mod="回款管理 · 回款台账"><svg class="ic"><use href="#i-ledger"/></svg><span>回款台账</span></button>
+                <button class="shortcut" type="button" data-mod="结算管理 · 结算台账"><svg class="ic"><use href="#i-money"/></svg><span>结算台账</span></button>
+                <button class="shortcut" type="button" data-mod="生产管理 · 生产项目"><svg class="ic"><use href="#i-project"/></svg><span>生产项目</span></button>
+                <button class="shortcut" type="button" data-mod="客户管理 · 客户档案"><svg class="ic"><use href="#i-user"/></svg><span>客户档案</span></button>
+                <button class="shortcut" type="button" data-mod="商机管理 · 商机列表"><svg class="ic"><use href="#i-funnel"/></svg><span>商机列表</span></button>
+                <button class="shortcut" type="button" data-mod="审批管理 · 待我审批"><svg class="ic"><use href="#i-approve"/></svg><span>审批待办</span></button>
+                <button class="shortcut" type="button" data-mod="会议管理 · 会议列表"><svg class="ic"><use href="#i-meeting"/></svg><span>会议列表</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 02｜商务驾驶舱 ================= -->
+      <section class="view" id="v-02">
+        <div class="dashgrid">
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">本年新签合同</div>
+            <div class="kpi-lg__v">￥42,860,000.00</div>
+            <div class="kpi-lg__m"><span>128 份</span><span class="up">▲ 8.6%</span></div>
+            <div class="sparkline"><i style="height:40%"></i><i style="height:48%"></i><i style="height:56%"></i><i style="height:52%"></i><i style="height:64%"></i><i style="height:72%"></i><i style="height:80%"></i></div>
+            <div class="srcnote">来源：合同管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">本年回款</div>
+            <div class="kpi-lg__v">￥24,120,000.00</div>
+            <div class="kpi-lg__m"><span>回款率 56.3%</span><span class="up">▲ 3.2%</span></div>
+            <div class="sparkline"><i style="height:42%"></i><i style="height:50%"></i><i style="height:45%"></i><i style="height:58%"></i><i style="height:62%"></i><i style="height:68%"></i><i style="height:74%"></i></div>
+            <div class="srcnote">来源：回款管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">未回款</div>
+            <div class="kpi-lg__v">￥18,740,000.00</div>
+            <div class="kpi-lg__m"><span class="neg">逾期 ￥6,100,000.00</span></div>
+            <div class="sparkline"><i style="height:70%"></i><i style="height:66%"></i><i style="height:62%"></i><i style="height:58%"></i><i style="height:56%"></i><i style="height:52%"></i><i style="height:48%"></i></div>
+            <div class="srcnote">来源：回款管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">本年结算</div>
+            <div class="kpi-lg__v">￥9,860,000.00</div>
+            <div class="kpi-lg__m"><span>结算率 76.7%</span></div>
+            <div class="sparkline"><i style="height:40%"></i><i style="height:44%"></i><i style="height:52%"></i><i style="height:48%"></i><i style="height:56%"></i><i style="height:60%"></i><i style="height:66%"></i></div>
+            <div class="srcnote">来源：结算管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">商机储备</div>
+            <div class="kpi-lg__v">￥28,600,000.00</div>
+            <div class="kpi-lg__m"><span>赢单率 32.4%</span><span class="muted">68 个</span></div>
+            <div class="sparkline"><i style="height:44%"></i><i style="height:50%"></i><i style="height:56%"></i><i style="height:62%"></i><i style="height:66%"></i><i style="height:72%"></i><i style="height:78%"></i></div>
+            <div class="srcnote">来源：商机管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">客户</div>
+            <div class="kpi-lg__v pure">186<small>家</small></div>
+            <div class="kpi-lg__m"><span>A 级 28 家</span><span class="up">▲ 新增 24 家</span></div>
+            <div class="sparkline"><i style="height:36%"></i><i style="height:42%"></i><i style="height:48%"></i><i style="height:54%"></i><i style="height:60%"></i><i style="height:66%"></i><i style="height:72%"></i></div>
+            <div class="srcnote">来源：客户管理</div>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="maincol">
+            <div class="boardrow">
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">合同履约进度</div><div class="srcnote">来源：合同管理</div></div>
+                <div class="brow"><span>履约中</span><b>86</b><span class="bar"><i style="width:61.4%"></i></span></div>
+                <div class="brow"><span>已完成</span><b>32</b><span class="bar"><i class="d" style="width:22.9%"></i></span></div>
+                <div class="brow"><span>暂停</span><b>6</b><span class="bar"><i class="d" style="width:4.3%"></i></span></div>
+                <div class="brow"><span>终止</span><b>4</b><span class="bar"><i class="r" style="width:2.9%"></i></span></div>
+                <div class="brow"><span>待签</span><b>12</b><span class="bar"><i style="width:8.6%"></i></span></div>
+                <div class="boardcard__ft"><span>合计 140 份 · 新签 128 份</span><button class="drilllink" data-mod="合同管理 · 合同台账">合同台账</button></div>
+              </div>
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">商机漏斗</div><div class="srcnote">来源：商机管理</div></div>
+                <div class="funnel">
+                  <div class="fstep"><span>线索</span><span class="fb" style="width:100%">186</span><span class="fa">12,860.0 万</span></div>
+                  <div class="fstep"><span>接触</span><span class="fb" style="width:68.8%">128</span><span class="fa">9,640.0 万</span></div>
+                  <div class="fstep"><span>方案</span><span class="fb" style="width:46.2%">86</span><span class="fa">6,420.0 万</span></div>
+                  <div class="fstep"><span>报价</span><span class="fb" style="width:28%">52</span><span class="fa">4,286.0 万</span></div>
+                  <div class="fstep"><span>谈判</span><span class="fb" style="width:17.2%">32</span><span class="fa">2,860.0 万</span></div>
+                  <div class="fstep"><span>赢单</span><span class="fb" style="width:11.8%">22</span><span class="fa">1,240.0 万</span></div>
+                </div>
+                <div class="boardcard__ft"><span>赢单 22 ÷ 68 = 32.4%</span><button class="drilllink" data-mod="商机管理 · 商机列表">商机列表</button></div>
+              </div>
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">回款账龄</div><div class="srcnote">来源：回款管理</div></div>
+                <div class="aging">
+                  <div class="arow"><span>未到期</span><span class="bar"><i style="width:100%"></i></span><b>￥12,640,000.00</b></div>
+                  <div class="arow"><span>1–30 天</span><span class="bar"><i class="d" style="width:22.6%"></i></span><b>￥2,860,000.00</b></div>
+                  <div class="arow"><span>31–60 天</span><span class="bar"><i class="d" style="width:13.3%"></i></span><b>￥1,680,000.00</b></div>
+                  <div class="arow"><span>61–90 天</span><span class="bar"><i class="r" style="width:7.8%"></i></span><b>￥980,000.00</b></div>
+                  <div class="arow"><span>90+ 天</span><span class="bar"><i class="r" style="width:4.6%"></i></span><b>￥580,000.00</b></div>
+                </div>
+                <div class="boardcard__ft"><span>合计 ￥1,874.0 万</span><button class="drilllink" data-mod="回款管理 · 账龄分析">账龄分析</button></div>
+              </div>
+            </div>
+
+            <div class="boardrow">
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">我的合同</div><div class="srcnote">来源：合同管理</div></div>
+                <table class="minitable">
+                  <colgroup><col style="width:46%"><col style="width:32%"><col style="width:22%"></colgroup>
+                  <thead><tr><th>客户 / 编号</th><th>金额/已回</th><th>状态</th></tr></thead>
+                  <tbody>
+                    <tr><td class="c2"><b>天府新区投资</b><em>HT-2026-0108</em></td><td class="c2 n"><b>860.0</b><em>533.2 · 58%</em></td><td><span class="st" data-st="履约中">履约中</span></td></tr>
+                    <tr class="lv-danger"><td class="c2"><b>高新投控集团</b><em>HT-2026-0092</em></td><td class="c2 n"><b>620.0</b><em>235.6 · 42%</em></td><td><span class="st" data-st="逾期">逾期</span></td></tr>
+                    <tr><td class="c2"><b>温江医投公司</b><em>HT-2026-0076</em></td><td class="c2 n"><b>540.0</b><em>383.4 · 71%</em></td><td><span class="st" data-st="履约中">履约中</span></td></tr>
+                    <tr class="lv-warn"><td class="c2"><b>龙泉驿城投</b><em>HT-2026-0061</em></td><td class="c2 n"><b>480.0</b><em>57.6 · 24%</em></td><td><span class="st" data-st="关注">关注</span></td></tr>
+                    <tr><td class="c2"><b>双流机场集团</b><em>HT-2026-0044</em></td><td class="c2 n"><b>320.0</b><em>281.6 · 96%</em></td><td><span class="st" data-st="已完成">已完成</span></td></tr>
+                    <tr><td class="c2"><b>市会议中心</b><em>HT-2026-0033</em></td><td class="c2 n"><b>166.0</b><em>74.7 · 30%</em></td><td><span class="st" data-st="暂停">暂停</span></td></tr>
+                  </tbody>
+                </table>
+                <div class="boardcard__ft"><span>6 份 ￥2,986.0 万 · 已回 52.4%</span><button class="drilllink" data-mod="合同管理 · 合同台账">合同台账</button></div>
+              </div>
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">我的商机</div><div class="srcnote">来源：商机管理</div></div>
+                <table class="minitable">
+                  <colgroup><col style="width:38%"><col style="width:16%"><col style="width:16%"><col style="width:30%"></colgroup>
+                  <thead><tr><th>商机 / 客户</th><th>金额</th><th>阶段</th><th>赢单 / 概率</th></tr></thead>
+                  <tbody>
+                    <tr><td class="c2"><b>天府新区优化</b><em>天府新区投资</em></td><td class="n">860.0</td><td>谈判</td><td class="c2 n"><b>12-30</b><em>70%</em></td></tr>
+                    <tr><td class="c2"><b>高新综合体</b><em>高新投控</em></td><td class="n">640.0</td><td>谈判</td><td class="c2 n"><b>01-15</b><em>65%</em></td></tr>
+                    <tr><td class="c2"><b>医学城二期</b><em>温江医投</em></td><td class="n">520.0</td><td>报价</td><td class="c2 n"><b>01-20</b><em>45%</em></td></tr>
+                    <tr><td class="c2"><b>龙泉驿学校群</b><em>龙泉驿城投</em></td><td class="n">360.0</td><td>方案</td><td class="c2 n"><b>02-10</b><em>30%</em></td></tr>
+                    <tr><td class="c2"><b>双流机场 T3</b><em>双流机场</em></td><td class="n">286.0</td><td>报价</td><td class="c2 n"><b>02-28</b><em>45%</em></td></tr>
+                    <tr><td class="c2"><b>锦江绿道四期</b><em>锦江城建</em></td><td class="n">240.0</td><td>方案</td><td class="c2 n"><b>03-05</b><em>30%</em></td></tr>
+                  </tbody>
+                </table>
+                <div class="boardcard__ft"><span>6 个合计 ￥29,060,000.00</span><button class="drilllink" data-mod="商机管理 · 商机列表">商机列表</button></div>
+              </div>
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">我的客户</div><div class="srcnote">来源：客户管理</div></div>
+                <table class="minitable">
+                  <colgroup><col style="width:40%"><col style="width:18%"><col style="width:26%"><col style="width:16%"></colgroup>
+                  <thead><tr><th>客户 / 等级</th><th>合同额</th><th>回款/联系</th><th>风险</th></tr></thead>
+                  <tbody>
+                    <tr><td class="c2"><b>天府新区投资</b><em>A 级</em></td><td class="n">860.0</td><td class="c2 n"><b>62%</b><em>12-13</em></td><td>正常</td></tr>
+                    <tr class="lv-danger"><td class="c2"><b>高新投控集团</b><em>A 级</em></td><td class="n">620.0</td><td class="c2 n"><b>38%</b><em>12-10</em></td><td>逾期</td></tr>
+                    <tr><td class="c2"><b>温江医投公司</b><em>A 级</em></td><td class="n">540.0</td><td class="c2 n"><b>71%</b><em>12-12</em></td><td>正常</td></tr>
+                    <tr class="lv-warn"><td class="c2"><b>龙泉驿城投</b><em>B 级</em></td><td class="n">480.0</td><td class="c2 n"><b>12%</b><em>11-28</em></td><td>关注</td></tr>
+                    <tr><td class="c2"><b>双流机场集团</b><em>A 级</em></td><td class="n">320.0</td><td class="c2 n"><b>88%</b><em>12-11</em></td><td>正常</td></tr>
+                    <tr><td class="c2"><b>市会议中心</b><em>B 级</em></td><td class="n">166.0</td><td class="c2 n"><b>45%</b><em>12-05</em></td><td>正常</td></tr>
+                  </tbody>
+                </table>
+                <div class="boardcard__ft"><span>6 家合计 ￥29,860,000.00</span><button class="drilllink" data-mod="客户管理 · 客户档案">客户档案</button></div>
+              </div>
+            </div>
+
+            <div class="boardcard">
+              <div class="boardcard__hd"><div class="boardcard__t">待我处理</div><div class="srcnote">来源：合同 / 回款 / 商机</div></div>
+              <table class="tbl">
+                <colgroup><col style="width:14%"><col style="width:30%"><col style="width:14%"><col style="width:14%"><col style="width:10%"><col style="width:18%"></colgroup>
+                <thead><tr><th>事项类型</th><th>对象</th><th>要求完成时间</th><th>剩余时间</th><th>优先级</th><th class="act">操作</th></tr></thead>
+                <tbody>
+                  <tr class="lv-warn"><td class="tt">合同评审</td><td>HT-2026-0093 高新综合体</td><td class="n">2026-12-14</td><td>今日到期</td><td><span class="st" data-st="关注">高</span></td><td class="act"><button class="drilllink" data-mod="合同管理 · 合同评审">去处理</button></td></tr>
+                  <tr class="lv-warn"><td class="tt">对账单确认</td><td>天府新区投资 · 11 月对账</td><td class="n">2026-12-14</td><td>今日到期</td><td><span class="st" data-st="关注">中</span></td><td class="act"><button class="drilllink" data-mod="结算管理 · 客户对账">去处理</button></td></tr>
+                  <tr class="lv-danger"><td class="tt">回款催收</td><td>HT-2026-0061 龙泉驿城投 · 逾期 62 天</td><td class="n">2026-12-12</td><td>逾期 2 天</td><td><span class="st" data-st="逾期">高</span></td><td class="act"><button class="drilllink" data-mod="回款管理 · 催收任务">去处理</button></td></tr>
+                  <tr><td class="tt">商机推进</td><td>SJ-2026-0028 医学城二期</td><td class="n">2026-12-18</td><td>剩余 4 天</td><td><span class="st" data-st="待处理">中</span></td><td class="act"><button class="drilllink" data-mod="商机管理 · 商机详情">去处理</button></td></tr>
+                  <tr><td class="tt">结算资料</td><td>JS-2026-0112 双流机场配套</td><td class="n">2026-12-20</td><td>剩余 6 天</td><td><span class="st" data-st="待处理">低</span></td><td class="act"><button class="drilllink" data-mod="结算管理 · 结算台账">去处理</button></td></tr>
+                </tbody>
+              </table>
+              <div class="boardcard__ft"><span>2 条今日到期 · 1 条逾期</span><button class="drilllink" data-mod="审批管理 · 待我审批">待办中心</button></div>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="boardcard">
+              <div class="boardcard__hd"><div class="boardcard__t">快捷入口</div><div class="srcnote">仅跳转</div></div>
+              <div class="shortcuts">
+                <button class="shortcut" type="button" data-mod="客户管理 · 客户档案"><svg class="ic"><use href="#i-user"/></svg><span>客户档案</span></button>
+                <button class="shortcut" type="button" data-mod="商机管理 · 商机列表"><svg class="ic"><use href="#i-funnel"/></svg><span>商机列表</span></button>
+                <button class="shortcut" type="button" data-mod="合同管理 · 合同台账"><svg class="ic"><use href="#i-doc"/></svg><span>合同台账</span></button>
+                <button class="shortcut" type="button" data-mod="回款管理 · 回款计划"><svg class="ic"><use href="#i-calendar"/></svg><span>回款计划</span></button>
+                <button class="shortcut" type="button" data-mod="结算管理 · 结算台账"><svg class="ic"><use href="#i-money"/></svg><span>结算台账</span></button>
+                <button class="shortcut" type="button" data-mod="财务管理 · 开票申请"><svg class="ic"><use href="#i-file"/></svg><span>开票申请</span></button>
+                <button class="shortcut" type="button" data-mod="结算管理 · 客户对账"><svg class="ic"><use href="#i-ledger"/></svg><span>对账单</span></button>
+                <button class="shortcut" type="button" data-mod="回款管理 · 催收任务"><svg class="ic"><use href="#i-alert"/></svg><span>催收任务</span></button>
+              </div>
+            </div>
+            <div class="boardcard">
+              <div class="boardcard__hd"><div class="boardcard__t">今日日程</div><div class="srcnote">会议管理</div></div>
+              <ul class="timeline">
+                <li><div class="tm">10:00 — 11:30 · 客户现场</div><div class="tt">天府新区投资拜访</div></li>
+                <li><div class="tm">14:30 — 15:30 · 会议室 B205</div><div class="tt">商机评审会</div></li>
+                <li><div class="tm">16:00 — 16:40 · 电话会议</div><div class="tt">回款对账沟通</div></li>
+              </ul>
+              <div class="boardcard__ft"><span>今日 3 场</span><button class="drilllink" data-mod="会议管理 · 会议列表">会议列表</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 03｜技术生产驾驶舱 ================= -->
+      <section class="view" id="v-03">
+        <div class="dashgrid">
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">在产项目</div>
+            <div class="kpi-lg__v pure">12<small>个</small></div>
+            <div class="kpi-lg__m"><span class="neg">超期 2 个</span></div>
+            <div class="sparkline"><i style="height:50%"></i><i style="height:56%"></i><i style="height:52%"></i><i style="height:62%"></i><i style="height:66%"></i><i style="height:70%"></i><i style="height:74%"></i></div>
+            <div class="srcnote">来源：生产管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">待整改回复</div>
+            <div class="kpi-lg__v pure" style="color:var(--c-brass-d)">5<small>个批次</small></div>
+            <div class="kpi-lg__m"><span class="muted">最长待回复 11 天</span></div>
+            <div class="sparkline"><i style="height:60%"></i><i style="height:54%"></i><i style="height:62%"></i><i style="height:58%"></i><i style="height:64%"></i><i style="height:60%"></i><i style="height:56%"></i></div>
+            <div class="srcnote">来源：生产管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">超期项目</div>
+            <div class="kpi-lg__v pure" style="color:var(--c-danger)">2<small>个</small></div>
+            <div class="kpi-lg__m"><span class="neg">温江医学城 · 会议中心</span></div>
+            <div class="sparkline"><i style="height:50%"></i><i style="height:58%"></i><i style="height:48%"></i><i style="height:66%"></i><i style="height:54%"></i><i style="height:62%"></i><i style="height:70%"></i></div>
+            <div class="srcnote">来源：生产管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">本月完成面积</div>
+            <div class="kpi-lg__v">86,400.00<small>㎡</small></div>
+            <div class="kpi-lg__m"><span class="up">▲ 5.2%</span><span class="muted">环比</span></div>
+            <div class="sparkline"><i style="height:44%"></i><i style="height:52%"></i><i style="height:48%"></i><i style="height:58%"></i><i style="height:64%"></i><i style="height:60%"></i><i style="height:68%"></i></div>
+            <div class="srcnote">来源：生产管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">问题关闭率</div>
+            <div class="kpi-lg__v pure">90.3%</div>
+            <div class="kpi-lg__m"><span>累计 386 条</span><span class="up">▲ 1.6%</span></div>
+            <div class="sparkline"><i style="height:62%"></i><i style="height:66%"></i><i style="height:64%"></i><i style="height:70%"></i><i style="height:72%"></i><i style="height:76%"></i><i style="height:80%"></i></div>
+            <div class="srcnote">来源：生产管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">平均审查周期</div>
+            <div class="kpi-lg__v pure">24<small>天</small></div>
+            <div class="kpi-lg__m"><span class="down">▼ 2 天</span><span class="muted">环比</span></div>
+            <div class="sparkline"><i style="height:78%"></i><i style="height:74%"></i><i style="height:70%"></i><i style="height:68%"></i><i style="height:62%"></i><i style="height:58%"></i><i style="height:54%"></i></div>
+            <div class="srcnote">来源：生产管理</div>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="maincol">
+            <div class="boardrow boardrow--63">
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">项目进度</div><div class="srcnote">来源：生产管理</div></div>
+                <table class="minitable">
+                  <colgroup><col style="width:30%"><col style="width:13%"><col style="width:17%"><col style="width:21%"><col style="width:19%"></colgroup>
+                  <thead><tr><th>项目 / 甲方</th><th>设计院</th><th>面积㎡</th><th>审查 / 关闭</th><th>风险</th></tr></thead>
+                  <tbody>
+                    <tr><td class="c2"><b>天府新区优化</b><em>天府新区投资</em></td><td>西南院</td><td class="n">128,000</td><td class="c2 n"><b>68%</b><em>92.4%</em></td><td>正常</td></tr>
+                    <tr class="lv-danger"><td class="c2"><b>会议中心审图</b><em>市会议中心</em></td><td>省院</td><td class="n">86,400</td><td class="c2 n"><b>42%</b><em>88.6%</em></td><td>超期</td></tr>
+                    <tr><td class="c2"><b>高新综合体</b><em>高新投控集团</em></td><td>市院</td><td class="n">96,000</td><td class="c2 n"><b>86%</b><em>94.2%</em></td><td>正常</td></tr>
+                    <tr class="lv-danger"><td class="c2"><b>温江医学城</b><em>温江医投公司</em></td><td>西南院</td><td class="n">72,000</td><td class="c2 n"><b>24%</b><em>81.5%</em></td><td>超期</td></tr>
+                    <tr><td class="c2"><b>龙泉保障房</b><em>龙泉驿城投</em></td><td>市院</td><td class="n">64,000</td><td class="c2 n"><b>92%</b><em>96.1%</em></td><td>正常</td></tr>
+                    <tr class="lv-warn"><td class="c2"><b>双流机场配套</b><em>双流机场集团</em></td><td>省院</td><td class="n">58,000</td><td class="c2 n"><b>56%</b><em>90.8%</em></td><td>临近</td></tr>
+                    <tr class="lv-warn"><td class="c2"><b>天府艺术公园</b><em>天府新区投资</em></td><td>西南院</td><td class="n">42,000</td><td class="c2 n"><b>78%</b><em>93.3%</em></td><td>临近</td></tr>
+                    <tr><td class="c2"><b>锦江绿道三期</b><em>锦江城建</em></td><td>市院</td><td class="n">36,000</td><td class="c2 n"><b>35%</b><em>86.4%</em></td><td>正常</td></tr>
+                  </tbody>
+                </table>
+                <div class="boardcard__ft"><span>8 个项目合同面积合计 582,400.00 ㎡</span><button class="drilllink" data-mod="生产管理 · 生产项目">生产项目</button></div>
+              </div>
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">问题分布</div><div class="srcnote">来源：生产管理</div></div>
+                <div class="sectlabel">按专业</div>
+                <ul class="ranklist">
+                  <li><span class="rk">1</span><span>结构</span><span class="rv">142</span><span class="bar"><i style="width:36.8%"></i></span></li>
+                  <li><span class="rk">2</span><span>建筑</span><span class="rv">98</span><span class="bar"><i style="width:25.4%"></i></span></li>
+                  <li><span class="rk">3</span><span>机电</span><span class="rv">86</span><span class="bar"><i style="width:22.3%"></i></span></li>
+                  <li><span class="rk">4</span><span>给排水</span><span class="rv">32</span><span class="bar"><i style="width:8.3%"></i></span></li>
+                  <li><span class="rk">5</span><span>暖通</span><span class="rv">28</span><span class="bar"><i style="width:7.3%"></i></span></li>
+                </ul>
+                <div class="sectlabel" style="margin-top:12px">按等级</div>
+                <div class="brow"><span>A 级</span><b style="color:var(--c-danger)">86</b><span class="bar"><i class="r" style="width:22.3%"></i></span></div>
+                <div class="brow"><span>B 级</span><b style="color:var(--c-brass-d)">236</b><span class="bar"><i class="d" style="width:61.1%"></i></span></div>
+                <div class="brow"><span>C 级</span><b style="color:var(--c-text3)">64</b><span class="bar"><i style="width:16.6%"></i></span></div>
+                <div class="boardcard__ft"><span>合计 386 条</span><button class="drilllink" data-mod="生产管理 · 问题清单">问题清单</button></div>
+              </div>
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">审查轮次</div><div class="srcnote">来源：生产管理</div></div>
+                <div class="settlebar">
+                  <i style="width:11.8%;background:var(--c-off)"></i>
+                  <i style="width:5.9%;background:rgba(176,138,90,.45)"></i>
+                  <i style="width:35.3%;background:var(--c-brass)"></i>
+                  <i style="width:29.4%;background:var(--c-brass-d)"></i>
+                  <i style="width:17.6%;background:rgba(91,124,99,.7)"></i>
+                </div>
+                <div class="settlelegend">
+                  <span><em style="background:var(--c-off)"></em>待立项<b>2</b></span>
+                  <span><em style="background:rgba(176,138,90,.45)"></em>待派工<b>1</b></span>
+                  <span><em style="background:var(--c-brass)"></em>审查中<b>6</b></span>
+                  <span><em style="background:var(--c-brass-d)"></em>待回复<b>5</b></span>
+                  <span><em style="background:rgba(91,124,99,.7)"></em>待出报告<b>3</b></span>
+                  <span><em style="background:transparent"></em>批次合计<b>17</b></span>
+                </div>
+                <div class="fieldblock" style="margin-top:12px"><span class="fl">审查中</span><span class="fv">6 个（35.3%）</span></div>
+                <div class="fieldblock"><span class="fl">待回复</span><span class="fv">5 个（29.4%）</span></div>
+                <div class="fieldblock"><span class="fl">待出报告</span><span class="fv">3 个（17.6%）</span></div>
+                <div class="fieldblock"><span class="fl">平均每批</span><span class="fv">22.7 条</span></div>
+                <div class="boardcard__ft"><span>周期 24 天</span><button class="drilllink" data-mod="生产管理 · 审查任务">审查任务</button></div>
+              </div>
+            </div>
+
+            <div class="boardrow">
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">三方待办</div><div class="srcnote">来源：生产管理</div></div>
+                <div class="threeway">
+                  <div class="tw"><h6>我方 · 3 条</h6>
+                    <div class="twitem"><span>意见书盖章</span><em class="late">超期 2 天</em></div>
+                    <div class="twitem"><span>结构专业复审</span><em class="today">今日到期</em></div>
+                    <div class="twitem"><span>交付包整理</span><em>剩余 2 天</em></div>
+                  </div>
+                  <div class="tw"><h6>设计单位 · 3 条</h6>
+                    <div class="twitem"><span>温江医学城整改回复</span><em class="late">超期 5 天</em></div>
+                    <div class="twitem"><span>高新综合体二轮图纸</span><em class="today">剩余 1 天</em></div>
+                    <div class="twitem"><span>双流机场配套修改图</span><em>剩余 3 天</em></div>
+                  </div>
+                  <div class="tw"><h6>甲方 · 3 条</h6>
+                    <div class="twitem"><span>会议中心审查意见确认</span><em class="late">超期 3 天</em></div>
+                    <div class="twitem"><span>龙泉保障房结算确认</span><em>剩余 2 天</em></div>
+                    <div class="twitem"><span>天府艺术公园立项资料</span><em>剩余 4 天</em></div>
+                  </div>
+                </div>
+                <div class="boardcard__ft"><span>超期 3 条 · 今日到期 2 条</span><button class="drilllink" data-mod="生产管理 · 整改回复">整改回复</button></div>
+              </div>
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">问题复现与升级</div><div class="srcnote">生产管理</div></div>
+                <table class="minitable">
+                  <colgroup><col style="width:38%"><col style="width:22%"><col style="width:14%"><col style="width:26%"></colgroup>
+                  <thead><tr><th>问题 / 项目</th><th>版本</th><th>复现</th><th>状态</th></tr></thead>
+                  <tbody>
+                    <tr class="lv-danger"><td class="c2"><b>WT-2026-0862</b><em>温江医学城</em></td><td class="c2"><b>V3</b><em>A 级</em></td><td class="n">3 次</td><td>已升级</td></tr>
+                    <tr class="lv-warn"><td class="c2"><b>WT-2026-0831</b><em>高新综合体</em></td><td class="c2"><b>V2</b><em>B 级</em></td><td class="n">2 次</td><td>待回复</td></tr>
+                    <tr class="lv-danger"><td class="c2"><b>WT-2026-0798</b><em>会议中心</em></td><td class="c2"><b>V2</b><em>A 级</em></td><td class="n">4 次</td><td>已升级</td></tr>
+                    <tr><td class="c2"><b>WT-2026-0745</b><em>双流机场</em></td><td class="c2"><b>V1</b><em>C 级</em></td><td class="n">1 次</td><td>已关闭</td></tr>
+                    <tr><td class="c2"><b>WT-2026-0712</b><em>天府艺术公园</em></td><td class="c2"><b>V2</b><em>B 级</em></td><td class="n">2 次</td><td>处理中</td></tr>
+                  </tbody>
+                </table>
+                <div class="boardcard__ft"><span>升级 2 条 · 待回复 1 条</span><button class="drilllink" data-mod="生产管理 · 问题清单">问题清单</button></div>
+              </div>
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">近期交付</div><div class="srcnote">来源：生产管理</div></div>
+                <table class="minitable">
+                  <colgroup><col style="width:40%"><col style="width:18%"><col style="width:18%"><col style="width:24%"></colgroup>
+                  <thead><tr><th>项目 / 批次</th><th>意见书</th><th>甲方</th><th>交付状态</th></tr></thead>
+                  <tbody>
+                    <tr><td class="c2"><b>天府新区优化</b><em>第 3 批</em></td><td class="n">86 条</td><td>已确认</td><td><span class="st" data-st="已交付">已交付</span></td></tr>
+                    <tr class="lv-warn"><td class="c2"><b>会议中心审图</b><em>第 2 批</em></td><td class="n">64 条</td><td>待确认</td><td><span class="st" data-st="待确认">待确认</span></td></tr>
+                    <tr><td class="c2"><b>高新综合体</b><em>第 4 批</em></td><td class="n">52 条</td><td>已确认</td><td><span class="st" data-st="已交付">已交付</span></td></tr>
+                    <tr class="lv-danger"><td class="c2"><b>温江医学城</b><em>第 1 批</em></td><td class="n">未出</td><td>—</td><td><span class="st" data-st="超期">延期</span></td></tr>
+                    <tr><td class="c2"><b>龙泉保障房</b><em>第 2 批</em></td><td class="n">38 条</td><td>已确认</td><td><span class="st" data-st="已交付">已交付</span></td></tr>
+                  </tbody>
+                </table>
+                <div class="boardcard__ft"><span>1 项延期 · 1 项待确认</span><button class="drilllink" data-mod="生产管理 · 交付管理">交付管理</button></div>
+              </div>
+            </div>
+
+            <div class="boardcard">
+              <div class="boardcard__hd"><div class="boardcard__t">我的任务</div><div class="srcnote">来源：生产管理 · 计划管理</div></div>
+              <table class="tbl">
+                <colgroup><col style="width:20%"><col style="width:24%"><col style="width:10%"><col style="width:16%"><col style="width:14%"><col style="width:16%"></colgroup>
+                <thead><tr><th>任务</th><th>项目</th><th>专业</th><th>计划完成</th><th>剩余工作日</th><th>状态</th></tr></thead>
+                <tbody>
+                  <tr><td class="tt">结构施工图审查</td><td>天府新区优化</td><td>结构</td><td class="n">2026-12-16</td><td class="n">2 天</td><td><span class="st" data-st="进行中">进行中</span></td></tr>
+                  <tr><td class="tt">二轮意见书编制</td><td>高新综合体</td><td>建筑</td><td class="n">2026-12-15</td><td class="n">1 天</td><td><span class="st" data-st="进行中">进行中</span></td></tr>
+                  <tr class="lv-danger"><td class="tt">整改回复复核</td><td>温江医学城</td><td>结构</td><td class="n">2026-12-12</td><td class="n">-2 天</td><td><span class="st" data-st="超期">超期</span></td></tr>
+                  <tr><td class="tt">机电专业交叉检查</td><td>会议中心审图</td><td>机电</td><td class="n">2026-12-18</td><td class="n">4 天</td><td><span class="st" data-st="进行中">进行中</span></td></tr>
+                  <tr><td class="tt">交付包归档</td><td>龙泉保障房</td><td>综合</td><td class="n">2026-12-19</td><td class="n">5 天</td><td><span class="st" data-st="待处理">待处理</span></td></tr>
+                  <tr><td class="tt">甲方评审会汇报</td><td>双流机场配套</td><td>综合</td><td class="n">2026-12-22</td><td class="n">6 天</td><td><span class="st" data-st="待处理">待处理</span></td></tr>
+                </tbody>
+              </table>
+              <div class="boardcard__ft"><span>1 项超期 · 2 项待处理</span><button class="drilllink" data-mod="计划管理 · 我的任务">计划管理</button></div>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="boardcard">
+              <div class="boardcard__hd"><div class="boardcard__t">快捷入口</div><div class="srcnote">仅跳转</div></div>
+              <div class="shortcuts">
+                <button class="shortcut" type="button" data-mod="生产管理 · 生产项目"><svg class="ic"><use href="#i-project"/></svg><span>生产项目</span></button>
+                <button class="shortcut" type="button" data-mod="生产管理 · 审查任务"><svg class="ic"><use href="#i-check"/></svg><span>审查任务</span></button>
+                <button class="shortcut" type="button" data-mod="生产管理 · 问题清单"><svg class="ic"><use href="#i-alert"/></svg><span>问题清单</span></button>
+                <button class="shortcut" type="button" data-mod="生产管理 · 图纸接收"><svg class="ic"><use href="#i-download"/></svg><span>图纸接收</span></button>
+                <button class="shortcut" type="button" data-mod="生产管理 · 整改回复"><svg class="ic"><use href="#i-sync"/></svg><span>整改回复</span></button>
+                <button class="shortcut" type="button" data-mod="生产管理 · 交付管理"><svg class="ic"><use href="#i-box"/></svg><span>交付管理</span></button>
+                <button class="shortcut" type="button" data-mod="会议管理 · 会议列表"><svg class="ic"><use href="#i-meeting"/></svg><span>会议列表</span></button>
+                <button class="shortcut" type="button" data-mod="计划管理 · 计划台账"><svg class="ic"><use href="#i-calendar"/></svg><span>计划管理</span></button>
+              </div>
+            </div>
+            <div class="boardcard">
+              <div class="boardcard__hd"><div class="boardcard__t">今日日程</div><div class="srcnote">会议管理</div></div>
+              <ul class="timeline">
+                <li><div class="tm">09:00 — 10:00 · 会议室 A203</div><div class="tt">生产周会</div></li>
+                <li><div class="tm">13:30 — 15:00 · 会议室 B105</div><div class="tt">温江医学城图纸评审</div></li>
+                <li><div class="tm">15:30 — 16:20 · 会议室 A305</div><div class="tt">结构与建筑专业协调</div></li>
+              </ul>
+              <div class="boardcard__ft"><span>今日 3 场</span><button class="drilllink" data-mod="会议管理 · 会议列表">会议列表</button></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 04｜财务驾驶舱 ================= -->
+      <section class="view" id="v-04">
+        <div class="dashgrid">
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">本年回款</div>
+            <div class="kpi-lg__v">￥24,120,000.00</div>
+            <div class="kpi-lg__m"><span>回款率 56.3%</span><span class="up">▲ 3.2%</span></div>
+            <div class="sparkline"><i style="height:42%"></i><i style="height:50%"></i><i style="height:45%"></i><i style="height:58%"></i><i style="height:62%"></i><i style="height:68%"></i><i style="height:74%"></i></div>
+            <div class="srcnote">来源：回款管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">逾期应收</div>
+            <div class="kpi-lg__v" style="color:var(--c-danger)">￥6,100,000.00</div>
+            <div class="kpi-lg__m"><span class="neg">占比 14.2%</span><span class="down">▼ 1.8%</span></div>
+            <div class="sparkline"><i style="height:72%"></i><i style="height:66%"></i><i style="height:70%"></i><i style="height:62%"></i><i style="height:58%"></i><i style="height:54%"></i><i style="height:50%"></i></div>
+            <div class="srcnote">来源：回款管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">已开票</div>
+            <div class="kpi-lg__v">￥9,286,000.00</div>
+            <div class="kpi-lg__m"><span class="muted">票结差额 ￥0.00</span></div>
+            <div class="sparkline"><i style="height:46%"></i><i style="height:52%"></i><i style="height:58%"></i><i style="height:54%"></i><i style="height:62%"></i><i style="height:68%"></i><i style="height:72%"></i></div>
+            <div class="srcnote">来源：财务管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">未开票</div>
+            <div class="kpi-lg__v" style="color:var(--c-brass-d)">￥574,000.00</div>
+            <div class="kpi-lg__m"><span class="muted">未开票结算 5 笔</span></div>
+            <div class="sparkline"><i style="height:40%"></i><i style="height:46%"></i><i style="height:42%"></i><i style="height:50%"></i><i style="height:48%"></i><i style="height:54%"></i><i style="height:58%"></i></div>
+            <div class="srcnote">来源：财务管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">本月到账</div>
+            <div class="kpi-lg__v">￥4,286,000.00</div>
+            <div class="kpi-lg__m"><span>42 笔</span><span class="up">▲ 4.7%</span></div>
+            <div class="sparkline"><i style="height:44%"></i><i style="height:52%"></i><i style="height:48%"></i><i style="height:56%"></i><i style="height:60%"></i><i style="height:66%"></i><i style="height:70%"></i></div>
+            <div class="srcnote">来源：回款管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">待推送凭证</div>
+            <div class="kpi-lg__v pure" style="color:var(--c-brass-d)">2<small>笔</small></div>
+            <div class="kpi-lg__m"><span class="neg">失败 2 笔</span><span class="muted">未回写 1 笔</span></div>
+            <div class="sparkline"><i style="height:30%"></i><i style="height:46%"></i><i style="height:38%"></i><i style="height:52%"></i><i style="height:44%"></i><i style="height:58%"></i><i style="height:48%"></i></div>
+            <div class="srcnote">来源：财务管理</div>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="maincol">
+            <div class="boardrow">
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">回款与核销</div><div class="srcnote">来源：回款管理</div></div>
+                <div class="stats3"><div><b class="wn">4</b><span>待认领</span></div><div><b class="wn">2</b><span>待核销</span></div><div><b>38</b><span>本月已核销</span></div></div>
+                <table class="minitable">
+                  <colgroup><col style="width:46%"><col style="width:28%"><col style="width:26%"></colgroup>
+                  <thead><tr><th>客户/日期</th><th>金额</th><th>账户</th></tr></thead>
+                  <tbody>
+                    <tr><td class="c2"><b>天府新区投资</b><em>12-14</em></td><td class="n">38.6</td><td class="n">****8821</td></tr>
+                    <tr><td class="c2"><b>高新投控集团</b><em>12-13</em></td><td class="n">26.0</td><td class="n">****4417</td></tr>
+                    <tr><td class="c2"><b>温江医投公司</b><em>12-12</em></td><td class="n">16.0</td><td class="n">****6603</td></tr>
+                    <tr><td class="c2"><b>龙泉驿城投</b><em>12-11</em></td><td class="n">8.0</td><td class="n">****2289</td></tr>
+                  </tbody>
+                </table>
+                <div class="brow" style="margin-top:12px"><span>本月核销率（38 / 44 笔）</span><b>86.4%</b><span class="bar lg"><i class="d" style="width:86.4%"></i></span></div>
+                <div class="boardcard__ft"><span>待认领 4 笔 ￥886,000.00</span><button class="drilllink" data-mod="回款管理 · 到账认领">到账认领</button></div>
+              </div>
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">开票与结算匹配</div><div class="srcnote">来源：结算 / 财务</div></div>
+                <div class="stats3"><div><b>0.00</b><span>票结差额</span></div><div><b class="wn">57.4 万</b><span>未开票结算</span></div><div><b>0.00</b><span>已开票未回款</span></div></div>
+                <table class="minitable">
+                  <colgroup><col style="width:46%"><col style="width:24%"><col style="width:30%"></colgroup>
+                  <thead><tr><th>结算单/客户</th><th>结算额</th><th>状态</th></tr></thead>
+                  <tbody>
+                    <tr><td class="c2"><b>JS-2026-0112</b><em>双流机场集团</em></td><td class="n">18.6</td><td>待开票</td></tr>
+                    <tr><td class="c2"><b>JS-2026-0108</b><em>天府新区投资</em></td><td class="n">14.2</td><td>待开票</td></tr>
+                    <tr><td class="c2"><b>JS-2026-0101</b><em>高新投控集团</em></td><td class="n">9.8</td><td>待开票</td></tr>
+                    <tr class="lv-warn"><td class="c2"><b>JS-2026-0096</b><em>温江医投公司</em></td><td class="n">8.6</td><td>部分开票</td></tr>
+                    <tr><td class="c2"><b>JS-2026-0092</b><em>龙泉驿城投</em></td><td class="n">6.2</td><td>待开票</td></tr>
+                  </tbody>
+                </table>
+                <div class="boardcard__ft"><span>5 单 ￥574,000.00</span><button class="drilllink" data-mod="结算管理 · 结算台账">结算台账</button></div>
+              </div>
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">凭证推送状态</div><div class="srcnote">来源：财务管理</div></div>
+                <div class="stats3 four"><div><b class="wn">2</b><span>待推送</span></div><div><b>19</b><span>成功</span></div><div><b class="dg">2</b><span>失败</span></div><div><b class="dg">1</b><span>未回写</span></div></div>
+                <div class="brow"><span>推送成功率</span><b>79.2%</b><span class="bar lg"><i class="d" style="width:79.2%"></i></span></div>
+                <div class="fieldblock"><span class="fl">平均回写时长</span><span class="fv">3.2 小时</span></div>
+                <div class="fieldblock"><span class="fl">最近失败</span><span class="fv dg">12-14 02:00 · 银企直连超时</span></div>
+                <div class="fieldblock"><span class="fl">最近成功</span><span class="fv">12-14 08:20 · 19 笔</span></div>
+                <div class="boardcard__ft"><span>凭证批次合计 24 笔</span><button class="drilllink" data-mod="财务管理 · 凭证推送">凭证推送</button></div>
+              </div>
+            </div>
+
+            <div class="boardrow">
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">账龄分析</div><div class="srcnote">来源：回款管理</div></div>
+                <div class="aging">
+                  <div class="arow"><span>未到期</span><span class="bar"><i style="width:100%"></i></span><b>￥12,640,000.00</b></div>
+                  <div class="arow"><span>1–30 天</span><span class="bar"><i class="d" style="width:22.6%"></i></span><b>￥2,860,000.00</b></div>
+                  <div class="arow"><span>31–60 天</span><span class="bar"><i class="d" style="width:13.3%"></i></span><b>￥1,680,000.00</b></div>
+                  <div class="arow"><span>61–90 天</span><span class="bar"><i class="r" style="width:7.8%"></i></span><b>￥980,000.00</b></div>
+                  <div class="arow"><span>90+ 天</span><span class="bar"><i class="r" style="width:4.6%"></i></span><b>￥580,000.00</b></div>
+                </div>
+                <div class="fieldblock" style="margin-top:12px"><span class="fl">未到期占比</span><span class="fv">67.4%</span></div>
+                <div class="fieldblock"><span class="fl">逾期合计</span><span class="fv dg">￥6,100,000.00（32.6%）</span></div>
+                <div class="boardcard__ft"><span>合计 ￥18,740,000.00</span><button class="drilllink" data-mod="回款管理 · 账龄分析">账龄分析</button></div>
+              </div>
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">现金流入趋势</div><div class="srcnote">来源：回款 / 财务</div></div>
+                <div class="legend"><span><i class="sw"></i>到账额</span><span><i class="sw d"></i>承兑到期额</span><span class="srcnote" style="margin-left:auto">单位：万元</span></div>
+                <div class="chart">
+                  <div class="chart__cols">
+                    <div class="chart__g"><div class="chart__bars"><i style="height:60.9%"></i><i class="d" style="height:0"></i></div></div>
+                    <div class="chart__g"><div class="chart__bars"><i style="height:71.1%"></i><i class="d" style="height:12.1%"></i></div></div>
+                    <div class="chart__g"><div class="chart__bars"><i style="height:75.4%"></i><i class="d" style="height:0"></i></div></div>
+                    <div class="chart__g"><div class="chart__bars"><i style="height:100%"></i><i class="d" style="height:20.7%"></i></div></div>
+                    <div class="chart__g"><div class="chart__bars"><i style="height:79.9%"></i><i class="d" style="height:0"></i></div></div>
+                    <div class="chart__g"><div class="chart__bars"><i style="height:83.7%"></i><i class="d" style="height:7.4%"></i></div></div>
+                  </div>
+                  <div class="chart__x">
+                    <div><b>312.0</b><em>0.0</em><span>7月</span></div>
+                    <div><b>364.0</b><em>62.0</em><span>8月</span></div>
+                    <div><b>386.0</b><em>0.0</em><span>9月</span></div>
+                    <div><b>512.0</b><em>106.0</em><span>10月</span></div>
+                    <div><b>409.4</b><em>0.0</em><span>11月</span></div>
+                    <div><b>428.6</b><em>38.0</em><span>12月</span></div>
+                  </div>
+                </div>
+                <div class="boardcard__ft"><span>6 月到账合计 2,412.0 万元</span><button class="drilllink" data-mod="回款管理 · 银行流水">银行流水</button></div>
+              </div>
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">待我处理</div><div class="srcnote">来源：多模块</div></div>
+                <table class="minitable">
+                  <colgroup><col style="width:28%"><col style="width:13%"><col style="width:35%"><col style="width:24%"></colgroup>
+                  <thead><tr><th>事项</th><th>数量</th><th>金额</th><th>操作</th></tr></thead>
+                  <tbody>
+                    <tr><td class="tt">待认领</td><td class="n">4 笔</td><td class="n">￥886,000.00</td><td><button class="drilllink" data-mod="回款管理 · 到账认领">去处理</button></td></tr>
+                    <tr><td class="tt">待核销</td><td class="n">2 笔</td><td class="n">￥440,000.00</td><td><button class="drilllink" data-mod="回款管理 · 回款核销">去处理</button></td></tr>
+                    <tr class="lv-danger"><td class="tt">凭证重推</td><td class="n">2 笔</td><td class="n">—</td><td><button class="drilllink" data-mod="财务管理 · 凭证推送">去处理</button></td></tr>
+                    <tr><td class="tt">对账差异</td><td class="n">1 笔</td><td class="n">￥12,400.00</td><td><button class="drilllink" data-mod="结算管理 · 客户对账">去处理</button></td></tr>
+                    <tr><td class="tt">开票待办</td><td class="n">3 笔</td><td class="n">￥574,000.00</td><td><button class="drilllink" data-mod="财务管理 · 开票申请">去处理</button></td></tr>
+                  </tbody>
+                </table>
+                <div class="boardcard__ft"><span>5 类事项 · 12 笔</span><button class="drilllink" data-mod="审批管理 · 待我审批">待办中心</button></div>
+              </div>
+            </div>
+
+            <div class="boardcard">
+              <div class="boardcard__hd"><div class="boardcard__t">本月到账明细</div><div class="srcnote">来源：回款管理 · 银行流水</div></div>
+              <table class="tbl">
+                <colgroup><col style="width:12%"><col style="width:30%"><col style="width:16%"><col style="width:10%"><col style="width:16%"><col style="width:16%"></colgroup>
+                <thead><tr><th>到账日</th><th>客户</th><th>金额</th><th>方式</th><th>账户</th><th>核销状态</th></tr></thead>
+                <tbody>
+                  <tr><td class="tt">12-14</td><td>天府新区投资</td><td class="n" data-arrive data-v="420000">￥420,000.00</td><td>电汇</td><td class="n">****8821</td><td><span class="st" data-st="已完成">已核销</span></td></tr>
+                  <tr><td class="tt">12-13</td><td>高新投控集团</td><td class="n" data-arrive data-v="286000">￥286,000.00</td><td>承兑</td><td class="n">****4417</td><td><span class="st" data-st="已完成">已核销</span></td></tr>
+                  <tr><td class="tt">12-12</td><td>温江医投公司</td><td class="n" data-arrive data-v="180000">￥180,000.00</td><td>电汇</td><td class="n">****6603</td><td><span class="st" data-st="待处理">待核销</span></td></tr>
+                  <tr><td class="tt">12-11</td><td>龙泉驿城投</td><td class="n" data-arrive data-v="160000">￥160,000.00</td><td>电汇</td><td class="n">****2289</td><td><span class="st" data-st="已完成">已核销</span></td></tr>
+                  <tr><td class="tt">12-10</td><td>双流机场集团</td><td class="n" data-arrive data-v="140000">￥140,000.00</td><td>承兑</td><td class="n">****7712</td><td><span class="st" data-st="待处理">待认领</span></td></tr>
+                  <tr><td class="tt">12-09</td><td>市会议中心</td><td class="n" data-arrive data-v="100000">￥100,000.00</td><td>电汇</td><td class="n">****3155</td><td><span class="st" data-st="已完成">已核销</span></td></tr>
+                </tbody>
+              </table>
+              <div class="boardcard__ft"><span id="arriveSum">6 笔合计</span><button class="drilllink" data-mod="回款管理 · 银行流水">银行流水</button></div>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="boardcard">
+              <div class="boardcard__hd"><div class="boardcard__t">快捷入口</div><div class="srcnote">仅跳转</div></div>
+              <div class="shortcuts">
+                <button class="shortcut" type="button" data-mod="回款管理 · 回款台账"><svg class="ic"><use href="#i-ledger"/></svg><span>回款台账</span></button>
+                <button class="shortcut" type="button" data-mod="回款管理 · 银行流水"><svg class="ic"><use href="#i-money"/></svg><span>银行流水</span></button>
+                <button class="shortcut" type="button" data-mod="回款管理 · 到账认领"><svg class="ic"><use href="#i-download"/></svg><span>到账认领</span></button>
+                <button class="shortcut" type="button" data-mod="回款管理 · 回款核销"><svg class="ic"><use href="#i-check"/></svg><span>回款核销</span></button>
+                <button class="shortcut" type="button" data-mod="财务管理 · 开票申请"><svg class="ic"><use href="#i-file"/></svg><span>开票申请</span></button>
+                <button class="shortcut" type="button" data-mod="结算管理 · 结算台账"><svg class="ic"><use href="#i-doc"/></svg><span>结算台账</span></button>
+                <button class="shortcut" type="button" data-mod="结算管理 · 客户对账"><svg class="ic"><use href="#i-sync"/></svg><span>客户对账</span></button>
+                <button class="shortcut" type="button" data-mod="财务管理 · 凭证推送"><svg class="ic"><use href="#i-log"/></svg><span>凭证推送</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 05｜人事行政驾驶舱 ================= -->
+      <section class="view" id="v-05">
+        <div class="dashgrid">
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">在册员工</div>
+            <div class="kpi-lg__v pure">86<small>人</small></div>
+            <div class="kpi-lg__m"><span>本月入职 3</span><span class="down">离职 1</span></div>
+            <div class="sparkline"><i style="height:52%"></i><i style="height:54%"></i><i style="height:56%"></i><i style="height:58%"></i><i style="height:60%"></i><i style="height:62%"></i><i style="height:64%"></i></div>
+            <div class="srcnote">来源：人事管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">本月考勤异常</div>
+            <div class="kpi-lg__v pure" style="color:var(--c-brass-d)">8<small>人次</small></div>
+            <div class="kpi-lg__m"><span class="muted">迟到 5 · 缺卡 2 · 早退 1</span></div>
+            <div class="sparkline"><i style="height:48%"></i><i style="height:56%"></i><i style="height:50%"></i><i style="height:62%"></i><i style="height:54%"></i><i style="height:58%"></i><i style="height:52%"></i></div>
+            <div class="srcnote">来源：考勤管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">本月会议</div>
+            <div class="kpi-lg__v pure">22<small>场</small></div>
+            <div class="kpi-lg__m"><span class="neg">决议未闭环 26 条</span></div>
+            <div class="sparkline"><i style="height:50%"></i><i style="height:58%"></i><i style="height:54%"></i><i style="height:66%"></i><i style="height:60%"></i><i style="height:64%"></i><i style="height:58%"></i></div>
+            <div class="srcnote">来源：会议管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">待用印</div>
+            <div class="kpi-lg__v pure" style="color:var(--c-brass-d)">4<small>笔</small></div>
+            <div class="kpi-lg__m"><span class="muted">平均停留 1.6 天</span></div>
+            <div class="sparkline"><i style="height:44%"></i><i style="height:52%"></i><i style="height:46%"></i><i style="height:58%"></i><i style="height:50%"></i><i style="height:56%"></i><i style="height:48%"></i></div>
+            <div class="srcnote">来源：用印管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">待我审批</div>
+            <div class="kpi-lg__v pure">18<small>条</small></div>
+            <div class="kpi-lg__m"><span class="muted">停留超 2 天 6 条</span></div>
+            <div class="sparkline"><i style="height:58%"></i><i style="height:52%"></i><i style="height:62%"></i><i style="height:56%"></i><i style="height:50%"></i><i style="height:60%"></i><i style="height:54%"></i></div>
+            <div class="srcnote">来源：审批管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">计划逾期</div>
+            <div class="kpi-lg__v pure" style="color:var(--c-danger)">12<small>条</small></div>
+            <div class="kpi-lg__m"><span class="neg">超 7 天 3 条</span></div>
+            <div class="sparkline"><i style="height:50%"></i><i style="height:58%"></i><i style="height:66%"></i><i style="height:62%"></i><i style="height:70%"></i><i style="height:64%"></i><i style="height:72%"></i></div>
+            <div class="srcnote">来源：计划管理</div>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="maincol">
+            <div class="boardrow">
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">组织与人员</div><div class="srcnote">来源：人事管理</div></div>
+                <ul class="ranklist">
+                  <li><span class="rk">1</span><span>商务发展部</span><span class="rv">18</span><span class="bar"><i style="width:75%"></i></span></li>
+                  <li><span class="rk">2</span><span>技术管理部</span><span class="rv">24</span><span class="bar"><i style="width:100%"></i></span></li>
+                  <li><span class="rk">3</span><span>结构设计一所</span><span class="rv">16</span><span class="bar"><i style="width:66.7%"></i></span></li>
+                  <li><span class="rk">4</span><span>结构设计二所</span><span class="rv">14</span><span class="bar"><i style="width:58.3%"></i></span></li>
+                  <li><span class="rk">5</span><span>职能支撑</span><span class="rv">14</span><span class="bar"><i style="width:58.3%"></i></span></li>
+                </ul>
+                <div class="fieldblock" style="margin-top:12px"><span class="fl">核定编制</span><span class="fv">92 人</span></div>
+                <div class="fieldblock"><span class="fl">空缺编制</span><span class="fv">6 人</span></div>
+                <div class="fieldblock"><span class="fl">本月流动</span><span class="fv">入职 3 · 离职 1</span></div>
+                <div class="boardcard__ft"><span>合计 86 人 · 5 个部门</span><button class="drilllink" data-mod="人事管理 · 人事档案">人事档案</button></div>
+              </div>
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">考勤与假期</div><div class="srcnote">来源：考勤管理</div></div>
+                <div class="sectlabel">本月异常 8 人次</div>
+                <div class="brow"><span>迟到</span><b>5</b><span class="bar"><i class="d" style="width:62.5%"></i></span></div>
+                <div class="brow"><span>缺卡</span><b>2</b><span class="bar"><i style="width:25%"></i></span></div>
+                <div class="brow"><span>早退</span><b>1</b><span class="bar"><i style="width:12.5%"></i></span></div>
+                <div class="sectlabel" style="margin-top:10px">假期余额预警 3 人</div>
+                <div class="fieldblock"><span class="fl">李强</span><span class="fv">年假剩余 1 天</span></div>
+                <div class="fieldblock"><span class="fl">张涛</span><span class="fv">年假剩余 0.5 天</span></div>
+                <div class="fieldblock"><span class="fl">刘洋</span><span class="fv">调休剩余 1 天</span></div>
+                <div class="boardcard__ft"><span>异常 8 人次 · 预警 3 人</span><button class="drilllink" data-mod="考勤管理 · 考勤汇总">考勤汇总</button></div>
+              </div>
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">会议与决议</div><div class="srcnote">来源：会议管理</div></div>
+                <div class="stats3 four"><div><b>22</b><span>本月会议</span></div><div><b>38</b><span>本月决议</span></div><div><b>31</b><span>已完成</span></div><div><b class="dg">26</b><span>未闭环</span></div></div>
+                <div class="brow"><span>决议完成率</span><b>81.6%</b><span class="bar lg"><i class="d" style="width:81.6%"></i></span></div>
+                <div class="fieldblock"><span class="fl">平均会议时长</span><span class="fv">1.4 小时</span></div>
+                <div class="fieldblock"><span class="fl">待出纪要</span><span class="fv dg">1 场</span></div>
+                <div class="fieldblock"><span class="fl">超期决议</span><span class="fv dg">2 条</span></div>
+                <div class="boardcard__ft"><span>本月 22 场 · 完成率 81.6%</span><button class="drilllink" data-mod="会议管理 · 决议跟踪">决议跟踪</button></div>
+              </div>
+            </div>
+
+            <div class="boardrow">
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">我的会议</div><div class="srcnote">来源：会议管理</div></div>
+                <table class="minitable">
+                  <colgroup><col style="width:40%"><col style="width:18%"><col style="width:16%"><col style="width:26%"></colgroup>
+                  <thead><tr><th>会议 / 时间</th><th>地点</th><th>角色</th><th>状态</th></tr></thead>
+                  <tbody>
+                    <tr><td class="c2"><b>周度经营例会</b><em>12-14 09:30</em></td><td>A301</td><td>主持</td><td><span class="st" data-st="进行中">进行中</span></td></tr>
+                    <tr><td class="c2"><b>重点项目复盘会</b><em>12-14 14:00</em></td><td>B205</td><td>参会</td><td><span class="st" data-st="待处理">待开始</span></td></tr>
+                    <tr><td class="c2"><b>结算与回款专题会</b><em>12-14 16:30</em></td><td>A508</td><td>主持</td><td><span class="st" data-st="待处理">待开始</span></td></tr>
+                    <tr><td class="c2"><b>月度人事例会</b><em>12-15 10:00</em></td><td>A203</td><td>参会</td><td><span class="st" data-st="待处理">待开始</span></td></tr>
+                    <tr><td class="c2"><b>用印流程评审</b><em>12-16 15:00</em></td><td>B105</td><td>参会</td><td><span class="st" data-st="待处理">待开始</span></td></tr>
+                  </tbody>
+                </table>
+                <div class="boardcard__ft"><span>今日 3 场</span><button class="drilllink" data-mod="会议管理 · 会议列表">会议列表</button></div>
+              </div>
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">待我审批</div><div class="srcnote">来源：审批管理</div></div>
+                <table class="minitable">
+                  <colgroup><col style="width:26%"><col style="width:44%"><col style="width:30%"></colgroup>
+                  <thead><tr><th>类型</th><th>单号 / 提交</th><th>停留</th></tr></thead>
+                  <tbody>
+                    <tr><td>请假审批</td><td class="c2"><b>QJ-2026-0312</b><em>李强 · 12-13</em></td><td class="n" data-age="2026-12-13 16:20"></td></tr>
+                    <tr><td>用印审批</td><td class="c2"><b>YY-2026-0216</b><em>陈静 · 12-13</em></td><td class="n" data-age="2026-12-13 10:15"></td></tr>
+                    <tr><td>采购审批</td><td class="c2"><b>CG-2026-0068</b><em>孙倩 · 12-11</em></td><td class="n" data-age="2026-12-11 14:05"></td></tr>
+                    <tr><td>加班审批</td><td class="c2"><b>JB-2026-0188</b><em>张涛 · 12-12</em></td><td class="n" data-age="2026-12-12 09:40"></td></tr>
+                    <tr><td>外出审批</td><td class="c2"><b>WC-2026-0074</b><em>刘洋 · 12-14</em></td><td class="n" data-age="2026-12-14 08:30"></td></tr>
+                  </tbody>
+                </table>
+                <div class="boardcard__ft"><span>共 18 条</span><button class="drilllink" data-mod="审批管理 · 待我审批">审批待办</button></div>
+              </div>
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">行政事项</div><div class="srcnote">来源：用印 / 行政</div></div>
+                <table class="minitable">
+                  <colgroup><col style="width:46%"><col style="width:22%"><col style="width:32%"></colgroup>
+                  <thead><tr><th>事项</th><th>数量</th><th>状态</th></tr></thead>
+                  <tbody>
+                    <tr><td class="tt">用印申请</td><td class="n">4 笔</td><td><span class="st" data-st="待用印">待处理</span></td></tr>
+                    <tr><td class="tt">收文待办</td><td class="n">3 件</td><td><span class="st" data-st="待处理">待处理</span></td></tr>
+                    <tr><td class="tt">发文待办</td><td class="n">2 件</td><td><span class="st" data-st="待处理">待处理</span></td></tr>
+                    <tr><td class="tt">档案待归档</td><td class="n">6 件</td><td><span class="st" data-st="待处理">待处理</span></td></tr>
+                    <tr><td class="tt">车辆预定</td><td class="n">2 单</td><td><span class="st" data-st="已完成">已排车</span></td></tr>
+                  </tbody>
+                </table>
+                <div class="boardcard__ft"><span>合计 17 项</span><button class="drilllink" data-mod="行政管理 · 行政事项">行政事项</button></div>
+              </div>
+            </div>
+
+            <div class="boardcard">
+              <div class="boardcard__hd"><div class="boardcard__t">计划逾期</div><div class="srcnote">来源：计划管理 · 共 12 条</div></div>
+              <table class="tbl">
+                <colgroup><col style="width:26%"><col style="width:10%"><col style="width:16%"><col style="width:14%"><col style="width:12%"><col style="width:12%"></colgroup>
+                <thead><tr><th>计划</th><th>责任人</th><th>部门</th><th>计划完成日</th><th>逾期天数</th><th>状态</th></tr></thead>
+                <tbody>
+                  <tr class="lv-danger"><td class="tt">年度客户回访计划</td><td>赵敏</td><td>商务发展部</td><td class="n">2026-11-30</td><td class="n">14 天</td><td><span class="st" data-st="超期">超期</span></td></tr>
+                  <tr class="lv-danger"><td class="tt">结构专业标准化手册</td><td>周敏</td><td>技术管理部</td><td class="n">2026-12-03</td><td class="n">11 天</td><td><span class="st" data-st="超期">超期</span></td></tr>
+                  <tr class="lv-danger"><td class="tt">供应商年度评价</td><td>孙倩</td><td>职能支撑</td><td class="n">2026-12-05</td><td class="n">9 天</td><td><span class="st" data-st="超期">超期</span></td></tr>
+                  <tr><td class="tt">四季度培训计划</td><td>王敏</td><td>职能支撑</td><td class="n">2026-12-10</td><td class="n">4 天</td><td><span class="st" data-st="进行中">进行中</span></td></tr>
+                  <tr><td class="tt">用印流程优化</td><td>陈静</td><td>商务发展部</td><td class="n">2026-12-12</td><td class="n">2 天</td><td><span class="st" data-st="进行中">进行中</span></td></tr>
+                </tbody>
+              </table>
+              <div class="boardcard__ft"><span>12 条逾期 · 其中超 7 天 3 条</span><button class="drilllink" data-mod="计划管理 · 计划台账">计划台账</button></div>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="boardcard">
+              <div class="boardcard__hd"><div class="boardcard__t">快捷入口</div><div class="srcnote">仅跳转</div></div>
+              <div class="shortcuts">
+                <button class="shortcut" type="button" data-mod="人事管理 · 人事档案"><svg class="ic"><use href="#i-user"/></svg><span>人事档案</span></button>
+                <button class="shortcut" type="button" data-mod="考勤管理 · 考勤汇总"><svg class="ic"><use href="#i-clock"/></svg><span>考勤汇总</span></button>
+                <button class="shortcut" type="button" data-mod="会议管理 · 会议列表"><svg class="ic"><use href="#i-meeting"/></svg><span>会议列表</span></button>
+                <button class="shortcut" type="button" data-mod="用印管理 · 用印申请"><svg class="ic"><use href="#i-stamp"/></svg><span>用印申请</span></button>
+                <button class="shortcut" type="button" data-mod="行政管理 · 收文管理"><svg class="ic"><use href="#i-download"/></svg><span>收文管理</span></button>
+                <button class="shortcut" type="button" data-mod="行政管理 · 发文管理"><svg class="ic"><use href="#i-file"/></svg><span>发文管理</span></button>
+                <button class="shortcut" type="button" data-mod="审批管理 · 待我审批"><svg class="ic"><use href="#i-approve"/></svg><span>审批待办</span></button>
+                <button class="shortcut" type="button" data-mod="计划管理 · 计划台账"><svg class="ic"><use href="#i-calendar"/></svg><span>计划管理</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 视图 06｜系统运行驾驶舱 ================= -->
+      <section class="view" id="v-06">
+        <div class="dashgrid">
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">在线用户</div>
+            <div class="kpi-lg__v pure">42<small>人</small></div>
+            <div class="kpi-lg__m"><span class="muted">峰值 68 人</span></div>
+            <div class="sparkline"><i style="height:40%"></i><i style="height:52%"></i><i style="height:64%"></i><i style="height:58%"></i><i style="height:46%"></i><i style="height:50%"></i><i style="height:44%"></i></div>
+            <div class="srcnote">来源：系统管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">接口成功率</div>
+            <div class="kpi-lg__v pure">99.2%</div>
+            <div class="kpi-lg__m"><span class="up">▲ 0.3%</span><span class="muted">近 24 小时</span></div>
+            <div class="sparkline"><i style="height:70%"></i><i style="height:74%"></i><i style="height:72%"></i><i style="height:78%"></i><i style="height:60%"></i><i style="height:76%"></i><i style="height:80%"></i></div>
+            <div class="srcnote">来源：系统管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">待处理异常</div>
+            <div class="kpi-lg__v pure" style="color:var(--c-brass-d)">3<small>条</small></div>
+            <div class="kpi-lg__m"><span class="neg">接口 1 · 任务 1 · 存储 1</span></div>
+            <div class="sparkline"><i style="height:44%"></i><i style="height:52%"></i><i style="height:40%"></i><i style="height:56%"></i><i style="height:48%"></i><i style="height:44%"></i><i style="height:50%"></i></div>
+            <div class="srcnote">来源：系统管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">今日操作</div>
+            <div class="kpi-lg__v pure">386<small>次</small></div>
+            <div class="kpi-lg__m"><span class="muted">覆盖 6 个模块</span></div>
+            <div class="sparkline"><i style="height:40%"></i><i style="height:48%"></i><i style="height:56%"></i><i style="height:62%"></i><i style="height:58%"></i><i style="height:66%"></i><i style="height:70%"></i></div>
+            <div class="srcnote">来源：系统管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">日志积压</div>
+            <div class="kpi-lg__v pure">0<small>条</small></div>
+            <div class="kpi-lg__m"><span class="up">▲ 队列畅通</span></div>
+            <div class="sparkline sparkline--flat"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="srcnote">来源：系统管理</div>
+          </div>
+          <div class="kpi-lg">
+            <div class="kpi-lg__l">系统可用率</div>
+            <div class="kpi-lg__v pure">99.96%</div>
+            <div class="kpi-lg__m"><span class="muted">近 30 天</span><span class="muted">停机 0 次</span></div>
+            <div class="sparkline"><i style="height:78%"></i><i style="height:80%"></i><i style="height:78%"></i><i style="height:82%"></i><i style="height:80%"></i><i style="height:82%"></i><i style="height:84%"></i></div>
+            <div class="srcnote">来源：系统管理</div>
+          </div>
+        </div>
+
+        <div class="split">
+          <div class="maincol">
+            <div class="boardrow boardrow--63">
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">接口与集成</div><div class="srcnote">来源：系统管理</div></div>
+                <table class="minitable">
+                  <colgroup><col style="width:26%"><col style="width:20%"><col style="width:20%"><col style="width:16%"><col style="width:18%"></colgroup>
+                  <thead><tr><th>接口</th><th>成功率</th><th>平均耗时</th><th>失败数</th><th>状态</th></tr></thead>
+                  <tbody>
+                    <tr><td class="tt">飞书</td><td class="n">99.6%</td><td class="n">128 ms</td><td class="n">0</td><td><span class="st" data-st="正常">正常</span></td></tr>
+                    <tr><td class="tt">企业微信</td><td class="n">99.4%</td><td class="n">156 ms</td><td class="n">0</td><td><span class="st" data-st="正常">正常</span></td></tr>
+                    <tr class="lv-danger"><td class="tt">银企直连</td><td class="n">96.8%</td><td class="n">412 ms</td><td class="n">3</td><td><span class="st" data-st="异常">异常</span></td></tr>
+                    <tr><td class="tt">发票查验</td><td class="n">98.2%</td><td class="n">386 ms</td><td class="n">1</td><td><span class="st" data-st="关注">关注</span></td></tr>
+                    <tr><td class="tt">短信</td><td class="n">99.9%</td><td class="n">96 ms</td><td class="n">0</td><td><span class="st" data-st="正常">正常</span></td></tr>
+                    <tr><td class="tt">邮件</td><td class="n">99.1%</td><td class="n">214 ms</td><td class="n">0</td><td><span class="st" data-st="正常">正常</span></td></tr>
+                  </tbody>
+                </table>
+                <div class="boardcard__ft"><span>6 个接口 · 加权成功率 99.2%</span><button class="drilllink" data-mod="系统管理 · 接口监控">接口监控</button></div>
+              </div>
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">任务与队列</div><div class="srcnote">来源：系统管理</div></div>
+                <div class="fieldblock"><span class="fl">定时任务</span><span class="fv">24 个</span></div>
+                <div class="fieldblock"><span class="fl">执行成功</span><span class="fv">23 个</span></div>
+                <div class="fieldblock"><span class="fl">执行失败</span><span class="fv dg">1 个</span></div>
+                <div class="brow" style="margin-top:8px"><span>任务成功率</span><b>95.8%</b><span class="bar"><i class="d" style="width:95.8%"></i></span></div>
+                <div class="fieldblock"><span class="fl">队列积压</span><span class="fv">0 条</span></div>
+                <div class="fieldblock"><span class="fl">队列延迟</span><span class="fv">0 秒</span></div>
+                <div class="fieldblock"><span class="fl">昨日对账任务</span><span class="fv">已完成</span></div>
+                <div class="fieldblock"><span class="fl">下次执行</span><span class="fv">今日 12:00</span></div>
+                <div class="boardcard__ft"><span>失败 1 条 · 凭证回写</span><button class="drilllink" data-mod="系统管理 · 定时任务">定时任务</button></div>
+              </div>
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">存储与性能</div><div class="srcnote">来源：系统管理</div></div>
+                <div class="brow"><span>数据库连接</span><b>68%</b><span class="bar"><i class="d" style="width:68%"></i></span></div>
+                <div class="brow"><span>附件存储 42TB</span><b>64%</b><span class="bar"><i style="width:64%"></i></span></div>
+                <div class="fieldblock"><span class="fl">平均响应</span><span class="fv">186 ms</span></div>
+                <div class="fieldblock"><span class="fl">慢查询</span><span class="fv dg">2 条</span></div>
+                <div class="fieldblock"><span class="fl">慢查询 TOP1</span><span class="fv">回款台账 1.8s</span></div>
+                <div class="fieldblock"><span class="fl">连接池峰值</span><span class="fv">72%</span></div>
+                <div class="fieldblock"><span class="fl">备份状态</span><span class="fv">今日 02:30 成功</span></div>
+                <div class="boardcard__ft"><span>采集频率 60 秒</span><button class="drilllink" data-mod="系统管理 · 备份记录">备份记录</button></div>
+              </div>
+            </div>
+
+            <div class="boardrow">
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">异常与告警</div><div class="srcnote">来源：系统管理</div></div>
+                <div class="alertitem" data-lv="danger">
+                  <div class="at">接口失败 1 条 · 银企直连 3 次</div>
+                  <div class="am"><span class="sdot d"></span><span>系统管理</span><span>08:12</span></div>
+                  <button class="drilllink" data-mod="系统管理 · 接口监控">查看</button>
+                </div>
+                <div class="alertitem" data-lv="danger">
+                  <div class="at">定时任务失败 1 条 · 凭证回写</div>
+                  <div class="am"><span class="sdot d"></span><span>系统管理</span><span>02:00</span></div>
+                  <button class="drilllink" data-mod="系统管理 · 定时任务">查看</button>
+                </div>
+                <div class="alertitem" data-lv="warn">
+                  <div class="at">慢查询 2 条 · 回款台账查询 1.8s</div>
+                  <div class="am"><span class="sdot w"></span><span>系统管理</span><span>07:40</span></div>
+                  <button class="drilllink" data-mod="系统管理 · 操作日志">查看</button>
+                </div>
+                <div class="alertitem" data-lv="warn">
+                  <div class="at">附件存储超 60% · 当前 64%</div>
+                  <div class="am"><span class="sdot w"></span><span>系统管理</span><span>06:00</span></div>
+                  <button class="drilllink" data-mod="系统管理 · 备份记录">查看</button>
+                </div>
+                <div class="boardcard__ft"><span>告警 4 条 · 待处理 3 条</span><button class="drilllink" data-mod="系统管理 · 操作日志">操作日志</button></div>
+              </div>
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">今日操作分布</div><div class="srcnote">来源：系统管理</div></div>
+                <div class="brow"><span>回款</span><b>128</b><span class="bar"><i class="d" style="width:33.2%"></i></span></div>
+                <div class="brow"><span>结算</span><b>86</b><span class="bar"><i style="width:22.3%"></i></span></div>
+                <div class="brow"><span>生产</span><b>142</b><span class="bar"><i class="d" style="width:36.8%"></i></span></div>
+                <div class="brow"><span>会议</span><b>12</b><span class="bar"><i style="width:3.1%"></i></span></div>
+                <div class="brow"><span>审批</span><b>18</b><span class="bar"><i style="width:4.7%"></i></span></div>
+                <div class="brow"><span>其他</span><b>0</b><span class="bar"><i style="width:0%"></i></span></div>
+                <div class="boardcard__ft"><span>合计 386 次</span><button class="drilllink" data-mod="系统管理 · 操作日志">操作日志</button></div>
+              </div>
+              <div class="boardcard">
+                <div class="boardcard__hd"><div class="boardcard__t">账号与权限</div><div class="srcnote">来源：系统管理</div></div>
+                <div class="stats3 four" style="padding-bottom:12px"><div><b>86</b><span>在册账号</span></div><div><b>3</b><span>本月新增</span></div><div><b class="wn">2</b><span>停用</span></div><div><b>4</b><span>权限变更</span></div></div>
+                <div class="fieldblock"><span class="fl">角色数</span><span class="fv">6 个</span></div>
+                <div class="fieldblock"><span class="fl">最小权限校验</span><span class="fv">今日 08:00 通过</span></div>
+                <div class="fieldblock"><span class="fl">异常登录</span><span class="fv dg">1 次（12-13）</span></div>
+                <div class="fieldblock"><span class="fl">密码到期提醒</span><span class="fv">5 人</span></div>
+                <div class="boardcard__ft"><span>权限变更 4 次</span><button class="drilllink" data-mod="系统管理 · 角色权限">角色权限</button></div>
+              </div>
+            </div>
+
+            <div class="boardcard">
+              <div class="boardcard__hd"><div class="boardcard__t">最近登录</div><div class="srcnote">来源：系统管理 · 操作日志</div></div>
+              <table class="tbl">
+                <colgroup><col style="width:16%"><col style="width:14%"><col style="width:20%"><col style="width:22%"><col style="width:38%"></colgroup>
+                <thead><tr><th>时间</th><th>用户</th><th>部门</th><th>IP</th><th>结果</th></tr></thead>
+                <tbody>
+                  <tr><td class="tt">12-14 08:42</td><td>杨乾维</td><td>总经理</td><td class="n">10.12.•.62</td><td><span class="st" data-st="成功">成功</span></td></tr>
+                  <tr><td class="tt">12-14 08:36</td><td>赵敏</td><td>商务发展部</td><td class="n">10.12.•.18</td><td><span class="st" data-st="成功">成功</span></td></tr>
+                  <tr><td class="tt">12-14 08:30</td><td>周敏</td><td>技术管理部</td><td class="n">10.12.•.24</td><td><span class="st" data-st="成功">成功</span></td></tr>
+                  <tr><td class="tt">12-14 08:12</td><td>王敏</td><td>财务部</td><td class="n">10.12.•.31</td><td><span class="st" data-st="成功">成功</span></td></tr>
+                  <tr><td class="tt">12-14 07:58</td><td>陈静</td><td>商务发展部</td><td class="n">10.12.•.45</td><td><span class="st" data-st="成功">成功</span></td></tr>
+                  <tr class="lv-danger"><td class="tt">12-13 22:16</td><td>未知账号</td><td>—</td><td class="n">10.12.•.207</td><td><span class="st" data-st="失败">失败</span></td></tr>
+                </tbody>
+              </table>
+              <div class="boardcard__ft"><span>6 条 · 失败 1 条</span><button class="drilllink" data-mod="系统管理 · 操作日志">操作日志</button></div>
+            </div>
+          </div>
+
+          <div class="rail">
+            <div class="boardcard">
+              <div class="boardcard__hd"><div class="boardcard__t">快捷入口</div><div class="srcnote">仅跳转</div></div>
+              <div class="shortcuts">
+                <button class="shortcut" type="button" data-mod="系统管理 · 系统概览"><svg class="ic"><use href="#i-gear"/></svg><span>系统管理</span></button>
+                <button class="shortcut" type="button" data-mod="系统管理 · 全局菜单"><svg class="ic"><use href="#i-grid"/></svg><span>全局菜单</span></button>
+                <button class="shortcut" type="button" data-mod="系统管理 · 操作日志"><svg class="ic"><use href="#i-log"/></svg><span>操作日志</span></button>
+                <button class="shortcut" type="button" data-mod="系统管理 · 接口监控"><svg class="ic"><use href="#i-sync"/></svg><span>接口监控</span></button>
+                <button class="shortcut" type="button" data-mod="系统管理 · 定时任务"><svg class="ic"><use href="#i-clock"/></svg><span>定时任务</span></button>
+                <button class="shortcut" type="button" data-mod="系统管理 · 账号管理"><svg class="ic"><use href="#i-user"/></svg><span>账号管理</span></button>
+                <button class="shortcut" type="button" data-mod="系统管理 · 角色权限"><svg class="ic"><use href="#i-key"/></svg><span>角色权限</span></button>
+                <button class="shortcut" type="button" data-mod="系统管理 · 备份记录"><svg class="ic"><use href="#i-db"/></svg><span>备份记录</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   ③ 工具层（唯一 <script> 共享区，后两批只引用、不重定义）
+   ============================================================ */
+(function () {
+  'use strict';
+
+  var DATA_DATE = '2026-12-14';   /* 数据截止日：T+1 快照 */
+
+  /* 1. fmtMoney 金额格式化（默认 2 位小数，￥ + 千分位） */
+  function fmtMoney(v, dec) {
+    if (v === null || v === undefined || v === '') { return '—'; }
+    var d = (dec === undefined ? 2 : dec), n = Number(v);
+    if (isNaN(n)) { return '—'; }
+    return '￥' + n.toLocaleString('zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+
+  /* 2. fmtPct 百分比格式化（入参为比率 0–1） */
+  function fmtPct(v, dec) {
+    var d = (dec === undefined ? 1 : dec), n = Number(v);
+    if (isNaN(n)) { return '—'; }
+    return (n * 100).toFixed(d) + '%';
+  }
+
+  /* 3. fmtNum 数值格式化 */
+  function fmtNum(v, dec) {
+    var d = (dec === undefined ? 0 : dec), n = Number(v);
+    if (isNaN(n)) { return '—'; }
+    return n.toLocaleString('zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+
+  /* 4. dateDiff 日期差（自然日，to 缺省取数据截止日） */
+  function toDate(s) {
+    if (s instanceof Date) { return s; }
+    var d = new Date(String(s).trim().replace(/-/g, '/'));
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function dateDiff(from, to) {
+    var a = toDate(from), b = (to ? toDate(to) : toDate(DATA_DATE));
+    if (!a || !b) { return null; }
+    return Math.round((b - a) / 86400000);
+  }
+
+  /* 5. statusClass 状态 → 徽标样式类 */
+  var ST_MAP = {
+    '正常': 'ok', '已完成': 'ok', '完成': 'ok', '成功': 'ok', '通过': 'ok', '已闭环': 'ok', '在线': 'ok', '已确认': 'ok', '已交付': 'ok', '已核销': 'ok', '已排车': 'ok',
+    '临近': 'warn', '待推送': 'warn', '待回复': 'warn', '待整改': 'warn', '待用印': 'warn', '关注': 'warn', '待确认': 'warn', '待出报告': 'warn',
+    '超期': 'danger', '逾期': 'danger', '失败': 'danger', '异常': 'danger', '风险': 'danger', '高风险': 'danger', '停用': 'danger', '未回写': 'danger', '驳回': 'danger',
+    '进行中': 'todo', '履约中': 'todo', '审查中': 'todo', '待立项': 'todo', '待派工': 'todo', '待处理': 'todo', '待核销': 'todo', '待认领': 'todo', '待开始': 'todo',
+    '暂停': 'off', '终止': 'off', '挂起': 'off'
+  };
+  function statusClass(s) {
+    return 'st st--' + (ST_MAP[String(s).trim()] || 'off');
+  }
+
+  /* 6. sumBy 求和（支持数组对象 + key，或纯数字数组） */
+  function sumBy(list, key) {
+    var arr = list || [];
+    return Array.prototype.reduce.call(arr, function (s, o) {
+      var v = Number(key ? o[key] : o);
+      return s + (isNaN(v) ? 0 : v);
+    }, 0);
+  }
+
+  /* 7. trendDir 趋势方向 */
+  function trendDir(v) {
+    var n = Number(v);
+    if (isNaN(n) || n === 0) { return 'flat'; }
+    return n > 0 ? 'up' : 'down';
+  }
+
+  /* 后两批复用入口 */
+  window.VH = {
+    DATA_DATE: DATA_DATE,
+    fmtMoney: fmtMoney, fmtPct: fmtPct, fmtNum: fmtNum,
+    dateDiff: dateDiff, statusClass: statusClass, sumBy: sumBy, trendDir: trendDir
+  };
+
+  /* ============================================================
+     应用外壳交互（角色切换 / 视图切换 / 跳转 / 提示）
+     ============================================================ */
+  var VIEWS = {
+    'v-01': { role: '总经理', board: '总经理驾驶舱' },
+    'v-02': { role: '商务', board: '商务驾驶舱' },
+    'v-03': { role: '技术生产', board: '技术生产驾驶舱' },
+    'v-04': { role: '财务', board: '财务驾驶舱' },
+    'v-05': { role: '人事行政', board: '人事行政驾驶舱' },
+    'v-06': { role: '系统管理', board: '系统运行驾驶舱' }
+  };
+
+  var toastTimer = null;
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('on'); }, 2400);
+  }
+
+  function showView(v) {
+    var conf = VIEWS[v];
+    if (!conf) { return; }
+    Array.prototype.forEach.call(document.querySelectorAll('.view'), function (s) {
+      s.classList.toggle('on', s.id === v);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.navitem'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-view') === v);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#roleDrop [data-role]'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-role') === v);
+    });
+    document.getElementById('crumbName').textContent = conf.board;
+    document.getElementById('roleBadgeName').textContent = conf.role;
+    document.getElementById('main').scrollTop = 0;
+  }
+
+  /* 状态徽标：data-st → 类名 */
+  function applyStatus() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-st]'), function (el) {
+      el.className = statusClass(el.getAttribute('data-st'));
+    });
+  }
+
+  /* 停留时长：提交时间 → 数据截止 2026-12-14 09:00 */
+  function applyAge() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-age]'), function (el) {
+      var from = el.getAttribute('data-age');
+      var total = Math.max(0, Math.floor((toDate(DATA_DATE + ' 09:00') - toDate(from)) / 3600000));
+      var d = Math.floor(total / 24), h = total % 24;
+      el.textContent = (d > 0 ? d + '天' : '') + h + '小时';
+    });
+  }
+
+  /* 卡片合计：与指标卡同源校验 */
+  function applySums() {
+    var t5 = sumBy(Array.prototype.map.call(document.querySelectorAll('[data-top5]'), function (n) { return n.getAttribute('data-v'); }));
+    var t5El = document.getElementById('top5Sum');
+    if (t5El) { t5El.textContent = 'Top5 合计 ' + fmtMoney(t5) + ' · 占储备 ' + fmtPct(t5 / 28600000); }
+
+    var proj = sumBy(Array.prototype.map.call(document.querySelectorAll('[data-proj]'), function (n) { return n.getAttribute('data-v'); }));
+    var pEl = document.getElementById('projSum');
+    if (pEl) { pEl.textContent = '6 项合计 ' + fmtMoney(proj) + '（占 69.7%）'; }
+
+    var arrive = sumBy(Array.prototype.map.call(document.querySelectorAll('[data-arrive]'), function (n) { return n.getAttribute('data-v'); }));
+    var aEl = document.getElementById('arriveSum');
+    if (aEl) { aEl.textContent = '6 笔合计 ' + fmtMoney(arrive) + ' · 本月 42 笔 ￥4,286,000.00'; }
+  }
+
+  /* 角色下拉 */
+  var roleBtn = document.getElementById('roleBtn');
+  var roleDrop = document.getElementById('roleDrop');
+  roleBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    roleDrop.classList.toggle('on');
+  });
+  roleDrop.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-role]');
+    if (!b) { return; }
+    showView(b.getAttribute('data-role'));
+    roleDrop.classList.remove('on');
+  });
+
+  /* 全部模块面板 */
+  var modPanel = document.getElementById('modPanel');
+  document.getElementById('btnAll').addEventListener('click', function (e) {
+    e.stopPropagation();
+    modPanel.classList.toggle('on');
+  });
+  modPanel.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-mod]');
+    if (!a) { return; }
+    toast('跳转 → ' + a.getAttribute('data-mod'));
+    modPanel.classList.remove('on');
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest('.rolewrap')) { roleDrop.classList.remove('on'); }
+    if (!e.target.closest('.modpanel') && !e.target.closest('#btnAll')) { modPanel.classList.remove('on'); }
+  });
+
+  /* 左侧导航 + 角色下拉共用视图切换 */
+  document.addEventListener('click', function (e) {
+    var nav = e.target.closest('.navitem[data-view]');
+    if (nav) { showView(nav.getAttribute('data-view')); return; }
+    var dl = e.target.closest('[data-mod], [data-view]');
+    if (dl && !dl.closest('.modpanel') && !dl.closest('#roleDrop') && !dl.classList.contains('navitem')) {
+      var mod = dl.getAttribute('data-mod');
+      if (mod) { toast('跳转 → ' + mod + '（模块入口）'); }
+      var v = dl.getAttribute('data-view');
+      if (v && VIEWS[v]) { showView(v); }
+    }
+  });
+
+  /* 期间切换（本季 / 本月口径由来源模块提供） */
+  document.getElementById('periodTabs').addEventListener('click', function (e) {
+    var t = e.target.closest('[data-period]');
+    if (!t) { return; }
+    Array.prototype.forEach.call(this.querySelectorAll('.tab'), function (b) { b.classList.toggle('on', b === t); });
+    var p = t.getAttribute('data-period');
+    if (p !== '本年') { toast('期间切换：' + p + ' · 来源模块仅提供本年累计口径，当前展示本年数据'); }
+  });
+
+  /* 待办 / 消息 */
+  document.getElementById('btnTodo').addEventListener('click', function () { toast('跳转 → 审批管理 · 待我审批（18 条）'); });
+  document.getElementById('btnMsg').addEventListener('click', function () { toast('跳转 → 消息中心'); });
+
+  /* 全局搜索（只读检索） */
+  document.getElementById('gsearch').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && this.value.trim()) { toast('检索：' + this.value.trim() + ' · 结果按合同 / 客户 / 项目 / 单据分类展示'); }
+  });
+
+  applyStatus();
+  applyAge();
+  applySums();
+})();
+</script>
+</body>
+</html>
